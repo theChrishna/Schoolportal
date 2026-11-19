@@ -7,8 +7,8 @@ Group (the organisation) → Institute (each is an independent legal entity).
 - The chairman can view all institutes in the group through read-only combined dashboards.
 
 ## Identity vs membership
-- One login per person (User).
-- A Membership links a User to a Group or Institute with a Role. The same person can hold different roles at different institutes (for example, a parent with children at two institutes, or a teacher at two).
+- One login per staff member (User).
+- A Membership links that person to a Group or Institute with a role. For example, an accountant who works for two institutes has two memberships.
 
 ## Roles
 | Role | Scope | Can do |
@@ -27,3 +27,9 @@ The portal is used only by the chairman, institute heads and office staff. Paren
 - The chairman's changes go through the same workflows and are audit-logged. No silent edits.
 - Platform admin access to sensitive data is a logged "break-glass" action.
 - Approvals: salary runs, fee concessions, refunds, large expenses, scholarship repayments.
+
+## Access management
+- Roles and their permissions are built in and defined in one file (`apps/core/roles.py`). Custom roles may come later.
+- The Access management page (`/access/`) lists who has which role at which scope. The platform admin assigns and removes roles there; the chairman can view it for their own group.
+- Removing access ends the membership (it is kept, with who ended it and when). Every grant and removal is written to the audit log.
+- Platform admin assignments are made with a management command, not from the page.

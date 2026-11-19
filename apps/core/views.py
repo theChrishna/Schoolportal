@@ -1,0 +1,211 @@
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import IntegrityError, transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views import View
+from django.views.generic import TemplateView
+
+from . import access, audit
+from .forms import GrantAccessForm
+from .middleware import SESSION_KEY
+from .mixins import deny
+from .models import Group, Institute, Membership
+from .roles import Perm, Role
+
+
+class HomeView(LoginRequiredMixin, TemplateView):
+    """Placeholder dashboard. Module pages are added in later steps."""
+
+    template_name = "home.html"
+
+    def get(self, request, *args, **kwargs):
+        if request.tenant.needs_selection:
+            return redirect("core:select_institute")
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        institute = self.request.tenant.institute
+        ctx["roles_here"] = sorted(Role(r).label for r in access.roles_at(self.request.user, institute))
+        ctx["is_platform_admin"] = access.is_platform_admin(self.request.user)
+        return ctx
+
+
+class SelectInstituteView(LoginRequiredMixin, View):
+    template_name = "core/select_institute.html"
+
+    def get(self, request):
+        return render(request, self.template_name, {"next": request.GET.get("next", "")})
+
+    def post(self, request):
+        try:
+            chosen_id = int(request.POST.get("institute", ""))
+        except ValueError:
+            chosen_id = None
+        institute = next((i for i in request.tenant.institutes if i.pk == chosen_id), None)
+        if institute is None:
+            deny(request, "institute not allowed", institute_id=request.POST.get("institute", ""))
+
+        previous = request.tenant.institute
+        request.session[SESSION_KEY] = institute.pk
+        if previous is None or previous.pk != institute.pk:
+            audit.record(
+                "institute_switched",
+                request=request,
+                institute=institute,
+                changes={"from": previous.pk if previous else None, "to": institute.pk},
+            )
+
+        next_url = request.POST.get("next", "")
+        if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+            next_url = reverse("home")
+        return redirect(next_url)
+
+
+# --- Access management --------------------------------------------------------
+
+
+def _access_scope(request):
+    """Return (groups the user may see, may they change access?). Denies if neither."""
+    groups = access.groups_with_perm(request.user, Perm.ACCESS_VIEW)
+    if not groups.exists():
+        deny(request, "access page not allowed")
+    can_manage = access.has_platform_perm(request.user, Perm.ACCESS_MANAGE)
+    return groups, can_manage
+
+
+def _require_manage(request):
+    if not access.has_platform_perm(request.user, Perm.ACCESS_MANAGE):
+        deny(request, "access management not allowed")
+
+
+class AccessListView(LoginRequiredMixin, View):
+    template_name = "core/access_list.html"
+
+    def get(self, request):
+        groups, can_manage = _access_scope(request)
+        sees_platform = access.has_platform_perm(request.user, Perm.ACCESS_VIEW)
+
+        show_ended = request.GET.get("show") == "ended"
+        memberships = Membership.objects.select_related(
+            "user", "group", "institute", "granted_by", "ended_by"
+        ).filter(ended_at__isnull=not show_ended)
+        if sees_platform:
+            memberships = memberships.filter(group__in=groups) | memberships.filter(group__isnull=True)
+        else:
+            memberships = memberships.filter(group__in=groups)
+
+        institutes = Institute.objects.filter(group__in=groups).select_related("group")
+        role = request.GET.get("role", "")
+        if role in Role.values:
+            memberships = memberships.filter(role=role)
+        institute_id = request.GET.get("institute", "")
+        if institute_id.isdigit():
+            chosen = next((i for i in institutes if i.pk == int(institute_id)), None)
+            if chosen is not None:
+                # People who work in this institute: its own roles plus the group's chairman.
+                memberships = memberships.filter(institute=chosen) | memberships.filter(
+                    role=Role.CHAIRMAN, group_id=chosen.group_id, ended_at__isnull=not show_ended
+                )
+
+        memberships = memberships.order_by("group__name", "institute__name", "role", "user__email")
+        return render(
+            request,
+            self.template_name,
+            {
+                "memberships": memberships,
+                "can_manage": can_manage,
+                "show_ended": show_ended,
+                "roles": Role.choices,
+                "institutes": institutes,
+                "selected_role": role,
+                "selected_institute": institute_id,
+            },
+        )
+
+
+class GrantAccessView(LoginRequiredMixin, View):
+    template_name = "core/access_grant.html"
+
+    def _form(self, request, data=None):
+        return GrantAccessForm(data, groups=list(Group.objects.filter(is_active=True)))
+
+    def get(self, request):
+        _require_manage(request)
+        return render(request, self.template_name, {"form": self._form(request)})
+
+    def post(self, request):
+        _require_manage(request)
+        form = self._form(request, request.POST)
+        if form.is_valid():
+            data = form.cleaned_data
+            try:
+                with transaction.atomic():
+                    membership = Membership.objects.create(
+                        user=form.person,
+                        role=data["role"],
+                        group=data["group"],
+                        institute=data["institute"],
+                        granted_by=request.user,
+                    )
+                    audit.record(
+                        "access_granted",
+                        request=request,
+                        target=membership,
+                        institute=membership.institute,
+                        group=membership.group,
+                        changes={
+                            "user": form.person.email,
+                            "role": membership.role,
+                            "scope": membership.scope_label,
+                        },
+                    )
+            except IntegrityError:
+                form.add_error(None, "This person already has this role there.")
+            else:
+                messages.success(
+                    request,
+                    f"{form.person.email} is now {membership.get_role_display()} at {membership.scope_label}.",
+                )
+                return redirect("core:access_list")
+        return render(request, self.template_name, {"form": form})
+
+
+class RemoveAccessView(LoginRequiredMixin, View):
+    template_name = "core/access_remove.html"
+
+    def _membership(self, request, pk):
+        _require_manage(request)
+        membership = get_object_or_404(
+            Membership.objects.select_related("user", "group", "institute"), pk=pk, ended_at__isnull=True
+        )
+        if membership.role == Role.PLATFORM_ADMIN:
+            deny(request, "platform admin can only be removed with the management command")
+        return membership
+
+    def get(self, request, pk):
+        return render(request, self.template_name, {"membership": self._membership(request, pk)})
+
+    def post(self, request, pk):
+        membership = self._membership(request, pk)
+        with transaction.atomic():
+            membership.end(ended_by=request.user)
+            audit.record(
+                "access_removed",
+                request=request,
+                target=membership,
+                institute=membership.institute,
+                group=membership.group,
+                changes={
+                    "user": membership.user.email,
+                    "role": membership.role,
+                    "scope": membership.scope_label,
+                },
+            )
+        messages.success(
+            request,
+            f"Removed {membership.get_role_display()} at {membership.scope_label} from {membership.user.email}.",
+        )
+        return redirect("core:access_list")

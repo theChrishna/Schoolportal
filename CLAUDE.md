@@ -4,6 +4,14 @@ A platform to manage students, fees, scholarships, staff attendance and payroll 
 
 Read the notes in `docs/` before working on any module. Work from `docs/TODO.md`, one step at a time.
 
+**No real student, fee or salary data may be entered until every item in `docs/LOCK-LATER.md` is done, especially PostgreSQL row-level security.**
+
+## Project phase: building
+- We are in the building phase. The design is still changing, so keep things simple and easy to change.
+- While there is no real data, migrations and the dev database can be reset (`docker compose down -v`) instead of writing complex data migrations.
+- Safeguards that are deliberately postponed are listed in `docs/LOCK-LATER.md`. Add to that list when you postpone something.
+- The owner will say when to lock things down. Until then, the rules below are a draft.
+
 ## Stack
 - Python, Django 5, PostgreSQL
 - Django REST Framework for APIs (so React can be added later)
@@ -20,6 +28,9 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17). The host Python is not u
 - Migrate: `docker compose exec web python manage.py migrate`
 - Shell: `docker compose exec web python manage.py shell`
 - If `web` crashed on startup: fix it, then `docker compose restart web`
+- Fake demo data: `docker compose exec web python manage.py seed_dev_data` (password = `DEV_SEED_PASSWORD` in `.env`)
+- Make a user platform admin: `docker compose exec web python manage.py grant_platform_admin <email>` (`--remove` to end it)
+- Reset the dev database: `docker compose down -v`, then `up -d`, `migrate`, `seed_dev_data`
 - Dependencies: edit `requirements.in`, then regenerate the hashed lock file `requirements.txt` with the pip-compile command in README.md. Never hand-edit `requirements.txt`.
 
 ## Layout
@@ -27,8 +38,14 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17). The host Python is not u
 - `apps/<module>/`: one Django app per module, app label = module name (e.g. `apps.accounts` → `accounts`)
 - `templates/` and `static/`: project-wide templates and CSS
 - Auth: `accounts.User` (email login, no username; email is lowercased in code and unique on `Lower(email)` in the DB). Only the chairman, heads and office staff log in. Parents and students have no login.
+- `apps/core`: Group, Institute, Membership (role at a scope), AuditEvent.
+  - Roles and permissions: edit `apps/core/roles.py` only.
+  - Checks: `apps/core/access.py` (`can(user, perm, institute)`); views use `InstitutePermissionRequiredMixin` with `permission_required = Perm.X`.
+  - Every business table inherits `TenantModel` (`apps/core/tenancy.py`). `Model.objects` is filtered to the active institute and raises `NoTenantSelected` if none; `Model.unscoped` only when deliberate. Outside requests use `with tenant_scope(institute):`.
+  - Audit: write only through `apps.core.audit.record(...)`.
+  - Tests use a test-only `Note(TenantModel)` in `apps/core/tests/testapp` (installed only for `manage.py test`).
 
-## Rules that must never be broken
+## Design rules (draft until locked)
 1. **Tenancy.** Every business table belongs to a Group and an Institute. Every query is filtered by them. A user must never see another institute's data unless their role allows it.
 2. **Money records are append-only.** Payments, payouts, repayments, receipts and salary runs are never edited or deleted. Mistakes are fixed by adding a correction or reversal entry.
 3. **Audit log.** Every important action (create, status change, approval, document view) is logged with who, what and when.

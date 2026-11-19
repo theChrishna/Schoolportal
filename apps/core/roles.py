@@ -1,0 +1,133 @@
+"""
+Roles and permissions: the one file to edit.
+
+Roles are built in (custom roles may come later). Each role works at one scope:
+  - system:    the whole platform (platform admin only)
+  - group:     every institute in one group (chairman)
+  - institute: one institute (everyone else)
+
+To change what a role can do, edit ROLE_PERMISSIONS below. Permission names are
+plain strings "<module>.<action>". Modules check them when they are built.
+"""
+
+from django.db import models
+
+
+class Role(models.TextChoices):
+    PLATFORM_ADMIN = "platform_admin", "Platform admin"
+    CHAIRMAN = "chairman", "Chairman"
+    INSTITUTE_HEAD = "institute_head", "Institute head"
+    ACCOUNTANT = "accountant", "Accountant"
+    HR = "hr", "HR"
+    REGISTRAR = "registrar", "Registrar"
+
+
+class Scope(models.TextChoices):
+    SYSTEM = "system", "Whole platform"
+    GROUP = "group", "Whole group"
+    INSTITUTE = "institute", "One institute"
+
+
+ROLE_SCOPE = {
+    Role.PLATFORM_ADMIN: Scope.SYSTEM,
+    Role.CHAIRMAN: Scope.GROUP,
+    Role.INSTITUTE_HEAD: Scope.INSTITUTE,
+    Role.ACCOUNTANT: Scope.INSTITUTE,
+    Role.HR: Scope.INSTITUTE,
+    Role.REGISTRAR: Scope.INSTITUTE,
+}
+
+INSTITUTE_ROLES = [role for role, scope in ROLE_SCOPE.items() if scope == Scope.INSTITUTE]
+
+
+class Perm:
+    """Permission names. Add new ones here, then give them to roles below."""
+
+    # Core
+    INSTITUTE_VIEW = "institute.view"
+    ACCESS_VIEW = "access.view"  # see the Access management page
+    ACCESS_MANAGE = "access.manage"  # grant and remove roles
+    AUDIT_VIEW = "audit.view"
+    COMBINED_VIEW = "combined.view"  # read-only view across all institutes (step 11)
+
+    # Students and documents
+    STUDENTS_VIEW = "students.view"
+    STUDENTS_EDIT = "students.edit"
+    DOCUMENTS_VIEW = "documents.view"
+    DOCUMENTS_UPLOAD = "documents.upload"  # see DOCUMENT_UPLOAD_LIMITS
+    DOCUMENTS_VERIFY = "documents.verify"
+
+    # Exams
+    EXAMS_VIEW = "exams.view"
+    EXAMS_EDIT = "exams.edit"
+
+    # Fees
+    FEES_VIEW = "fees.view"
+    FEES_COLLECT = "fees.collect"
+    FEES_APPROVE = "fees.approve"  # concessions, refunds
+
+    # Scholarships
+    SCHOLARSHIPS_VIEW = "scholarships.view"
+    SCHOLARSHIPS_EDIT = "scholarships.edit"
+    SCHOLARSHIPS_CONFIRM_REPAYMENT_DUE = "scholarships.confirm_repayment_due"
+    SCHOLARSHIPS_MARK_REPAID = "scholarships.mark_repaid"
+
+    # Staff and payroll
+    STAFF_VIEW = "staff.view"
+    STAFF_EDIT = "staff.edit"
+    PAYROLL_VIEW = "payroll.view"
+    PAYROLL_RUN = "payroll.run"
+    PAYROLL_APPROVE = "payroll.approve"
+
+
+ALL_PERMISSIONS = frozenset(
+    value for name, value in vars(Perm).items() if name.isupper() and isinstance(value, str)
+)
+
+_INSTITUTE_DATA = ALL_PERMISSIONS - {Perm.ACCESS_VIEW, Perm.ACCESS_MANAGE, Perm.COMBINED_VIEW}
+
+ROLE_PERMISSIONS = {
+    # Configures and maintains the platform. No student, fee or salary data.
+    Role.PLATFORM_ADMIN: frozenset({
+        Perm.ACCESS_VIEW,
+        Perm.ACCESS_MANAGE,
+        Perm.AUDIT_VIEW,
+    }),
+    # Everything in every institute of the group, plus the combined view.
+    # Can view the Access page but not change it.
+    Role.CHAIRMAN: _INSTITUTE_DATA | {Perm.ACCESS_VIEW, Perm.COMBINED_VIEW},
+    # Runs one institute.
+    Role.INSTITUTE_HEAD: _INSTITUTE_DATA,
+    Role.ACCOUNTANT: frozenset({
+        Perm.INSTITUTE_VIEW,
+        Perm.STUDENTS_VIEW,
+        Perm.DOCUMENTS_UPLOAD,  # fee and scholarship documents only
+        Perm.FEES_VIEW,
+        Perm.FEES_COLLECT,
+        Perm.SCHOLARSHIPS_VIEW,
+        Perm.SCHOLARSHIPS_MARK_REPAID,
+    }),
+    Role.HR: frozenset({
+        Perm.INSTITUTE_VIEW,
+        Perm.STAFF_VIEW,
+        Perm.STAFF_EDIT,
+        Perm.PAYROLL_VIEW,
+        Perm.PAYROLL_RUN,
+    }),
+    Role.REGISTRAR: frozenset({
+        Perm.INSTITUTE_VIEW,
+        Perm.STUDENTS_VIEW,
+        Perm.STUDENTS_EDIT,
+        Perm.DOCUMENTS_VIEW,
+        Perm.DOCUMENTS_UPLOAD,
+        Perm.DOCUMENTS_VERIFY,
+        Perm.EXAMS_VIEW,
+        Perm.EXAMS_EDIT,
+    }),
+}
+
+# Roles whose documents.upload is limited to certain document categories.
+# Roles not listed here may upload any category. Enforced by the Documents module (step 5).
+DOCUMENT_UPLOAD_LIMITS = {
+    Role.ACCOUNTANT: frozenset({"fees", "scholarships"}),
+}

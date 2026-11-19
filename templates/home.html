@@ -5,5 +5,24 @@
 {% block content %}
   <h1>Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
   <p>You are signed in as <strong>{{ user.email }}</strong>.</p>
-  <p class="muted">Students, fees, scholarships, staff and payroll will appear here as each module is built.</p>
+
+  {% if request.tenant.institute %}
+    <section class="card">
+      <h2>{{ request.tenant.institute.name }}</h2>
+      <p class="muted">{{ request.tenant.institute.group.name }}</p>
+      <p>Your role here: <strong>{{ roles_here|join:", " }}</strong></p>
+      <p class="muted">Students, fees, scholarships, staff and payroll will appear here as each module is built.</p>
+    </section>
+  {% elif is_platform_admin %}
+    <section class="card">
+      <h2>Platform admin</h2>
+      <p>You manage access for all groups. You don't see student, fee or salary data.</p>
+      <p><a href="{% url 'core:access_list' %}">Go to Access management</a></p>
+    </section>
+  {% else %}
+    <section class="card">
+      <h2>No institute yet</h2>
+      <p>You haven't been given a role at any institute. Ask the platform admin to give you access.</p>
+    </section>
+  {% endif %}
 {% endblock %}

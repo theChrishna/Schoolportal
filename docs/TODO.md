@@ -3,7 +3,7 @@
 Do one step at a time. Ask Claude Code for a plan first, approve it, then build. Commit after each working step.
 
 - [x] 1. Project setup: Django project, PostgreSQL, Docker, settings from environment, login page
-- [ ] 2. Core: Group, Institute, custom User, Membership, roles, tenant-scoped base model, audit log
+- [x] 2. Core: Group, Institute, custom User, Membership, roles, tenant-scoped base model, audit log
 - [ ] 3. Tests for tenant separation and role permissions
 - [ ] 4. Students and guardians
 - [ ] 5. Documents tab: types, checklist, upload, verify, private download, access log

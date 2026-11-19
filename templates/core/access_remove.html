@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Remove access · Institute Platform{% endblock %}
+
+{% block content %}
+  <section class="card form-card">
+    <h1>Remove access?</h1>
+    <p><strong>{{ membership.user.email }}</strong> will no longer be
+      <strong>{{ membership.get_role_display }}</strong> at <strong>{{ membership.scope_label }}</strong>.</p>
+    <p class="muted">This takes effect on their next page load. The record is kept in the history and the audit log.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="button-row">
+        <button type="submit" class="button button-danger">Remove access</button>
+        <a href="{% url 'core:access_list' %}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

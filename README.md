@@ -28,6 +28,10 @@ Use fake data only. Never put real student or salary data, or real secrets, in t
 | Django shell | `docker compose exec web python manage.py shell` |
 | Server logs | `docker compose logs -f web` |
 | Wipe the dev database | `docker compose down -v` (deletes all local data) |
+| Load fake demo data | `docker compose exec web python manage.py seed_dev_data` |
+| Make a user platform admin | `docker compose exec web python manage.py grant_platform_admin <email>` |
+
+`seed_dev_data` creates fake groups, institutes and one user per role (all `@example.test`). Every seeded user's password is the `DEV_SEED_PASSWORD` value in your `.env`.
 
 If the `web` container exits on startup (for example, because a migration was missing), fix the problem and then run `docker compose restart web`.
 

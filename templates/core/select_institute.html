@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Choose institute · Institute Platform{% endblock %}
+
+{% block content %}
+  <h1>Choose an institute</h1>
+  {% if request.tenant.institutes %}
+    <p class="muted">You work in more than one institute. You see one institute's data at a time.</p>
+    <ul class="choice-list">
+      {% for inst in request.tenant.institutes %}
+        <li>
+          <form method="post" action="{% url 'core:select_institute' %}">
+            {% csrf_token %}
+            <input type="hidden" name="institute" value="{{ inst.pk }}">
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" class="choice">
+              <strong>{{ inst.name }}</strong>
+              <span class="muted">{{ inst.group.name }}</span>
+            </button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>You don't have access to any institute yet.</p>
+  {% endif %}
+{% endblock %}

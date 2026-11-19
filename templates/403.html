@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}No access · Institute Platform{% endblock %}
+
+{% block content %}
+  <section class="card form-card">
+    <h1>You don't have access to this page</h1>
+    <p>If you think you should, ask the platform admin.</p>
+    <p><a href="{% url 'home' %}">Back to home</a></p>
+  </section>
+{% endblock %}

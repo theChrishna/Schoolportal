@@ -6,6 +6,7 @@ Every environment-specific value is read from environment variables
 Nothing secret is hard-coded here.
 """
 
+import sys
 from pathlib import Path
 
 import environ
@@ -38,7 +39,14 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Project apps (one per module, see CLAUDE.md)
     "apps.accounts",
+    "apps.core",
 ]
+
+# Test-only app (a small tenant model used by the core tests). Installed only for
+# `manage.py test`, or when DJANGO_INCLUDE_TEST_APPS=True (to make its migrations).
+TESTING = sys.argv[1:2] == ["test"]
+if TESTING or env.bool("DJANGO_INCLUDE_TEST_APPS", default=False):
+    INSTALLED_APPS += ["apps.core.tests.testapp"]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -46,6 +54,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.core.middleware.TenantMiddleware",  # active institute + tenant scope
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

@@ -8,19 +8,49 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="{% url 'home' %}">Institute Platform</a>
+    <div class="header-left">
+      <a class="brand" href="{% url 'home' %}">Institute Platform</a>
+      {% if user.is_authenticated %}
+        {% with tenant=request.tenant %}
+          {% if tenant.institutes|length > 1 %}
+            <form class="switcher" method="post" action="{% url 'core:select_institute' %}">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <label class="visually-hidden" for="institute-switcher">Institute</label>
+              <select id="institute-switcher" name="institute" onchange="this.form.submit()">
+                {% if not tenant.institute %}<option value="" selected disabled>Choose institute…</option>{% endif %}
+                {% for inst in tenant.institutes %}
+                  <option value="{{ inst.pk }}" {% if tenant.institute and inst.pk == tenant.institute.pk %}selected{% endif %}>{{ inst.name }}</option>
+                {% endfor %}
+              </select>
+              <noscript><button type="submit" class="button-small">Switch</button></noscript>
+            </form>
+          {% elif tenant.institute %}
+            <span class="current-institute">{{ tenant.institute.name }}</span>
+          {% endif %}
+        {% endwith %}
+      {% endif %}
+    </div>
     {% if user.is_authenticated %}
-      <div class="user-menu">
+      <nav class="user-menu">
+        {% if request.tenant.can_view_access_page %}
+          <a href="{% url 'core:access_list' %}">Access</a>
+        {% endif %}
         <span class="user-email">{{ user.email }}</span>
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}
           <button type="submit" class="button-link">Log out</button>
         </form>
-      </div>
+      </nav>
     {% endif %}
   </header>
 
   <main class="content">
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}<p class="message message-{{ message.tags }}">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
 </body>
