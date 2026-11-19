@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Home · Institute Platform{% endblock %}
+
+{% block content %}
+  <h1>Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
+  <p>You are signed in as <strong>{{ user.email }}</strong>.</p>
+  <p class="muted">Students, fees, scholarships, staff and payroll will appear here as each module is built.</p>
+{% endblock %}

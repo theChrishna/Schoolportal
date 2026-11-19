@@ -1,0 +1,5 @@
+# Top-level dependencies. Do not pin here; requirements.txt is the lock file.
+# Regenerate the lock file with the command in README.md.
+Django>=5.2,<5.3
+psycopg[binary]>=3.2,<3.3
+django-environ>=0.12,<0.13
