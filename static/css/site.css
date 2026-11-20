@@ -219,7 +219,8 @@ a.button-small { color: var(--text); text-decoration: none; display: inline-bloc
 .details dd { margin: 0; }
 
 .history { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
-.history li { border-left: 3px solid var(--border); padding-left: 0.75rem; }
+.history li { padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+.history li:last-child { padding-bottom: 0; border-bottom: 0; }
 
 .form-section { font-size: 1rem; margin: 1.5rem 0 0.75rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .field textarea, .field input[type="date"], .field input[type="file"] {
