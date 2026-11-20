@@ -20,3 +20,7 @@ media/
 .DS_Store
 .idea/
 .vscode/
+
+# Fake sample files made by `manage.py make_sample_import`
+sample_*.xlsx
+sample_*.csv

@@ -4,16 +4,21 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
 
 - [x] 1. Project setup: Django project, PostgreSQL, Docker, settings from environment, login page
 - [x] 2. Core: Group, Institute, custom User, Membership, roles, tenant-scoped base model, audit log
-- [ ] 3. Tests for tenant separation and role permissions
-- [ ] 4. Students and guardians
+- [x] 3. Tests for tenant separation and role permissions (covered by step 2; the full role × permission matrix is in `docs/LOCK-LATER.md`)
+- [x] 4. Students and guardians
 - [ ] 5. Documents tab: types, checklist, upload, verify, private download, access log
-- [ ] 6. Scholarships: schemes, applications, payouts, statuses, Scholarship list page, Excel upload
-- [ ] 7. Exams and exam attendance, absent list, repayment due and repaid records
-- [ ] 8. Fees: structure, ledger, receipts, payment gateway
-- [ ] 9. Staff, attendance, leave
-- [ ] 10. Payroll
-- [ ] 11. Dashboards and reports (chairman's combined view)
-- [ ] 12. DPDP: notices, consent, retention, breach process
+- [ ] 6. Scholarships and exams: schemes, applications, payouts, statuses, Scholarship list page, Excel upload; exams and exam attendance, absent list, repayment due and repaid records
+
+> **Before step 7:** Add academic year and a per-year enrolment (student, year, class) before building fees, because class changes every year and fees, scholarships and results depend on it.
+
+- [ ] 7. Fee structure: per institute, class and year; fee heads, concessions, instalments, late fines
+- [ ] 8. Finance ledger: append-only ledger, cash receipts (numbered per institute and financial year), cheque/DD entries, the Cashier role, daily cash close (see `docs/finance.md`)
+- [ ] 9. Gateway payments and reconciliation: online payments via webhook, gateway settlements, bank statement upload and matching
+- [ ] 10. Dashboards and reports: per-institute collection and cash dashboard, chairman's combined read-only view
+- [ ] 11. Expenses: categories, bills attached, approval for large amounts
+- [ ] 12. Staff, attendance, leave
+- [ ] 13. Payroll, posting salaries to the ledger as expense entries
+- [ ] 14. DPDP: notices, consent, retention, breach process
 
 ## Prompt for step 1 (paste into Claude Code)
 Read CLAUDE.md and docs/. Plan step 1 only: Django 5 project with PostgreSQL, Docker Compose, settings read from environment variables, and a working login page. Show me the plan and file list first. Do not start until I approve.

@@ -11,7 +11,10 @@
       <h2>{{ request.tenant.institute.name }}</h2>
       <p class="muted">{{ request.tenant.institute.group.name }}</p>
       <p>Your role here: <strong>{{ roles_here|join:", " }}</strong></p>
-      <p class="muted">Students, fees, scholarships, staff and payroll will appear here as each module is built.</p>
+      {% if "students.view" in request.tenant.perms %}
+        <p><a href="{% url 'students:list' %}">Go to Students</a></p>
+      {% endif %}
+      <p class="muted">Fees, scholarships, staff and payroll will appear here as each module is built.</p>
     </section>
   {% elif is_platform_admin %}
     <section class="card">

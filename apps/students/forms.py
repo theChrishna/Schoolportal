@@ -1,0 +1,159 @@
+import os
+
+from django import forms
+from django.utils import timezone
+
+from .models import Guardian, Relation, Student
+from .services import clean_text, normalize_phone
+from .status import INITIAL_STATUSES, StudentStatus, allowed_next
+
+DATE_WIDGET = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
+
+
+def _phone(value, required=False):
+    try:
+        phone = normalize_phone(value)
+    except ValueError as exc:
+        raise forms.ValidationError(str(exc))
+    if required and not phone:
+        raise forms.ValidationError("This field is required.")
+    return phone
+
+
+class StudentForm(forms.ModelForm):
+    """Edit a student's details. Status is changed separately (StatusChangeForm)."""
+
+    class Meta:
+        model = Student
+        fields = [
+            "admission_number", "full_name", "date_of_birth", "gender",
+            "class_name", "section", "admission_date", "phone", "address",
+        ]
+        widgets = {
+            "date_of_birth": DATE_WIDGET,
+            "admission_date": DATE_WIDGET,
+            "address": forms.Textarea(attrs={"rows": 2}),
+            "class_name": forms.TextInput(attrs={"list": "class-options"}),
+            "section": forms.TextInput(attrs={"list": "section-options"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["date_of_birth"].required = True
+
+    def clean_admission_number(self):
+        number = clean_text(self.cleaned_data["admission_number"])
+        clash = Student.objects.filter(admission_number=number).exclude(
+            status=StudentStatus.ENTERED_IN_ERROR
+        )
+        if self.instance.pk:
+            clash = clash.exclude(pk=self.instance.pk)
+        if clash.exists():
+            raise forms.ValidationError("This admission number is already used in this institute.")
+        return number
+
+    def clean_full_name(self):
+        return clean_text(self.cleaned_data["full_name"])
+
+    def clean_class_name(self):
+        return clean_text(self.cleaned_data["class_name"])
+
+    def clean_section(self):
+        return clean_text(self.cleaned_data["section"])
+
+    def clean_phone(self):
+        return _phone(self.cleaned_data["phone"])
+
+    def validate_unique(self):
+        # Uniqueness is checked in clean_admission_number (tenant-aware); skip Django's
+        # model-level check, which does not know about the current institute.
+        pass
+
+
+class NewStudentForm(StudentForm):
+    """Add a student, optionally with a first guardian."""
+
+    status = forms.ChoiceField(
+        choices=[(s.value, s.label) for s in INITIAL_STATUSES], initial=StudentStatus.ACTIVE
+    )
+    guardian_name = forms.CharField(label="Guardian name", required=False, max_length=200)
+    guardian_relation = forms.ChoiceField(
+        label="Relation", choices=Relation.choices, initial=Relation.FATHER, required=False
+    )
+    guardian_phone = forms.CharField(label="Guardian phone", required=False, max_length=20)
+
+    class Meta(StudentForm.Meta):
+        fields = StudentForm.Meta.fields + ["status"]
+
+    def clean(self):
+        cleaned = super().clean()
+        name = clean_text(cleaned.get("guardian_name"))
+        phone_raw = cleaned.get("guardian_phone")
+        if name or phone_raw:
+            if not name:
+                self.add_error("guardian_name", "Enter the guardian's name, or leave both guardian fields blank.")
+            try:
+                cleaned["guardian_phone"] = _phone(phone_raw, required=True)
+            except forms.ValidationError as exc:
+                self.add_error("guardian_phone", exc)
+        cleaned["guardian_name"] = name
+        return cleaned
+
+    def guardian_data(self):
+        d = self.cleaned_data
+        if not d.get("guardian_name"):
+            return None
+        return {"full_name": d["guardian_name"], "phone": d["guardian_phone"], "relation": d["guardian_relation"]}
+
+
+class GuardianForm(forms.ModelForm):
+    class Meta:
+        model = Guardian
+        fields = ["full_name", "phone", "alt_phone", "email", "address"]
+        widgets = {"address": forms.Textarea(attrs={"rows": 2})}
+
+    def clean_full_name(self):
+        return clean_text(self.cleaned_data["full_name"])
+
+    def clean_phone(self):
+        return _phone(self.cleaned_data["phone"], required=True)
+
+    def clean_alt_phone(self):
+        return _phone(self.cleaned_data["alt_phone"])
+
+    def validate_unique(self):
+        pass
+
+
+class AddGuardianForm(GuardianForm):
+    relation = forms.ChoiceField(choices=Relation.choices, initial=Relation.FATHER)
+    is_primary_contact = forms.BooleanField(label="Primary contact", required=False)
+
+    class Meta(GuardianForm.Meta):
+        fields = ["full_name", "relation", "phone", "alt_phone", "email", "address", "is_primary_contact"]
+
+
+class StatusChangeForm(forms.Form):
+    to_status = forms.ChoiceField(label="New status")
+    effective_date = forms.DateField(widget=DATE_WIDGET, initial=timezone.localdate)
+    reason = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), max_length=1000)
+
+    def __init__(self, *args, student, **kwargs):
+        super().__init__(*args, **kwargs)
+        options = sorted(allowed_next(student.status), key=lambda s: list(StudentStatus).index(s))
+        self.fields["to_status"].choices = [(s.value, s.label) for s in options]
+
+
+class ImportUploadForm(forms.Form):
+    MAX_BYTES = 5 * 1024 * 1024
+
+    file = forms.FileField(help_text="Excel (.xlsx) or CSV, up to 5 MB and 10,000 rows.")
+
+    def clean_file(self):
+        f = self.cleaned_data["file"]
+        ext = os.path.splitext(f.name)[1].lower()
+        if ext not in (".xlsx", ".csv"):
+            raise forms.ValidationError("Upload an .xlsx or .csv file. Save older .xls files as .xlsx first.")
+        if f.size > self.MAX_BYTES:
+            raise forms.ValidationError("The file is larger than 5 MB.")
+        return f

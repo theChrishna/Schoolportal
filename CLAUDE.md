@@ -28,7 +28,9 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17). The host Python is not u
 - Migrate: `docker compose exec web python manage.py migrate`
 - Shell: `docker compose exec web python manage.py shell`
 - If `web` crashed on startup: fix it, then `docker compose restart web`
-- Fake demo data: `docker compose exec web python manage.py seed_dev_data` (password = `DEV_SEED_PASSWORD` in `.env`)
+- Fake demo data: `docker compose exec web python manage.py seed_dev_data` (password = `DEV_SEED_PASSWORD` in `.env`; also adds 40 fake students per demo institute)
+- Fake import file: `docker compose exec web python manage.py make_sample_import --rows 3000 --errors 5` (writes `sample_students.xlsx`, git-ignored)
+- Clear expired import previews: `docker compose exec web python manage.py clear_expired_imports` (also runs whenever the import page is opened)
 - Make a user platform admin: `docker compose exec web python manage.py grant_platform_admin <email>` (`--remove` to end it)
 - Reset the dev database: `docker compose down -v`, then `up -d`, `migrate`, `seed_dev_data`
 - Dependencies: edit `requirements.in`, then regenerate the hashed lock file `requirements.txt` with the pip-compile command in README.md. Never hand-edit `requirements.txt`.
@@ -44,6 +46,10 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17). The host Python is not u
   - Every business table inherits `TenantModel` (`apps/core/tenancy.py`). `Model.objects` is filtered to the active institute and raises `NoTenantSelected` if none; `Model.unscoped` only when deliberate. Outside requests use `with tenant_scope(institute):`.
   - Audit: write only through `apps.core.audit.record(...)`.
   - Tests use a test-only `Note(TenantModel)` in `apps/core/tests/testapp` (installed only for `manage.py test`).
+  - Downloads (CSV/XLSX): build them with `apps/core/exports.py` (`to_csv`, `to_xlsx`), never by hand.
+- `apps/students`: Student, Guardian, StudentGuardian (link), StudentStatusChange, StudentImport.
+  - Status rules: `apps/students/status.py`. Writes go through `apps/students/services.py` (audit included).
+  - Import: `apps/students/importer.py` (read → check → preview → save; new students only, all or nothing).
 
 ## Design rules (draft until locked)
 1. **Tenancy.** Every business table belongs to a Group and an Institute. Every query is filtered by them. A user must never see another institute's data unless their role allows it.
@@ -53,8 +59,9 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17). The host Python is not u
 5. **Private documents.** Student files are never public. Open them only through a permission check that gives a short-lived link, and log each view.
 6. **Status changes only move forward** and are logged. Corrections are new entries.
 7. **A person confirms sensitive actions** (repayment due, salary run, refunds). The system suggests and flags; it does not decide alone.
-8. **Fake data only** in development. No real student or salary data, and no secrets in Git.
-9. **Write tests** for permissions, tenant separation, fees, scholarships and payroll.
+8. **Safe downloads.** Every file the app writes for download (CSV, Excel) goes through `apps/core/exports.py`, which prefixes any cell starting with `=`, `+`, `-` or `@` so Excel does not run it as a formula.
+9. **Fake data only** in development. No real student or salary data, and no secrets in Git.
+10. **Write tests** for permissions, tenant separation, fees, scholarships and payroll.
 
 ## Working style
 - Before building a step, write a short plan and wait for approval.

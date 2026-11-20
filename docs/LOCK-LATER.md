@@ -12,4 +12,7 @@ We are in the building phase and the design is still changing, so some safeguard
 - [ ] Break-glass sessions for platform-admin access to sensitive data: reason required, short expiry, read-only, every request audited, visible to the chairman.
 - [ ] Hash or mask the email address stored in failed-login audit entries.
 - [ ] Full role × permission test matrix, generated from `apps/core/roles.py`.
+- [ ] Period closing: lock a month or financial year so its ledger entries can no longer be added to or changed (corrections go into an open period).
+- [ ] Database-level block (trigger and DB permissions) on editing or deleting ledger entries, so even raw SQL cannot change them.
+- [ ] Schedule `manage.py clear_expired_imports` daily (Celery beat or cron). Until then, expired import previews are cleared whenever someone opens the import page, or by running the command by hand.
 - [ ] Squash or reset migrations into a clean baseline.

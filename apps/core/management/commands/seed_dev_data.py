@@ -1,6 +1,8 @@
 import os
 
+from django.apps import apps
 from django.conf import settings
+from django.core.management import call_command
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -78,3 +80,7 @@ class Command(BaseCommand):
         ))
         for email in dict.fromkeys(p[0] for p in PEOPLE):
             self.stdout.write(f"  {email}")
+
+        if apps.is_installed("apps.students"):
+            self.stdout.write("Students:")
+            call_command("seed_dev_students", stdout=self.stdout._out)

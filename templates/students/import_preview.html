@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Import preview · Institute Platform{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'students:import' %}">← Import students</a></p>
+  <h1>Import preview: {{ batch.file_name }}</h1>
+
+  {% if batch.state != "preview" %}
+    <section class="card">
+      <p>This import is <strong>{{ batch.get_state_display|lower }}</strong>{% if batch.state == "imported" %}: {{ batch.imported_count }} students were added{% endif %}.
+         Its rows are no longer stored.</p>
+    </section>
+  {% elif expired %}
+    <section class="card"><p>This preview is older than 24 hours. Upload the file again.</p></section>
+  {% else %}
+    <div class="summary">
+      <div class="summary-item"><span class="summary-number">{{ batch.row_count }}</span> rows</div>
+      <div class="summary-item ok"><span class="summary-number">{{ ok_count }}</span> ready</div>
+      <div class="summary-item {% if batch.error_count %}bad{% endif %}"><span class="summary-number">{{ batch.error_count }}</span> with errors</div>
+      <div class="summary-item {% if batch.warning_count %}warn{% endif %}"><span class="summary-number">{{ batch.warning_count }}</span> with warnings only</div>
+      <div class="summary-item"><span class="summary-number">{{ guardian_count }}</span> guardians</div>
+    </div>
+
+    <section class="card">
+      {% if batch.error_count %}
+        <p><strong>Nothing can be imported until every error is fixed.</strong>
+           Download the checked file, fix the rows marked in the <em>errors</em> column, and upload it again.</p>
+      {% else %}
+        <p>All rows passed. Warnings don't block the import. Confirming adds
+           <strong>{{ batch.row_count }}</strong> students to <strong>{{ request.tenant.institute.name }}</strong>, all at once.</p>
+      {% endif %}
+      <div class="button-row">
+        {% if not batch.error_count %}
+          <form method="post" action="{% url 'students:import_confirm' batch.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-inline">Import {{ batch.row_count }} students</button>
+          </form>
+        {% endif %}
+        <a class="button-small" href="{% url 'students:import_report' batch.pk %}">Download checked file (.xlsx)</a>
+        <form method="post" action="{% url 'students:import_cancel' batch.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="button-link">Cancel import</button>
+        </form>
+      </div>
+    </section>
+
+    <p class="muted">Rows with problems are listed first.{% if hidden_count %} Showing {{ shown|length }} of {{ batch.row_count }}; the downloaded file has all rows.{% endif %}</p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Row</th><th>Adm. no.</th><th>Name</th><th>Class</th><th>Guardians</th><th>Problems</th></tr></thead>
+        <tbody>
+          {% for r in shown %}
+            <tr class="{% if r.errors %}row-error{% elif r.warnings %}row-warning{% endif %}">
+              <td>{{ r.row }}</td>
+              <td>{{ r.clean.admission_number }}</td>
+              <td>{{ r.clean.full_name }}</td>
+              <td>{{ r.clean.class_name }}{% if r.clean.section %} – {{ r.clean.section }}{% endif %}</td>
+              <td>{% for g in r.clean.guardians %}{{ g.full_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+              <td>
+                {% for e in r.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+                {% for w in r.warnings %}<div class="muted">{{ w }}</div>{% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

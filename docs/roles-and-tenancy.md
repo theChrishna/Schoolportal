@@ -19,8 +19,11 @@ Group (the organisation) → Institute (each is an independent legal entity).
 | Accountant | One institute | Fees, receipts, repayments marked as repaid |
 | HR | One institute | Staff records, attendance, leave, payroll |
 | Registrar | One institute | Student records and documents |
+| Cashier | One institute | Collect cash and print receipts; sees only their own collections; submits the daily cash close. **Not built yet** (see `docs/finance.md`) |
 
 The portal is used only by the chairman, institute heads and office staff. Parents and students do not log in. Teacher and Parent / student roles may be added later.
+
+The Cashier role is a design note only. It is not in `apps/core/roles.py` yet and will be added with the finance ledger step.
 
 ## Rules
 - Permissions attach to a role at a scope (group or institute).

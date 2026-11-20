@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     # Project apps (one per module, see CLAUDE.md)
     "apps.accounts",
     "apps.core",
+    "apps.students",
 ]
 
 # Test-only app (a small tenant model used by the core tests). Installed only for

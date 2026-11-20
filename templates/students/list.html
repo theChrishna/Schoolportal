@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Students · Institute Platform{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1>Students</h1>
+    {% if can_edit %}
+      <div class="button-row">
+        <a class="button-small" href="{% url 'students:import' %}">Import from Excel/CSV</a>
+        <a class="button button-inline" href="{% url 'students:create' %}">Add student</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <form class="filters" method="get">
+    <label class="grow">Search
+      <input type="search" name="q" value="{{ q }}" placeholder="Name, admission no. or phone">
+    </label>
+    <label>Status
+      <select name="status">
+        {% for value, label in status_filters %}
+          <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Class
+      <select name="class">
+        <option value="">All</option>
+        {% for c in classes %}<option {% if c == class_name %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Section
+      <select name="section">
+        <option value="">All</option>
+        {% for s in sections %}<option {% if s == section %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="button-small">Search</button>
+    {% if q or class_name or section or status != "active" %}<a href="?">Clear</a>{% endif %}
+  </form>
+
+  <p class="muted">{{ page.paginator.count }} student{{ page.paginator.count|pluralize }}</p>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Adm. no.</th><th>Name</th><th>Class</th><th>Status</th><th>Primary contact</th></tr>
+      </thead>
+      <tbody>
+        {% for s in page %}
+          <tr>
+            <td>{{ s.admission_number }}</td>
+            <td><a href="{% url 'students:detail' s.pk %}">{{ s.full_name }}</a></td>
+            <td>{{ s.class_section }}</td>
+            <td><span class="status status-{{ s.status }}">{{ s.get_status_display }}</span></td>
+            <td>{% for link in s.primary_links %}{{ link.guardian.full_name }} · {{ link.guardian.phone }}{% empty %}<span class="muted">—</span>{% endfor %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="muted">No students match.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.has_other_pages %}
+    <nav class="pagination">
+      {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">Next →</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

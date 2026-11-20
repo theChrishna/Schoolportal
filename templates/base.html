@@ -33,6 +33,9 @@
     </div>
     {% if user.is_authenticated %}
       <nav class="user-menu">
+        {% if "students.view" in request.tenant.perms %}
+          <a href="{% url 'students:list' %}">Students</a>
+        {% endif %}
         {% if request.tenant.can_view_access_page %}
           <a href="{% url 'core:access_list' %}">Access</a>
         {% endif %}

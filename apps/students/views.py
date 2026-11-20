@@ -1,0 +1,337 @@
+import re
+
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Prefetch, Q
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render, resolve_url
+from django.views import View
+
+from apps.core.exports import XLSX_CONTENT_TYPE
+from apps.core.mixins import InstitutePermissionRequiredMixin
+from apps.core.roles import Perm
+
+from . import importer, services
+from .forms import AddGuardianForm, GuardianForm, ImportUploadForm, NewStudentForm, StatusChangeForm, StudentForm
+from .models import Guardian, Student, StudentGuardian, StudentImport
+from .status import StudentStatus, allowed_next
+
+PAGE_SIZE = 50
+
+
+class ViewStudents(InstitutePermissionRequiredMixin):
+    permission_required = Perm.STUDENTS_VIEW
+
+
+class EditStudents(InstitutePermissionRequiredMixin):
+    permission_required = Perm.STUDENTS_EDIT
+
+
+def _class_options():
+    values = Student.objects.exclude(status=StudentStatus.ENTERED_IN_ERROR)
+    classes = values.order_by("class_name").values_list("class_name", flat=True).distinct()
+    sections = values.exclude(section="").order_by("section").values_list("section", flat=True).distinct()
+    return list(classes), list(sections)
+
+
+# --- List and profile ---------------------------------------------------------
+
+
+class StudentListView(ViewStudents, View):
+    STATUS_FILTERS = [("active", "Active"), ("left", "Left"), ("alumni", "Alumni"), ("all", "All"),
+                      ("entered_in_error", "Entered in error")]
+
+    def get(self, request):
+        q = request.GET.get("q", "").strip()
+        status = request.GET.get("status", "active")
+        class_name = request.GET.get("class", "")
+        section = request.GET.get("section", "")
+
+        students = Student.objects.prefetch_related(
+            Prefetch(
+                "guardian_links",
+                queryset=StudentGuardian.objects.filter(is_primary_contact=True).select_related("guardian"),
+                to_attr="primary_links",
+            )
+        )
+        if status == "all":
+            students = students.exclude(status=StudentStatus.ENTERED_IN_ERROR)
+        elif status in StudentStatus.values:
+            students = students.filter(status=status)
+        else:
+            status = "active"
+            students = students.filter(status=status)
+        if class_name:
+            students = students.filter(class_name=class_name)
+        if section:
+            students = students.filter(section=section)
+        if q:
+            match = Q(full_name__icontains=q) | Q(admission_number__icontains=q)
+            digits = re.sub(r"\D", "", q)
+            if len(digits) >= 4:
+                match |= Q(guardian_links__guardian__phone__contains=digits) | Q(phone__contains=digits)
+            students = students.filter(match).distinct()
+
+        page = Paginator(students.order_by("full_name", "admission_number"), PAGE_SIZE).get_page(
+            request.GET.get("page")
+        )
+        classes, sections = _class_options()
+        params = request.GET.copy()
+        params.pop("page", None)
+        return render(request, "students/list.html", {
+            "page": page,
+            "q": q,
+            "status": status,
+            "status_filters": self.STATUS_FILTERS,
+            "class_name": class_name,
+            "section": section,
+            "classes": classes,
+            "sections": sections,
+            "querystring": params.urlencode(),
+            "can_edit": request.tenant.can(Perm.STUDENTS_EDIT),
+        })
+
+
+class StudentDetailView(ViewStudents, View):
+    TABS = [
+        ("details", "Details", Perm.STUDENTS_VIEW),
+        ("documents", "Documents", Perm.DOCUMENTS_VIEW),
+        ("fees", "Fees", Perm.FEES_VIEW),
+        ("scholarship", "Scholarship", Perm.SCHOLARSHIPS_VIEW),
+    ]
+
+    def get(self, request, pk):
+        student = get_object_or_404(Student, pk=pk)
+        tabs = [(key, label) for key, label, perm in self.TABS if request.tenant.can(perm)]
+        tab = request.GET.get("tab", "details")
+        if tab not in dict(tabs):
+            tab = "details"
+        return render(request, "students/detail.html", {
+            "student": student,
+            "tabs": tabs,
+            "tab": tab,
+            "links": student.guardian_links.select_related("guardian"),
+            "history": student.status_changes.select_related("changed_by"),
+            "can_edit": request.tenant.can(Perm.STUDENTS_EDIT),
+            "can_change_status": bool(allowed_next(student.status)),
+        })
+
+
+# --- Add / edit ---------------------------------------------------------------
+
+
+def _form_page(request, form, title, back_url, submit="Save", extra=None):
+    classes, sections = _class_options()
+    ctx = {"form": form, "title": title, "back_url": resolve_url(back_url), "submit": submit,
+           "classes": classes, "sections": sections}
+    ctx.update(extra or {})
+    return render(request, "students/form.html", ctx)
+
+
+class StudentCreateView(EditStudents, View):
+    def get(self, request):
+        return _form_page(request, NewStudentForm(), "Add student", "students:list", "Add student")
+
+    def post(self, request):
+        form = NewStudentForm(request.POST)
+        if form.is_valid():
+            data = {f: form.cleaned_data[f] for f in StudentForm.Meta.fields + ["status"]}
+            student = services.create_student(request=request, data=data, guardian=form.guardian_data())
+            messages.success(request, f"Added {student.full_name}.")
+            return redirect("students:detail", pk=student.pk)
+        return _form_page(request, form, "Add student", "students:list", "Add student")
+
+
+class StudentUpdateView(EditStudents, View):
+    def get(self, request, pk):
+        student = get_object_or_404(Student, pk=pk)
+        return _form_page(request, StudentForm(instance=student), f"Edit {student.full_name}", student)
+
+    def post(self, request, pk):
+        student = get_object_or_404(Student, pk=pk)
+        form = StudentForm(request.POST, instance=student)
+        if form.is_valid():
+            form.save()
+            services.record_update(request, student, form.changed_data)
+            messages.success(request, "Saved.")
+            return redirect("students:detail", pk=student.pk)
+        return _form_page(request, form, f"Edit {student.full_name}", student)
+
+
+class StudentStatusView(EditStudents, View):
+    def get(self, request, pk):
+        student = get_object_or_404(Student, pk=pk)
+        return _form_page(request, StatusChangeForm(student=student), f"Change status: {student.full_name}",
+                          student, "Change status", {"student": student})
+
+    def post(self, request, pk):
+        student = get_object_or_404(Student, pk=pk)
+        form = StatusChangeForm(request.POST, student=student)
+        if form.is_valid():
+            d = form.cleaned_data
+            services.change_status(request=request, student=student, to_status=d["to_status"],
+                                   effective_date=d["effective_date"], reason=d["reason"])
+            messages.success(request, f"Status changed to {student.get_status_display()}.")
+            return redirect("students:detail", pk=student.pk)
+        return _form_page(request, form, f"Change status: {student.full_name}", student, "Change status",
+                          {"student": student})
+
+
+# --- Guardians ----------------------------------------------------------------
+
+
+class GuardianAddView(EditStudents, View):
+    def get(self, request, pk):
+        student = get_object_or_404(Student, pk=pk)
+        return _form_page(request, AddGuardianForm(), f"Add guardian: {student.full_name}", student, "Add guardian")
+
+    def post(self, request, pk):
+        student = get_object_or_404(Student, pk=pk)
+        form = AddGuardianForm(request.POST)
+        if form.is_valid():
+            d = form.cleaned_data
+            guardian, created = services.find_or_create_guardian(
+                full_name=d["full_name"], phone=d["phone"],
+                alt_phone=d["alt_phone"], email=d["email"], address=d["address"],
+            )
+            link, linked = services.link_guardian(student, guardian, d["relation"], d["is_primary_contact"])
+            if linked:
+                services.audit.record("guardian_linked", request=request, target=student,
+                                      changes={"guardian_id": guardian.pk, "new_guardian": created})
+            if not created:
+                others = [s.full_name for s in guardian.students.exclude(pk=student.pk)]
+                note = f" (also guardian of {', '.join(others)})" if others else ""
+                messages.info(request, f"Linked the existing guardian record for {guardian.full_name}{note}.")
+            else:
+                messages.success(request, f"Added {guardian.full_name}.")
+            return redirect("students:detail", pk=student.pk)
+        return _form_page(request, form, f"Add guardian: {student.full_name}", student, "Add guardian")
+
+
+class GuardianUpdateView(EditStudents, View):
+    def _extra(self, guardian):
+        return {"note": "Changes apply to every student linked to this guardian: "
+                        + ", ".join(s.full_name for s in guardian.students.all())}
+
+    def get(self, request, pk):
+        guardian = get_object_or_404(Guardian, pk=pk)
+        back = request.GET.get("student")
+        return _form_page(request, GuardianForm(instance=guardian), f"Edit guardian: {guardian.full_name}",
+                          _back(back), extra=self._extra(guardian))
+
+    def post(self, request, pk):
+        guardian = get_object_or_404(Guardian, pk=pk)
+        form = GuardianForm(request.POST, instance=guardian)
+        back = request.GET.get("student")
+        if form.is_valid():
+            form.save()
+            services.record_update(request, guardian, form.changed_data)
+            messages.success(request, "Guardian saved.")
+            return redirect(_back(back))
+        return _form_page(request, form, f"Edit guardian: {guardian.full_name}", _back(back),
+                          extra=self._extra(guardian))
+
+
+def _back(student_id):
+    if student_id and student_id.isdigit() and Student.objects.filter(pk=student_id).exists():
+        return Student.objects.get(pk=student_id)
+    return "students:list"
+
+
+class GuardianUnlinkView(EditStudents, View):
+    def post(self, request, pk, link_pk):
+        link = get_object_or_404(StudentGuardian.objects.select_related("student"), pk=link_pk, student_id=pk)
+        name = link.guardian.full_name
+        services.unlink_guardian(request=request, link=link)
+        messages.success(request, f"Removed {name} from this student. The guardian record is kept.")
+        return redirect("students:detail", pk=pk)
+
+
+# --- Import -------------------------------------------------------------------
+
+
+class ImportStartView(EditStudents, View):
+    def get(self, request):
+        importer.clear_expired_imports()
+        recent = StudentImport.objects.select_related("uploaded_by")[:10]
+        return render(request, "students/import_start.html", {"form": ImportUploadForm(), "recent": recent})
+
+    def post(self, request):
+        importer.clear_expired_imports()
+        form = ImportUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            try:
+                batch = importer.create_preview(uploaded=form.cleaned_data["file"], user=request.user)
+            except importer.ImportFileError as exc:
+                form.add_error("file", str(exc))
+            else:
+                return redirect("students:import_preview", pk=batch.pk)
+        recent = StudentImport.objects.select_related("uploaded_by")[:10]
+        return render(request, "students/import_start.html", {"form": form, "recent": recent})
+
+
+class ImportTemplateView(EditStudents, View):
+    def get(self, request, fmt):
+        if fmt not in ("csv", "xlsx"):
+            raise Http404()
+        if fmt == "csv":
+            response = HttpResponse(importer.template_file("csv"), content_type="text/csv; charset=utf-8")
+        else:
+            response = HttpResponse(importer.template_file("xlsx"), content_type=XLSX_CONTENT_TYPE)
+        response["Content-Disposition"] = f'attachment; filename="student-import-template.{fmt}"'
+        return response
+
+
+def _batch(pk):
+    return get_object_or_404(StudentImport, pk=pk)
+
+
+class ImportPreviewView(EditStudents, View):
+    SHOW = 300
+
+    def get(self, request, pk):
+        importer.clear_expired_imports()
+        batch = _batch(pk)
+        rows = batch.rows
+        problems = [r for r in rows if r["errors"]] + [r for r in rows if r["warnings"] and not r["errors"]]
+        ok_rows = [r for r in rows if not r["errors"] and not r["warnings"]]
+        shown = (problems + ok_rows)[: self.SHOW]
+        guardian_keys = {(g["full_name"].lower(), g["phone"]) for r in rows for g in r["clean"]["guardians"]}
+        return render(request, "students/import_preview.html", {
+            "batch": batch,
+            "shown": shown,
+            "hidden_count": max(len(rows) - self.SHOW, 0),
+            "ok_count": batch.row_count - batch.error_count,
+            "guardian_count": len(guardian_keys),
+            "expired": batch.state == StudentImport.State.PREVIEW and importer.is_expired(batch),
+        })
+
+
+class ImportConfirmView(EditStudents, View):
+    def post(self, request, pk):
+        batch = _batch(pk)
+        try:
+            count = importer.save_import(request=request, batch=batch)
+        except importer.ImportNotAllowed as exc:
+            messages.error(request, str(exc))
+            return redirect("students:import_preview", pk=pk)
+        messages.success(request, f"Imported {count} students from {batch.file_name}.")
+        return redirect("students:list")
+
+
+class ImportCancelView(EditStudents, View):
+    def post(self, request, pk):
+        importer.cancel_import(request=request, batch=_batch(pk))
+        messages.info(request, "Import cancelled. Nothing was saved.")
+        return redirect("students:import")
+
+
+class ImportErrorReportView(EditStudents, View):
+    def get(self, request, pk):
+        batch = _batch(pk)
+        if not batch.rows:
+            raise Http404("This import no longer has stored rows.")
+        response = HttpResponse(importer.error_report(batch), content_type=XLSX_CONTENT_TYPE)
+        base = batch.file_name.rsplit(".", 1)[0][:80] or "import"
+        response["Content-Disposition"] = f'attachment; filename="{base}-checked.xlsx"'
+        return response

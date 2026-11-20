@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} · Students{% endblock %}
+
+{% block content %}
+  <p><a href="{{ back_url }}">← Back</a></p>
+  <section class="card form-card">
+    <h1>{{ title }}</h1>
+    {% if student %}
+      <p class="muted">Current status: <span class="status status-{{ student.status }}">{{ student.get_status_display }}</span></p>
+    {% endif %}
+    {% if note %}<p class="muted">{{ note }}</p>{% endif %}
+
+    {% if form.non_field_errors %}
+      <div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        {% if field.name == "guardian_name" %}<h2 class="form-section">First guardian <span class="muted">(optional)</span></h2>{% endif %}
+        <div class="field{% if field.field.widget.input_type == 'checkbox' %} field-checkbox{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required" aria-hidden="true">*</span>{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+          {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <datalist id="class-options">{% for c in classes %}<option value="{{ c }}">{% endfor %}</datalist>
+      <datalist id="section-options">{% for s in sections %}<option value="{{ s }}">{% endfor %}</datalist>
+      <button type="submit" class="button">{{ submit }}</button>
+    </form>
+  </section>
+{% endblock %}
