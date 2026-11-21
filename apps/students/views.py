@@ -5,6 +5,8 @@ from django.core.paginator import Paginator
 from django.db.models import Prefetch, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render, resolve_url
+from django.urls import reverse
+from django.utils.http import urlencode
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views import View
@@ -12,6 +14,7 @@ from django.views import View
 from apps.core.exports import XLSX_CONTENT_TYPE
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
+from apps.documents.services import checklist_rows
 from apps.documents.views import tab_context as documents_tab_context
 
 from . import importer, services
@@ -20,6 +23,7 @@ from .models import Guardian, Student, StudentGuardian, StudentImport
 from .status import StudentStatus, allowed_next
 
 PAGE_SIZE = 50
+PRINT_LIMIT = 3000  # rows on one printable list
 
 
 class ViewStudents(InstitutePermissionRequiredMixin):
@@ -28,6 +32,10 @@ class ViewStudents(InstitutePermissionRequiredMixin):
 
 class EditStudents(InstitutePermissionRequiredMixin):
     permission_required = Perm.STUDENTS_EDIT
+
+
+class ImportStudents(InstitutePermissionRequiredMixin):
+    permission_required = Perm.STUDENTS_IMPORT
 
 
 def _class_options():
@@ -80,14 +88,27 @@ class StudentListView(ViewStudents, View):
                 match |= Q(guardian_links__guardian__phone__contains=digits) | Q(phone__contains=digits)
             students = students.filter(match).distinct()
 
-        page = Paginator(students.order_by("full_name", "admission_number"), PAGE_SIZE).get_page(
-            request.GET.get("page")
-        )
+        print_mode = request.GET.get("print") == "1"
+        # A printed list is grouped by class and section; the screen list is by name.
+        order = ("class_name", "section", "full_name") if print_mode else ("full_name", "admission_number")
+        ordered = students.order_by(*order)
+        if print_mode:
+            page = None
+            rows = list(ordered[:PRINT_LIMIT])
+            total = ordered.count()
+        else:
+            page = Paginator(ordered, PAGE_SIZE).get_page(request.GET.get("page"))
+            rows, total = page.object_list, page.paginator.count
         classes, sections = _class_options()
         params = request.GET.copy()
         params.pop("page", None)
+        params.pop("print", None)
         return render(request, "students/list.html", {
             "page": page,
+            "rows": rows,
+            "total": total,
+            "print_mode": print_mode,
+            "print_limit": PRINT_LIMIT,
             "q": q,
             "status": status,
             "status_filters": self.STATUS_FILTERS,
@@ -140,17 +161,32 @@ def _form_page(request, form, title, back_url, submit=None, extra=None):
 
 
 class StudentCreateView(EditStudents, View):
+    """Add a student. "Save and add the next student" keeps class, section and admission date."""
+
+    KEEP = ("class_name", "section", "admission_date")
+
+    def _page(self, request, form):
+        return _form_page(request, form, _("Add a student"), "students:list", _("Save student"),
+                          {"next_label": _("Save and add the next student")})
+
     def get(self, request):
-        return _form_page(request, NewStudentForm(), _("Add a student"), "students:list", _("Save student"))
+        initial = {k: request.GET[k][:50] for k in self.KEEP if request.GET.get(k)}
+        return self._page(request, NewStudentForm(initial=initial))
 
     def post(self, request):
         form = NewStudentForm(request.POST)
         if form.is_valid():
             data = {f: form.cleaned_data[f] for f in StudentForm.Meta.fields + ["status"]}
             student = services.create_student(request=request, data=data, guardian=form.guardian_data())
+            if request.POST.get("then") == "next":
+                messages.success(request, _("%(name)s was added. Now add the next student.") % {"name": student.full_name})
+                keep = {"class_name": student.class_name, "section": student.section}
+                if student.admission_date:
+                    keep["admission_date"] = student.admission_date.strftime("%d-%m-%Y")
+                return redirect(f"{reverse('students:create')}?{urlencode({k: v for k, v in keep.items() if v})}")
             messages.success(request, _("%(name)s was added.") % {"name": student.full_name})
             return redirect("students:detail", pk=student.pk)
-        return _form_page(request, form, _("Add a student"), "students:list", _("Save student"))
+        return self._page(request, form)
 
 
 class StudentUpdateView(EditStudents, View):
@@ -194,7 +230,8 @@ class StudentStatusView(EditStudents, View):
 class GuardianAddView(EditStudents, View):
     def get(self, request, pk):
         student = get_object_or_404(Student, pk=pk)
-        return _form_page(request, AddGuardianForm(), _("Add a parent or guardian: %(name)s") % {"name": student.full_name}, student, _("Save parent or guardian"))
+        return _form_page(request, AddGuardianForm(), _("Add a parent or guardian: %(name)s") % {"name": student.full_name}, student, _("Save parent or guardian"),
+                          {"next_label": _("Save and add another parent or guardian")})
 
     def post(self, request, pk):
         student = get_object_or_404(Student, pk=pk)
@@ -217,8 +254,11 @@ class GuardianAddView(EditStudents, View):
                     messages.info(request, _("%(name)s was already in the records, so that record was used.") % {"name": guardian.full_name})
             else:
                 messages.success(request, _("%(name)s was added.") % {"name": guardian.full_name})
+            if request.POST.get("then") == "next":
+                return redirect("students:guardian_add", pk=student.pk)
             return redirect("students:detail", pk=student.pk)
-        return _form_page(request, form, _("Add a parent or guardian: %(name)s") % {"name": student.full_name}, student, _("Save parent or guardian"))
+        return _form_page(request, form, _("Add a parent or guardian: %(name)s") % {"name": student.full_name}, student, _("Save parent or guardian"),
+                          {"next_label": _("Save and add another parent or guardian")})
 
 
 class GuardianUpdateView(EditStudents, View):
@@ -276,7 +316,7 @@ class GuardianUnlinkView(EditStudents, View):
 # --- Import -------------------------------------------------------------------
 
 
-class ImportStartView(EditStudents, View):
+class ImportStartView(ImportStudents, View):
     def get(self, request):
         importer.clear_expired_imports()
         recent = StudentImport.objects.select_related("uploaded_by")[:10]
@@ -296,7 +336,7 @@ class ImportStartView(EditStudents, View):
         return render(request, "students/import_start.html", {"form": form, "recent": recent})
 
 
-class ImportTemplateView(EditStudents, View):
+class ImportTemplateView(ImportStudents, View):
     def get(self, request, fmt):
         if fmt not in ("csv", "xlsx"):
             raise Http404()
@@ -312,7 +352,7 @@ def _batch(pk):
     return get_object_or_404(StudentImport, pk=pk)
 
 
-class ImportPreviewView(EditStudents, View):
+class ImportPreviewView(ImportStudents, View):
     SHOW = 300
 
     def get(self, request, pk):
@@ -333,7 +373,7 @@ class ImportPreviewView(EditStudents, View):
         })
 
 
-class ImportConfirmView(EditStudents, View):
+class ImportConfirmView(ImportStudents, View):
     def post(self, request, pk):
         batch = _batch(pk)
         try:
@@ -345,14 +385,14 @@ class ImportConfirmView(EditStudents, View):
         return redirect("students:list")
 
 
-class ImportCancelView(EditStudents, View):
+class ImportCancelView(ImportStudents, View):
     def post(self, request, pk):
         importer.cancel_import(request=request, batch=_batch(pk))
         messages.info(request, _("Cancelled. Nothing was saved."))
         return redirect("students:import")
 
 
-class ImportErrorReportView(EditStudents, View):
+class ImportErrorReportView(ImportStudents, View):
     def get(self, request, pk):
         batch = _batch(pk)
         if not batch.rows:
@@ -361,3 +401,16 @@ class ImportErrorReportView(EditStudents, View):
         base = batch.file_name.rsplit(".", 1)[0][:80] or "import"
         response["Content-Disposition"] = f'attachment; filename="{base}-checked.xlsx"'
         return response
+
+
+class StudentPrintView(ViewStudents, View):
+    """A one-page summary of a student, for printing or saving as PDF."""
+
+    def get(self, request, pk):
+        student = get_object_or_404(Student, pk=pk)
+        return render(request, "students/print.html", {
+            "student": student,
+            "links": student.guardian_links.select_related("guardian"),
+            "history": student.status_changes.select_related("changed_by"),
+            "checklist": checklist_rows(request, student) if request.tenant.can(Perm.DOCUMENTS_VIEW) else None,
+        })

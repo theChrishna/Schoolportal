@@ -28,3 +28,8 @@ class LanguageSwitchTests(TestCase):
         response = self.client.post(reverse("accounts:language"), {"language": "xx", "next": "https://evil.test/"})
         self.assertRedirects(response, "/", fetch_redirect_response=False)
         self.assertContains(self.client.get(reverse("accounts:login")), '<html lang="en">')
+
+    def test_switch_back_always_says_english(self):
+        self.client.post(reverse("accounts:language"), {"language": "hi", "next": "/accounts/login/"})
+        page = self.client.get(reverse("accounts:login"))
+        self.assertContains(page, 'lang="en">English</button>')

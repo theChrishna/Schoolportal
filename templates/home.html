@@ -16,11 +16,11 @@
       {% if "students.edit" in request.tenant.perms %}
         <li><a class="tile" href="{% url 'students:create' %}"><strong>{% translate "Add a student" %}</strong><span>{% translate "Fill in a new student's details." %}</span></a></li>
       {% endif %}
-      {% if "documents.types" in request.tenant.perms %}
-        <li><a class="tile" href="{% url 'documents:types' %}"><strong>{% translate "Documents we collect" %}</strong><span>{% translate "Choose which documents every student must give." %}</span></a></li>
+      {% if "documents.view" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'documents:missing' %}"><strong>{% translate "Students with missing documents" %}</strong><span>{% translate "A list you can print, class by class." %}</span></a></li>
       {% endif %}
-      {% if request.tenant.can_view_access_page %}
-        <li><a class="tile" href="{% url 'core:access_list' %}"><strong>{% translate "Who can use the portal" %}</strong><span>{% translate "See who has access, and their roles." %}</span></a></li>
+      {% if request.tenant.has_data_tools %}
+        <li><a class="tile" href="{% url 'core:data_tools' %}"><strong>{% translate "Data tools" %}</strong><span>{% translate "Add many students or documents at once, documents we collect, who can use the portal." %}</span></a></li>
       {% endif %}
       {% if request.tenant.institutes|length > 1 %}
         <li><a class="tile" href="{% url 'core:select_institute' %}"><strong>{% translate "Change institute" %}</strong><span>{% translate "Work in another institute of the group." %}</span></a></li>

@@ -8,6 +8,7 @@ from django.views import View
 from apps.core.mixins import InstitutePermissionRequiredMixin, deny
 from apps.core.roles import Perm
 from apps.students.models import Student
+from apps.students.status import StudentStatus
 
 from . import bulk, services
 from .forms import BulkZipForm, DocumentTypeForm, RejectForm, ReplaceForm, UploadForm
@@ -48,7 +49,8 @@ class UploadView(InstitutePermissionRequiredMixin, View):
 
     def _page(self, request, student, form):
         return _form(request, form, _("Add a document: %(name)s") % {"name": student.full_name}, _tab_url(student), _("Save document"),
-                     types=services.uploadable_types(request))
+                     types=services.uploadable_types(request),
+                     next_label=_("Save and add the next missing document"))
 
     def get(self, request, student_pk):
         student = get_object_or_404(Student, pk=student_pk)
@@ -70,6 +72,11 @@ class UploadView(InstitutePermissionRequiredMixin, View):
                 form.add_error(None, str(exc))
             else:
                 messages.success(request, _("%(kind)s was added.") % {"kind": d["document_type"].name})
+                if request.POST.get("then") == "next":
+                    missing = services.next_missing_type(request, student)
+                    if missing is not None:
+                        return redirect(f"{reverse('documents:upload', args=[student.pk])}?type={missing.pk}")
+                    messages.info(request, _("All must-have documents of %(name)s are now added.") % {"name": student.full_name})
                 return redirect(_tab_url(student))
         return self._page(request, student, form)
 
@@ -231,7 +238,7 @@ class TypeEditView(InstitutePermissionRequiredMixin, View):
 
 
 class BulkStartView(InstitutePermissionRequiredMixin, View):
-    permission_required = Perm.DOCUMENTS_UPLOAD
+    permission_required = Perm.DOCUMENTS_BULK_UPLOAD
 
     def _page(self, request, form):
         return render(request, "documents/bulk_start.html", {
@@ -258,7 +265,7 @@ class BulkStartView(InstitutePermissionRequiredMixin, View):
 
 
 class BulkPreviewView(InstitutePermissionRequiredMixin, View):
-    permission_required = Perm.DOCUMENTS_UPLOAD
+    permission_required = Perm.DOCUMENTS_BULK_UPLOAD
     SHOW = 300
 
     def get(self, request, pk):
@@ -277,7 +284,7 @@ class BulkPreviewView(InstitutePermissionRequiredMixin, View):
 
 
 class BulkConfirmView(InstitutePermissionRequiredMixin, View):
-    permission_required = Perm.DOCUMENTS_UPLOAD
+    permission_required = Perm.DOCUMENTS_BULK_UPLOAD
 
     def post(self, request, pk):
         batch = get_object_or_404(BulkUpload, pk=pk)
@@ -291,9 +298,40 @@ class BulkConfirmView(InstitutePermissionRequiredMixin, View):
 
 
 class BulkCancelView(InstitutePermissionRequiredMixin, View):
-    permission_required = Perm.DOCUMENTS_UPLOAD
+    permission_required = Perm.DOCUMENTS_BULK_UPLOAD
 
     def post(self, request, pk):
         bulk.cancel(request=request, batch=get_object_or_404(BulkUpload, pk=pk))
         messages.info(request, _("Cancelled. Nothing was saved and the zip file was deleted."))
         return redirect("documents:bulk")
+
+
+# --- Report: students with missing documents ------------------------------------
+
+
+class MissingDocumentsView(InstitutePermissionRequiredMixin, View):
+    """Studying students who still miss must-have documents. Printable."""
+
+    permission_required = Perm.DOCUMENTS_VIEW
+
+    def get(self, request):
+        class_name = request.GET.get("class", "")
+        section = request.GET.get("section", "")
+        students = Student.objects.filter(status=StudentStatus.ACTIVE)
+        if class_name:
+            students = students.filter(class_name=class_name)
+        if section:
+            students = students.filter(section=section)
+        students = list(students.order_by("class_name", "section", "full_name")[:5000])
+        missing = services.missing_by_student(request, students)
+        rows = [(s, missing[s.pk]) for s in students if missing[s.pk]]
+        values = Student.objects.filter(status=StudentStatus.ACTIVE)
+        return render(request, "documents/missing.html", {
+            "rows": rows,
+            "checked_count": len(students),
+            "class_name": class_name,
+            "section": section,
+            "classes": values.order_by("class_name").values_list("class_name", flat=True).distinct(),
+            "sections": values.exclude(section="").order_by("section").values_list("section", flat=True).distinct(),
+            "can_upload": request.tenant.can(Perm.DOCUMENTS_UPLOAD),
+        })

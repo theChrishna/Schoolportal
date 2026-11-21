@@ -25,11 +25,8 @@
         {% if "students.view" in request.tenant.perms %}
           <a href="{% url 'students:list' %}">{% translate "Students" %}</a>
         {% endif %}
-        {% if "documents.types" in request.tenant.perms %}
-          <a href="{% url 'documents:types' %}">{% translate "Documents we collect" %}</a>
-        {% endif %}
-        {% if request.tenant.can_view_access_page %}
-          <a href="{% url 'core:access_list' %}">{% translate "Who can use the portal" %}</a>
+        {% if request.tenant.has_data_tools %}
+          <a href="{% url 'core:data_tools' %}">{% translate "Data tools" %}</a>
         {% endif %}
         <span class="user-email">{{ user.email }}</span>
       {% endif %}
@@ -39,7 +36,9 @@
         {% get_available_languages as LANGUAGES %}
         {% for code, name in LANGUAGES %}
           {% if code != LANGUAGE_CODE %}
-            <button type="submit" name="language" value="{{ code }}" class="button-link" lang="{{ code }}">{{ name }}</button>
+            {% get_language_info for code as lang %}
+            {# Always in its own language, so people can find their way back: "English", "हिन्दी". #}
+            <button type="submit" name="language" value="{{ code }}" class="button-link" lang="{{ code }}">{{ lang.name_local }}</button>
           {% endif %}
         {% endfor %}
       </form>
@@ -53,6 +52,10 @@
   </header>
 
   <main class="content">
+    <div class="print-only print-header">
+      <strong>{% if request.tenant.institute %}{{ request.tenant.institute.name }}{% else %}{% translate "Institute Platform" %}{% endif %}</strong><br>
+      {% now "d-m-Y H:i" as printed_at %}{% blocktranslate with when=printed_at who=user.email %}Printed on {{ when }} by {{ who }}{% endblocktranslate %}
+    </div>
     {% if messages %}
       <div class="messages">
         {% for message in messages %}<p class="message message-{{ message.tags }}">{{ message }}</p>{% endfor %}

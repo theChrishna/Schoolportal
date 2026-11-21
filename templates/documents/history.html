@@ -5,7 +5,10 @@
 
 {% block content %}
   <p><a href="{{ back_url }}">← {{ student.full_name }}</a></p>
-  <h1>{{ document.document_type.name }}{% if document.title %} – {{ document.title }}{% endif %}</h1>
+  <div class="page-header">
+    <h1>{{ document.document_type.name }}{% if document.title %} – {{ document.title }}{% endif %}</h1>
+    {% include "_print_button.html" %}
+  </div>
   <p class="muted">{{ student.full_name }} · {% translate "Admission number" %} {{ student.admission_number }}</p>
 
   <section class="card">

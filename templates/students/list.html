@@ -6,16 +6,8 @@
 {% block content %}
   <div class="page-header">
     <h1>{% translate "Students" %}</h1>
-    {% if can_edit or "documents.upload" in request.tenant.perms %}
-      <div class="button-row">
-        {% if "documents.upload" in request.tenant.perms %}
-          <a class="button-small" href="{% url 'documents:bulk' %}">{% translate "Add many scanned documents at once" %}</a>
-        {% endif %}
-        {% if can_edit %}
-        <a class="button-small" href="{% url 'students:import' %}">{% translate "Add many students from a file" %}</a>
-        <a class="button button-inline" href="{% url 'students:create' %}">{% translate "Add a student" %}</a>
-        {% endif %}
-      </div>
+    {% if can_edit %}
+      <a class="button button-inline" href="{% url 'students:create' %}">{% translate "Add a student" %}</a>
     {% endif %}
   </div>
 
@@ -53,7 +45,16 @@
     </div>
   </form>
 
-  <p class="muted">{% blocktranslate count counter=page.paginator.count %}{{ counter }} student{% plural %}{{ counter }} students{% endblocktranslate %}</p>
+  <div class="page-header">
+    <p class="muted">{% blocktranslate count counter=total %}{{ counter }} student{% plural %}{{ counter }} students{% endblocktranslate %}
+      {% if print_mode and total > print_limit %}{% blocktranslate with n=print_limit %}(the first {{ n }} are shown){% endblocktranslate %}{% endif %}</p>
+    {% if print_mode %}
+      <div class="button-row no-print">{% include "_print_button.html" %}<a class="button-link" href="?{{ querystring }}">{% translate "Back to the normal list" %}</a></div>
+    {% elif total %}
+      <a class="button-small no-print" href="?{{ querystring }}{% if querystring %}&{% endif %}print=1">{% translate "Print this list" %}</a>
+    {% endif %}
+  </div>
+  <h2 class="print-only">{% translate "Students" %}{% if class_name %} · {{ class_name }}{% endif %}{% if section %} – {{ section }}{% endif %}</h2>
 
   <div class="table-wrap">
     <table class="table">
@@ -61,7 +62,7 @@
         <tr><th>{% translate "Admission number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Class" %}</th><th>{% translate "Study status" %}</th><th>{% translate "Main contact" %}</th></tr>
       </thead>
       <tbody>
-        {% for s in page %}
+        {% for s in rows %}
           <tr>
             <td>{{ s.admission_number }}</td>
             <td><a href="{% url 'students:detail' s.pk %}">{{ s.full_name }}</a></td>
@@ -76,7 +77,7 @@
     </table>
   </div>
 
-  {% if page.has_other_pages %}
+  {% if page and page.has_other_pages %}
     <nav class="pagination">
       {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">← {% translate "Previous page" %}</a>{% endif %}
       <span>{% blocktranslate with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>

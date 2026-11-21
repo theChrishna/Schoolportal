@@ -83,6 +83,46 @@ def checklist(request, student, documents):
     return result
 
 
+def checklist_rows(request, student):
+    """One line per must-have kind of document: (kind, status word). For printed summaries."""
+    categories = request_categories(request, Perm.DOCUMENTS_VIEW)
+    rank = {VersionStatus.VERIFIED: 3, VersionStatus.UPLOADED: 2, VersionStatus.REJECTED: 1}
+    best = {}
+    for doc in visible_documents(request, student):
+        v = doc.current_version
+        if v and rank[v.status] > rank.get(best.get(doc.document_type_id), 0):
+            best[doc.document_type_id] = v.status
+    rows = []
+    for t in DocumentType.objects.filter(is_active=True, is_required=True, category__in=categories):
+        status = best.get(t.pk)
+        rows.append((t.name, VersionStatus(status).label if status else _("Missing")))
+    return rows
+
+
+def missing_by_student(request, students):
+    """{student id: [missing must-have kinds]} for the given students (that this person may see)."""
+    categories = request_categories(request, Perm.DOCUMENTS_VIEW)
+    required = list(DocumentType.objects.filter(is_active=True, is_required=True, category__in=categories))
+    have = set(
+        StudentDocument.objects.filter(
+            student__in=students,
+            document_type__in=required,
+            current_version__status__in=[VersionStatus.UPLOADED, VersionStatus.VERIFIED],
+        ).values_list("student_id", "document_type_id")
+    )
+    return {
+        s.pk: [t for t in required if (s.pk, t.pk) not in have]
+        for s in students
+    }
+
+
+def next_missing_type(request, student):
+    """The first must-have kind of document the student still needs that this person may add."""
+    documents = list(visible_documents(request, student))
+    uploadable = set(uploadable_types(request).values_list("pk", flat=True))
+    return next((t for t in checklist(request, student, documents).missing if t.pk in uploadable), None)
+
+
 # --- Upload / replace ------------------------------------------------------------
 
 

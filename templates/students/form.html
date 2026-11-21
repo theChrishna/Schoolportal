@@ -29,7 +29,10 @@
       {% endfor %}
       <datalist id="class-options">{% for c in classes %}<option value="{{ c }}">{% endfor %}</datalist>
       <datalist id="section-options">{% for s in sections %}<option value="{{ s }}">{% endfor %}</datalist>
-      <button type="submit" class="button">{{ submit }}</button>
+      <div class="button-row">
+        <button type="submit" class="button button-inline">{{ submit }}</button>
+        {% if next_label %}<button type="submit" name="then" value="next" class="button-small">{{ next_label }}</button>{% endif %}
+      </div>
     </form>
   </section>
 {% endblock %}

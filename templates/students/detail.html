@@ -14,12 +14,13 @@
         <span class="status status-{{ student.status }}">{{ student.get_status_display }}</span>
       </p>
     </div>
+    <div class="button-row">
+      <a class="button-small" href="{% url 'students:print' student.pk %}">{% translate "Print a summary" %}</a>
     {% if can_edit %}
-      <div class="button-row">
         {% if can_change_status %}<a class="button-small" href="{% url 'students:status' student.pk %}">{% translate "Update study status" %}</a>{% endif %}
         <a class="button-small" href="{% url 'students:edit' student.pk %}">{% translate "Change details" %}</a>
-      </div>
     {% endif %}
+    </div>
   </div>
 
   <nav class="tabs">

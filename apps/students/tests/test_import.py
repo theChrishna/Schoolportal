@@ -31,7 +31,7 @@ class ImportTests(TestCase):
             Student.objects.create(admission_number="OLD-1", full_name="Existing Fake", class_name="BA Year 1")
 
     def setUp(self):
-        self.client.force_login(self.registrar)
+        self.client.force_login(self.w.head_a)  # imports are a Data tool: chairman and head only
 
     def upload(self, body, name="students.csv"):
         response = self.client.post(reverse("students:import"), {"file": csv_file(body, name)})
@@ -118,3 +118,12 @@ class ImportTests(TestCase):
         name_cell = ws.cell(row=2, column=2)
         self.assertEqual(name_cell.data_type, "s")
         self.assertTrue(name_cell.value.startswith("'="))
+
+
+class ImportPermissionTests(TestCase):
+    def test_registrar_cannot_use_the_import(self):
+        w = World()
+        registrar = make_user("registrar.b@example.test")
+        grant(registrar, Role.REGISTRAR, institute=w.a)
+        self.client.force_login(registrar)
+        self.assertEqual(self.client.get(reverse("students:import")).status_code, 403)

@@ -25,7 +25,7 @@ def make_zip(entries):
 
 class BulkUploadTests(DocumentTestBase):
     def setUp(self):
-        self.login(self.registrar)
+        self.login(self.w.head_a)  # bulk upload is a Data tool: chairman and head only
 
     def upload_zip(self, entries):
         response = self.client.post(reverse("documents:bulk"), {"file": make_zip(entries)})
@@ -61,16 +61,14 @@ class BulkUploadTests(DocumentTestBase):
             ("A-1__XYZ.pdf", fake_pdf()),                   # unknown type code
             ("A-1__MARKS.pdf", b"MZ not a pdf"),            # fake content
             ("../evil.pdf", fake_pdf()),                    # unsafe path
-            ("A-1__INCOME.pdf", fake_pdf()),                # scholarship type: registrar can't upload
             ("A-1__TC.pdf", fake_pdf()),
             ("again/A-1__TC.pdf", fake_pdf()),              # same single type twice
             ("B-1__TC.pdf", fake_pdf()),                    # student of another institute
         ])
-        self.assertEqual(batch.error_count, 8)
+        self.assertEqual(batch.error_count, 7)
         errors = {r["entry"]: " ".join(r["errors"]) for r in batch.rows}
         self.assertIn("unsafe way", errors["../evil.pdf"])
         self.assertIn("No student has the admission number B-1", errors["B-1__TC.pdf"])
-        self.assertIn("can't add documents", errors["A-1__INCOME.pdf"])
 
         self.client.post(reverse("documents:bulk_confirm", args=[batch.pk]))
         with tenant_scope(self.w.a):
@@ -95,3 +93,7 @@ class BulkUploadTests(DocumentTestBase):
         response = self.client.post(reverse("documents:bulk"),
                                     {"file": SimpleUploadedFile("x.zip", b"not a zip at all")})
         self.assertContains(response, "This is not a zip file, or it is damaged.")
+
+    def test_registrar_cannot_use_bulk_upload(self):
+        self.login(self.registrar)
+        self.assertEqual(self.client.get(reverse("documents:bulk")).status_code, 403)

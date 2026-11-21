@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ student.full_name }} · {% translate "Summary" %}{% endblock %}
+
+{% block content %}
+  <div class="button-row no-print">
+    {% include "_print_button.html" %}
+    <a class="button-link" href="{% url 'students:detail' student.pk %}">{% translate "Back to the student" %}</a>
+  </div>
+
+  <h1>{{ student.full_name }}</h1>
+  <p>{% translate "Admission number" %} <strong>{{ student.admission_number }}</strong> · {{ student.class_section }} ·
+     {% translate "Study status" %}: <strong>{{ student.get_status_display }}</strong></p>
+
+  <section class="card">
+    <h2>{% translate "Details" %}</h2>
+    <dl class="details">
+      <dt>{% translate "Date of birth" %}</dt><dd>{{ student.date_of_birth|date:"d-m-Y"|default:"—" }}</dd>
+      <dt>{% translate "Gender" %}</dt><dd>{{ student.get_gender_display|default:"—" }}</dd>
+      <dt>{% translate "Date of admission" %}</dt><dd>{{ student.admission_date|date:"d-m-Y"|default:"—" }}</dd>
+      <dt>{% translate "Phone number" %}</dt><dd>{{ student.phone|default:"—" }}</dd>
+      <dt>{% translate "Address" %}</dt><dd>{{ student.address|default:"—"|linebreaksbr }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>{% translate "Parents and guardians" %}</h2>
+    {% if links %}
+      <table class="table">
+        <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Relation to the student" %}</th><th>{% translate "Phone number" %}</th></tr></thead>
+        <tbody>
+          {% for link in links %}
+            <tr><td>{{ link.guardian.full_name }}{% if link.is_primary_contact %} ({% translate "main contact" %}){% endif %}</td><td>{{ link.get_relation_display }}</td><td>{{ link.guardian.phone }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}<p>{% translate "No parents or guardians added yet." %}</p>{% endif %}
+  </section>
+
+  {% if checklist is not None %}
+    <section class="card">
+      <h2>{% translate "Must-have documents" %}</h2>
+      <table class="table">
+        <thead><tr><th>{% translate "Document" %}</th><th>{% translate "Status" %}</th></tr></thead>
+        <tbody>
+          {% for name, status in checklist %}<tr><td>{{ name }}</td><td>{{ status }}</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
+
+  {% if history %}
+    <section class="card">
+      <h2>{% translate "Study status history" %}</h2>
+      <ul class="history">
+        {% for h in history %}
+          <li><strong>{{ h.get_from_status_display }} → {{ h.get_to_status_display }}</strong>
+            {% blocktranslate with date=h.effective_date|date:"d-m-Y" %}from {{ date }}{% endblocktranslate %} — {{ h.reason }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

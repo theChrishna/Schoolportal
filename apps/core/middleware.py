@@ -1,7 +1,7 @@
 from functools import cached_property
 
 from . import access
-from .roles import Perm
+from .roles import DATA_TOOL_PERMISSIONS, Perm
 from .tenancy import reset_current_institute, set_current_institute
 
 SESSION_KEY = "active_institute_id"
@@ -26,6 +26,12 @@ class TenantContext:
     @cached_property
     def can_view_access_page(self):
         return access.groups_with_perm(self.user, Perm.ACCESS_VIEW).exists()
+
+    @cached_property
+    def has_data_tools(self):
+        if self.can_view_access_page:
+            return True
+        return bool(self.perms & (DATA_TOOL_PERMISSIONS | {Perm.DOCUMENTS_TYPES}))
 
     @property
     def needs_selection(self):

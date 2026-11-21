@@ -319,3 +319,28 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
 .open-with-hint a { display: inline-flex; align-items: center; min-height: var(--target); }
 .open-hint { color: var(--muted); font-size: 1rem; max-width: 16rem; line-height: 1.35; }
 .table td.row-actions { min-width: 15rem; }
+
+/* --- Printing (also "Save as PDF") ------------------------------------------------------ */
+
+.print-only { display: none; }
+.tile-disabled { opacity: 0.7; }
+.tile-disabled strong { color: var(--text); }
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html { font-size: 11pt; }
+  body { background: #fff; color: #000; }
+  .site-header, .no-print, .messages, .filters, .search-box, .tabs, .pagination,
+  .button, .button-small, .button-link, .row-actions, .open-hint, .open-with-hint, .hint { display: none !important; }
+  .print-only { display: block; }
+  .content { margin: 0; padding: 0; max-width: none; }
+  .card, .table-wrap { border: 0; border-radius: 0; padding: 0; background: none; overflow: visible; }
+  .card + .card { margin-top: 10pt; }
+  .table th, .table td { padding: 3pt 5pt; border-bottom: 0.5pt solid #777; }
+  .table th { background: none; }
+  tr, li { break-inside: avoid; }
+  a { color: #000; text-decoration: none; }
+  .status, .badge { border: 0; background: none; padding: 0; color: #000; }
+  .print-header { border-bottom: 1pt solid #000; margin-bottom: 8pt; padding-bottom: 4pt; }
+  .print-header strong { font-size: 13pt; }
+}

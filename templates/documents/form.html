@@ -33,7 +33,10 @@
           </ul>
         </details>
       {% endif %}
-      <button type="submit" class="button{% if danger %} button-danger{% endif %}">{{ submit }}</button>
+      <div class="button-row">
+        <button type="submit" class="button button-inline{% if danger %} button-danger{% endif %}">{{ submit }}</button>
+        {% if next_label %}<button type="submit" name="then" value="next" class="button-small">{{ next_label }}</button>{% endif %}
+      </div>
     </form>
   </section>
 {% endblock %}

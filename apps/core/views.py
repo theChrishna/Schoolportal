@@ -210,3 +210,39 @@ class RemoveAccessView(LoginRequiredMixin, View):
             _("%(email)s is no longer %(role)s at %(place)s.") % {"email": membership.user.email, "role": membership.get_role_display(), "place": membership.scope_label},
         )
         return redirect("core:access_list")
+
+
+# --- Data tools ----------------------------------------------------------------
+
+
+def data_tools_for(request):
+    """The administrator tools this person may use, in the order shown."""
+    tenant = request.tenant
+    tools = []
+    if tenant.institute is not None:
+        if tenant.can(Perm.STUDENTS_IMPORT):
+            tools.append(("students:import", _("Add many students from a file"),
+                          _("For starting out: add the existing students from an Excel or CSV file.")))
+        if tenant.can(Perm.DOCUMENTS_BULK_UPLOAD):
+            tools.append(("documents:bulk", _("Add many scanned documents at once"),
+                          _("Upload one zip file with scanned documents for many students.")))
+        if tenant.can(Perm.SCHOLARSHIPS_IMPORT):
+            tools.append((None, _("Add the scholarship list from a file"),
+                          _("Coming with the scholarships part of the portal.")))
+        if tenant.can(Perm.DOCUMENTS_TYPES):
+            tools.append(("documents:types", _("Documents we collect"),
+                          _("Choose which documents every student must give.")))
+    if tenant.can_view_access_page:
+        tools.append(("core:access_list", _("Who can use the portal"),
+                      _("See who has access, and their roles.")))
+    return tools
+
+
+class DataToolsView(LoginRequiredMixin, View):
+    def get(self, request):
+        tools = data_tools_for(request)
+        if not tools:
+            deny(request, "data tools not allowed")
+        return render(request, "core/data_tools.html", {
+            "tools": [(reverse(name) if name else None, title, text) for name, title, text in tools],
+        })

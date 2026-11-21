@@ -13,6 +13,7 @@ urlpatterns = [
     path(f"{doc}/replace/", views.ReplaceView.as_view(), name="replace"),
     path(f"{doc}/verify/", views.VerifyView.as_view(), name="verify"),
     path(f"{doc}/reject/", views.RejectView.as_view(), name="reject"),
+    path("documents/missing/", views.MissingDocumentsView.as_view(), name="missing"),
     path("documents/bulk/", views.BulkStartView.as_view(), name="bulk"),
     path("documents/bulk/<int:pk>/", views.BulkPreviewView.as_view(), name="bulk_preview"),
     path("documents/bulk/<int:pk>/confirm/", views.BulkConfirmView.as_view(), name="bulk_confirm"),

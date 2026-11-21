@@ -36,6 +36,7 @@
             <button type="submit" class="button button-inline">{% blocktranslate count counter=batch.row_count %}Save {{ counter }} document{% plural %}Save {{ counter }} documents{% endblocktranslate %}</button>
           </form>
         {% endif %}
+        {% include "_print_button.html" %}
         <form method="post" action="{% url 'documents:bulk_cancel' batch.pk %}">
           {% csrf_token %}
           <button type="submit" class="button-link">{% translate "Cancel — nothing will be saved and the zip file is deleted" %}</button>

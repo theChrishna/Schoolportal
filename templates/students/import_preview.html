@@ -38,6 +38,7 @@
             <button type="submit" class="button button-inline">{% blocktranslate count counter=batch.row_count %}Save {{ counter }} student{% plural %}Save {{ counter }} students{% endblocktranslate %}</button>
           </form>
         {% endif %}
+        {% include "_print_button.html" %}
         <a class="button-small" href="{% url 'students:import_report' batch.pk %}">{% translate "Download the list of problems (Excel)" %}</a>
         <form method="post" action="{% url 'students:import_cancel' batch.pk %}">
           {% csrf_token %}

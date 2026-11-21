@@ -54,10 +54,12 @@ class Perm:
     # Students and documents
     STUDENTS_VIEW = "students.view"
     STUDENTS_EDIT = "students.edit"
+    STUDENTS_IMPORT = "students.import"  # Data tools: add many students from a file
     DOCUMENTS_VIEW = "documents.view"
     DOCUMENTS_UPLOAD = "documents.upload"  # see DOCUMENT_CATEGORY_LIMITS
     DOCUMENTS_VERIFY = "documents.verify"
     DOCUMENTS_TYPES = "documents.types"  # manage the institute's document types
+    DOCUMENTS_BULK_UPLOAD = "documents.bulk_upload"  # Data tools: many scanned documents at once
 
     # Exams
     EXAMS_VIEW = "exams.view"
@@ -73,6 +75,7 @@ class Perm:
     SCHOLARSHIPS_EDIT = "scholarships.edit"
     SCHOLARSHIPS_CONFIRM_REPAYMENT_DUE = "scholarships.confirm_repayment_due"
     SCHOLARSHIPS_MARK_REPAID = "scholarships.mark_repaid"
+    SCHOLARSHIPS_IMPORT = "scholarships.import"  # Data tools: scholarship list from a file
 
     # Staff and payroll
     STAFF_VIEW = "staff.view"
@@ -87,6 +90,10 @@ ALL_PERMISSIONS = frozenset(
 )
 
 _INSTITUTE_DATA = ALL_PERMISSIONS - {Perm.ACCESS_VIEW, Perm.ACCESS_MANAGE, Perm.COMBINED_VIEW}
+
+# Data tools (imports and bulk uploads) are for one administrator or helper, not for
+# everyone. Chairman and head have them through _INSTITUTE_DATA; no other role does.
+DATA_TOOL_PERMISSIONS = frozenset({Perm.STUDENTS_IMPORT, Perm.DOCUMENTS_BULK_UPLOAD, Perm.SCHOLARSHIPS_IMPORT})
 
 ROLE_PERMISSIONS = {
     # Configures and maintains the platform. No student, fee or salary data.
