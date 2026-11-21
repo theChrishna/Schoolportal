@@ -15,4 +15,11 @@ We are in the building phase and the design is still changing, so some safeguard
 - [ ] Period closing: lock a month or financial year so its ledger entries can no longer be added to or changed (corrections go into an open period).
 - [ ] Database-level block (trigger and DB permissions) on editing or deleting ledger entries, so even raw SQL cannot change them.
 - [ ] Schedule `manage.py clear_expired_imports` daily (Celery beat or cron). Until then, expired import previews are cleared whenever someone opens the import page, or by running the command by hand.
+- [ ] **Production document storage** must be S3-compatible in an Indian region (data residency), decided before go-live.
+- [ ] Documents: require a different person to verify than the one who uploaded.
+- [ ] Documents: a "withdrawn" action for the chairman and head. It stops the file from opening, deletes it from storage, and keeps a record of who withdrew it and why. For files uploaded to the wrong student, and for erasure requests.
+- [ ] Documents: virus scanning (e.g. ClamAV) before a file can be opened.
+- [ ] Documents: re-encode images to strip EXIF data (including GPS location) and remove active content (JavaScript, embedded files) from PDFs.
+- [ ] Documents: encrypt ID-proof documents, and check that Aadhaar copies are masked.
+- [ ] Document storage: bucket versioning or object lock, encryption at rest, and separate app credentials that cannot delete or list the whole bucket.
 - [ ] Squash or reset migrations into a clean baseline.

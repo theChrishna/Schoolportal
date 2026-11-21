@@ -12,6 +12,26 @@ services:
       retries: 10
     # No host port published, so it cannot clash with a Postgres on your machine.
 
+  # Private S3-compatible file storage for student documents (development).
+  # SeaweedFS is used because MinIO no longer publishes container images.
+  # Production uses any S3-compatible service in an Indian region (docs/LOCK-LATER.md).
+  storage:
+    image: chrislusf/seaweedfs:3.97
+    env_file: .env
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        printf '{"identities":[{"name":"app","credentials":[{"accessKey":"%s","secretKey":"%s"}],
+        "actions":["Admin","Read","Write","List","Tagging"]}]}' "$$STORAGE_ACCESS_KEY" "$$STORAGE_SECRET_KEY"
+        > /tmp/s3.json &&
+        exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/tmp/s3.json
+        -volume.max=0 -master.volumeSizeLimitMB=256
+    volumes:
+      - storagedata:/data
+    ports:
+      # Only on this machine: the browser follows short-lived signed links here.
+      - "127.0.0.1:8333:8333"
+
   web:
     build: .
     env_file: .env
@@ -23,6 +43,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      storage:
+        condition: service_started
 
 volumes:
   pgdata:
+  storagedata:

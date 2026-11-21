@@ -84,3 +84,6 @@ class Command(BaseCommand):
         if apps.is_installed("apps.students"):
             self.stdout.write("Students:")
             call_command("seed_dev_students", stdout=self.stdout._out)
+        if apps.is_installed("apps.documents"):
+            self.stdout.write("Documents:")
+            call_command("seed_dev_documents", stdout=self.stdout._out)

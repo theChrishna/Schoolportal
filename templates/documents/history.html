@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}{{ document }} · {{ student.full_name }}{% endblock %}
+
+{% block content %}
+  <p><a href="{{ back_url }}">← {{ student.full_name }}</a></p>
+  <h1>{{ document.document_type.name }}{% if document.title %} – {{ document.title }}{% endif %}</h1>
+  <p class="muted">{{ student.full_name }} · Adm. no. {{ student.admission_number }}</p>
+
+  <section class="card">
+    <h2>Versions</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Version</th><th>Status</th><th>Uploaded</th><th>Reviewed</th><th>File</th><th></th></tr></thead>
+        <tbody>
+          {% for v in versions %}
+            <tr>
+              <td>v{{ v.version_number }}{% if v.pk == document.current_version_id %} <span class="badge">current</span>{% endif %}</td>
+              <td>
+                <span class="status doc-{{ v.status }}">{{ v.get_status_display }}</span>
+                {% if v.rejection_reason %}<br><span class="muted">{{ v.rejection_reason }}</span>{% endif %}
+              </td>
+              <td>{{ v.uploaded_at|date:"d M Y H:i" }}<br><span class="muted">{{ v.uploaded_by.email|default:"—" }}</span></td>
+              <td>{% if v.reviewed_at %}{{ v.reviewed_at|date:"d M Y H:i" }}<br><span class="muted">{{ v.reviewed_by.email|default:"—" }}</span>{% else %}—{% endif %}</td>
+              <td>{{ v.extension|upper }} · {{ v.size|filesizeformat }}{% if v.original_name %}<br><span class="muted">{{ v.original_name }}</span>{% endif %}</td>
+              <td><a href="{% url 'documents:open' student.pk document.pk %}?version={{ v.version_number }}" target="_blank" rel="noopener noreferrer">Open</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Who opened this document</h2>
+    {% if log %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>When</th><th>Who</th><th>Version</th><th>IP address</th></tr></thead>
+          <tbody>
+            {% for event, number in log %}
+              <tr>
+                <td>{{ event.occurred_at|date:"d M Y H:i:s" }}</td>
+                <td>{{ event.actor_email|default:"—" }}</td>
+                <td>{% if number %}v{{ number }}{% else %}—{% endif %}</td>
+                <td>{{ event.ip_address|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">Nobody has opened this document yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}

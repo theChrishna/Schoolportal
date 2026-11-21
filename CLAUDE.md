@@ -21,7 +21,7 @@ Read the notes in `docs/` before working on any module. Work from `docs/TODO.md`
 - Docker for local setup
 
 ## Commands
-Everything runs in Docker (Python 3.13, PostgreSQL 17). The host Python is not used. Setup: `cp .env.example .env`, set a secret key, then run the commands below.
+Everything runs in Docker (Python 3.13, PostgreSQL 17, SeaweedFS for private S3-compatible document storage). The host Python is not used. Setup: `cp .env.example .env`, set a secret key, then run the commands below.
 - Start: `docker compose up -d --build` (app at http://localhost:8000, runserver auto-reloads)
 - Run tests: `docker compose exec web python manage.py test`
 - Make migrations: `docker compose exec web python manage.py makemigrations`
@@ -30,6 +30,7 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17). The host Python is not u
 - If `web` crashed on startup: fix it, then `docker compose restart web`
 - Fake demo data: `docker compose exec web python manage.py seed_dev_data` (password = `DEV_SEED_PASSWORD` in `.env`; also adds 40 fake students per demo institute)
 - Fake import file: `docker compose exec web python manage.py make_sample_import --rows 3000 --errors 5` (writes `sample_students.xlsx`, git-ignored)
+- Create the private document bucket: `docker compose exec web python manage.py ensure_storage` (also run by `seed_dev_data`)
 - Clear expired import previews: `docker compose exec web python manage.py clear_expired_imports` (also runs whenever the import page is opened)
 - Make a user platform admin: `docker compose exec web python manage.py grant_platform_admin <email>` (`--remove` to end it)
 - Reset the dev database: `docker compose down -v`, then `up -d`, `migrate`, `seed_dev_data`
@@ -50,6 +51,11 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17). The host Python is not u
 - `apps/students`: Student, Guardian, StudentGuardian (link), StudentStatusChange, StudentImport.
   - Status rules: `apps/students/status.py`. Writes go through `apps/students/services.py` (audit included).
   - Import: `apps/students/importer.py` (read → check → preview → save; new students only, all or nothing).
+- `apps/documents`: DocumentType (per institute, with category), StudentDocument, DocumentVersion (one per uploaded file; status per version).
+  - Category limits per role: `DOCUMENT_CATEGORY_LIMITS` in `apps/core/roles.py`, applied only through `apps/documents/access.py` and `services.py`.
+  - File checks: `apps/documents/validation.py`. Storage: only `apps/documents/storage.py` talks to the bucket.
+  - Opening a file: `OpenView` → audit `document_opened` → redirect to a signed link (`DOCUMENT_LINK_SECONDS`). Never link to storage directly.
+  - Tests use in-memory storage and a fake link signer (`apps/documents/tests/fakes.py`).
 
 ## Design rules (draft until locked)
 1. **Tenancy.** Every business table belongs to a Group and an Institute. Every query is filtered by them. A user must never see another institute's data unless their role allows it.

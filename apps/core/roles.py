@@ -54,8 +54,9 @@ class Perm:
     STUDENTS_VIEW = "students.view"
     STUDENTS_EDIT = "students.edit"
     DOCUMENTS_VIEW = "documents.view"
-    DOCUMENTS_UPLOAD = "documents.upload"  # see DOCUMENT_UPLOAD_LIMITS
+    DOCUMENTS_UPLOAD = "documents.upload"  # see DOCUMENT_CATEGORY_LIMITS
     DOCUMENTS_VERIFY = "documents.verify"
+    DOCUMENTS_TYPES = "documents.types"  # manage the institute's document types
 
     # Exams
     EXAMS_VIEW = "exams.view"
@@ -101,6 +102,7 @@ ROLE_PERMISSIONS = {
     Role.ACCOUNTANT: frozenset({
         Perm.INSTITUTE_VIEW,
         Perm.STUDENTS_VIEW,
+        Perm.DOCUMENTS_VIEW,  # fee and scholarship documents only (DOCUMENT_CATEGORY_LIMITS)
         Perm.DOCUMENTS_UPLOAD,  # fee and scholarship documents only
         Perm.FEES_VIEW,
         Perm.FEES_COLLECT,
@@ -118,7 +120,7 @@ ROLE_PERMISSIONS = {
         Perm.INSTITUTE_VIEW,
         Perm.STUDENTS_VIEW,
         Perm.STUDENTS_EDIT,
-        Perm.DOCUMENTS_VIEW,
+        Perm.DOCUMENTS_VIEW,  # all categories except scholarships (DOCUMENT_CATEGORY_LIMITS)
         Perm.DOCUMENTS_UPLOAD,
         Perm.DOCUMENTS_VERIFY,
         Perm.EXAMS_VIEW,
@@ -126,8 +128,21 @@ ROLE_PERMISSIONS = {
     }),
 }
 
-# Roles whose documents.upload is limited to certain document categories.
-# Roles not listed here may upload any category. Enforced by the Documents module (step 5).
-DOCUMENT_UPLOAD_LIMITS = {
+# Document categories. Every document type belongs to one of these.
+DOCUMENT_CATEGORIES = {
+    "admission": "Admission",
+    "identity": "Identity",
+    "academic": "Academic",
+    "fees": "Fees",
+    "scholarships": "Scholarships",
+    "other": "Other",
+}
+
+# Roles that may only see, upload and verify documents in some categories.
+# Roles not listed here have no category limit. Applies to documents.view,
+# documents.upload and documents.verify alike (apps/documents/access.py).
+DOCUMENT_CATEGORY_LIMITS = {
     Role.ACCOUNTANT: frozenset({"fees", "scholarships"}),
+    # Scholarship information is visible only to chairman, head and accounts (docs/scholarships.md).
+    Role.REGISTRAR: frozenset(DOCUMENT_CATEGORIES) - {"scholarships"},
 }

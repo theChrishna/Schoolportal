@@ -4,12 +4,13 @@ Manages students, fees, scholarships, staff attendance and payroll for a group o
 
 ## Local setup (Docker)
 
-Requirements: Docker Desktop. Everything runs in containers (Python 3.13, PostgreSQL 17), so you don't need Python or Postgres on your machine.
+Requirements: Docker Desktop. Everything runs in containers (Python 3.13, PostgreSQL 17, SeaweedFS for document storage), so you don't need Python or Postgres on your machine.
 
 ```bash
 cp .env.example .env            # then set DJANGO_SECRET_KEY to a long random string
 docker compose up -d --build
 docker compose exec web python manage.py migrate
+docker compose exec web python manage.py ensure_storage   # creates the private document bucket
 docker compose exec web python manage.py createsuperuser   # use a fake email, e.g. admin@example.test
 ```
 

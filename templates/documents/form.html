@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <p><a href="{{ back_url }}">← Back</a></p>
+  <section class="card form-card">
+    <h1>{{ title }}</h1>
+    {% if note %}<p class="muted">{{ note }}</p>{% endif %}
+
+    {% if form.non_field_errors %}
+      <div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+    {% endif %}
+
+    <form method="post" novalidate {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field{% if field.field.widget.input_type == 'checkbox' %} field-checkbox{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required" aria-hidden="true">*</span>{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+          {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      {% if types %}
+        <details class="help-list">
+          <summary>About these document types</summary>
+          <ul>
+            {% for t in types %}
+              <li><strong>{{ t.name }}</strong>{% if t.is_required %} (required){% endif %}{% if t.allow_multiple %} — several allowed{% endif %}{% if t.guidance %}: {{ t.guidance }}{% endif %}</li>
+            {% endfor %}
+          </ul>
+        </details>
+      {% endif %}
+      <button type="submit" class="button{% if danger %} button-danger{% endif %}">{{ submit }}</button>
+    </form>
+  </section>
+{% endblock %}

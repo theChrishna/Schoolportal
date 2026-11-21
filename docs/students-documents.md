@@ -22,5 +22,13 @@ The chairman wants every document for a student available from their profile.
 - **Bulk upload:** a way to load existing papers in batches for current students.
 - Avoid storing full Aadhaar copies unless a rule requires it. If stored, mask and encrypt.
 
+### How it is built (step 5)
+- Each document type has a **category** (admission, identity, academic, fees, scholarships, other). Category limits in `apps/core/roles.py` decide who can view and upload: the accountant only fees and scholarships; the registrar everything except scholarships.
+- Document types are managed by the chairman and the head (`documents.types`).
+- Each upload is a new **version**; status (uploaded → verified or rejected, with a reason) belongs to each version. Replacing adds a version and keeps the old one. Nothing is deleted.
+- Files: PDF, JPG or PNG, up to 10 MB (`DOCUMENT_MAX_BYTES`); images up to 8000 px on the longer side (`DOCUMENT_MAX_IMAGE_SIDE`). The real file content is checked, not only the extension.
+- Storage: private S3-compatible bucket (SeaweedFS in development, since MinIO no longer publishes container images), random file names. Opening a file goes through a permission check, writes a `document_opened` audit entry, and redirects to a link valid for 60 seconds (`DOCUMENT_LINK_SECONDS`).
+- For now the uploader may also verify. Postponed safeguards are in `docs/LOCK-LATER.md`.
+
 ## Retention
 Do not delete a student's profile or documents while a scholarship repayment is still due, even if the student has left.

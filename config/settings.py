@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.core",
     "apps.students",
+    "apps.documents",
 ]
 
 # Test-only app (a small tenant model used by the core tests). Installed only for
@@ -122,6 +123,45 @@ USE_I18N = True
 USE_TZ = True
 
 # --- Static files -----------------------------------------------------------
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+
+# --- Student documents (private S3-compatible storage) ------------------------
+
+_s3_options = {
+    "bucket_name": env("STORAGE_BUCKET", default="institute-documents"),
+    "access_key": env("STORAGE_ACCESS_KEY", default=""),
+    "secret_key": env("STORAGE_SECRET_KEY", default=""),
+    "region_name": env("STORAGE_REGION", default="us-east-1"),
+    "signature_version": "s3v4",
+    "addressing_style": "path",
+    "default_acl": None,  # bucket stays private; no public-read objects
+    "querystring_auth": True,
+    "file_overwrite": False,
+}
+STORAGES["documents"] = {  # used by the app to store and delete files
+    "BACKEND": "storages.backends.s3.S3Storage",
+    "OPTIONS": {**_s3_options, "endpoint_url": env("STORAGE_ENDPOINT", default="http://storage:8333")},
+}
+STORAGES["documents_links"] = {  # used only to sign short-lived links the browser can reach
+    "BACKEND": "storages.backends.s3.S3Storage",
+    "OPTIONS": {
+        **_s3_options,
+        "endpoint_url": env("STORAGE_PUBLIC_ENDPOINT", default="http://localhost:8333"),
+    },
+}
+
+DOCUMENT_MAX_BYTES = env.int("DOCUMENT_MAX_BYTES", default=10 * 1024 * 1024)
+DOCUMENT_MAX_IMAGE_SIDE = env.int("DOCUMENT_MAX_IMAGE_SIDE", default=8000)  # pixels, longer side
+DOCUMENT_LINK_SECONDS = env.int("DOCUMENT_LINK_SECONDS", default=60)
+
+if TESTING:
+    # Tests never touch real storage.
+    STORAGES["documents"] = {"BACKEND": "django.core.files.storage.InMemoryStorage"}
+    STORAGES["documents_links"] = {"BACKEND": "apps.documents.tests.fakes.FakeLinkStorage"}
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]

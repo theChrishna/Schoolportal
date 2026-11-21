@@ -243,3 +243,15 @@ a.button-small { color: var(--text); text-decoration: none; display: inline-bloc
 .summary-item.warn .summary-number { color: #8a4b00; }
 .row-error td { background: #fdf3f3; }
 .row-warning td { background: #fffaf0; }
+
+/* --- Step 5: documents ----------------------------------------------------- */
+
+.checklist-line { margin: 0.25rem 0 0; }
+.doc-uploaded { background: #fff4e5; color: #8a4b00; border-color: #f0d3a8; }
+.doc-verified { background: #e8f3ec; color: #1d6b3a; border-color: #bfdcc9; }
+.doc-rejected { background: var(--danger-bg); color: var(--danger-text); border-color: #f1c4c4; }
+.danger-link { color: var(--danger-text) !important; }
+.small { font-size: 0.85rem; }
+.help-list { margin: 0 0 1rem; font-size: 0.9rem; color: var(--muted); }
+.help-list ul { padding-left: 1.2rem; }
+code { font-size: 0.85em; background: var(--bg); padding: 0.05rem 0.3rem; border-radius: 4px; }

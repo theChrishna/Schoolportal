@@ -95,7 +95,7 @@
       {% endif %}
     </section>
   {% elif tab == "documents" %}
-    <section class="card"><h2>Documents</h2><p class="muted">The documents checklist and uploads come in a later step.</p></section>
+    {% include "documents/_tab.html" %}
   {% elif tab == "fees" %}
     <section class="card"><h2>Fees</h2><p class="muted">Fees come in a later step.</p></section>
   {% elif tab == "scholarship" %}

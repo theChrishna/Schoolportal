@@ -10,6 +10,7 @@ from django.views import View
 from apps.core.exports import XLSX_CONTENT_TYPE
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
+from apps.documents.views import tab_context as documents_tab_context
 
 from . import importer, services
 from .forms import AddGuardianForm, GuardianForm, ImportUploadForm, NewStudentForm, StatusChangeForm, StudentForm
@@ -106,7 +107,9 @@ class StudentDetailView(ViewStudents, View):
         tab = request.GET.get("tab", "details")
         if tab not in dict(tabs):
             tab = "details"
+        extra = documents_tab_context(request, student) if tab == "documents" else {}
         return render(request, "students/detail.html", {
+            **extra,
             "student": student,
             "tabs": tabs,
             "tab": tab,

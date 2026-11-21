@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Document types · Institute Platform{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1>Document types</h1>
+    <div class="button-row">
+      <form method="post" action="{% url 'documents:type_standard' %}">
+        {% csrf_token %}
+        <button type="submit" class="button-small">Add standard types</button>
+      </form>
+      <a class="button button-inline" href="{% url 'documents:type_create' %}">Add type</a>
+    </div>
+  </div>
+  <p class="muted">Types for <strong>{{ request.tenant.institute.name }}</strong>. Required types count towards each student's checklist.
+     Types are never deleted; set them inactive instead. The category decides who can see them.</p>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Code</th><th>Category</th><th>Required</th><th>Several per student</th><th>Active</th><th></th></tr></thead>
+      <tbody>
+        {% for t in types %}
+          <tr>
+            <td>{{ t.name }}</td>
+            <td><code>{{ t.code }}</code></td>
+            <td>{{ t.get_category_display }}</td>
+            <td>{{ t.is_required|yesno:"Yes,—" }}</td>
+            <td>{{ t.allow_multiple|yesno:"Yes,—" }}</td>
+            <td>{{ t.is_active|yesno:"Yes,No" }}</td>
+            <td><a href="{% url 'documents:type_edit' t.pk %}">Edit</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="muted">No document types yet. Use "Add standard types" to start with the usual list.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

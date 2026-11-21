@@ -36,6 +36,9 @@
         {% if "students.view" in request.tenant.perms %}
           <a href="{% url 'students:list' %}">Students</a>
         {% endif %}
+        {% if "documents.types" in request.tenant.perms %}
+          <a href="{% url 'documents:types' %}">Document types</a>
+        {% endif %}
         {% if request.tenant.can_view_access_page %}
           <a href="{% url 'core:access_list' %}">Access</a>
         {% endif %}
