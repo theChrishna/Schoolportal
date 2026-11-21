@@ -5,10 +5,15 @@
 {% block content %}
   <div class="page-header">
     <h1>Students</h1>
-    {% if can_edit %}
+    {% if can_edit or "documents.upload" in request.tenant.perms %}
       <div class="button-row">
+        {% if "documents.upload" in request.tenant.perms %}
+          <a class="button-small" href="{% url 'documents:bulk' %}">Bulk upload documents</a>
+        {% endif %}
+        {% if can_edit %}
         <a class="button-small" href="{% url 'students:import' %}">Import from Excel/CSV</a>
         <a class="button button-inline" href="{% url 'students:create' %}">Add student</a>
+        {% endif %}
       </div>
     {% endif %}
   </div>

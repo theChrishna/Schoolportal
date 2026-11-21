@@ -32,7 +32,8 @@ Use fake data only. Never put real student or salary data, or real secrets, in t
 | Load fake demo data | `docker compose exec web python manage.py seed_dev_data` |
 | Make a user platform admin | `docker compose exec web python manage.py grant_platform_admin <email>` |
 | Make a fake student import file | `docker compose exec web python manage.py make_sample_import --rows 3000 --errors 5` |
-| Clear expired import previews | `docker compose exec web python manage.py clear_expired_imports` |
+| Make a fake document zip | `docker compose exec web python manage.py make_sample_document_zip --students 20 --errors 6` |
+| Clear expired import previews and bulk uploads | `docker compose exec web python manage.py clear_expired_imports` |
 
 `seed_dev_data` creates fake groups, institutes and one user per role (all `@example.test`). Every seeded user's password is the `DEV_SEED_PASSWORD` value in your `.env`.
 

@@ -28,6 +28,7 @@ The chairman wants every document for a student available from their profile.
 - Each upload is a new **version**; status (uploaded → verified or rejected, with a reason) belongs to each version. Replacing adds a version and keeps the old one. Nothing is deleted.
 - Files: PDF, JPG or PNG, up to 10 MB (`DOCUMENT_MAX_BYTES`); images up to 8000 px on the longer side (`DOCUMENT_MAX_IMAGE_SIDE`). The real file content is checked, not only the extension.
 - Storage: private S3-compatible bucket (SeaweedFS in development, since MinIO no longer publishes container images), random file names. Opening a file goes through a permission check, writes a `document_opened` audit entry, and redirects to a link valid for 60 seconds (`DOCUMENT_LINK_SECONDS`).
+- Bulk upload: a zip with files named `<admission number>__<type code>.<ext>` (e.g. `ARTS-00003__TC.pdf`). Every file is checked and shown in a preview; nothing is saved until every error is fixed, then all files are added at once, waiting for verification. The zip is kept in private storage only until confirm, cancel or 24 hours.
 - For now the uploader may also verify. Postponed safeguards are in `docs/LOCK-LATER.md`.
 
 ## Retention

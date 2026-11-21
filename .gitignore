@@ -24,3 +24,6 @@ media/
 # Fake sample files made by `manage.py make_sample_import`
 sample_*.xlsx
 sample_*.csv
+
+# Fake document zip made by `manage.py make_sample_document_zip`
+sample_*.zip

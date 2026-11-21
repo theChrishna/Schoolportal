@@ -157,6 +157,7 @@ STORAGES["documents_links"] = {  # used only to sign short-lived links the brows
 DOCUMENT_MAX_BYTES = env.int("DOCUMENT_MAX_BYTES", default=10 * 1024 * 1024)
 DOCUMENT_MAX_IMAGE_SIDE = env.int("DOCUMENT_MAX_IMAGE_SIDE", default=8000)  # pixels, longer side
 DOCUMENT_LINK_SECONDS = env.int("DOCUMENT_LINK_SECONDS", default=60)
+DOCUMENT_ZIP_MAX_BYTES = env.int("DOCUMENT_ZIP_MAX_BYTES", default=100 * 1024 * 1024)  # bulk upload
 
 if TESTING:
     # Tests never touch real storage.

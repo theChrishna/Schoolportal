@@ -73,3 +73,17 @@ class DocumentTypeForm(forms.ModelForm):
 
     def validate_unique(self):
         pass  # checked above within the current institute
+
+
+class BulkZipForm(forms.Form):
+    file = forms.FileField(
+        label="Zip file",
+        help_text="Up to 100 MB and 1,000 files. Each file up to 10 MB.",
+        widget=forms.ClearableFileInput(attrs={"accept": ".zip,application/zip"}),
+    )
+
+    def clean_file(self):
+        f = self.cleaned_data["file"]
+        if not f.name.lower().endswith(".zip"):
+            raise forms.ValidationError("Upload a .zip file.")
+        return f

@@ -31,7 +31,8 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17, SeaweedFS for private S3-
 - Fake demo data: `docker compose exec web python manage.py seed_dev_data` (password = `DEV_SEED_PASSWORD` in `.env`; also adds 40 fake students per demo institute)
 - Fake import file: `docker compose exec web python manage.py make_sample_import --rows 3000 --errors 5` (writes `sample_students.xlsx`, git-ignored)
 - Create the private document bucket: `docker compose exec web python manage.py ensure_storage` (also run by `seed_dev_data`)
-- Clear expired import previews: `docker compose exec web python manage.py clear_expired_imports` (also runs whenever the import page is opened)
+- Fake document zip: `docker compose exec web python manage.py make_sample_document_zip --students 20 --errors 6` (writes `sample_documents.zip`, git-ignored)
+- Clear expired import previews and bulk document uploads: `docker compose exec web python manage.py clear_expired_imports` (also runs whenever those pages are opened)
 - Make a user platform admin: `docker compose exec web python manage.py grant_platform_admin <email>` (`--remove` to end it)
 - Reset the dev database: `docker compose down -v`, then `up -d`, `migrate`, `seed_dev_data`
 - Dependencies: edit `requirements.in`, then regenerate the hashed lock file `requirements.txt` with the pip-compile command in README.md. Never hand-edit `requirements.txt`.
@@ -55,6 +56,7 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17, SeaweedFS for private S3-
   - Category limits per role: `DOCUMENT_CATEGORY_LIMITS` in `apps/core/roles.py`, applied only through `apps/documents/access.py` and `services.py`.
   - File checks: `apps/documents/validation.py`. Storage: only `apps/documents/storage.py` talks to the bucket.
   - Opening a file: `OpenView` → audit `document_opened` → redirect to a signed link (`DOCUMENT_LINK_SECONDS`). Never link to storage directly.
+  - Bulk upload: `apps/documents/bulk.py` (zip of `<admission no>__<TYPE CODE>.<ext>`; check → preview → save all or nothing; zip held in private storage until confirm/cancel/24 h).
   - Tests use in-memory storage and a fake link signer (`apps/documents/tests/fakes.py`).
 
 ## Design rules (draft until locked)

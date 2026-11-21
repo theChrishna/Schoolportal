@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Bulk upload preview · Institute Platform{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'documents:bulk' %}">← Bulk upload documents</a></p>
+  <h1>Bulk upload preview: {{ batch.file_name }}</h1>
+
+  {% if batch.state != "preview" %}
+    <section class="card">
+      <p>This upload is <strong>{{ batch.get_state_display|lower }}</strong>{% if batch.state == "imported" %}: {{ batch.imported_count }} documents were added{% endif %}.
+         The zip and its check results are no longer stored.</p>
+    </section>
+  {% else %}
+    <div class="summary">
+      <div class="summary-item"><span class="summary-number">{{ batch.row_count }}</span> files</div>
+      <div class="summary-item ok"><span class="summary-number">{{ ok_count }}</span> ready</div>
+      <div class="summary-item {% if batch.error_count %}bad{% endif %}"><span class="summary-number">{{ batch.error_count }}</span> with errors</div>
+      <div class="summary-item {% if batch.warning_count %}warn{% endif %}"><span class="summary-number">{{ batch.warning_count }}</span> new versions</div>
+      <div class="summary-item"><span class="summary-number">{{ student_count }}</span> students</div>
+    </div>
+
+    <section class="card">
+      {% if batch.error_count %}
+        <p><strong>Nothing can be saved until every error is fixed.</strong>
+           Fix or remove the files listed with errors, zip them again and upload the new zip.</p>
+      {% else %}
+        <p>All files passed. Confirming adds <strong>{{ batch.row_count }}</strong> documents, all at once.
+           They will be waiting for verification.</p>
+      {% endif %}
+      <div class="button-row">
+        {% if not batch.error_count %}
+          <form method="post" action="{% url 'documents:bulk_confirm' batch.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-inline">Add {{ batch.row_count }} documents</button>
+          </form>
+        {% endif %}
+        <form method="post" action="{% url 'documents:bulk_cancel' batch.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="button-link">Cancel and delete the zip</button>
+        </form>
+      </div>
+    </section>
+
+    <p class="muted">Files with problems are listed first.{% if hidden_count %} Showing {{ shown|length }} of {{ batch.row_count }}.{% endif %}</p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>File</th><th>Student</th><th>Document type</th><th>Problems</th></tr></thead>
+        <tbody>
+          {% for r in shown %}
+            <tr class="{% if r.errors %}row-error{% elif r.warnings %}row-warning{% endif %}">
+              <td>{{ r.entry }}</td>
+              <td>{% if r.student_name %}{{ r.student_name }}<br><span class="muted">{{ r.admission_number }}</span>{% else %}{{ r.admission_number|default:"—" }}{% endif %}</td>
+              <td>{{ r.type_name|default:r.code|default:"—" }}</td>
+              <td>
+                {% for e in r.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+                {% for w in r.warnings %}<div class="muted">{{ w }}</div>{% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

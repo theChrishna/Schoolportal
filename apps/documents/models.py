@@ -94,3 +94,37 @@ class DocumentVersion(TenantModel):
     @property
     def extension(self):
         return self.storage_key.rsplit(".", 1)[-1]
+
+
+class BulkUpload(TenantModel):
+    """
+    One uploaded zip of documents, between preview and confirm.
+
+    The zip is held in private storage and `rows` holds the check results only while
+    the preview is open. Both are removed on import, cancel, or after 24 hours.
+    """
+
+    class State(models.TextChoices):
+        PREVIEW = "preview", "Waiting for confirmation"
+        IMPORTED = "imported", "Imported"
+        CANCELLED = "cancelled", "Cancelled"
+        EXPIRED = "expired", "Expired"
+
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"
+    )
+    file_name = models.CharField(max_length=255)
+    zip_key = models.CharField(max_length=200, blank=True)
+    state = models.CharField(max_length=20, choices=State.choices, default=State.PREVIEW)
+    rows = models.JSONField(default=list, blank=True)
+    row_count = models.PositiveIntegerField(default=0)
+    error_count = models.PositiveIntegerField(default=0)
+    warning_count = models.PositiveIntegerField(default=0)
+    imported_count = models.PositiveIntegerField(default=0)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.file_name} ({self.get_state_display()})"

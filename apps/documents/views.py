@@ -8,9 +8,9 @@ from apps.core.mixins import InstitutePermissionRequiredMixin, deny
 from apps.core.roles import Perm
 from apps.students.models import Student
 
-from . import services
-from .forms import DocumentTypeForm, RejectForm, ReplaceForm, UploadForm
-from .models import DocumentType
+from . import bulk, services
+from .forms import BulkZipForm, DocumentTypeForm, RejectForm, ReplaceForm, UploadForm
+from .models import BulkUpload, DocumentType
 
 
 def _tab_url(student):
@@ -211,3 +211,75 @@ class TypeEditView(InstitutePermissionRequiredMixin, View):
         title = f"Edit {instance.name}" if pk else "Add document type"
         return _form(request, form, title, reverse("documents:types"), "Save")
 
+
+
+# --- Bulk upload (zip) -------------------------------------------------------------
+
+
+class BulkStartView(InstitutePermissionRequiredMixin, View):
+    permission_required = Perm.DOCUMENTS_UPLOAD
+
+    def _page(self, request, form):
+        return render(request, "documents/bulk_start.html", {
+            "form": form,
+            "recent": BulkUpload.objects.select_related("uploaded_by")[:10],
+            "types": services.uploadable_types(request),
+        })
+
+    def get(self, request):
+        bulk.clear_expired_bulk_uploads()
+        return self._page(request, BulkZipForm())
+
+    def post(self, request):
+        bulk.clear_expired_bulk_uploads()
+        form = BulkZipForm(request.POST, request.FILES)
+        if form.is_valid():
+            try:
+                batch = bulk.create_preview(request=request, uploaded=form.cleaned_data["file"])
+            except bulk.BulkFileError as exc:
+                form.add_error("file", str(exc))
+            else:
+                return redirect("documents:bulk_preview", pk=batch.pk)
+        return self._page(request, form)
+
+
+class BulkPreviewView(InstitutePermissionRequiredMixin, View):
+    permission_required = Perm.DOCUMENTS_UPLOAD
+    SHOW = 300
+
+    def get(self, request, pk):
+        bulk.clear_expired_bulk_uploads()
+        batch = get_object_or_404(BulkUpload, pk=pk)
+        rows = batch.rows
+        ordered = ([r for r in rows if r["errors"]] + [r for r in rows if r["warnings"] and not r["errors"]]
+                   + [r for r in rows if not r["errors"] and not r["warnings"]])
+        return render(request, "documents/bulk_preview.html", {
+            "batch": batch,
+            "shown": ordered[: self.SHOW],
+            "hidden_count": max(len(rows) - self.SHOW, 0),
+            "ok_count": batch.row_count - batch.error_count,
+            "student_count": len({r["student_id"] for r in rows if r["student_id"]}),
+        })
+
+
+class BulkConfirmView(InstitutePermissionRequiredMixin, View):
+    permission_required = Perm.DOCUMENTS_UPLOAD
+
+    def post(self, request, pk):
+        batch = get_object_or_404(BulkUpload, pk=pk)
+        try:
+            count = bulk.save(request=request, batch=batch)
+        except bulk.BulkNotAllowed as exc:
+            messages.error(request, str(exc))
+            return redirect("documents:bulk_preview", pk=pk)
+        messages.success(request, f"Added {count} documents from {batch.file_name}. They are waiting for verification.")
+        return redirect("documents:bulk")
+
+
+class BulkCancelView(InstitutePermissionRequiredMixin, View):
+    permission_required = Perm.DOCUMENTS_UPLOAD
+
+    def post(self, request, pk):
+        bulk.cancel(request=request, batch=get_object_or_404(BulkUpload, pk=pk))
+        messages.info(request, "Bulk upload cancelled. Nothing was saved and the zip was deleted.")
+        return redirect("documents:bulk")
