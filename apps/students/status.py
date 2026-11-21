@@ -5,13 +5,14 @@ Status changes always need a reason and are kept as history (StudentStatusChange
 """
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class StudentStatus(models.TextChoices):
-    ACTIVE = "active", "Active"
-    LEFT = "left", "Left"
-    ALUMNI = "alumni", "Alumni"
-    ENTERED_IN_ERROR = "entered_in_error", "Entered in error"
+    ACTIVE = "active", _("Studying")
+    LEFT = "left", _("Left the institute")
+    ALUMNI = "alumni", _("Completed the course")
+    ENTERED_IN_ERROR = "entered_in_error", _("Added by mistake")
 
 
 # from status -> statuses it may change to

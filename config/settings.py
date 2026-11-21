@@ -56,6 +56,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.language.UserLanguageMiddleware",  # each person's screen language
     "apps.core.middleware.TenantMiddleware",  # active institute + tenant scope
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -117,7 +118,13 @@ X_FRAME_OPTIONS = "DENY"
 
 # --- Internationalisation ---------------------------------------------------
 
-LANGUAGE_CODE = "en-in"
+LANGUAGE_CODE = "en"
+# English first; Hindi translations are added later (locale/hi/LC_MESSAGES/django.po).
+LANGUAGES = [
+    ("en", "English"),
+    ("hi", "हिन्दी"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
 TIME_ZONE = "Asia/Kolkata"
 USE_I18N = True
 USE_TZ = True

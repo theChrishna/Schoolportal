@@ -76,7 +76,7 @@ class ImportTests(TestCase):
     def test_missing_required_column_is_reported(self):
         bad = SimpleUploadedFile("x.csv", b"full_name,class\nFake,BA\n", content_type="text/csv")
         response = self.client.post(reverse("students:import"), {"file": bad})
-        self.assertContains(response, "Missing required column(s): admission_number")
+        self.assertContains(response, "These columns are missing: admission_number.")
 
     def test_xlsx_with_excel_dates(self):
         from openpyxl import Workbook
@@ -92,7 +92,7 @@ class ImportTests(TestCase):
             batch = StudentImport.objects.get()
         row = batch.rows[0]
         self.assertEqual(row["clean"]["date_of_birth"], "2007-04-05")
-        self.assertIn("guardian1_name is required when other guardian1 columns are filled", row["errors"])
+        self.assertIn("guardian1_name is empty, but other guardian1 columns are filled", row["errors"])
 
     def test_expired_preview_cannot_be_imported_and_is_cleared(self):
         _, batch = self.upload("N-1,Fake,BA Year 1,,,,\n")

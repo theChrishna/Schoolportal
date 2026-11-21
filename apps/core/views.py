@@ -4,6 +4,7 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import TemplateView
 
@@ -28,7 +29,7 @@ class HomeView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
         institute = self.request.tenant.institute
-        ctx["roles_here"] = sorted(Role(r).label for r in access.roles_at(self.request.user, institute))
+        ctx["roles_here"] = sorted(str(Role(r).label) for r in access.roles_at(self.request.user, institute))
         ctx["is_platform_admin"] = access.is_platform_admin(self.request.user)
         return ctx
 
@@ -163,11 +164,11 @@ class GrantAccessView(LoginRequiredMixin, View):
                         },
                     )
             except IntegrityError:
-                form.add_error(None, "This person already has this role there.")
+                form.add_error(None, _("This person already has this role there. Nothing needs to change."))
             else:
                 messages.success(
                     request,
-                    f"{form.person.email} is now {membership.get_role_display()} at {membership.scope_label}.",
+                    _("%(email)s is now %(role)s at %(place)s.") % {"email": form.person.email, "role": membership.get_role_display(), "place": membership.scope_label},
                 )
                 return redirect("core:access_list")
         return render(request, self.template_name, {"form": form})
@@ -206,6 +207,6 @@ class RemoveAccessView(LoginRequiredMixin, View):
             )
         messages.success(
             request,
-            f"Removed {membership.get_role_display()} at {membership.scope_label} from {membership.user.email}.",
+            _("%(email)s is no longer %(role)s at %(place)s.") % {"email": membership.user.email, "role": membership.get_role_display(), "place": membership.scope_label},
         )
         return redirect("core:access_list")

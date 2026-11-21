@@ -2,6 +2,7 @@ import os
 
 from django import forms
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from .models import Guardian, Relation, Student
 from .services import clean_text, normalize_phone
@@ -16,7 +17,7 @@ def _phone(value, required=False):
     except ValueError as exc:
         raise forms.ValidationError(str(exc))
     if required and not phone:
-        raise forms.ValidationError("This field is required.")
+        raise forms.ValidationError(_("Please fill this in."))
     return phone
 
 
@@ -49,7 +50,7 @@ class StudentForm(forms.ModelForm):
         if self.instance.pk:
             clash = clash.exclude(pk=self.instance.pk)
         if clash.exists():
-            raise forms.ValidationError("This admission number is already used in this institute.")
+            raise forms.ValidationError(_("This admission number is already used by another student. Check the number, or find that student with the search on the Students page."))
         return number
 
     def clean_full_name(self):
@@ -74,13 +75,14 @@ class NewStudentForm(StudentForm):
     """Add a student, optionally with a first guardian."""
 
     status = forms.ChoiceField(
+        label=_("Study status"),
         choices=[(s.value, s.label) for s in INITIAL_STATUSES], initial=StudentStatus.ACTIVE
     )
-    guardian_name = forms.CharField(label="Guardian name", required=False, max_length=200)
+    guardian_name = forms.CharField(label=_("Name of parent or guardian"), required=False, max_length=200)
     guardian_relation = forms.ChoiceField(
-        label="Relation", choices=Relation.choices, initial=Relation.FATHER, required=False
+        label=_("Relation to the student"), choices=Relation.choices, initial=Relation.FATHER, required=False
     )
-    guardian_phone = forms.CharField(label="Guardian phone", required=False, max_length=20)
+    guardian_phone = forms.CharField(label=_("Phone number of parent or guardian"), required=False, max_length=20)
 
     class Meta(StudentForm.Meta):
         fields = StudentForm.Meta.fields + ["status"]
@@ -91,7 +93,7 @@ class NewStudentForm(StudentForm):
         phone_raw = cleaned.get("guardian_phone")
         if name or phone_raw:
             if not name:
-                self.add_error("guardian_name", "Enter the guardian's name, or leave both guardian fields blank.")
+                self.add_error("guardian_name", _("Write the name of the parent or guardian, or leave both boxes empty."))
             try:
                 cleaned["guardian_phone"] = _phone(phone_raw, required=True)
             except forms.ValidationError as exc:
@@ -126,17 +128,18 @@ class GuardianForm(forms.ModelForm):
 
 
 class AddGuardianForm(GuardianForm):
-    relation = forms.ChoiceField(choices=Relation.choices, initial=Relation.FATHER)
-    is_primary_contact = forms.BooleanField(label="Primary contact", required=False)
+    relation = forms.ChoiceField(label=_("Relation to the student"), choices=Relation.choices, initial=Relation.FATHER)
+    is_primary_contact = forms.BooleanField(label=_("Main contact for this student"), required=False)
 
     class Meta(GuardianForm.Meta):
         fields = ["full_name", "relation", "phone", "alt_phone", "email", "address", "is_primary_contact"]
 
 
 class StatusChangeForm(forms.Form):
-    to_status = forms.ChoiceField(label="New status")
-    effective_date = forms.DateField(widget=DATE_WIDGET, initial=timezone.localdate)
-    reason = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), max_length=1000)
+    to_status = forms.ChoiceField(label=_("New study status"))
+    effective_date = forms.DateField(label=_("From which date"), widget=DATE_WIDGET, initial=timezone.localdate)
+    reason = forms.CharField(label=_("Why"), widget=forms.Textarea(attrs={"rows": 3}), max_length=1000,
+                             help_text=_("For example: took transfer certificate, finished the course, or added twice by mistake."))
 
     def __init__(self, *args, student, **kwargs):
         super().__init__(*args, **kwargs)
@@ -147,13 +150,13 @@ class StatusChangeForm(forms.Form):
 class ImportUploadForm(forms.Form):
     MAX_BYTES = 5 * 1024 * 1024
 
-    file = forms.FileField(help_text="Excel (.xlsx) or CSV, up to 5 MB and 10,000 rows.")
+    file = forms.FileField(label=_("File"), help_text=_("An Excel file (.xlsx) or a CSV file, up to 5 MB and 10,000 lines."))
 
     def clean_file(self):
         f = self.cleaned_data["file"]
         ext = os.path.splitext(f.name)[1].lower()
         if ext not in (".xlsx", ".csv"):
-            raise forms.ValidationError("Upload an .xlsx or .csv file. Save older .xls files as .xlsx first.")
+            raise forms.ValidationError(_("This kind of file can't be used. Choose an Excel file (.xlsx) or a CSV file. An older Excel file (.xls) must first be saved as .xlsx."))
         if f.size > self.MAX_BYTES:
-            raise forms.ValidationError("The file is larger than 5 MB.")
+            raise forms.ValidationError(_("The file is larger than 5 MB. Split it into smaller files."))
         return f

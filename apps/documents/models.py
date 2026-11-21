@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import TenantModel
 from apps.core.roles import DOCUMENT_CATEGORIES
@@ -10,18 +11,19 @@ from apps.core.roles import DOCUMENT_CATEGORIES
 class DocumentType(TenantModel):
     """A kind of document an institute collects (birth certificate, TC, fee receipt...)."""
 
-    name = models.CharField(max_length=100)
+    name = models.CharField(_("name"), max_length=100)
     code = models.CharField(
-        max_length=20, help_text="Short code used in bulk-upload file names, e.g. TC or BIRTH."
+        _("short code (used in file names)"), max_length=20,
+        help_text=_("Used when adding many scanned documents at once, for example TC or BIRTH."),
     )
-    category = models.CharField(max_length=20, choices=list(DOCUMENT_CATEGORIES.items()))
-    is_required = models.BooleanField("required", default=False)
+    category = models.CharField(_("used for"), max_length=20, choices=list(DOCUMENT_CATEGORIES.items()))
+    is_required = models.BooleanField(_("must have"), default=False)
     allow_multiple = models.BooleanField(
-        "several per student", default=False, help_text="For fee receipts, letters and similar."
+        _("more than one allowed"), default=False, help_text=_("For fee receipts, letters and similar.")
     )
-    guidance = models.CharField(max_length=200, blank=True, help_text="Short help shown when uploading.")
-    is_active = models.BooleanField(default=True)
-    sort_order = models.PositiveSmallIntegerField(default=100)
+    guidance = models.CharField(_("help text"), max_length=200, blank=True, help_text=_("A short note shown when someone adds this document."))
+    is_active = models.BooleanField(_("in use"), default=True)
+    sort_order = models.PositiveSmallIntegerField(_("position in lists"), default=100)
 
     class Meta:
         ordering = ["sort_order", "name"]
@@ -39,7 +41,7 @@ class StudentDocument(TenantModel):
 
     student = models.ForeignKey("students.Student", on_delete=models.PROTECT, related_name="documents")
     document_type = models.ForeignKey(DocumentType, on_delete=models.PROTECT, related_name="documents")
-    title = models.CharField(max_length=150, blank=True, help_text="Optional, e.g. 'Term 1 receipt'.")
+    title = models.CharField(_("title"), max_length=150, blank=True, help_text=_("Can be left empty. For example: Term 1 receipt."))
     current_version = models.ForeignKey(
         "DocumentVersion", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
@@ -52,9 +54,9 @@ class StudentDocument(TenantModel):
 
 
 class VersionStatus(models.TextChoices):
-    UPLOADED = "uploaded", "Waiting for verification"
-    VERIFIED = "verified", "Verified"
-    REJECTED = "rejected", "Rejected"
+    UPLOADED = "uploaded", _("Waiting to be checked")
+    VERIFIED = "verified", _("Checked")
+    REJECTED = "rejected", _("Not acceptable")
 
 
 class DocumentVersion(TenantModel):
@@ -105,10 +107,10 @@ class BulkUpload(TenantModel):
     """
 
     class State(models.TextChoices):
-        PREVIEW = "preview", "Waiting for confirmation"
-        IMPORTED = "imported", "Imported"
-        CANCELLED = "cancelled", "Cancelled"
-        EXPIRED = "expired", "Expired"
+        PREVIEW = "preview", _("Checked, not saved yet")
+        IMPORTED = "imported", _("Saved")
+        CANCELLED = "cancelled", _("Cancelled")
+        EXPIRED = "expired", _("Too old, not saved")
 
     uploaded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"

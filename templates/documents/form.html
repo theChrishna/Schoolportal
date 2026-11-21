@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-  <p><a href="{{ back_url }}">← Back</a></p>
+  <p><a href="{{ back_url }}">← {% translate "Back" %}</a></p>
   <section class="card form-card">
     <h1>{{ title }}</h1>
     {% if note %}<p class="muted">{{ note }}</p>{% endif %}
@@ -24,10 +25,10 @@
       {% endfor %}
       {% if types %}
         <details class="help-list">
-          <summary>About these document types</summary>
+          <summary>{% translate "About these kinds of documents" %}</summary>
           <ul>
             {% for t in types %}
-              <li><strong>{{ t.name }}</strong>{% if t.is_required %} (required){% endif %}{% if t.allow_multiple %} — several allowed{% endif %}{% if t.guidance %}: {{ t.guidance }}{% endif %}</li>
+              <li><strong>{{ t.name }}</strong>{% if t.is_required %} ({% translate "must have" %}){% endif %}{% if t.allow_multiple %} — {% translate "more than one allowed" %}{% endif %}{% if t.guidance %}: {{ t.guidance }}{% endif %}</li>
             {% endfor %}
           </ul>
         </details>

@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.core import audit
 from apps.core.roles import Perm
@@ -95,10 +96,10 @@ def upload(*, request, student, document_type, checked, title="", document=None)
     The file is stored first; if saving the records fails, the stored file is removed.
     """
     if not can_upload(request, document_type):
-        raise NotAllowed("You can't upload this type of document.")
+        raise NotAllowed(_("You can't add this kind of document."))
     if document is None and not document_type.allow_multiple:
         if StudentDocument.objects.filter(student=student, document_type=document_type).exists():
-            raise NotAllowed(f"{student.full_name} already has a {document_type.name}. Use Replace instead.")
+            raise NotAllowed(_("%(name)s already has a %(kind)s. To change it, use “Upload a new copy” on the Documents tab.") % {"name": student.full_name, "kind": document_type.name})
 
     next_number = 1
     if document is not None:
@@ -141,10 +142,10 @@ def upload(*, request, student, document_type, checked, title="", document=None)
 
 def _reviewable(request, document):
     if not can_verify(request, document):
-        raise NotAllowed("You can't verify this type of document.")
+        raise NotAllowed(_("You can't check this kind of document."))
     version = document.current_version
     if version is None or version.status != VersionStatus.UPLOADED:
-        raise NotAllowed("Only a file waiting for verification can be verified or rejected.")
+        raise NotAllowed(_("This copy was already marked. Only a copy that is waiting to be checked can be marked."))
     return version
 
 

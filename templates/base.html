@@ -1,29 +1,30 @@
-{% load static %}<!doctype html>
-<html lang="en">
+{% load static i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Institute Platform{% endblock %}</title>
+  <title>{% block title %}{% translate "Institute Platform" %}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
   <header class="site-header">
     <div class="header-left">
-      <a class="brand" href="{% url 'home' %}">Institute Platform</a>
+      <a class="brand" href="{% url 'home' %}">{% translate "Institute Platform" %}</a>
       {% if user.is_authenticated %}
         {% with tenant=request.tenant %}
           {% if tenant.institutes|length > 1 %}
             <form class="switcher" method="post" action="{% url 'core:select_institute' %}">
               {% csrf_token %}
               <input type="hidden" name="next" value="{{ request.get_full_path }}">
-              <label class="visually-hidden" for="institute-switcher">Institute</label>
+              <label class="visually-hidden" for="institute-switcher">{% translate "Institute" %}</label>
               <select id="institute-switcher" name="institute" onchange="this.form.submit()">
-                {% if not tenant.institute %}<option value="" selected disabled>Choose institute…</option>{% endif %}
+                {% if not tenant.institute %}<option value="" selected disabled>{% translate "Choose the institute…" %}</option>{% endif %}
                 {% for inst in tenant.institutes %}
                   <option value="{{ inst.pk }}" {% if tenant.institute and inst.pk == tenant.institute.pk %}selected{% endif %}>{{ inst.name }}</option>
                 {% endfor %}
               </select>
-              <noscript><button type="submit" class="button-small">Switch</button></noscript>
+              <noscript><button type="submit" class="button-small">{% translate "Change" %}</button></noscript>
             </form>
           {% elif tenant.institute %}
             <span class="current-institute">{{ tenant.institute.name }}</span>
@@ -31,24 +32,36 @@
         {% endwith %}
       {% endif %}
     </div>
-    {% if user.is_authenticated %}
-      <nav class="user-menu">
+    <nav class="user-menu">
+      {% if user.is_authenticated %}
         {% if "students.view" in request.tenant.perms %}
-          <a href="{% url 'students:list' %}">Students</a>
+          <a href="{% url 'students:list' %}">{% translate "Students" %}</a>
         {% endif %}
         {% if "documents.types" in request.tenant.perms %}
-          <a href="{% url 'documents:types' %}">Document types</a>
+          <a href="{% url 'documents:types' %}">{% translate "Documents we collect" %}</a>
         {% endif %}
         {% if request.tenant.can_view_access_page %}
-          <a href="{% url 'core:access_list' %}">Access</a>
+          <a href="{% url 'core:access_list' %}">{% translate "Who can use the portal" %}</a>
         {% endif %}
         <span class="user-email">{{ user.email }}</span>
+      {% endif %}
+      <form method="post" action="{% url 'accounts:language' %}" class="language-switch">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% get_available_languages as LANGUAGES %}
+        {% for code, name in LANGUAGES %}
+          {% if code != LANGUAGE_CODE %}
+            <button type="submit" name="language" value="{{ code }}" class="button-link" lang="{{ code }}">{{ name }}</button>
+          {% endif %}
+        {% endfor %}
+      </form>
+      {% if user.is_authenticated %}
         <form method="post" action="{% url 'accounts:logout' %}">
           {% csrf_token %}
-          <button type="submit" class="button-link">Log out</button>
+          <button type="submit" class="button-link">{% translate "Sign out" %}</button>
         </form>
-      </nav>
-    {% endif %}
+      {% endif %}
+    </nav>
   </header>
 
   <main class="content">

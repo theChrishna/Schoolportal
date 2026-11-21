@@ -2,6 +2,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from .forms import EmailAuthenticationForm
+from .language import set_language
 
 app_name = "accounts"
 
@@ -16,4 +17,5 @@ urlpatterns = [
     ),
     # Django 5 only allows logout by POST (protects against CSRF logout links).
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("language/", set_language, name="language"),
 ]

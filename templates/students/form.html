@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}{{ title }} · Students{% endblock %}
+{% block title %}{{ title }} · {% translate "Students" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{{ back_url }}">← Back</a></p>
+  <p><a href="{{ back_url }}">← {% translate "Back" %}</a></p>
   <section class="card form-card">
     <h1>{{ title }}</h1>
     {% if student %}
-      <p class="muted">Current status: <span class="status status-{{ student.status }}">{{ student.get_status_display }}</span></p>
+      <p class="muted">{% translate "Study status now:" %} <span class="status status-{{ student.status }}">{{ student.get_status_display }}</span></p>
     {% endif %}
     {% if note %}<p class="muted">{{ note }}</p>{% endif %}
 
@@ -18,7 +19,7 @@
     <form method="post" novalidate>
       {% csrf_token %}
       {% for field in form %}
-        {% if field.name == "guardian_name" %}<h2 class="form-section">First guardian <span class="muted">(optional)</span></h2>{% endif %}
+        {% if field.name == "guardian_name" %}<h2 class="form-section">{% translate "First parent or guardian" %} <span class="muted">({% translate "can be added later" %})</span></h2>{% endif %}
         <div class="field{% if field.field.widget.input_type == 'checkbox' %} field-checkbox{% endif %}">
           <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required" aria-hidden="true">*</span>{% endif %}</label>
           {{ field }}

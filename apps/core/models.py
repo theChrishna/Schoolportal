@@ -3,6 +3,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 
 from .roles import INSTITUTE_ROLES, ROLE_SCOPE, Role, Scope
 from .tenancy import TenantModel  # noqa: F401  (re-exported for other apps)
@@ -30,7 +32,7 @@ class Institute(models.Model):
 
     group = models.ForeignKey(Group, on_delete=models.PROTECT, related_name="institutes")
     name = models.CharField(max_length=200)
-    code = models.CharField(max_length=20, help_text="Short code, unique within the group.")
+    code = models.CharField(max_length=20, help_text=_("Short code, different for each institute in the group."))
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -111,7 +113,7 @@ class Membership(models.Model):
                 condition=Q(ended_at__isnull=True),
                 nulls_distinct=False,
                 name="core_membership_one_active_role_per_scope",
-                violation_error_message="This person already has this role at this scope.",
+                violation_error_message=_("This person already has this role there."),
             ),
         ]
 
@@ -127,8 +129,8 @@ class Membership(models.Model):
         if self.institute_id:
             return str(self.institute)
         if self.group_id:
-            return f"{self.group} (whole group)"
-        return "Whole platform"
+            return gettext("%(group)s (all institutes in the group)") % {"group": self.group}
+        return gettext("The whole system")
 
     @property
     def is_active(self):
@@ -138,15 +140,15 @@ class Membership(models.Model):
         super().clean()
         if self.institute_id:
             if self.group_id and self.group_id != self.institute.group_id:
-                raise ValidationError("The institute does not belong to the chosen group.")
+                raise ValidationError(_("This institute is not part of the chosen group. Choose an institute of that group."))
         if self.role:
             scope = ROLE_SCOPE[Role(self.role)]
             if scope == Scope.INSTITUTE and not self.institute_id:
-                raise ValidationError("This role needs an institute.")
+                raise ValidationError(_("This role is for one institute. Choose the institute."))
             if scope == Scope.GROUP and (not self.group_id or self.institute_id):
-                raise ValidationError("This role needs a group and no institute.")
+                raise ValidationError(_("This role is for all institutes in a group. Choose the group, not one institute."))
             if scope == Scope.SYSTEM and (self.group_id or self.institute_id):
-                raise ValidationError("This role cannot be limited to a group or institute.")
+                raise ValidationError(_("This role is for the whole system. Do not choose a group or institute."))
 
     def save(self, *args, **kwargs):
         # The group always follows the institute, so the two can never disagree.

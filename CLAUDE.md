@@ -34,13 +34,15 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17, SeaweedFS for private S3-
 - Fake document zip: `docker compose exec web python manage.py make_sample_document_zip --students 20 --errors 6` (writes `sample_documents.zip`, git-ignored)
 - Clear expired import previews and bulk document uploads: `docker compose exec web python manage.py clear_expired_imports` (also runs whenever those pages are opened)
 - Make a user platform admin: `docker compose exec web python manage.py grant_platform_admin <email>` (`--remove` to end it)
+- Translations: after changing visible text, `docker compose exec web python manage.py makemessages -l hi --ignore "apps/*/tests/*"` updates `locale/hi/LC_MESSAGES/django.po`; once Hindi text is filled in, `compilemessages` builds it (the compiled `.mo` file is not kept in Git).
 - Reset the dev database: `docker compose down -v`, then `up -d`, `migrate`, `seed_dev_data`
 - Dependencies: edit `requirements.in`, then regenerate the hashed lock file `requirements.txt` with the pip-compile command in README.md. Never hand-edit `requirements.txt`.
 
 ## Layout
 - `config/`: settings (all env-driven via django-environ), urls, wsgi/asgi
 - `apps/<module>/`: one Django app per module, app label = module name (e.g. `apps.accounts` → `accounts`)
-- `templates/` and `static/`: project-wide templates and CSS
+- `templates/` and `static/`: project-wide templates and CSS (fonts: self-hosted Noto Sans + Noto Sans Devanagari in `static/fonts/`)
+- Screen text: every visible word is translatable (`{% translate %}` / `{% blocktranslate %}` in templates, `gettext` / `gettext_lazy` in Python) and uses the plain words in `docs/ui-guidelines.md`. Each user's language is saved on `User.language` (`apps/accounts/language.py`).
 - Auth: `accounts.User` (email login, no username; email is lowercased in code and unique on `Lower(email)` in the DB). Only the chairman, heads and office staff log in. Parents and students have no login.
 - `apps/core`: Group, Institute, Membership (role at a scope), AuditEvent.
   - Roles and permissions: edit `apps/core/roles.py` only.
@@ -68,8 +70,9 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17, SeaweedFS for private S3-
 6. **Status changes only move forward** and are logged. Corrections are new entries.
 7. **A person confirms sensitive actions** (repayment due, salary run, refunds). The system suggests and flags; it does not decide alone.
 8. **Safe downloads.** Every file the app writes for download (CSV, Excel) goes through `apps/core/exports.py`, which prefixes any cell starting with `=`, `+`, `-` or `@` so Excel does not run it as a formula.
-9. **Fake data only** in development. No real student or salary data, and no secrets in Git.
-10. **Write tests** for permissions, tenant separation, fees, scholarships and payroll.
+9. **Easy to use.** Users are mostly older office staff who are not comfortable with software. Every screen follows `docs/ui-guidelines.md`: large text, plain words, one main action per screen, everything translatable (English first, Hindi later), printable lists, no Excel needed for daily work.
+10. **Fake data only** in development. No real student or salary data, and no secrets in Git.
+11. **Write tests** for permissions, tenant separation, fees, scholarships and payroll.
 
 ## Working style
 - Before building a step, write a short plan and wait for approval.

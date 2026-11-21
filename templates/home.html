@@ -1,31 +1,32 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Home · Institute Platform{% endblock %}
+{% block title %}{% translate "Home" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <h1>Welcome{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1>
-  <p>You are signed in as <strong>{{ user.email }}</strong>.</p>
+  <h1>{% if user.first_name %}{% blocktranslate with name=user.first_name %}Welcome, {{ name }}{% endblocktranslate %}{% else %}{% translate "Welcome" %}{% endif %}</h1>
+  <p>{% blocktranslate with email=user.email %}You are signed in as <strong>{{ email }}</strong>.{% endblocktranslate %}</p>
 
   {% if request.tenant.institute %}
     <section class="card">
       <h2>{{ request.tenant.institute.name }}</h2>
       <p class="muted">{{ request.tenant.institute.group.name }}</p>
-      <p>Your role here: <strong>{{ roles_here|join:", " }}</strong></p>
+      <p>{% translate "Your role here:" %} <strong>{{ roles_here|join:", " }}</strong></p>
       {% if "students.view" in request.tenant.perms %}
-        <p><a href="{% url 'students:list' %}">Go to Students</a></p>
+        <p><a href="{% url 'students:list' %}">{% translate "Go to Students" %}</a></p>
       {% endif %}
-      <p class="muted">Fees, scholarships, staff and payroll will appear here as each module is built.</p>
+      <p class="muted">{% translate "Fees, scholarships, staff and payroll will appear here as each part is built." %}</p>
     </section>
   {% elif is_platform_admin %}
     <section class="card">
-      <h2>Platform admin</h2>
-      <p>You manage access for all groups. You don't see student, fee or salary data.</p>
-      <p><a href="{% url 'core:access_list' %}">Go to Access management</a></p>
+      <h2>{% translate "System administrator" %}</h2>
+      <p>{% translate "You manage who can use the portal in every group. You don't see student, fee or salary information." %}</p>
+      <p><a href="{% url 'core:access_list' %}">{% translate "Go to Who can use the portal" %}</a></p>
     </section>
   {% else %}
     <section class="card">
-      <h2>No institute yet</h2>
-      <p>You haven't been given a role at any institute. Ask the platform admin to give you access.</p>
+      <h2>{% translate "No institute yet" %}</h2>
+      <p>{% translate "You haven't been given a role at any institute yet. Ask the system administrator to give you access." %}</p>
     </section>
   {% endif %}
 {% endblock %}

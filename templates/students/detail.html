@@ -1,22 +1,23 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}{{ student.full_name }} · Students{% endblock %}
+{% block title %}{{ student.full_name }} · {% translate "Students" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'students:list' %}">← Students</a></p>
+  <p><a href="{% url 'students:list' %}">← {% translate "Students" %}</a></p>
 
   <div class="page-header">
     <div>
       <h1>{{ student.full_name }}</h1>
       <p class="muted">
-        Adm. no. {{ student.admission_number }} · {{ student.class_section }} ·
+        {% translate "Admission number" %} {{ student.admission_number }} · {{ student.class_section }} ·
         <span class="status status-{{ student.status }}">{{ student.get_status_display }}</span>
       </p>
     </div>
     {% if can_edit %}
       <div class="button-row">
-        {% if can_change_status %}<a class="button-small" href="{% url 'students:status' student.pk %}">Change status</a>{% endif %}
-        <a class="button-small" href="{% url 'students:edit' student.pk %}">Edit details</a>
+        {% if can_change_status %}<a class="button-small" href="{% url 'students:status' student.pk %}">{% translate "Update study status" %}</a>{% endif %}
+        <a class="button-small" href="{% url 'students:edit' student.pk %}">{% translate "Change details" %}</a>
       </div>
     {% endif %}
   </div>
@@ -29,41 +30,41 @@
 
   {% if tab == "details" %}
     <section class="card">
-      <h2>Details</h2>
+      <h2>{% translate "Details" %}</h2>
       <dl class="details">
-        <dt>Date of birth</dt><dd>{{ student.date_of_birth|date:"d M Y"|default:"—" }}</dd>
-        <dt>Gender</dt><dd>{{ student.get_gender_display|default:"—" }}</dd>
-        <dt>Class</dt><dd>{{ student.class_name }}</dd>
-        <dt>Section</dt><dd>{{ student.section|default:"—" }}</dd>
-        <dt>Admission date</dt><dd>{{ student.admission_date|date:"d M Y"|default:"—" }}</dd>
-        <dt>Phone</dt><dd>{{ student.phone|default:"—" }}</dd>
-        <dt>Address</dt><dd>{{ student.address|default:"—"|linebreaksbr }}</dd>
+        <dt>{% translate "Date of birth" %}</dt><dd>{{ student.date_of_birth|date:"d M Y"|default:"—" }}</dd>
+        <dt>{% translate "Gender" %}</dt><dd>{{ student.get_gender_display|default:"—" }}</dd>
+        <dt>{% translate "Class" %}</dt><dd>{{ student.class_name }}</dd>
+        <dt>{% translate "Section" %}</dt><dd>{{ student.section|default:"—" }}</dd>
+        <dt>{% translate "Date of admission" %}</dt><dd>{{ student.admission_date|date:"d M Y"|default:"—" }}</dd>
+        <dt>{% translate "Phone number" %}</dt><dd>{{ student.phone|default:"—" }}</dd>
+        <dt>{% translate "Address" %}</dt><dd>{{ student.address|default:"—"|linebreaksbr }}</dd>
       </dl>
     </section>
 
     <section class="card">
       <div class="page-header">
-        <h2>Guardians</h2>
-        {% if can_edit %}<a class="button-small" href="{% url 'students:guardian_add' student.pk %}">Add guardian</a>{% endif %}
+        <h2>{% translate "Parents and guardians" %}</h2>
+        {% if can_edit %}<a class="button-small" href="{% url 'students:guardian_add' student.pk %}">{% translate "Add a parent or guardian" %}</a>{% endif %}
       </div>
       {% if links %}
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>Name</th><th>Relation</th><th>Phone</th><th>Email</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+            <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Relation to the student" %}</th><th>{% translate "Phone number" %}</th><th>{% translate "Email" %}</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
             <tbody>
               {% for link in links %}
                 <tr>
-                  <td>{{ link.guardian.full_name }}{% if link.is_primary_contact %} <span class="badge">primary</span>{% endif %}</td>
+                  <td>{{ link.guardian.full_name }}{% if link.is_primary_contact %} <span class="badge">{% translate "main contact" %}</span>{% endif %}</td>
                   <td>{{ link.get_relation_display }}</td>
                   <td>{{ link.guardian.phone }}{% if link.guardian.alt_phone %}<br><span class="muted">{{ link.guardian.alt_phone }}</span>{% endif %}</td>
                   <td>{{ link.guardian.email|default:"—" }}</td>
                   {% if can_edit %}
                     <td class="row-actions">
-                      <a href="{% url 'students:guardian_edit' link.guardian.pk %}?student={{ student.pk }}">Edit</a>
+                      <a href="{% url 'students:guardian_edit' link.guardian.pk %}?student={{ student.pk }}">{% translate "Change" %}</a>
                       <form method="post" action="{% url 'students:guardian_unlink' student.pk link.pk %}"
-                            onsubmit="return confirm('Remove {{ link.guardian.full_name|escapejs }} from this student? The guardian record is kept.');">
+                            onsubmit="return confirm('{% translate "Remove this parent or guardian from the student? Their record is kept." as q %}{{ q|escapejs }}');">
                         {% csrf_token %}
-                        <button type="submit" class="button-link danger">Remove</button>
+                        <button type="submit" class="button-link danger">{% translate "Remove" %}</button>
                       </form>
                     </td>
                   {% endif %}
@@ -73,32 +74,32 @@
           </table>
         </div>
       {% else %}
-        <p class="muted">No guardians yet.</p>
+        <p class="muted">{% translate "No parents or guardians added yet." %}</p>
       {% endif %}
     </section>
 
     <section class="card">
-      <h2>Status history</h2>
+      <h2>{% translate "Study status history" %}</h2>
       {% if history %}
         <ul class="history">
           {% for h in history %}
             <li>
               <strong>{{ h.get_from_status_display }} → {{ h.get_to_status_display }}</strong>
-              from {{ h.effective_date|date:"d M Y" }}
-              <span class="muted">· by {{ h.changed_by.email|default:"system" }} on {{ h.changed_at|date:"d M Y" }}</span>
+              {% blocktranslate with date=h.effective_date|date:"d M Y" %}from {{ date }}{% endblocktranslate %}
+              <span class="muted">· {% blocktranslate with who=h.changed_by.email|default:_("the system") when=h.changed_at|date:"d M Y" %}by {{ who }} on {{ when }}{% endblocktranslate %}</span>
               <br>{{ h.reason }}
             </li>
           {% endfor %}
         </ul>
       {% else %}
-        <p class="muted">No status changes since the student was added.</p>
+        <p class="muted">{% translate "The study status has not changed since the student was added." %}</p>
       {% endif %}
     </section>
   {% elif tab == "documents" %}
     {% include "documents/_tab.html" %}
   {% elif tab == "fees" %}
-    <section class="card"><h2>Fees</h2><p class="muted">Fees come in a later step.</p></section>
+    <section class="card"><h2>{% translate "Fees" %}</h2><p class="muted">{% translate "Fees will appear here in a later step." %}</p></section>
   {% elif tab == "scholarship" %}
-    <section class="card"><h2>Scholarship</h2><p class="muted">Scholarships come in a later step.</p></section>
+    <section class="card"><h2>{% translate "Scholarship" %}</h2><p class="muted">{% translate "Scholarships will appear here in a later step." %}</p></section>
   {% endif %}
 {% endblock %}

@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from openpyxl import load_workbook
 
 from apps.core import audit
@@ -83,7 +84,7 @@ def read_file(uploaded):
         try:
             wb = load_workbook(uploaded, read_only=True, data_only=True)
         except Exception:
-            raise ImportFileError("This file could not be opened as an Excel (.xlsx) file.")
+            raise ImportFileError(_("This file could not be opened as an Excel file. Open it in Excel, save it again as .xlsx, and upload it."))
         ws = wb.worksheets[0]
         raw_rows = ([_cell_to_json(v) for v in row] for row in ws.iter_rows(values_only=True))
     elif name.endswith(".csv"):
@@ -94,17 +95,17 @@ def read_file(uploaded):
             text = data.decode("cp1252", errors="replace")  # older Excel "CSV" saves
         raw_rows = ([v.strip() for v in row] for row in csv.reader(io.StringIO(text)))
     else:
-        raise ImportFileError("Upload an .xlsx or .csv file.")
+        raise ImportFileError(_("Choose an Excel file (.xlsx) or a CSV file."))
 
     try:
         header = next(raw_rows)
     except StopIteration:
-        raise ImportFileError("The file is empty.")
+        raise ImportFileError(_("The file is empty. Fill in the students and upload it again."))
     headers = [_header_key(h) for h in header]
     missing = [c for c in REQUIRED if c not in headers]
     if missing:
         raise ImportFileError(
-            "Missing required column(s): " + ", ".join(missing) + ". Use the template's header row."
+            _("These columns are missing: %(columns)s. Start from the empty file and keep its first line as it is.") % {"columns": ", ".join(missing)}
         )
 
     rows = []
@@ -113,9 +114,9 @@ def read_file(uploaded):
             continue  # skip blank lines
         rows.append({h: (values[i] if i < len(values) else "") for i, h in enumerate(headers) if h})
         if len(rows) > MAX_ROWS:
-            raise ImportFileError(f"The file has more than {MAX_ROWS:,} rows. Split it into smaller files.")
+            raise ImportFileError(_("The file has more than %(max)s lines. Split it into smaller files.") % {"max": f"{MAX_ROWS:,}"})
     if not rows:
-        raise ImportFileError("The file has a header row but no students.")
+        raise ImportFileError(_("The file has the column names but no students. Fill in the students and upload it again."))
     return [h for h in headers if h], rows
 
 
@@ -131,7 +132,7 @@ def _parse_date(value):
             return datetime.strptime(value, fmt).date()
         except ValueError:
             continue
-    raise ValueError(f"'{value}' is not a date. Use DD-MM-YYYY.")
+    raise ValueError(_("'%(value)s' is not a date. Write it as DD-MM-YYYY, for example 05-08-2007.") % {"value": value})
 
 
 def _check_row(raw):
@@ -141,7 +142,7 @@ def _check_row(raw):
 
     for col in REQUIRED:
         if not clean_text(raw.get(col)):
-            errors.append(f"{col} is required")
+            errors.append(_("%(column)s is empty; it must be filled in") % {"column": col})
 
     clean["admission_number"] = clean_text(raw.get("admission_number"))
     clean["full_name"] = clean_text(raw.get("full_name"))
@@ -150,28 +151,28 @@ def _check_row(raw):
     clean["address"] = clean_text(raw.get("address"))
     for field, limit in (("admission_number", 50), ("full_name", 200), ("class_name", 50), ("section", 20)):
         if len(clean[field]) > limit:
-            errors.append(f"{field} is longer than {limit} characters")
+            errors.append(_("%(column)s is too long (at most %(limit)s letters)") % {"column": field, "limit": limit})
 
     for field in ("date_of_birth", "admission_date"):
         try:
             parsed = _parse_date(raw.get(field))
             clean[field] = parsed.isoformat() if parsed else None
             if parsed and parsed > timezone.localdate():
-                errors.append(f"{field} is in the future")
+                errors.append(_("%(column)s is a date in the future") % {"column": field})
         except ValueError as exc:
             errors.append(f"{field}: {exc}")
             clean[field] = None
     if not clean.get("date_of_birth") and not any(e.startswith("date_of_birth") for e in errors):
-        warnings.append("date_of_birth is missing")
+        warnings.append(_("date of birth is empty"))
 
     gender = clean_text(raw.get("gender")).lower()
     if gender and gender not in GENDERS:
-        errors.append(f"gender '{raw.get('gender')}' is not one of: male, female, other")
+        errors.append(_("gender '%(value)s' must be male, female or other") % {"value": raw.get("gender")})
     clean["gender"] = GENDERS.get(gender, "")
 
     status = clean_text(raw.get("status")).lower()
     if status not in STATUSES:
-        errors.append(f"status '{raw.get('status')}' is not one of: active, left, alumni")
+        errors.append(_("status '%(value)s' must be active, left or alumni") % {"value": raw.get("status")})
     clean["status"] = STATUSES.get(status, StudentStatus.ACTIVE)
 
     try:
@@ -188,13 +189,13 @@ def _check_row(raw):
         if not (name or relation or clean_text(phone_raw)):
             continue
         if not name:
-            errors.append(f"guardian{n}_name is required when other guardian{n} columns are filled")
+            errors.append(_("guardian%(n)s_name is empty, but other guardian%(n)s columns are filled") % {"n": n})
         if relation not in RELATIONS:
-            errors.append(f"guardian{n}_relation '{relation}' is not one of: father, mother, guardian, other")
+            errors.append(_("guardian%(n)s_relation '%(value)s' must be father, mother, guardian or other") % {"n": n, "value": relation})
         try:
             phone = normalize_phone(phone_raw)
             if not phone:
-                errors.append(f"guardian{n}_phone is required")
+                errors.append(_("guardian%(n)s_phone is empty; a phone number is needed") % {"n": n})
         except ValueError as exc:
             errors.append(f"guardian{n}_phone: {exc}")
             phone = ""
@@ -202,7 +203,7 @@ def _check_row(raw):
             {"full_name": name, "relation": RELATIONS.get(relation, Relation.GUARDIAN), "phone": phone}
         )
     if not clean["guardians"]:
-        warnings.append("no guardian given")
+        warnings.append(_("no parent or guardian given"))
     return clean, errors, warnings
 
 
@@ -215,7 +216,7 @@ def check_rows(rows):
         number = clean["admission_number"]
         if number:
             if number in seen:
-                errors.append(f"admission_number {number} is repeated (also on row {seen[number]})")
+                errors.append(_("admission number %(number)s is used twice in the file (also on line %(line)s)") % {"number": number, "line": seen[number]})
             else:
                 seen[number] = i
         results.append({"row": i, "raw": raw, "clean": clean, "errors": errors, "warnings": warnings})
@@ -223,7 +224,7 @@ def check_rows(rows):
     existing = _existing_numbers(seen.keys())
     for r in results:
         if r["clean"]["admission_number"] in existing:
-            r["errors"].append(f"admission_number {r['clean']['admission_number']} already exists in this institute")
+            r["errors"].append(_("admission number %(number)s already belongs to a student of this institute") % {"number": r["clean"]["admission_number"]})
     return results
 
 
@@ -270,7 +271,7 @@ def save_import(*, request, batch):
     if batch.state == StudentImport.State.PREVIEW and is_expired(batch):
         # Cleared outside the saving transaction, so the clearing is kept.
         _clear(batch, StudentImport.State.EXPIRED)
-        raise ImportNotAllowed("This preview is older than 24 hours. Upload the file again.")
+        raise ImportNotAllowed(_("This check is more than 24 hours old. Please upload the file again."))
     return _save_import(request, batch)
 
 
@@ -278,16 +279,15 @@ def save_import(*, request, batch):
 def _save_import(request, batch):
     batch = type(batch).objects.select_for_update().get(pk=batch.pk)
     if batch.state != StudentImport.State.PREVIEW:
-        raise ImportNotAllowed("This import is no longer waiting for confirmation.")
+        raise ImportNotAllowed(_("This file was already saved or cancelled."))
     if batch.error_count:
-        raise ImportNotAllowed("Fix the errors in the file and upload it again.")
+        raise ImportNotAllowed(_("Fix the problems in the file and upload it again."))
 
     # Re-check numbers in case someone added a student since the preview.
     clash = _existing_numbers(r["clean"]["admission_number"] for r in batch.rows)
     if clash:
         raise ImportNotAllowed(
-            f"{len(clash)} admission number(s) were added since the preview (e.g. {sorted(clash)[0]}). "
-            "Upload the file again."
+            _("Since the check, someone added students with some of these admission numbers (for example %(number)s). Please upload the file again.") % {"number": sorted(clash)[0]}
         )
 
     created, guardian_count = create_students([r["clean"] for r in batch.rows])
@@ -323,7 +323,7 @@ def create_students(clean_rows):
         for g in c["guardians"]:
             key = (g["full_name"].lower(), g["phone"])
             if key not in guardians:
-                guardians[key], _ = find_or_create_guardian(full_name=g["full_name"], phone=g["phone"])
+                guardians[key], _created = find_or_create_guardian(full_name=g["full_name"], phone=g["phone"])
             link_guardian(student, guardians[key], g["relation"])
         created += 1
     return created, len(guardians)

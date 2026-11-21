@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}No access · Institute Platform{% endblock %}
+{% block title %}{% translate "No access" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
   <section class="card form-card">
-    <h1>You don't have access to this page</h1>
-    <p>If you think you should, ask the platform admin.</p>
-    <p><a href="{% url 'home' %}">Back to home</a></p>
+    <h1>{% translate "You don't have access to this page" %}</h1>
+    <p>{% translate "If you need it for your work, ask the system administrator." %}</p>
+    <p><a href="{% url 'home' %}">{% translate "Back to the home page" %}</a></p>
   </section>
 {% endblock %}

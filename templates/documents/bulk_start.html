@@ -1,26 +1,24 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Bulk upload documents · Institute Platform{% endblock %}
+{% block title %}{% translate "Add many scanned documents at once" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'students:list' %}">← Students</a></p>
-  <h1>Bulk upload documents</h1>
+  <p><a href="{% url 'students:list' %}">← {% translate "Students" %}</a></p>
+  <h1>{% translate "Add many scanned documents at once" %}</h1>
 
   <section class="card">
-    <h2>1. Name the files</h2>
-    <p>Put the scanned documents in one zip file. Name each file
-       <code>&lt;admission number&gt;__&lt;type code&gt;.pdf</code> (two underscores), for example
-       <code>ARTS-00003__TC.pdf</code> or <code>ARTS-00003__PHOTO.jpg</code>. Folders inside the zip are ignored.</p>
-    <p class="muted">Type codes you can upload:
+    <h2>{% translate "1. Name the files" %}</h2>
+    <p>{% blocktranslate %}Put the scanned documents in one zip file. Name each file with the admission number, two underscores, and the short code of the kind of document. For example <code>ARTS-00003__TC.pdf</code> or <code>ARTS-00003__PHOTO.jpg</code>. Folders inside the zip file do not matter.{% endblocktranslate %}</p>
+    <p class="muted">{% translate "Short codes you can use:" %}
       {% for t in types %}<code>{{ t.code }}</code> {{ t.name }}{% if not forloop.last %} · {% endif %}{% endfor %}
     </p>
-    <p class="muted">Documents go to students of <strong>{{ request.tenant.institute.name }}</strong>.
-       If a student already has a document of a single-file type, the new file becomes its next version.</p>
+    <p class="muted">{% blocktranslate with name=request.tenant.institute.name %}Documents are added to students of <strong>{{ name }}</strong>. If a student already has a document of a kind that allows only one, the new file becomes its next copy.{% endblocktranslate %}</p>
   </section>
 
   <section class="card form-card">
-    <h2>2. Upload and check</h2>
-    <p class="muted">Nothing is saved yet. You'll see a preview with any problems first.</p>
+    <h2>{% translate "2. Upload the zip file and check it" %}</h2>
+    <p class="muted">{% translate "Nothing is saved yet. First you see what will be added and any problems." %}</p>
     <form method="post" enctype="multipart/form-data" novalidate>
       {% csrf_token %}
       <div class="field">
@@ -29,16 +27,16 @@
         <p class="help">{{ form.file.help_text }}</p>
         {% for e in form.file.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
       </div>
-      <button type="submit" class="button">Upload and check</button>
+      <button type="submit" class="button">{% translate "Upload and check" %}</button>
     </form>
   </section>
 
   {% if recent %}
     <section class="card">
-      <h2>Recent bulk uploads</h2>
+      <h2>{% translate "Zip files added recently" %}</h2>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>File</th><th>By</th><th>When</th><th>Files</th><th>Result</th></tr></thead>
+          <thead><tr><th>{% translate "File" %}</th><th>{% translate "By" %}</th><th>{% translate "When" %}</th><th>{% translate "Documents" %}</th><th>{% translate "Result" %}</th></tr></thead>
           <tbody>
             {% for b in recent %}
               <tr>

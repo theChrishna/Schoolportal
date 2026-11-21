@@ -27,3 +27,6 @@ sample_*.csv
 
 # Fake document zip made by `manage.py make_sample_document_zip`
 sample_*.zip
+
+# Compiled translations (built from locale/*/LC_MESSAGES/django.po)
+*.mo

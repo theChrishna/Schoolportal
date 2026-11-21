@@ -34,7 +34,7 @@ class FileCheckTests(TestCase):
 
     @override_settings(DOCUMENT_MAX_BYTES=1000)
     def test_too_big_is_rejected(self):
-        with self.assertRaisesMessage(FileRejected, "the limit is"):
+        with self.assertRaisesMessage(FileRejected, "but the limit is"):
             check_file("big.pdf", PDF + b" " * 2000)
 
     @override_settings(DOCUMENT_MAX_IMAGE_SIDE=300)
@@ -92,7 +92,7 @@ class UploadAndReviewTests(DocumentTestBase):
     def test_fake_pdf_is_refused_by_the_form(self):
         self.login(self.registrar)
         response = self.upload("BIRTH", data=b"MZ not a pdf", name="x.pdf")
-        self.assertContains(response, "Only PDF, JPG and PNG files are allowed")
+        self.assertContains(response, "Only PDF, JPG and PNG files can be added")
         with tenant_scope(self.w.a):
             self.assertFalse(StudentDocument.objects.exists())
 
@@ -100,7 +100,7 @@ class UploadAndReviewTests(DocumentTestBase):
         self.login(self.registrar)
         self.upload("BIRTH")
         response = self.upload("BIRTH")
-        self.assertContains(response, "Use Replace instead")
+        self.assertContains(response, "Upload a new copy")
 
     def test_replace_keeps_old_version(self):
         self.login(self.registrar)
@@ -188,7 +188,7 @@ class OpenAndLimitTests(DocumentTestBase):
         income = self.doc("INCOME")
         self.assertEqual(self.client.get(reverse("documents:open", args=[self.student.pk, income.pk])).status_code, 404)
         response = self.upload("INCOME")
-        self.assertContains(response, "Select a valid choice")
+        self.assertContains(response, "Choose a kind of document from the list.")
 
     def test_document_types_page_for_head_only(self):
         self.login(self.w.head_a)

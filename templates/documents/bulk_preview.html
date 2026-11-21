@@ -1,51 +1,52 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Bulk upload preview · Institute Platform{% endblock %}
+{% block title %}{% translate "Check before saving" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'documents:bulk' %}">← Bulk upload documents</a></p>
-  <h1>Bulk upload preview: {{ batch.file_name }}</h1>
+  <p><a href="{% url 'documents:bulk' %}">← {% translate "Add many scanned documents at once" %}</a></p>
+  <h1>{% blocktranslate with name=batch.file_name %}Check before saving: {{ name }}{% endblocktranslate %}</h1>
 
   {% if batch.state != "preview" %}
     <section class="card">
-      <p>This upload is <strong>{{ batch.get_state_display|lower }}</strong>{% if batch.state == "imported" %}: {{ batch.imported_count }} documents were added{% endif %}.
-         The zip and its check results are no longer stored.</p>
+      <p>{% blocktranslate with state=batch.get_state_display %}This zip file is: <strong>{{ state }}</strong>.{% endblocktranslate %}
+         {% if batch.state == "imported" %}{% blocktranslate count counter=batch.imported_count %}{{ counter }} document was added.{% plural %}{{ counter }} documents were added.{% endblocktranslate %}{% endif %}
+         {% translate "The zip file and the check results are no longer kept." %}</p>
     </section>
   {% else %}
     <div class="summary">
-      <div class="summary-item"><span class="summary-number">{{ batch.row_count }}</span> files</div>
-      <div class="summary-item ok"><span class="summary-number">{{ ok_count }}</span> ready</div>
-      <div class="summary-item {% if batch.error_count %}bad{% endif %}"><span class="summary-number">{{ batch.error_count }}</span> with errors</div>
-      <div class="summary-item {% if batch.warning_count %}warn{% endif %}"><span class="summary-number">{{ batch.warning_count }}</span> new versions</div>
-      <div class="summary-item"><span class="summary-number">{{ student_count }}</span> students</div>
+      <div class="summary-item"><span class="summary-number">{{ batch.row_count }}</span> {% translate "files" %}</div>
+      <div class="summary-item ok"><span class="summary-number">{{ ok_count }}</span> {% translate "ready" %}</div>
+      <div class="summary-item {% if batch.error_count %}bad{% endif %}"><span class="summary-number">{{ batch.error_count }}</span> {% translate "with problems" %}</div>
+      <div class="summary-item {% if batch.warning_count %}warn{% endif %}"><span class="summary-number">{{ batch.warning_count }}</span> {% translate "new copies" %}</div>
+      <div class="summary-item"><span class="summary-number">{{ student_count }}</span> {% translate "students" %}</div>
     </div>
 
     <section class="card">
       {% if batch.error_count %}
-        <p><strong>Nothing can be saved until every error is fixed.</strong>
-           Fix or remove the files listed with errors, zip them again and upload the new zip.</p>
+        <p><strong>{% translate "Nothing can be saved until every problem is fixed." %}</strong>
+           {% translate "Fix or remove the files listed below, make the zip file again and upload it." %}</p>
       {% else %}
-        <p>All files passed. Confirming adds <strong>{{ batch.row_count }}</strong> documents, all at once.
-           They will be waiting for verification.</p>
+        <p>{% blocktranslate count counter=batch.row_count %}Every file is fine. Saving adds <strong>{{ counter }}</strong> document. It will be waiting to be checked.{% plural %}Every file is fine. Saving adds <strong>{{ counter }}</strong> documents, all at once. They will be waiting to be checked.{% endblocktranslate %}</p>
       {% endif %}
       <div class="button-row">
         {% if not batch.error_count %}
           <form method="post" action="{% url 'documents:bulk_confirm' batch.pk %}">
             {% csrf_token %}
-            <button type="submit" class="button button-inline">Add {{ batch.row_count }} documents</button>
+            <button type="submit" class="button button-inline">{% blocktranslate count counter=batch.row_count %}Save {{ counter }} document{% plural %}Save {{ counter }} documents{% endblocktranslate %}</button>
           </form>
         {% endif %}
         <form method="post" action="{% url 'documents:bulk_cancel' batch.pk %}">
           {% csrf_token %}
-          <button type="submit" class="button-link">Cancel and delete the zip</button>
+          <button type="submit" class="button-link">{% translate "Cancel — nothing will be saved and the zip file is deleted" %}</button>
         </form>
       </div>
     </section>
 
-    <p class="muted">Files with problems are listed first.{% if hidden_count %} Showing {{ shown|length }} of {{ batch.row_count }}.{% endif %}</p>
+    <p class="muted">{% translate "Files with problems are listed first." %}{% if hidden_count %} {% blocktranslate with shown=shown|length total=batch.row_count %}Showing {{ shown }} of {{ total }} files.{% endblocktranslate %}{% endif %}</p>
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>File</th><th>Student</th><th>Document type</th><th>Problems</th></tr></thead>
+        <thead><tr><th>{% translate "File" %}</th><th>{% translate "Student" %}</th><th>{% translate "Kind of document" %}</th><th>{% translate "Problems and things to check" %}</th></tr></thead>
         <tbody>
           {% for r in shown %}
             <tr class="{% if r.errors %}row-error{% elif r.warnings %}row-warning{% endif %}">
@@ -53,8 +54,8 @@
               <td>{% if r.student_name %}{{ r.student_name }}<br><span class="muted">{{ r.admission_number }}</span>{% else %}{{ r.admission_number|default:"—" }}{% endif %}</td>
               <td>{{ r.type_name|default:r.code|default:"—" }}</td>
               <td>
-                {% for e in r.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
-                {% for w in r.warnings %}<div class="muted">{{ w }}</div>{% endfor %}
+                {% for e in r.errors %}<div class="field-error">{% translate "Problem:" %} {{ e }}</div>{% endfor %}
+                {% for w in r.warnings %}<div class="muted">{% translate "Check:" %} {{ w }}</div>{% endfor %}
               </td>
             </tr>
           {% endfor %}

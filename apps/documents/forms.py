@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from apps.core.roles import DOCUMENT_CATEGORIES
 
@@ -10,7 +11,8 @@ ACCEPT = ".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
 
 class _FileField(forms.FileField):
     def __init__(self, **kwargs):
-        kwargs.setdefault("help_text", "PDF, JPG or PNG, up to 10 MB.")
+        kwargs.setdefault("label", _("File"))
+        kwargs.setdefault("help_text", _("A PDF, JPG or PNG file, up to 10 MB."))
         super().__init__(widget=forms.ClearableFileInput(attrs={"accept": ACCEPT}), **kwargs)
 
 
@@ -24,8 +26,9 @@ class _CheckedFileMixin:
 
 class UploadForm(_CheckedFileMixin, forms.Form):
     # Empty placeholder (no query); the real, institute-filtered list is set in __init__.
-    document_type = forms.ModelChoiceField(queryset=DocumentType.unscoped.none(), label="Document type")
-    title = forms.CharField(required=False, max_length=150, help_text="Optional, for types that can have several files.")
+    document_type = forms.ModelChoiceField(queryset=DocumentType.unscoped.none(), label=_("Kind of document"),
+                                           error_messages={"invalid_choice": _("Choose a kind of document from the list.")})
+    title = forms.CharField(label=_("Title"), required=False, max_length=150, help_text=_("Can be left empty. Useful when a student has more than one, for example: Term 1 receipt."))
     file = _FileField()
 
     def __init__(self, *args, types, **kwargs):
@@ -34,18 +37,19 @@ class UploadForm(_CheckedFileMixin, forms.Form):
 
 
 class ReplaceForm(_CheckedFileMixin, forms.Form):
-    file = _FileField(label="New file")
+    file = _FileField(label=_("New copy"))
 
 
 class RejectForm(forms.Form):
     reason = forms.CharField(
-        widget=forms.Textarea(attrs={"rows": 3}), max_length=1000,
-        help_text="Tell the office what is wrong, e.g. 'unreadable scan' or 'uploaded to the wrong student'.",
+        label=_("What is wrong"), widget=forms.Textarea(attrs={"rows": 3}), max_length=1000,
+        help_text=_("For example: the scan cannot be read, or it belongs to another student."),
     )
 
 
 class DocumentTypeForm(forms.ModelForm):
-    category = forms.ChoiceField(choices=list(DOCUMENT_CATEGORIES.items()))
+    category = forms.ChoiceField(label=_("Used for"), choices=list(DOCUMENT_CATEGORIES.items()),
+                                 help_text=_("This decides who can see these documents."))
 
     class Meta:
         model = DocumentType
@@ -54,12 +58,12 @@ class DocumentTypeForm(forms.ModelForm):
     def clean_code(self):
         code = self.cleaned_data["code"].strip().upper()
         if not code.replace("_", "").isalnum():
-            raise forms.ValidationError("Use letters, digits and _ only (it is used in file names).")
+            raise forms.ValidationError(_("Use only letters, numbers and _ (the code is used in file names)."))
         clash = DocumentType.objects.filter(code=code)
         if self.instance.pk:
             clash = clash.exclude(pk=self.instance.pk)
         if clash.exists():
-            raise forms.ValidationError("Another document type already uses this code.")
+            raise forms.ValidationError(_("Another kind of document already uses this short code. Choose a different one."))
         return code
 
     def clean_name(self):
@@ -68,7 +72,7 @@ class DocumentTypeForm(forms.ModelForm):
         if self.instance.pk:
             clash = clash.exclude(pk=self.instance.pk)
         if clash.exists():
-            raise forms.ValidationError("Another document type already has this name.")
+            raise forms.ValidationError(_("Another kind of document already has this name. Choose a different name."))
         return name
 
     def validate_unique(self):
@@ -77,13 +81,13 @@ class DocumentTypeForm(forms.ModelForm):
 
 class BulkZipForm(forms.Form):
     file = forms.FileField(
-        label="Zip file",
-        help_text="Up to 100 MB and 1,000 files. Each file up to 10 MB.",
+        label=_("Zip file"),
+        help_text=_("Up to 100 MB and 1,000 files. Each file up to 10 MB."),
         widget=forms.ClearableFileInput(attrs={"accept": ".zip,application/zip"}),
     )
 
     def clean_file(self):
         f = self.cleaned_data["file"]
         if not f.name.lower().endswith(".zip"):
-            raise forms.ValidationError("Upload a .zip file.")
+            raise forms.ValidationError(_("Choose a zip file (its name ends in .zip)."))
         return f

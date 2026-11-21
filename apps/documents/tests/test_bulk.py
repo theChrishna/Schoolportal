@@ -68,9 +68,9 @@ class BulkUploadTests(DocumentTestBase):
         ])
         self.assertEqual(batch.error_count, 8)
         errors = {r["entry"]: " ".join(r["errors"]) for r in batch.rows}
-        self.assertIn("Unsafe path", errors["../evil.pdf"])
-        self.assertIn("No student", errors["B-1__TC.pdf"])
-        self.assertIn("can't upload", errors["A-1__INCOME.pdf"])
+        self.assertIn("unsafe way", errors["../evil.pdf"])
+        self.assertIn("No student has the admission number B-1", errors["B-1__TC.pdf"])
+        self.assertIn("can't add documents", errors["A-1__INCOME.pdf"])
 
         self.client.post(reverse("documents:bulk_confirm", args=[batch.pk]))
         with tenant_scope(self.w.a):
@@ -94,4 +94,4 @@ class BulkUploadTests(DocumentTestBase):
     def test_not_a_zip(self):
         response = self.client.post(reverse("documents:bulk"),
                                     {"file": SimpleUploadedFile("x.zip", b"not a zip at all")})
-        self.assertContains(response, "not a valid zip file")
+        self.assertContains(response, "This is not a zip file, or it is damaged.")

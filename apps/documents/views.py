@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views import View
 
 from apps.core.mixins import InstitutePermissionRequiredMixin, deny
@@ -46,7 +47,7 @@ class UploadView(InstitutePermissionRequiredMixin, View):
     permission_required = Perm.DOCUMENTS_UPLOAD
 
     def _page(self, request, student, form):
-        return _form(request, form, f"Upload document: {student.full_name}", _tab_url(student), "Upload",
+        return _form(request, form, _("Add a document: %(name)s") % {"name": student.full_name}, _tab_url(student), _("Save document"),
                      types=services.uploadable_types(request))
 
     def get(self, request, student_pk):
@@ -68,7 +69,7 @@ class UploadView(InstitutePermissionRequiredMixin, View):
             except services.NotAllowed as exc:
                 form.add_error(None, str(exc))
             else:
-                messages.success(request, f"Uploaded {d['document_type'].name}.")
+                messages.success(request, _("%(kind)s was added.") % {"kind": d["document_type"].name})
                 return redirect(_tab_url(student))
         return self._page(request, student, form)
 
@@ -84,8 +85,8 @@ class ReplaceView(InstitutePermissionRequiredMixin, View):
 
     def get(self, request, student_pk, doc_pk):
         student, document = self._get(request, student_pk, doc_pk)
-        return _form(request, ReplaceForm(), f"Replace {document}: {student.full_name}", _tab_url(student),
-                     "Upload new version", note="The current file is kept in the document's history.")
+        return _form(request, ReplaceForm(), _("Upload a new copy of %(doc)s: %(name)s") % {"doc": document, "name": student.full_name},
+                     _tab_url(student), _("Save the new copy"), note=_("The current copy is kept and can still be opened."))
 
     def post(self, request, student_pk, doc_pk):
         student, document = self._get(request, student_pk, doc_pk)
@@ -93,10 +94,10 @@ class ReplaceView(InstitutePermissionRequiredMixin, View):
         if form.is_valid():
             version = services.upload(request=request, student=student, document_type=document.document_type,
                                       checked=form.cleaned_data["file"], document=document)
-            messages.success(request, f"Uploaded version {version.version_number} of {document}.")
+            messages.success(request, _("Copy %(n)s of %(doc)s was added.") % {"n": version.version_number, "doc": document})
             return redirect(_tab_url(student))
-        return _form(request, form, f"Replace {document}: {student.full_name}", _tab_url(student),
-                     "Upload new version", note="The current file is kept in the document's history.")
+        return _form(request, form, _("Upload a new copy of %(doc)s: %(name)s") % {"doc": document, "name": student.full_name},
+                     _tab_url(student), _("Save the new copy"), note=_("The current copy is kept and can still be opened."))
 
 
 class VerifyView(InstitutePermissionRequiredMixin, View):
@@ -117,7 +118,7 @@ class RejectView(InstitutePermissionRequiredMixin, View):
 
     def get(self, request, student_pk, doc_pk):
         student, document = _document(request, student_pk, doc_pk)
-        return _form(request, RejectForm(), f"Reject {document}: {student.full_name}", _tab_url(student), "Reject",
+        return _form(request, RejectForm(), _("Mark as not acceptable: %(doc)s of %(name)s") % {"doc": document, "name": student.full_name}, _tab_url(student), _("Mark as not acceptable"),
                      danger=True)
 
     def post(self, request, student_pk, doc_pk):
@@ -130,7 +131,7 @@ class RejectView(InstitutePermissionRequiredMixin, View):
             except services.NotAllowed as exc:
                 messages.error(request, str(exc))
             return redirect(_tab_url(student))
-        return _form(request, form, f"Reject {document}: {student.full_name}", _tab_url(student), "Reject",
+        return _form(request, form, _("Mark as not acceptable: %(doc)s of %(name)s") % {"doc": document, "name": student.full_name}, _tab_url(student), _("Mark as not acceptable"),
                      danger=True)
 
 
@@ -154,7 +155,7 @@ class OpenView(InstitutePermissionRequiredMixin, View):
     permission_required = Perm.DOCUMENTS_VIEW
 
     def get(self, request, student_pk, doc_pk):
-        _, document = _document(request, student_pk, doc_pk)
+        _student, document = _document(request, student_pk, doc_pk)
         number = request.GET.get("version", "")
         if number.isdigit():
             version = get_object_or_404(document.versions, version_number=int(number))
@@ -184,7 +185,7 @@ class TypeStandardView(InstitutePermissionRequiredMixin, View):
     def post(self, request):
         added = services.add_standard_types()
         services.audit.record("document_types_added", request=request, changes={"standard_types": added})
-        messages.success(request, f"Added {added} standard document type{'s' if added != 1 else ''}.")
+        messages.success(request, _("%(count)s kinds of documents were added.") % {"count": added})
         return redirect("documents:types")
 
 
@@ -196,8 +197,8 @@ class TypeEditView(InstitutePermissionRequiredMixin, View):
 
     def get(self, request, pk=None):
         instance = self._instance(pk)
-        title = f"Edit {instance.name}" if pk else "Add document type"
-        return _form(request, DocumentTypeForm(instance=instance), title, reverse("documents:types"), "Save")
+        title = _("Change: %(name)s") % {"name": instance.name} if pk else _("Add a kind of document")
+        return _form(request, DocumentTypeForm(instance=instance), title, reverse("documents:types"), _("Save"))
 
     def post(self, request, pk=None):
         instance = self._instance(pk)
@@ -206,10 +207,10 @@ class TypeEditView(InstitutePermissionRequiredMixin, View):
             saved = form.save()
             services.audit.record(f"document_type_{'updated' if pk else 'created'}", request=request,
                                   target=saved, changes={"fields": form.changed_data})
-            messages.success(request, f"Saved {saved.name}.")
+            messages.success(request, _("%(name)s was saved.") % {"name": saved.name})
             return redirect("documents:types")
-        title = f"Edit {instance.name}" if pk else "Add document type"
-        return _form(request, form, title, reverse("documents:types"), "Save")
+        title = _("Change: %(name)s") % {"name": instance.name} if pk else _("Add a kind of document")
+        return _form(request, form, title, reverse("documents:types"), _("Save"))
 
 
 
@@ -272,7 +273,7 @@ class BulkConfirmView(InstitutePermissionRequiredMixin, View):
         except bulk.BulkNotAllowed as exc:
             messages.error(request, str(exc))
             return redirect("documents:bulk_preview", pk=pk)
-        messages.success(request, f"Added {count} documents from {batch.file_name}. They are waiting for verification.")
+        messages.success(request, _("%(count)s documents from %(file)s were added. They are waiting to be checked.") % {"count": count, "file": batch.file_name})
         return redirect("documents:bulk")
 
 
@@ -281,5 +282,5 @@ class BulkCancelView(InstitutePermissionRequiredMixin, View):
 
     def post(self, request, pk):
         bulk.cancel(request=request, batch=get_object_or_404(BulkUpload, pk=pk))
-        messages.info(request, "Bulk upload cancelled. Nothing was saved and the zip was deleted.")
+        messages.info(request, _("Cancelled. Nothing was saved and the zip file was deleted."))
         return redirect("documents:bulk")

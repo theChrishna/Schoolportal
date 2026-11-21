@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Choose institute · Institute Platform{% endblock %}
+{% block title %}{% translate "Choose the institute" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <h1>Choose an institute</h1>
+  <h1>{% translate "Choose the institute you are working in" %}</h1>
   {% if request.tenant.institutes %}
-    <p class="muted">You work in more than one institute. You see one institute's data at a time.</p>
+    <p class="muted">{% translate "You work in more than one institute. You see one institute's information at a time." %}</p>
     <ul class="choice-list">
       {% for inst in request.tenant.institutes %}
         <li>
@@ -22,6 +23,6 @@
       {% endfor %}
     </ul>
   {% else %}
-    <p>You don't have access to any institute yet.</p>
+    <p>{% translate "You don't have access to any institute yet." %}</p>
   {% endif %}
 {% endblock %}

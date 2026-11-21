@@ -5,6 +5,8 @@ from django.core.paginator import Paginator
 from django.db.models import Prefetch, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render, resolve_url
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views import View
 
 from apps.core.exports import XLSX_CONTENT_TYPE
@@ -39,8 +41,13 @@ def _class_options():
 
 
 class StudentListView(ViewStudents, View):
-    STATUS_FILTERS = [("active", "Active"), ("left", "Left"), ("alumni", "Alumni"), ("all", "All"),
-                      ("entered_in_error", "Entered in error")]
+    STATUS_FILTERS = [
+        ("active", StudentStatus.ACTIVE.label),
+        ("left", StudentStatus.LEFT.label),
+        ("alumni", StudentStatus.ALUMNI.label),
+        ("all", gettext_lazy("All students")),
+        ("entered_in_error", StudentStatus.ENTERED_IN_ERROR.label),
+    ]
 
     def get(self, request):
         q = request.GET.get("q", "").strip()
@@ -95,10 +102,10 @@ class StudentListView(ViewStudents, View):
 
 class StudentDetailView(ViewStudents, View):
     TABS = [
-        ("details", "Details", Perm.STUDENTS_VIEW),
-        ("documents", "Documents", Perm.DOCUMENTS_VIEW),
-        ("fees", "Fees", Perm.FEES_VIEW),
-        ("scholarship", "Scholarship", Perm.SCHOLARSHIPS_VIEW),
+        ("details", gettext_lazy("Details"), Perm.STUDENTS_VIEW),
+        ("documents", gettext_lazy("Documents"), Perm.DOCUMENTS_VIEW),
+        ("fees", gettext_lazy("Fees"), Perm.FEES_VIEW),
+        ("scholarship", gettext_lazy("Scholarship"), Perm.SCHOLARSHIPS_VIEW),
     ]
 
     def get(self, request, pk):
@@ -123,7 +130,8 @@ class StudentDetailView(ViewStudents, View):
 # --- Add / edit ---------------------------------------------------------------
 
 
-def _form_page(request, form, title, back_url, submit="Save", extra=None):
+def _form_page(request, form, title, back_url, submit=None, extra=None):
+    submit = submit or _("Save")
     classes, sections = _class_options()
     ctx = {"form": form, "title": title, "back_url": resolve_url(back_url), "submit": submit,
            "classes": classes, "sections": sections}
@@ -133,22 +141,22 @@ def _form_page(request, form, title, back_url, submit="Save", extra=None):
 
 class StudentCreateView(EditStudents, View):
     def get(self, request):
-        return _form_page(request, NewStudentForm(), "Add student", "students:list", "Add student")
+        return _form_page(request, NewStudentForm(), _("Add a student"), "students:list", _("Save student"))
 
     def post(self, request):
         form = NewStudentForm(request.POST)
         if form.is_valid():
             data = {f: form.cleaned_data[f] for f in StudentForm.Meta.fields + ["status"]}
             student = services.create_student(request=request, data=data, guardian=form.guardian_data())
-            messages.success(request, f"Added {student.full_name}.")
+            messages.success(request, _("%(name)s was added.") % {"name": student.full_name})
             return redirect("students:detail", pk=student.pk)
-        return _form_page(request, form, "Add student", "students:list", "Add student")
+        return _form_page(request, form, _("Add a student"), "students:list", _("Save student"))
 
 
 class StudentUpdateView(EditStudents, View):
     def get(self, request, pk):
         student = get_object_or_404(Student, pk=pk)
-        return _form_page(request, StudentForm(instance=student), f"Edit {student.full_name}", student)
+        return _form_page(request, StudentForm(instance=student), _("Change details: %(name)s") % {"name": student.full_name}, student, _("Save changes"))
 
     def post(self, request, pk):
         student = get_object_or_404(Student, pk=pk)
@@ -156,16 +164,16 @@ class StudentUpdateView(EditStudents, View):
         if form.is_valid():
             form.save()
             services.record_update(request, student, form.changed_data)
-            messages.success(request, "Saved.")
+            messages.success(request, _("The changes were saved."))
             return redirect("students:detail", pk=student.pk)
-        return _form_page(request, form, f"Edit {student.full_name}", student)
+        return _form_page(request, form, _("Change details: %(name)s") % {"name": student.full_name}, student, _("Save changes"))
 
 
 class StudentStatusView(EditStudents, View):
     def get(self, request, pk):
         student = get_object_or_404(Student, pk=pk)
-        return _form_page(request, StatusChangeForm(student=student), f"Change status: {student.full_name}",
-                          student, "Change status", {"student": student})
+        return _form_page(request, StatusChangeForm(student=student), _("Update study status: %(name)s") % {"name": student.full_name},
+                          student, _("Save the new study status"), {"student": student})
 
     def post(self, request, pk):
         student = get_object_or_404(Student, pk=pk)
@@ -174,10 +182,10 @@ class StudentStatusView(EditStudents, View):
             d = form.cleaned_data
             services.change_status(request=request, student=student, to_status=d["to_status"],
                                    effective_date=d["effective_date"], reason=d["reason"])
-            messages.success(request, f"Status changed to {student.get_status_display()}.")
+            messages.success(request, _("The study status is now: %(status)s.") % {"status": student.get_status_display()})
             return redirect("students:detail", pk=student.pk)
-        return _form_page(request, form, f"Change status: {student.full_name}", student, "Change status",
-                          {"student": student})
+        return _form_page(request, form, _("Update study status: %(name)s") % {"name": student.full_name}, student,
+                          _("Save the new study status"), {"student": student})
 
 
 # --- Guardians ----------------------------------------------------------------
@@ -186,7 +194,7 @@ class StudentStatusView(EditStudents, View):
 class GuardianAddView(EditStudents, View):
     def get(self, request, pk):
         student = get_object_or_404(Student, pk=pk)
-        return _form_page(request, AddGuardianForm(), f"Add guardian: {student.full_name}", student, "Add guardian")
+        return _form_page(request, AddGuardianForm(), _("Add a parent or guardian: %(name)s") % {"name": student.full_name}, student, _("Save parent or guardian"))
 
     def post(self, request, pk):
         student = get_object_or_404(Student, pk=pk)
@@ -203,23 +211,25 @@ class GuardianAddView(EditStudents, View):
                                       changes={"guardian_id": guardian.pk, "new_guardian": created})
             if not created:
                 others = [s.full_name for s in guardian.students.exclude(pk=student.pk)]
-                note = f" (also guardian of {', '.join(others)})" if others else ""
-                messages.info(request, f"Linked the existing guardian record for {guardian.full_name}{note}.")
+                if others:
+                    messages.info(request, _("%(name)s was already in the records (parent or guardian of %(others)s), so that record was used.") % {"name": guardian.full_name, "others": ", ".join(others)})
+                else:
+                    messages.info(request, _("%(name)s was already in the records, so that record was used.") % {"name": guardian.full_name})
             else:
-                messages.success(request, f"Added {guardian.full_name}.")
+                messages.success(request, _("%(name)s was added.") % {"name": guardian.full_name})
             return redirect("students:detail", pk=student.pk)
-        return _form_page(request, form, f"Add guardian: {student.full_name}", student, "Add guardian")
+        return _form_page(request, form, _("Add a parent or guardian: %(name)s") % {"name": student.full_name}, student, _("Save parent or guardian"))
 
 
 class GuardianUpdateView(EditStudents, View):
     def _extra(self, guardian):
-        return {"note": "Changes apply to every student linked to this guardian: "
-                        + ", ".join(s.full_name for s in guardian.students.all())}
+        return {"note": _("Changes apply to every student of this parent or guardian: %(names)s") % {
+            "names": ", ".join(s.full_name for s in guardian.students.all())}}
 
     def get(self, request, pk):
         guardian = get_object_or_404(Guardian, pk=pk)
         back = request.GET.get("student")
-        return _form_page(request, GuardianForm(instance=guardian), f"Edit guardian: {guardian.full_name}",
+        return _form_page(request, GuardianForm(instance=guardian), _("Change details: %(name)s") % {"name": guardian.full_name},
                           _back(back), extra=self._extra(guardian))
 
     def post(self, request, pk):
@@ -229,9 +239,9 @@ class GuardianUpdateView(EditStudents, View):
         if form.is_valid():
             form.save()
             services.record_update(request, guardian, form.changed_data)
-            messages.success(request, "Guardian saved.")
+            messages.success(request, _("The changes were saved."))
             return redirect(_back(back))
-        return _form_page(request, form, f"Edit guardian: {guardian.full_name}", _back(back),
+        return _form_page(request, form, _("Change details: %(name)s") % {"name": guardian.full_name}, _back(back),
                           extra=self._extra(guardian))
 
 
@@ -246,7 +256,7 @@ class GuardianUnlinkView(EditStudents, View):
         link = get_object_or_404(StudentGuardian.objects.select_related("student"), pk=link_pk, student_id=pk)
         name = link.guardian.full_name
         services.unlink_guardian(request=request, link=link)
-        messages.success(request, f"Removed {name} from this student. The guardian record is kept.")
+        messages.success(request, _("%(name)s is no longer linked to this student. Their record is kept.") % {"name": name})
         return redirect("students:detail", pk=pk)
 
 
@@ -318,14 +328,14 @@ class ImportConfirmView(EditStudents, View):
         except importer.ImportNotAllowed as exc:
             messages.error(request, str(exc))
             return redirect("students:import_preview", pk=pk)
-        messages.success(request, f"Imported {count} students from {batch.file_name}.")
+        messages.success(request, _("%(count)s students from %(file)s were saved.") % {"count": count, "file": batch.file_name})
         return redirect("students:list")
 
 
 class ImportCancelView(EditStudents, View):
     def post(self, request, pk):
         importer.cancel_import(request=request, batch=_batch(pk))
-        messages.info(request, "Import cancelled. Nothing was saved.")
+        messages.info(request, _("Cancelled. Nothing was saved."))
         return redirect("students:import")
 
 
@@ -333,7 +343,7 @@ class ImportErrorReportView(EditStudents, View):
     def get(self, request, pk):
         batch = _batch(pk)
         if not batch.rows:
-            raise Http404("This import no longer has stored rows.")
+            raise Http404(_("This file's lines are no longer kept."))
         response = HttpResponse(importer.error_report(batch), content_type=XLSX_CONTENT_TYPE)
         base = batch.file_name.rsplit(".", 1)[0][:80] or "import"
         response["Content-Disposition"] = f'attachment; filename="{base}-checked.xlsx"'

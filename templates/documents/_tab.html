@@ -1,21 +1,20 @@
-<section class="card">
+{% load i18n %}<section class="card">
   <div class="page-header">
     <div>
-      <h2>Documents</h2>
+      <h2>{% translate "Documents" %}</h2>
       {% if checklist.required %}
         <p class="checklist-line">
-          <strong>{{ checklist.submitted }} of {{ checklist.required }}</strong> required submitted
-          · {{ checklist.verified }} verified
+          {% blocktranslate with done=checklist.submitted total=checklist.required checked=checklist.verified %}<strong>{{ done }} of {{ total }}</strong> must-have documents received · {{ checked }} checked{% endblocktranslate %}
         </p>
       {% endif %}
     </div>
     {% if can_upload_documents %}
-      <a class="button button-inline" href="{% url 'documents:upload' student.pk %}">Upload document</a>
+      <a class="button button-inline" href="{% url 'documents:upload' student.pk %}">{% translate "Add a document" %}</a>
     {% endif %}
   </div>
 
   {% if checklist.missing %}
-    <p class="muted">Missing:
+    <p class="muted">{% translate "Still missing:" %}
       {% for t in checklist.missing %}
         {% if can_upload_documents %}<a href="{% url 'documents:upload' student.pk %}?type={{ t.pk }}">{{ t.name }}</a>{% else %}{{ t.name }}{% endif %}{% if not forloop.last %}, {% endif %}
       {% endfor %}
@@ -25,7 +24,7 @@
   {% if documents %}
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>Document</th><th>Status</th><th>Version</th><th>Uploaded</th><th></th></tr></thead>
+        <thead><tr><th>{% translate "Document" %}</th><th>{% translate "Status" %}</th><th>{% translate "Copy" %}</th><th>{% translate "Added" %}</th><th></th></tr></thead>
         <tbody>
           {% for d in documents %}
             {% with v=d.current_version %}
@@ -37,20 +36,20 @@
               <td>
                 {% if v %}<span class="status doc-{{ v.status }}">{{ v.get_status_display }}</span>
                   {% if v.status == "rejected" %}<br><span class="muted">{{ v.rejection_reason|truncatechars:80 }}</span>{% endif %}
-                  {% if v.status == "verified" %}<br><span class="muted">by {{ v.reviewed_by.email|default:"—" }}</span>{% endif %}
+                  {% if v.status == "verified" %}<br><span class="muted">{% blocktranslate with who=v.reviewed_by.email|default:"—" %}by {{ who }}{% endblocktranslate %}</span>{% endif %}
                 {% endif %}
               </td>
-              <td>{% if v %}v{{ v.version_number }}{% endif %}</td>
+              <td>{% if v %}{% blocktranslate with n=v.version_number %}Copy {{ n }}{% endblocktranslate %}{% endif %}</td>
               <td>{% if v %}{{ v.uploaded_at|date:"d M Y" }}<br><span class="muted">{{ v.uploaded_by.email|default:"—" }}</span>{% endif %}</td>
               <td class="row-actions">
-                {% if v %}<a href="{% url 'documents:open' student.pk d.pk %}" target="_blank" rel="noopener noreferrer">Open</a>{% endif %}
-                {% if d.pk in replaceable_ids %}<a href="{% url 'documents:replace' student.pk d.pk %}">Replace</a>{% endif %}
+                {% if v %}<a href="{% url 'documents:open' student.pk d.pk %}" target="_blank" rel="noopener noreferrer">{% translate "Open" %}</a>{% endif %}
+                {% if d.pk in replaceable_ids %}<a href="{% url 'documents:replace' student.pk d.pk %}">{% translate "Upload a new copy" %}</a>{% endif %}
                 {% if v.status == "uploaded" and d.pk in verifiable_ids %}
                   <form method="post" action="{% url 'documents:verify' student.pk d.pk %}"
-                        onsubmit="return confirm('Mark {{ d.document_type.name|escapejs }} as verified?');">
-                    {% csrf_token %}<button type="submit" class="button-link">Verify</button>
+                        onsubmit="return confirm('{% translate "Mark this document as checked?" as q %}{{ q|escapejs }}');">
+                    {% csrf_token %}<button type="submit" class="button-link">{% translate "Mark as checked" %}</button>
                   </form>
-                  <a class="danger-link" href="{% url 'documents:reject' student.pk d.pk %}">Reject</a>
+                  <a class="danger-link" href="{% url 'documents:reject' student.pk d.pk %}">{% translate "Mark as not acceptable" %}</a>
                 {% endif %}
               </td>
             </tr>
@@ -60,7 +59,7 @@
       </table>
     </div>
   {% else %}
-    <p class="muted">No documents yet.</p>
+    <p class="muted">{% translate "No documents yet." %}</p>
   {% endif %}
-  <p class="muted small">Files open through a link that works for one minute. Every opening is logged.</p>
+  <p class="muted small">{% translate "Documents open through a link that works for one minute. Every opening is written in the activity log." %}</p>
 </section>

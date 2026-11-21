@@ -11,6 +11,7 @@ import os
 from dataclasses import dataclass
 
 from django.conf import settings
+from django.utils.translation import gettext as _
 from PIL import Image
 
 KINDS = {
@@ -44,25 +45,24 @@ def check_file(name, data):
     """Return a CheckedFile or raise FileRejected with a message for the user."""
     max_bytes = settings.DOCUMENT_MAX_BYTES
     if not data:
-        raise FileRejected("The file is empty.")
+        raise FileRejected(_("The file is empty. Scan or save the document again."))
     if len(data) > max_bytes:
-        raise FileRejected(f"The file is {len(data) / (1024 * 1024):.1f} MB; the limit is {_mb(max_bytes)}.")
+        raise FileRejected(_("The file is %(size).1f MB, but the limit is %(limit)s. Scan it at a lower quality or split it.") % {"size": len(data) / (1024 * 1024), "limit": _mb(max_bytes)})
 
-    kind = next((k for k, (_, _, magic) in KINDS.items() if data.startswith(magic)), None)
+    kind = next((k for k, (_ct, _ext, magic) in KINDS.items() if data.startswith(magic)), None)
     if kind is None:
-        raise FileRejected("Only PDF, JPG and PNG files are allowed. This file is something else.")
+        raise FileRejected(_("Only PDF, JPG and PNG files can be added. This file is something else."))
 
-    content_type, extensions, _ = KINDS[kind]
+    content_type, extensions, _magic = KINDS[kind]
     ext = os.path.splitext(name or "")[1].lower()
     if ext not in extensions:
         raise FileRejected(
-            f"The file content is {kind.upper()}, but its name ends in '{ext or 'nothing'}'. "
-            "Rename it or choose the right file."
+            _("The file is really a %(kind)s, but its name ends in '%(ext)s'. Rename it or choose the right file.") % {"kind": kind.upper(), "ext": ext or "-"}
         )
 
     if kind == "pdf":
         if b"%%EOF" not in data[-2048:]:
-            raise FileRejected("The PDF looks incomplete or damaged. Save or scan it again.")
+            raise FileRejected(_("The PDF looks incomplete or damaged. Save or scan it again."))
     else:
         _check_image(data, kind)
 
@@ -81,21 +81,20 @@ def _check_image(data, kind):
     try:
         with Image.open(io.BytesIO(data)) as img:  # reads the header only
             if img.format != PIL_FORMATS[kind]:
-                raise FileRejected("The image is damaged or not a real JPG/PNG.")
+                raise FileRejected(_("The picture is damaged, or is not really a JPG or PNG. Scan or save it again."))
             width, height = img.size
             if max(width, height) > max_side:
                 raise FileRejected(
-                    f"The image is {width} × {height} pixels; the limit is {max_side} pixels on the longer side. "
-                    "Resize it or scan at a lower resolution."
+                    _("The picture is %(width)s × %(height)s pixels, but the limit is %(max)s pixels on the longer side. Scan it at a lower quality.") % {"width": width, "height": height, "max": max_side}
                 )
         with Image.open(io.BytesIO(data)) as img:
             img.verify()  # structure check without fully decoding
     except FileRejected:
         raise
     except (Image.DecompressionBombError, Image.DecompressionBombWarning):
-        raise FileRejected("The image is far too large.")
+        raise FileRejected(_("The picture is far too large. Scan it at a lower quality."))
     except Exception:
-        raise FileRejected("The image is damaged or not a real JPG/PNG.")
+        raise FileRejected(_("The picture is damaged, or is not really a JPG or PNG. Scan or save it again."))
 
 
 def read_upload(uploaded):

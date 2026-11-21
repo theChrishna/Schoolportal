@@ -11,21 +11,22 @@ plain strings "<module>.<action>". Modules check them when they are built.
 """
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class Role(models.TextChoices):
-    PLATFORM_ADMIN = "platform_admin", "Platform admin"
-    CHAIRMAN = "chairman", "Chairman"
-    INSTITUTE_HEAD = "institute_head", "Institute head"
-    ACCOUNTANT = "accountant", "Accountant"
-    HR = "hr", "HR"
-    REGISTRAR = "registrar", "Registrar"
+    PLATFORM_ADMIN = "platform_admin", _("System administrator")
+    CHAIRMAN = "chairman", _("Chairman")
+    INSTITUTE_HEAD = "institute_head", _("Head of institute")
+    ACCOUNTANT = "accountant", _("Accountant")
+    HR = "hr", _("Staff office (HR)")
+    REGISTRAR = "registrar", _("Registrar")
 
 
 class Scope(models.TextChoices):
-    SYSTEM = "system", "Whole platform"
-    GROUP = "group", "Whole group"
-    INSTITUTE = "institute", "One institute"
+    SYSTEM = "system", _("The whole system")
+    GROUP = "group", _("All institutes in the group")
+    INSTITUTE = "institute", _("One institute")
 
 
 ROLE_SCOPE = {
@@ -130,12 +131,12 @@ ROLE_PERMISSIONS = {
 
 # Document categories. Every document type belongs to one of these.
 DOCUMENT_CATEGORIES = {
-    "admission": "Admission",
-    "identity": "Identity",
-    "academic": "Academic",
-    "fees": "Fees",
-    "scholarships": "Scholarships",
-    "other": "Other",
+    "admission": _("Admission"),
+    "identity": _("Identity"),
+    "academic": _("Studies"),
+    "fees": _("Fees"),
+    "scholarships": _("Scholarships"),
+    "other": _("Other"),
 }
 
 # Roles that may only see, upload and verify documents in some categories.

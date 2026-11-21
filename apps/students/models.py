@@ -3,6 +3,7 @@ from django.db import models
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import TenantModel
 
@@ -10,26 +11,26 @@ from .status import StudentStatus
 
 
 class Gender(models.TextChoices):
-    MALE = "male", "Male"
-    FEMALE = "female", "Female"
-    OTHER = "other", "Other"
+    MALE = "male", _("Male")
+    FEMALE = "female", _("Female")
+    OTHER = "other", _("Other")
 
 
 class Relation(models.TextChoices):
-    FATHER = "father", "Father"
-    MOTHER = "mother", "Mother"
-    GUARDIAN = "guardian", "Guardian"
-    OTHER = "other", "Other"
+    FATHER = "father", _("Father")
+    MOTHER = "mother", _("Mother")
+    GUARDIAN = "guardian", _("Guardian")
+    OTHER = "other", _("Other")
 
 
 class Guardian(TenantModel):
     """A parent or guardian. Stored per institute; does not log in."""
 
-    full_name = models.CharField(max_length=200)
-    phone = models.CharField(max_length=15, help_text="10-digit mobile number.")
-    alt_phone = models.CharField("alternate phone", max_length=15, blank=True)
-    email = models.EmailField(blank=True)
-    address = models.TextField(blank=True)
+    full_name = models.CharField(_("full name"), max_length=200)
+    phone = models.CharField(_("phone number"), max_length=15, help_text=_("10-digit mobile number, for example 9876543210."))
+    alt_phone = models.CharField(_("second phone number"), max_length=15, blank=True)
+    email = models.EmailField(_("email address"), blank=True)
+    address = models.TextField(_("address"), blank=True)
 
     class Meta:
         ordering = ["full_name"]
@@ -40,16 +41,16 @@ class Guardian(TenantModel):
 
 
 class Student(TenantModel):
-    admission_number = models.CharField(max_length=50)
-    full_name = models.CharField(max_length=200, help_text="As written in official records.")
-    date_of_birth = models.DateField(null=True, blank=True)
-    gender = models.CharField(max_length=10, choices=Gender.choices, blank=True)
+    admission_number = models.CharField(_("admission number"), max_length=50)
+    full_name = models.CharField(_("full name"), max_length=200, help_text=_("As written in the official records."))
+    date_of_birth = models.DateField(_("date of birth"), null=True, blank=True)
+    gender = models.CharField(_("gender"), max_length=10, choices=Gender.choices, blank=True)
     # Plain text for now; a Class table and per-year enrolment come before fees (docs/TODO.md).
-    class_name = models.CharField("class", max_length=50)
-    section = models.CharField(max_length=20, blank=True)
-    admission_date = models.DateField(null=True, blank=True)
-    phone = models.CharField(max_length=15, blank=True)
-    address = models.TextField(blank=True)
+    class_name = models.CharField(_("class"), max_length=50)
+    section = models.CharField(_("section"), max_length=20, blank=True)
+    admission_date = models.DateField(_("date of admission"), null=True, blank=True)
+    phone = models.CharField(_("phone number"), max_length=15, blank=True)
+    address = models.TextField(_("address"), blank=True)
     status = models.CharField(max_length=20, choices=StudentStatus.choices, default=StudentStatus.ACTIVE)
     status_changed_at = models.DateTimeField(default=timezone.now)
 
@@ -63,7 +64,7 @@ class Student(TenantModel):
                 fields=["institute", "admission_number"],
                 condition=~Q(status=StudentStatus.ENTERED_IN_ERROR),
                 name="students_admission_number_unique",
-                violation_error_message="This admission number is already used in this institute.",
+                violation_error_message=_("This admission number is already used by another student of this institute."),
             ),
         ]
         indexes = [
@@ -131,10 +132,10 @@ class StudentImport(TenantModel):
     """
 
     class State(models.TextChoices):
-        PREVIEW = "preview", "Waiting for confirmation"
-        IMPORTED = "imported", "Imported"
-        CANCELLED = "cancelled", "Cancelled"
-        EXPIRED = "expired", "Expired"
+        PREVIEW = "preview", _("Checked, not saved yet")
+        IMPORTED = "imported", _("Saved")
+        CANCELLED = "cancelled", _("Cancelled")
+        EXPIRED = "expired", _("Too old, not saved")
 
     uploaded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+"

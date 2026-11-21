@@ -47,7 +47,7 @@ class AccessPageTests(TestCase):
         response = self.client.get(reverse("core:access_list"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "head.a@example.test")
-        self.assertNotContains(response, "Give access")
+        self.assertNotContains(response, "Give someone access")
         self.assertNotContains(response, "platform@example.test")  # platform-wide roles hidden
         self.assertEqual(self.grant_registrar().status_code, 403)
 

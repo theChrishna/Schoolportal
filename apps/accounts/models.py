@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from django.db.models.functions import Lower
 
 from .managers import UserManager, normalize_email_address
@@ -14,7 +15,9 @@ class User(AbstractUser):
     """
 
     username = None
-    email = models.EmailField("email address", unique=True)
+    email = models.EmailField(_("email address"), unique=True)
+    # Screen language chosen by this person (see settings.LANGUAGES).
+    language = models.CharField(_("language"), max_length=10, default="en")
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"
@@ -31,7 +34,7 @@ class User(AbstractUser):
             models.UniqueConstraint(
                 Lower("email"),
                 name="accounts_user_email_lower_uniq",
-                violation_error_message="A user with this email address already exists.",
+                violation_error_message=_("Someone already uses this email address."),
             ),
         ]
 

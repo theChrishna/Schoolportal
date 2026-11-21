@@ -45,14 +45,14 @@ class LoginPageTests(TestCase):
             self.login_url, {"username": "head@example.test", "password": "wrong"}
         )
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Incorrect email or password.")
+        self.assertContains(response, "The email address or password is not right.")
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_login_with_unknown_email_shows_same_error(self):
         response = self.client.post(
             self.login_url, {"username": "nobody@example.test", "password": PASSWORD}
         )
-        self.assertContains(response, "Incorrect email or password.")
+        self.assertContains(response, "The email address or password is not right.")
 
     def test_inactive_user_cannot_log_in(self):
         User.objects.create_user(email="left@example.test", password=PASSWORD, is_active=False)

@@ -9,6 +9,7 @@ import re
 
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.core import audit
 
@@ -37,7 +38,7 @@ def normalize_phone(value):
     elif len(digits) == 11 and digits.startswith("0"):
         digits = digits[1:]
     if len(digits) != 10:
-        raise ValueError("Phone number must have 10 digits.")
+        raise ValueError(_("The phone number must have 10 digits, for example 9876543210."))
     return digits
 
 
@@ -102,7 +103,7 @@ def record_update(request, obj, changed_fields):
 @transaction.atomic
 def change_status(*, request, student, to_status, effective_date, reason):
     if not can_change(student.status, to_status):
-        raise ValueError(f"Cannot change status from {student.status} to {to_status}.")
+        raise ValueError(_("This change of study status is not allowed."))
     from_status = student.status
     StudentStatusChange.objects.create(
         student=student,

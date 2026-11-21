@@ -1,0 +1,1808 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-22 02:31+0530\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: apps/accounts/forms.py:12
+msgid "Email address"
+msgstr ""
+
+#: apps/accounts/forms.py:18
+msgid ""
+"The email address or password is not right. Please check both and try again."
+msgstr ""
+
+#: apps/accounts/models.py:18 apps/students/models.py:32
+msgid "email address"
+msgstr ""
+
+#: apps/accounts/models.py:20
+msgid "language"
+msgstr ""
+
+#: apps/accounts/models.py:37
+msgid "Someone already uses this email address."
+msgstr ""
+
+#: apps/core/forms.py:19
+msgid "Email address of the person"
+msgstr ""
+
+#: apps/core/forms.py:19
+msgid ""
+"The person must already have a sign-in. The system administrator creates it "
+"first."
+msgstr ""
+
+#: apps/core/forms.py:20 templates/core/access_list.html:22
+#: templates/core/access_list.html:46
+msgid "Role"
+msgstr ""
+
+#: apps/core/forms.py:21 templates/core/access_list.html:47
+msgid "Works at"
+msgstr ""
+
+#: apps/core/forms.py:21
+msgid ""
+"The chairman works at all institutes in the group. Everyone else works at "
+"one institute."
+msgstr ""
+
+#: apps/core/forms.py:30
+#, python-format
+msgid "%(group)s — all institutes in the group"
+msgstr ""
+
+#: apps/core/forms.py:40
+msgid ""
+"Nobody can sign in with this email address yet. Ask the system administrator "
+"to create the sign-in first, then try again."
+msgstr ""
+
+#: apps/core/forms.py:57
+msgid "Choose where the person works from the list."
+msgstr ""
+
+#: apps/core/forms.py:61
+msgid ""
+"A chairman works at all institutes in the group. Choose the group, not one "
+"institute."
+msgstr ""
+
+#: apps/core/forms.py:63
+msgid ""
+"This role is for one institute. Choose the institute, not the whole group."
+msgstr ""
+
+#: apps/core/forms.py:68 apps/core/views.py:167
+msgid "This person already has this role there. Nothing needs to change."
+msgstr ""
+
+#: apps/core/models.py:35
+msgid "Short code, different for each institute in the group."
+msgstr ""
+
+#: apps/core/models.py:116
+msgid "This person already has this role there."
+msgstr ""
+
+#: apps/core/models.py:132
+#, python-format
+msgid "%(group)s (all institutes in the group)"
+msgstr ""
+
+#: apps/core/models.py:133 apps/core/roles.py:27
+msgid "The whole system"
+msgstr ""
+
+#: apps/core/models.py:143
+msgid ""
+"This institute is not part of the chosen group. Choose an institute of that "
+"group."
+msgstr ""
+
+#: apps/core/models.py:147
+msgid "This role is for one institute. Choose the institute."
+msgstr ""
+
+#: apps/core/models.py:149
+msgid ""
+"This role is for all institutes in a group. Choose the group, not one "
+"institute."
+msgstr ""
+
+#: apps/core/models.py:151
+msgid "This role is for the whole system. Do not choose a group or institute."
+msgstr ""
+
+#: apps/core/roles.py:18 templates/home.html:22
+msgid "System administrator"
+msgstr ""
+
+#: apps/core/roles.py:19
+msgid "Chairman"
+msgstr ""
+
+#: apps/core/roles.py:20
+msgid "Head of institute"
+msgstr ""
+
+#: apps/core/roles.py:21
+msgid "Accountant"
+msgstr ""
+
+#: apps/core/roles.py:22
+msgid "Staff office (HR)"
+msgstr ""
+
+#: apps/core/roles.py:23
+msgid "Registrar"
+msgstr ""
+
+#: apps/core/roles.py:28
+msgid "All institutes in the group"
+msgstr ""
+
+#: apps/core/roles.py:29
+msgid "One institute"
+msgstr ""
+
+#: apps/core/roles.py:134
+msgid "Admission"
+msgstr ""
+
+#: apps/core/roles.py:135
+msgid "Identity"
+msgstr ""
+
+#: apps/core/roles.py:136
+msgid "Studies"
+msgstr ""
+
+#: apps/core/roles.py:137 apps/students/views.py:107
+#: templates/students/detail.html:101
+msgid "Fees"
+msgstr ""
+
+#: apps/core/roles.py:138
+msgid "Scholarships"
+msgstr ""
+
+#: apps/core/roles.py:139 apps/students/models.py:16 apps/students/models.py:23
+msgid "Other"
+msgstr ""
+
+#: apps/core/views.py:171
+#, python-format
+msgid "%(email)s is now %(role)s at %(place)s."
+msgstr ""
+
+#: apps/core/views.py:210
+#, python-format
+msgid "%(email)s is no longer %(role)s at %(place)s."
+msgstr ""
+
+#: apps/documents/bulk.py:58
+msgid "The zip file is empty. Put the scanned documents in it and try again."
+msgstr ""
+
+#: apps/documents/bulk.py:60
+#, python-format
+msgid ""
+"The zip file has %(count)s files, but the limit is %(max)s. Split it into "
+"smaller zip files."
+msgstr ""
+
+#: apps/documents/bulk.py:62
+msgid ""
+"The files in the zip file are too large in total. Split it into smaller zip "
+"files."
+msgstr ""
+
+#: apps/documents/bulk.py:70
+#, python-format
+msgid "The file is larger than %(limit)s MB. Scan it at a lower quality."
+msgstr ""
+
+#: apps/documents/bulk.py:72
+msgid "This file looks unsafe and was not opened. Add it on its own instead."
+msgstr ""
+
+#: apps/documents/bulk.py:100
+msgid ""
+"This file is stored in an unsafe way inside the zip file. Make the zip file "
+"again from a normal folder."
+msgstr ""
+
+#: apps/documents/bulk.py:104
+msgid ""
+"The file name must be the admission number, two underscores and the short "
+"code, for example ARTS-00003__TC.pdf"
+msgstr ""
+
+#: apps/documents/bulk.py:111
+#, python-format
+msgid "No student has the admission number %(number)s."
+msgstr ""
+
+#: apps/documents/bulk.py:116
+#, python-format
+msgid "No kind of document in use has the short code %(code)s."
+msgstr ""
+
+#: apps/documents/bulk.py:118
+#, python-format
+msgid "You can't add documents of the kind %(kind)s."
+msgstr ""
+
+#: apps/documents/bulk.py:130
+#, python-format
+msgid ""
+"Same student and kind of document as %(file)s (only one %(kind)s per "
+"student)."
+msgstr ""
+
+#: apps/documents/bulk.py:134
+#, python-format
+msgid "Already has a %(kind)s: this becomes the next copy."
+msgstr ""
+
+#: apps/documents/bulk.py:141
+#, python-format
+msgid ""
+"The zip file is larger than %(limit)s MB. Split it into smaller zip files."
+msgstr ""
+
+#: apps/documents/bulk.py:145
+msgid ""
+"This is not a zip file, or it is damaged. Make the zip file again and upload "
+"it."
+msgstr ""
+
+#: apps/documents/bulk.py:167
+msgid "This check is more than 24 hours old. Please upload the zip file again."
+msgstr ""
+
+#: apps/documents/bulk.py:169
+msgid "This zip file was already saved or cancelled."
+msgstr ""
+
+#: apps/documents/bulk.py:171
+msgid "Fix the files with problems and upload the zip file again."
+msgstr ""
+
+#: apps/documents/bulk.py:176
+msgid ""
+"Something changed since the check (for example a student or a kind of "
+"document). Please upload the zip file again."
+msgstr ""
+
+#: apps/documents/forms.py:14 apps/students/forms.py:153
+#: templates/documents/bulk_preview.html:49
+#: templates/documents/bulk_start.html:39 templates/documents/history.html:15
+#: templates/students/import_start.html:40
+msgid "File"
+msgstr ""
+
+#: apps/documents/forms.py:15
+msgid "A PDF, JPG or PNG file, up to 10 MB."
+msgstr ""
+
+#: apps/documents/forms.py:29 templates/documents/bulk_preview.html:49
+msgid "Kind of document"
+msgstr ""
+
+#: apps/documents/forms.py:30
+msgid "Choose a kind of document from the list."
+msgstr ""
+
+#: apps/documents/forms.py:31
+msgid "Title"
+msgstr ""
+
+#: apps/documents/forms.py:31
+msgid ""
+"Can be left empty. Useful when a student has more than one, for example: "
+"Term 1 receipt."
+msgstr ""
+
+#: apps/documents/forms.py:40
+msgid "New copy"
+msgstr ""
+
+#: apps/documents/forms.py:45
+msgid "What is wrong"
+msgstr ""
+
+#: apps/documents/forms.py:46
+msgid "For example: the scan cannot be read, or it belongs to another student."
+msgstr ""
+
+#: apps/documents/forms.py:51 templates/documents/types.html:21
+msgid "Used for"
+msgstr ""
+
+#: apps/documents/forms.py:52
+msgid "This decides who can see these documents."
+msgstr ""
+
+#: apps/documents/forms.py:61
+msgid "Use only letters, numbers and _ (the code is used in file names)."
+msgstr ""
+
+#: apps/documents/forms.py:66
+msgid ""
+"Another kind of document already uses this short code. Choose a different "
+"one."
+msgstr ""
+
+#: apps/documents/forms.py:75
+msgid ""
+"Another kind of document already has this name. Choose a different name."
+msgstr ""
+
+#: apps/documents/forms.py:84
+msgid "Zip file"
+msgstr ""
+
+#: apps/documents/forms.py:85
+msgid "Up to 100 MB and 1,000 files. Each file up to 10 MB."
+msgstr ""
+
+#: apps/documents/forms.py:92
+msgid "Choose a zip file (its name ends in .zip)."
+msgstr ""
+
+#: apps/documents/models.py:14
+msgid "name"
+msgstr ""
+
+#: apps/documents/models.py:16
+msgid "short code (used in file names)"
+msgstr ""
+
+#: apps/documents/models.py:17
+msgid ""
+"Used when adding many scanned documents at once, for example TC or BIRTH."
+msgstr ""
+
+#: apps/documents/models.py:19
+msgid "used for"
+msgstr ""
+
+#: apps/documents/models.py:20 templates/documents/form.html:31
+msgid "must have"
+msgstr ""
+
+#: apps/documents/models.py:22 templates/documents/form.html:31
+msgid "more than one allowed"
+msgstr ""
+
+#: apps/documents/models.py:22
+msgid "For fee receipts, letters and similar."
+msgstr ""
+
+#: apps/documents/models.py:24
+msgid "help text"
+msgstr ""
+
+#: apps/documents/models.py:24
+msgid "A short note shown when someone adds this document."
+msgstr ""
+
+#: apps/documents/models.py:25
+msgid "in use"
+msgstr ""
+
+#: apps/documents/models.py:26
+msgid "position in lists"
+msgstr ""
+
+#: apps/documents/models.py:44
+msgid "title"
+msgstr ""
+
+#: apps/documents/models.py:44
+msgid "Can be left empty. For example: Term 1 receipt."
+msgstr ""
+
+#: apps/documents/models.py:57
+msgid "Waiting to be checked"
+msgstr ""
+
+#: apps/documents/models.py:58
+msgid "Checked"
+msgstr ""
+
+#: apps/documents/models.py:59
+msgid "Not acceptable"
+msgstr ""
+
+#: apps/documents/models.py:110 apps/students/models.py:135
+msgid "Checked, not saved yet"
+msgstr ""
+
+#: apps/documents/models.py:111 apps/students/models.py:136
+msgid "Saved"
+msgstr ""
+
+#: apps/documents/models.py:112 apps/students/models.py:137
+msgid "Cancelled"
+msgstr ""
+
+#: apps/documents/models.py:113 apps/students/models.py:138
+msgid "Too old, not saved"
+msgstr ""
+
+#: apps/documents/services.py:99
+msgid "You can't add this kind of document."
+msgstr ""
+
+#: apps/documents/services.py:102
+#, python-format
+msgid ""
+"%(name)s already has a %(kind)s. To change it, use “Upload a new copy” on "
+"the Documents tab."
+msgstr ""
+
+#: apps/documents/services.py:145
+msgid "You can't check this kind of document."
+msgstr ""
+
+#: apps/documents/services.py:148
+msgid ""
+"This copy was already marked. Only a copy that is waiting to be checked can "
+"be marked."
+msgstr ""
+
+#: apps/documents/validation.py:48
+msgid "The file is empty. Scan or save the document again."
+msgstr ""
+
+#: apps/documents/validation.py:50
+#, python-format
+msgid ""
+"The file is %(size).1f MB, but the limit is %(limit)s. Scan it at a lower "
+"quality or split it."
+msgstr ""
+
+#: apps/documents/validation.py:54
+msgid "Only PDF, JPG and PNG files can be added. This file is something else."
+msgstr ""
+
+#: apps/documents/validation.py:60
+#, python-format
+msgid ""
+"The file is really a %(kind)s, but its name ends in '%(ext)s'. Rename it or "
+"choose the right file."
+msgstr ""
+
+#: apps/documents/validation.py:65
+msgid "The PDF looks incomplete or damaged. Save or scan it again."
+msgstr ""
+
+#: apps/documents/validation.py:84 apps/documents/validation.py:97
+msgid ""
+"The picture is damaged, or is not really a JPG or PNG. Scan or save it again."
+msgstr ""
+
+#: apps/documents/validation.py:88
+#, python-format
+msgid ""
+"The picture is %(width)s × %(height)s pixels, but the limit is %(max)s "
+"pixels on the longer side. Scan it at a lower quality."
+msgstr ""
+
+#: apps/documents/validation.py:95
+msgid "The picture is far too large. Scan it at a lower quality."
+msgstr ""
+
+#: apps/documents/views.py:50
+#, python-format
+msgid "Add a document: %(name)s"
+msgstr ""
+
+#: apps/documents/views.py:50
+msgid "Save document"
+msgstr ""
+
+#: apps/documents/views.py:72
+#, python-format
+msgid "%(kind)s was added."
+msgstr ""
+
+#: apps/documents/views.py:88 apps/documents/views.py:99
+#, python-format
+msgid "Upload a new copy of %(doc)s: %(name)s"
+msgstr ""
+
+#: apps/documents/views.py:89 apps/documents/views.py:100
+msgid "Save the new copy"
+msgstr ""
+
+#: apps/documents/views.py:89 apps/documents/views.py:100
+msgid "The current copy is kept and can still be opened."
+msgstr ""
+
+#: apps/documents/views.py:97
+#, python-format
+msgid "Copy %(n)s of %(doc)s was added."
+msgstr ""
+
+#: apps/documents/views.py:121 apps/documents/views.py:134
+#, python-format
+msgid "Mark as not acceptable: %(doc)s of %(name)s"
+msgstr ""
+
+#: apps/documents/views.py:121 apps/documents/views.py:134
+#: templates/documents/_tab.html:52
+msgid "Mark as not acceptable"
+msgstr ""
+
+#: apps/documents/views.py:188
+#, python-format
+msgid "%(count)s kinds of documents were added."
+msgstr ""
+
+#: apps/documents/views.py:200 apps/documents/views.py:212
+#, python-format
+msgid "Change: %(name)s"
+msgstr ""
+
+#: apps/documents/views.py:200 apps/documents/views.py:212
+#: templates/documents/types.html:14
+msgid "Add a kind of document"
+msgstr ""
+
+#: apps/documents/views.py:201 apps/documents/views.py:213
+#: apps/students/views.py:134
+msgid "Save"
+msgstr ""
+
+#: apps/documents/views.py:210
+#, python-format
+msgid "%(name)s was saved."
+msgstr ""
+
+#: apps/documents/views.py:276
+#, python-format
+msgid ""
+"%(count)s documents from %(file)s were added. They are waiting to be checked."
+msgstr ""
+
+#: apps/documents/views.py:285
+msgid "Cancelled. Nothing was saved and the zip file was deleted."
+msgstr ""
+
+#: apps/students/forms.py:20
+msgid "Please fill this in."
+msgstr ""
+
+#: apps/students/forms.py:53
+msgid ""
+"This admission number is already used by another student. Check the number, "
+"or find that student with the search on the Students page."
+msgstr ""
+
+#: apps/students/forms.py:78 templates/students/list.html:26
+#: templates/students/list.html:54
+msgid "Study status"
+msgstr ""
+
+#: apps/students/forms.py:81
+msgid "Name of parent or guardian"
+msgstr ""
+
+#: apps/students/forms.py:83 apps/students/forms.py:131
+#: templates/students/detail.html:53
+msgid "Relation to the student"
+msgstr ""
+
+#: apps/students/forms.py:85
+msgid "Phone number of parent or guardian"
+msgstr ""
+
+#: apps/students/forms.py:96
+msgid "Write the name of the parent or guardian, or leave both boxes empty."
+msgstr ""
+
+#: apps/students/forms.py:132
+msgid "Main contact for this student"
+msgstr ""
+
+#: apps/students/forms.py:139
+msgid "New study status"
+msgstr ""
+
+#: apps/students/forms.py:140
+msgid "From which date"
+msgstr ""
+
+#: apps/students/forms.py:141
+msgid "Why"
+msgstr ""
+
+#: apps/students/forms.py:142
+msgid ""
+"For example: took transfer certificate, finished the course, or added twice "
+"by mistake."
+msgstr ""
+
+#: apps/students/forms.py:153
+msgid "An Excel file (.xlsx) or a CSV file, up to 5 MB and 10,000 lines."
+msgstr ""
+
+#: apps/students/forms.py:159
+msgid ""
+"This kind of file can't be used. Choose an Excel file (.xlsx) or a CSV file. "
+"An older Excel file (.xls) must first be saved as .xlsx."
+msgstr ""
+
+#: apps/students/forms.py:161
+msgid "The file is larger than 5 MB. Split it into smaller files."
+msgstr ""
+
+#: apps/students/importer.py:87
+msgid ""
+"This file could not be opened as an Excel file. Open it in Excel, save it "
+"again as .xlsx, and upload it."
+msgstr ""
+
+#: apps/students/importer.py:98
+msgid "Choose an Excel file (.xlsx) or a CSV file."
+msgstr ""
+
+#: apps/students/importer.py:103
+msgid "The file is empty. Fill in the students and upload it again."
+msgstr ""
+
+#: apps/students/importer.py:108
+#, python-format
+msgid ""
+"These columns are missing: %(columns)s. Start from the empty file and keep "
+"its first line as it is."
+msgstr ""
+
+#: apps/students/importer.py:117
+#, python-format
+msgid "The file has more than %(max)s lines. Split it into smaller files."
+msgstr ""
+
+#: apps/students/importer.py:119
+msgid ""
+"The file has the column names but no students. Fill in the students and "
+"upload it again."
+msgstr ""
+
+#: apps/students/importer.py:135
+#, python-format
+msgid ""
+"'%(value)s' is not a date. Write it as DD-MM-YYYY, for example 05-08-2007."
+msgstr ""
+
+#: apps/students/importer.py:145
+#, python-format
+msgid "%(column)s is empty; it must be filled in"
+msgstr ""
+
+#: apps/students/importer.py:154
+#, python-format
+msgid "%(column)s is too long (at most %(limit)s letters)"
+msgstr ""
+
+#: apps/students/importer.py:161
+#, python-format
+msgid "%(column)s is a date in the future"
+msgstr ""
+
+#: apps/students/importer.py:166
+msgid "date of birth is empty"
+msgstr ""
+
+#: apps/students/importer.py:170
+#, python-format
+msgid "gender '%(value)s' must be male, female or other"
+msgstr ""
+
+#: apps/students/importer.py:175
+#, python-format
+msgid "status '%(value)s' must be active, left or alumni"
+msgstr ""
+
+#: apps/students/importer.py:192
+#, python-format
+msgid "guardian%(n)s_name is empty, but other guardian%(n)s columns are filled"
+msgstr ""
+
+#: apps/students/importer.py:194
+#, python-format
+msgid ""
+"guardian%(n)s_relation '%(value)s' must be father, mother, guardian or other"
+msgstr ""
+
+#: apps/students/importer.py:198
+#, python-format
+msgid "guardian%(n)s_phone is empty; a phone number is needed"
+msgstr ""
+
+#: apps/students/importer.py:206
+msgid "no parent or guardian given"
+msgstr ""
+
+#: apps/students/importer.py:219
+#, python-format
+msgid ""
+"admission number %(number)s is used twice in the file (also on line %(line)s)"
+msgstr ""
+
+#: apps/students/importer.py:227
+#, python-format
+msgid ""
+"admission number %(number)s already belongs to a student of this institute"
+msgstr ""
+
+#: apps/students/importer.py:274 templates/students/import_preview.html:17
+msgid "This check is more than 24 hours old. Please upload the file again."
+msgstr ""
+
+#: apps/students/importer.py:282
+msgid "This file was already saved or cancelled."
+msgstr ""
+
+#: apps/students/importer.py:284
+msgid "Fix the problems in the file and upload it again."
+msgstr ""
+
+#: apps/students/importer.py:290
+#, python-format
+msgid ""
+"Since the check, someone added students with some of these admission numbers "
+"(for example %(number)s). Please upload the file again."
+msgstr ""
+
+#: apps/students/models.py:14
+msgid "Male"
+msgstr ""
+
+#: apps/students/models.py:15
+msgid "Female"
+msgstr ""
+
+#: apps/students/models.py:20
+msgid "Father"
+msgstr ""
+
+#: apps/students/models.py:21
+msgid "Mother"
+msgstr ""
+
+#: apps/students/models.py:22
+msgid "Guardian"
+msgstr ""
+
+#: apps/students/models.py:29 apps/students/models.py:45
+msgid "full name"
+msgstr ""
+
+#: apps/students/models.py:30 apps/students/models.py:52
+msgid "phone number"
+msgstr ""
+
+#: apps/students/models.py:30
+msgid "10-digit mobile number, for example 9876543210."
+msgstr ""
+
+#: apps/students/models.py:31
+msgid "second phone number"
+msgstr ""
+
+#: apps/students/models.py:33 apps/students/models.py:53
+msgid "address"
+msgstr ""
+
+#: apps/students/models.py:44
+msgid "admission number"
+msgstr ""
+
+#: apps/students/models.py:45
+msgid "As written in the official records."
+msgstr ""
+
+#: apps/students/models.py:46
+msgid "date of birth"
+msgstr ""
+
+#: apps/students/models.py:47
+msgid "gender"
+msgstr ""
+
+#: apps/students/models.py:49
+msgid "class"
+msgstr ""
+
+#: apps/students/models.py:50
+msgid "section"
+msgstr ""
+
+#: apps/students/models.py:51
+msgid "date of admission"
+msgstr ""
+
+#: apps/students/models.py:67
+msgid ""
+"This admission number is already used by another student of this institute."
+msgstr ""
+
+#: apps/students/services.py:41
+msgid "The phone number must have 10 digits, for example 9876543210."
+msgstr ""
+
+#: apps/students/services.py:106
+msgid "This change of study status is not allowed."
+msgstr ""
+
+#: apps/students/status.py:12
+msgid "Studying"
+msgstr ""
+
+#: apps/students/status.py:13
+msgid "Left the institute"
+msgstr ""
+
+#: apps/students/status.py:14
+msgid "Completed the course"
+msgstr ""
+
+#: apps/students/status.py:15
+msgid "Added by mistake"
+msgstr ""
+
+#: apps/students/views.py:48
+msgid "All students"
+msgstr ""
+
+#: apps/students/views.py:105 templates/students/detail.html:33
+msgid "Details"
+msgstr ""
+
+#: apps/students/views.py:106 templates/documents/_tab.html:4
+#: templates/documents/bulk_start.html:39
+msgid "Documents"
+msgstr ""
+
+#: apps/students/views.py:108 templates/students/detail.html:103
+msgid "Scholarship"
+msgstr ""
+
+#: apps/students/views.py:144 apps/students/views.py:153
+#: templates/students/list.html:16
+msgid "Add a student"
+msgstr ""
+
+#: apps/students/views.py:144 apps/students/views.py:153
+msgid "Save student"
+msgstr ""
+
+#: apps/students/views.py:151 apps/students/views.py:219
+#, python-format
+msgid "%(name)s was added."
+msgstr ""
+
+#: apps/students/views.py:159 apps/students/views.py:169
+#: apps/students/views.py:232 apps/students/views.py:244
+#, python-format
+msgid "Change details: %(name)s"
+msgstr ""
+
+#: apps/students/views.py:159 apps/students/views.py:169
+msgid "Save changes"
+msgstr ""
+
+#: apps/students/views.py:167 apps/students/views.py:242
+msgid "The changes were saved."
+msgstr ""
+
+#: apps/students/views.py:175 apps/students/views.py:187
+#, python-format
+msgid "Update study status: %(name)s"
+msgstr ""
+
+#: apps/students/views.py:176 apps/students/views.py:188
+msgid "Save the new study status"
+msgstr ""
+
+#: apps/students/views.py:185
+#, python-format
+msgid "The study status is now: %(status)s."
+msgstr ""
+
+#: apps/students/views.py:197 apps/students/views.py:221
+#, python-format
+msgid "Add a parent or guardian: %(name)s"
+msgstr ""
+
+#: apps/students/views.py:197 apps/students/views.py:221
+msgid "Save parent or guardian"
+msgstr ""
+
+#: apps/students/views.py:215
+#, python-format
+msgid ""
+"%(name)s was already in the records (parent or guardian of %(others)s), so "
+"that record was used."
+msgstr ""
+
+#: apps/students/views.py:217
+#, python-format
+msgid "%(name)s was already in the records, so that record was used."
+msgstr ""
+
+#: apps/students/views.py:226
+#, python-format
+msgid "Changes apply to every student of this parent or guardian: %(names)s"
+msgstr ""
+
+#: apps/students/views.py:259
+#, python-format
+msgid "%(name)s is no longer linked to this student. Their record is kept."
+msgstr ""
+
+#: apps/students/views.py:331
+#, python-format
+msgid "%(count)s students from %(file)s were saved."
+msgstr ""
+
+#: apps/students/views.py:338
+msgid "Cancelled. Nothing was saved."
+msgstr ""
+
+#: apps/students/views.py:346
+msgid "This file's lines are no longer kept."
+msgstr ""
+
+#: templates/403.html:4
+msgid "No access"
+msgstr ""
+
+#: templates/403.html:4 templates/base.html:7 templates/base.html:13
+#: templates/core/access_grant.html:4 templates/core/access_list.html:4
+#: templates/core/access_remove.html:4 templates/core/select_institute.html:4
+#: templates/documents/bulk_preview.html:4
+#: templates/documents/bulk_start.html:4 templates/documents/types.html:4
+#: templates/home.html:4 templates/registration/login.html:4
+#: templates/students/import_preview.html:4
+#: templates/students/import_start.html:4 templates/students/list.html:4
+msgid "Institute Platform"
+msgstr ""
+
+#: templates/403.html:8
+msgid "You don't have access to this page"
+msgstr ""
+
+#: templates/403.html:9
+msgid "If you need it for your work, ask the system administrator."
+msgstr ""
+
+#: templates/403.html:10
+msgid "Back to the home page"
+msgstr ""
+
+#: templates/base.html:20 templates/core/access_list.html:30
+msgid "Institute"
+msgstr ""
+
+#: templates/base.html:22
+msgid "Choose the institute…"
+msgstr ""
+
+#: templates/base.html:27 templates/documents/types.html:31
+#: templates/students/detail.html:63
+msgid "Change"
+msgstr ""
+
+#: templates/base.html:38 templates/documents/bulk_start.html:7
+#: templates/students/detail.html:4 templates/students/detail.html:7
+#: templates/students/form.html:4 templates/students/import_start.html:7
+#: templates/students/list.html:4 templates/students/list.html:8
+msgid "Students"
+msgstr ""
+
+#: templates/base.html:41 templates/documents/types.html:4
+#: templates/documents/types.html:8
+msgid "Documents we collect"
+msgstr ""
+
+#: templates/base.html:44 templates/core/access_grant.html:7
+#: templates/core/access_list.html:4 templates/core/access_list.html:8
+msgid "Who can use the portal"
+msgstr ""
+
+#: templates/base.html:61
+msgid "Sign out"
+msgstr ""
+
+#: templates/core/access_grant.html:4 templates/core/access_grant.html:9
+#: templates/core/access_list.html:9
+msgid "Give someone access"
+msgstr ""
+
+#: templates/core/access_grant.html:25
+msgid "Give access"
+msgstr ""
+
+#: templates/core/access_list.html:12
+msgid ""
+"You can see who has access. Only the system administrator can change it."
+msgstr ""
+
+#: templates/core/access_list.html:16
+msgid "Current access"
+msgstr ""
+
+#: templates/core/access_list.html:17
+msgid "Past access"
+msgstr ""
+
+#: templates/core/access_list.html:24
+msgid "All roles"
+msgstr ""
+
+#: templates/core/access_list.html:32 templates/students/list.html:35
+#: templates/students/list.html:41
+msgid "All"
+msgstr ""
+
+#: templates/core/access_list.html:38
+msgid "Show"
+msgstr ""
+
+#: templates/core/access_list.html:45
+msgid "Person"
+msgstr ""
+
+#: templates/core/access_list.html:48
+msgid "Given by"
+msgstr ""
+
+#: templates/core/access_list.html:49
+msgid "Given on"
+msgstr ""
+
+#: templates/core/access_list.html:50
+msgid "Removed by"
+msgstr ""
+
+#: templates/core/access_list.html:50
+msgid "Removed on"
+msgstr ""
+
+#: templates/core/access_list.html:57
+msgid "sign-in switched off"
+msgstr ""
+
+#: templates/core/access_list.html:60 templates/core/access_list.html:63
+#: templates/students/detail.html:89
+msgid "the system"
+msgstr ""
+
+#: templates/core/access_list.html:68 templates/core/access_remove.html:4
+msgid "Remove access"
+msgstr ""
+
+#: templates/core/access_list.html:73
+msgid "Nobody matches."
+msgstr ""
+
+#: templates/core/access_remove.html:8
+msgid "Remove access?"
+msgstr ""
+
+#: templates/core/access_remove.html:9
+#, python-format
+msgid ""
+"<strong>%(email)s</strong> will no longer be <strong>%(role)s</strong> at "
+"<strong>%(place)s</strong>."
+msgstr ""
+
+#: templates/core/access_remove.html:10
+msgid ""
+"This takes effect the next time they open a page. The record is kept under "
+"Past access and in the activity log."
+msgstr ""
+
+#: templates/core/access_remove.html:14
+msgid "Yes, remove access"
+msgstr ""
+
+#: templates/core/access_remove.html:15
+msgid "No, go back"
+msgstr ""
+
+#: templates/core/select_institute.html:4
+msgid "Choose the institute"
+msgstr ""
+
+#: templates/core/select_institute.html:7
+msgid "Choose the institute you are working in"
+msgstr ""
+
+#: templates/core/select_institute.html:9
+msgid ""
+"You work in more than one institute. You see one institute's information at "
+"a time."
+msgstr ""
+
+#: templates/core/select_institute.html:26
+msgid "You don't have access to any institute yet."
+msgstr ""
+
+#: templates/documents/_tab.html:7
+#, python-format
+msgid ""
+"<strong>%(done)s of %(total)s</strong> must-have documents received · "
+"%(checked)s checked"
+msgstr ""
+
+#: templates/documents/_tab.html:12
+msgid "Add a document"
+msgstr ""
+
+#: templates/documents/_tab.html:17
+msgid "Still missing:"
+msgstr ""
+
+#: templates/documents/_tab.html:27
+msgid "Document"
+msgstr ""
+
+#: templates/documents/_tab.html:27 templates/documents/history.html:15
+msgid "Status"
+msgstr ""
+
+#: templates/documents/_tab.html:27 templates/documents/history.html:15
+#: templates/documents/history.html:40
+msgid "Copy"
+msgstr ""
+
+#: templates/documents/_tab.html:27 templates/documents/history.html:15
+msgid "Added"
+msgstr ""
+
+#: templates/documents/_tab.html:39
+#, python-format
+msgid "by %(who)s"
+msgstr ""
+
+#: templates/documents/_tab.html:42 templates/documents/history.html:19
+#: templates/documents/history.html:46
+#, python-format
+msgid "Copy %(n)s"
+msgstr ""
+
+#: templates/documents/_tab.html:45 templates/documents/history.html:27
+msgid "Open"
+msgstr ""
+
+#: templates/documents/_tab.html:46
+msgid "Upload a new copy"
+msgstr ""
+
+#: templates/documents/_tab.html:49
+msgid "Mark this document as checked?"
+msgstr ""
+
+#: templates/documents/_tab.html:50
+msgid "Mark as checked"
+msgstr ""
+
+#: templates/documents/_tab.html:62
+msgid "No documents yet."
+msgstr ""
+
+#: templates/documents/_tab.html:64
+msgid ""
+"Documents open through a link that works for one minute. Every opening is "
+"written in the activity log."
+msgstr ""
+
+#: templates/documents/bulk_preview.html:4
+#: templates/students/import_preview.html:4
+msgid "Check before saving"
+msgstr ""
+
+#: templates/documents/bulk_preview.html:7
+#: templates/documents/bulk_start.html:4 templates/documents/bulk_start.html:8
+#: templates/students/list.html:12
+msgid "Add many scanned documents at once"
+msgstr ""
+
+#: templates/documents/bulk_preview.html:8
+#: templates/students/import_preview.html:8
+#, python-format
+msgid "Check before saving: %(name)s"
+msgstr ""
+
+#: templates/documents/bulk_preview.html:12
+#, python-format
+msgid "This zip file is: <strong>%(state)s</strong>."
+msgstr ""
+
+#: templates/documents/bulk_preview.html:13
+#, python-format
+msgid "%(counter)s document was added."
+msgid_plural "%(counter)s documents were added."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/documents/bulk_preview.html:14
+msgid "The zip file and the check results are no longer kept."
+msgstr ""
+
+#: templates/documents/bulk_preview.html:18
+msgid "files"
+msgstr ""
+
+#: templates/documents/bulk_preview.html:19
+#: templates/students/import_preview.html:21
+msgid "ready"
+msgstr ""
+
+#: templates/documents/bulk_preview.html:20
+#: templates/students/import_preview.html:22
+msgid "with problems"
+msgstr ""
+
+#: templates/documents/bulk_preview.html:21
+msgid "new copies"
+msgstr ""
+
+#: templates/documents/bulk_preview.html:22
+msgid "students"
+msgstr ""
+
+#: templates/documents/bulk_preview.html:27
+#: templates/students/import_preview.html:29
+msgid "Nothing can be saved until every problem is fixed."
+msgstr ""
+
+#: templates/documents/bulk_preview.html:28
+msgid ""
+"Fix or remove the files listed below, make the zip file again and upload it."
+msgstr ""
+
+#: templates/documents/bulk_preview.html:30
+#, python-format
+msgid ""
+"Every file is fine. Saving adds <strong>%(counter)s</strong> document. It "
+"will be waiting to be checked."
+msgid_plural ""
+"Every file is fine. Saving adds <strong>%(counter)s</strong> documents, all "
+"at once. They will be waiting to be checked."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/documents/bulk_preview.html:36
+#, python-format
+msgid "Save %(counter)s document"
+msgid_plural "Save %(counter)s documents"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/documents/bulk_preview.html:41
+msgid "Cancel — nothing will be saved and the zip file is deleted"
+msgstr ""
+
+#: templates/documents/bulk_preview.html:46
+msgid "Files with problems are listed first."
+msgstr ""
+
+#: templates/documents/bulk_preview.html:46
+#, python-format
+msgid "Showing %(shown)s of %(total)s files."
+msgstr ""
+
+#: templates/documents/bulk_preview.html:49
+msgid "Student"
+msgstr ""
+
+#: templates/documents/bulk_preview.html:49
+#: templates/students/import_preview.html:52
+msgid "Problems and things to check"
+msgstr ""
+
+#: templates/documents/bulk_preview.html:57
+#: templates/students/import_preview.html:62
+msgid "Problem:"
+msgstr ""
+
+#: templates/documents/bulk_preview.html:58
+#: templates/students/import_preview.html:63
+msgid "Check:"
+msgstr ""
+
+#: templates/documents/bulk_start.html:11
+msgid "1. Name the files"
+msgstr ""
+
+#: templates/documents/bulk_start.html:12
+msgid ""
+"Put the scanned documents in one zip file. Name each file with the admission "
+"number, two underscores, and the short code of the kind of document. For "
+"example <code>ARTS-00003__TC.pdf</code> or <code>ARTS-00003__PHOTO.jpg</"
+"code>. Folders inside the zip file do not matter."
+msgstr ""
+
+#: templates/documents/bulk_start.html:13
+msgid "Short codes you can use:"
+msgstr ""
+
+#: templates/documents/bulk_start.html:16
+#, python-format
+msgid ""
+"Documents are added to students of <strong>%(name)s</strong>. If a student "
+"already has a document of a kind that allows only one, the new file becomes "
+"its next copy."
+msgstr ""
+
+#: templates/documents/bulk_start.html:20
+msgid "2. Upload the zip file and check it"
+msgstr ""
+
+#: templates/documents/bulk_start.html:21
+#: templates/students/import_start.html:22
+msgid ""
+"Nothing is saved yet. First you see what will be added and any problems."
+msgstr ""
+
+#: templates/documents/bulk_start.html:30
+#: templates/students/import_start.html:31
+msgid "Upload and check"
+msgstr ""
+
+#: templates/documents/bulk_start.html:36
+msgid "Zip files added recently"
+msgstr ""
+
+#: templates/documents/bulk_start.html:39
+#: templates/students/import_start.html:40
+msgid "By"
+msgstr ""
+
+#: templates/documents/bulk_start.html:39 templates/documents/history.html:40
+#: templates/students/import_start.html:40
+msgid "When"
+msgstr ""
+
+#: templates/documents/bulk_start.html:39
+#: templates/students/import_start.html:40
+msgid "Result"
+msgstr ""
+
+#: templates/documents/form.html:7 templates/students/form.html:7
+msgid "Back"
+msgstr ""
+
+#: templates/documents/form.html:28
+msgid "About these kinds of documents"
+msgstr ""
+
+#: templates/documents/history.html:9 templates/students/detail.html:13
+#: templates/students/import_preview.html:52 templates/students/list.html:54
+msgid "Admission number"
+msgstr ""
+
+#: templates/documents/history.html:12
+msgid "All copies"
+msgstr ""
+
+#: templates/documents/history.html:15
+msgid "Checked by"
+msgstr ""
+
+#: templates/documents/history.html:19
+msgid "latest"
+msgstr ""
+
+#: templates/documents/history.html:22
+msgid "What is wrong:"
+msgstr ""
+
+#: templates/documents/history.html:36
+msgid "Who opened this document"
+msgstr ""
+
+#: templates/documents/history.html:40
+msgid "Who"
+msgstr ""
+
+#: templates/documents/history.html:40
+msgid "Computer address"
+msgstr ""
+
+#: templates/documents/history.html:54
+msgid "Nobody has opened this document yet."
+msgstr ""
+
+#: templates/documents/types.html:12
+msgid "Add the usual list"
+msgstr ""
+
+#: templates/documents/types.html:17
+#, python-format
+msgid ""
+"The kinds of documents <strong>%(name)s</strong> collects. \"Must have\" "
+"documents count in each student's checklist. Kinds of documents are never "
+"deleted; switch them off instead. \"Used for\" decides who can see them."
+msgstr ""
+
+#: templates/documents/types.html:21 templates/students/detail.html:53
+#: templates/students/import_preview.html:52 templates/students/list.html:54
+msgid "Name"
+msgstr ""
+
+#: templates/documents/types.html:21
+msgid "Short code"
+msgstr ""
+
+#: templates/documents/types.html:21
+msgid "Must have"
+msgstr ""
+
+#: templates/documents/types.html:21
+msgid "More than one allowed"
+msgstr ""
+
+#: templates/documents/types.html:21
+msgid "In use"
+msgstr ""
+
+#: templates/documents/types.html:28 templates/documents/types.html:29
+#: templates/documents/types.html:30
+msgid "Yes"
+msgstr ""
+
+#: templates/documents/types.html:30
+msgid "No"
+msgstr ""
+
+#: templates/documents/types.html:34
+msgid ""
+"No kinds of documents yet. Use “Add the usual list” to start with the usual "
+"ones."
+msgstr ""
+
+#: templates/home.html:4
+msgid "Home"
+msgstr ""
+
+#: templates/home.html:7
+#, python-format
+msgid "Welcome, %(name)s"
+msgstr ""
+
+#: templates/home.html:7
+msgid "Welcome"
+msgstr ""
+
+#: templates/home.html:8
+#, python-format
+msgid "You are signed in as <strong>%(email)s</strong>."
+msgstr ""
+
+#: templates/home.html:14
+msgid "Your role here:"
+msgstr ""
+
+#: templates/home.html:16
+msgid "Go to Students"
+msgstr ""
+
+#: templates/home.html:18
+msgid ""
+"Fees, scholarships, staff and payroll will appear here as each part is built."
+msgstr ""
+
+#: templates/home.html:23
+msgid ""
+"You manage who can use the portal in every group. You don't see student, fee "
+"or salary information."
+msgstr ""
+
+#: templates/home.html:24
+msgid "Go to Who can use the portal"
+msgstr ""
+
+#: templates/home.html:28
+msgid "No institute yet"
+msgstr ""
+
+#: templates/home.html:29
+msgid ""
+"You haven't been given a role at any institute yet. Ask the system "
+"administrator to give you access."
+msgstr ""
+
+#: templates/registration/login.html:4 templates/registration/login.html:8
+#: templates/registration/login.html:32
+msgid "Sign in"
+msgstr ""
+
+#: templates/registration/login.html:34
+msgid "Forgot your password? Ask your office administrator."
+msgstr ""
+
+#: templates/students/detail.html:19
+msgid "Update study status"
+msgstr ""
+
+#: templates/students/detail.html:20
+msgid "Change details"
+msgstr ""
+
+#: templates/students/detail.html:35
+msgid "Date of birth"
+msgstr ""
+
+#: templates/students/detail.html:36
+msgid "Gender"
+msgstr ""
+
+#: templates/students/detail.html:37 templates/students/import_preview.html:52
+#: templates/students/list.html:33 templates/students/list.html:54
+msgid "Class"
+msgstr ""
+
+#: templates/students/detail.html:38 templates/students/list.html:39
+msgid "Section"
+msgstr ""
+
+#: templates/students/detail.html:39
+msgid "Date of admission"
+msgstr ""
+
+#: templates/students/detail.html:40 templates/students/detail.html:53
+msgid "Phone number"
+msgstr ""
+
+#: templates/students/detail.html:41
+msgid "Address"
+msgstr ""
+
+#: templates/students/detail.html:47 templates/students/import_preview.html:52
+msgid "Parents and guardians"
+msgstr ""
+
+#: templates/students/detail.html:48
+msgid "Add a parent or guardian"
+msgstr ""
+
+#: templates/students/detail.html:53
+msgid "Email"
+msgstr ""
+
+#: templates/students/detail.html:57
+msgid "main contact"
+msgstr ""
+
+#: templates/students/detail.html:65
+msgid "Remove this parent or guardian from the student? Their record is kept."
+msgstr ""
+
+#: templates/students/detail.html:67
+msgid "Remove"
+msgstr ""
+
+#: templates/students/detail.html:77
+msgid "No parents or guardians added yet."
+msgstr ""
+
+#: templates/students/detail.html:82
+msgid "Study status history"
+msgstr ""
+
+#: templates/students/detail.html:88
+#, python-format
+msgid "from %(date)s"
+msgstr ""
+
+#: templates/students/detail.html:89
+#, python-format
+msgid "by %(who)s on %(when)s"
+msgstr ""
+
+#: templates/students/detail.html:95
+msgid "The study status has not changed since the student was added."
+msgstr ""
+
+#: templates/students/detail.html:101
+msgid "Fees will appear here in a later step."
+msgstr ""
+
+#: templates/students/detail.html:103
+msgid "Scholarships will appear here in a later step."
+msgstr ""
+
+#: templates/students/form.html:11
+msgid "Study status now:"
+msgstr ""
+
+#: templates/students/form.html:22
+msgid "First parent or guardian"
+msgstr ""
+
+#: templates/students/form.html:22
+msgid "can be added later"
+msgstr ""
+
+#: templates/students/import_preview.html:7
+#: templates/students/import_start.html:4
+#: templates/students/import_start.html:8 templates/students/list.html:15
+msgid "Add many students from a file"
+msgstr ""
+
+#: templates/students/import_preview.html:12
+#, python-format
+msgid "This file is: <strong>%(state)s</strong>."
+msgstr ""
+
+#: templates/students/import_preview.html:13
+#, python-format
+msgid "%(counter)s student was added."
+msgid_plural "%(counter)s students were added."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/students/import_preview.html:14
+msgid "Its lines are no longer kept."
+msgstr ""
+
+#: templates/students/import_preview.html:20
+msgid "lines"
+msgstr ""
+
+#: templates/students/import_preview.html:23
+msgid "with things to check"
+msgstr ""
+
+#: templates/students/import_preview.html:24
+msgid "parents and guardians"
+msgstr ""
+
+#: templates/students/import_preview.html:30
+msgid "Fix the lines listed below in your file, then upload it again."
+msgstr ""
+
+#: templates/students/import_preview.html:32
+#, python-format
+msgid ""
+"Every line is fine. Things to check do not stop the saving. Saving adds "
+"<strong>%(counter)s</strong> student to <strong>%(name)s</strong>."
+msgid_plural ""
+"Every line is fine. Things to check do not stop the saving. Saving adds "
+"<strong>%(counter)s</strong> students to <strong>%(name)s</strong>, all at "
+"once."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/students/import_preview.html:38
+#, python-format
+msgid "Save %(counter)s student"
+msgid_plural "Save %(counter)s students"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/students/import_preview.html:41
+msgid "Download the list of problems (Excel)"
+msgstr ""
+
+#: templates/students/import_preview.html:44
+msgid "Cancel — nothing will be saved"
+msgstr ""
+
+#: templates/students/import_preview.html:49
+msgid "Lines with problems are listed first."
+msgstr ""
+
+#: templates/students/import_preview.html:49
+#, python-format
+msgid "Showing %(shown)s of %(total)s lines."
+msgstr ""
+
+#: templates/students/import_preview.html:52
+msgid "Line"
+msgstr ""
+
+#: templates/students/import_start.html:11
+msgid "1. Get the empty file"
+msgstr ""
+
+#: templates/students/import_start.html:12
+msgid ""
+"Download the empty file, fill in one line per student, and keep the first "
+"line (the column names) as it is. These columns must be filled: "
+"<strong>admission_number</strong>, <strong>full_name</strong>, "
+"<strong>class</strong>. Write dates as DD-MM-YYYY. Up to two parents or "
+"guardians per student."
+msgstr ""
+
+#: templates/students/import_start.html:14
+msgid "Download the empty file (Excel)"
+msgstr ""
+
+#: templates/students/import_start.html:15
+msgid "Download the empty file (CSV)"
+msgstr ""
+
+#: templates/students/import_start.html:17
+#, python-format
+msgid ""
+"This adds new students only. They are added to <strong>%(name)s</strong>."
+msgstr ""
+
+#: templates/students/import_start.html:21
+msgid "2. Upload the file and check it"
+msgstr ""
+
+#: templates/students/import_start.html:37
+msgid "Files added recently"
+msgstr ""
+
+#: templates/students/import_start.html:40
+msgid "Lines"
+msgstr ""
+
+#: templates/students/list.html:23 templates/students/list.html:45
+msgid "Search"
+msgstr ""
+
+#: templates/students/list.html:24
+msgid "Name, admission number or phone number"
+msgstr ""
+
+#: templates/students/list.html:46
+msgid "Clear the search"
+msgstr ""
+
+#: templates/students/list.html:49
+#, python-format
+msgid "%(counter)s student"
+msgid_plural "%(counter)s students"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/students/list.html:54
+msgid "Main contact"
+msgstr ""
+
+#: templates/students/list.html:66
+msgid "No students match your search."
+msgstr ""
+
+#: templates/students/list.html:74
+msgid "Previous page"
+msgstr ""
+
+#: templates/students/list.html:75
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr ""
+
+#: templates/students/list.html:76
+msgid "Next page"
+msgstr ""

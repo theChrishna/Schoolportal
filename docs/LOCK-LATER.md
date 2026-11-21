@@ -22,4 +22,5 @@ We are in the building phase and the design is still changing, so some safeguard
 - [ ] Documents: re-encode images to strip EXIF data (including GPS location) and remove active content (JavaScript, embedded files) from PDFs.
 - [ ] Documents: encrypt ID-proof documents, and check that Aadhaar copies are masked.
 - [ ] Document storage: bucket versioning or object lock, encryption at rest, and separate app credentials that cannot delete or list the whole bucket.
+- [ ] **Password reset flow.** Today the sign-in page says "Ask your office administrator", and only the system administrator can set a new password (Django admin, or `manage.py changepassword`). Needs a proper flow: a reset link by email (or a one-time code), expiring, logged, plus "change my password" for signed-in staff.
 - [ ] Squash or reset migrations into a clean baseline.

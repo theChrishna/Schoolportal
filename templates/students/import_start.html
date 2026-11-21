@@ -1,44 +1,43 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Import students · Institute Platform{% endblock %}
+{% block title %}{% translate "Add many students from a file" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'students:list' %}">← Students</a></p>
-  <h1>Import students</h1>
+  <p><a href="{% url 'students:list' %}">← {% translate "Students" %}</a></p>
+  <h1>{% translate "Add many students from a file" %}</h1>
 
   <section class="card">
-    <h2>1. Get the template</h2>
-    <p>Download the template, fill one row per student, and keep the header row as it is.
-       Required columns: <strong>admission_number</strong>, <strong>full_name</strong>, <strong>class</strong>.
-       Dates as DD-MM-YYYY. Up to two guardians per student.</p>
+    <h2>{% translate "1. Get the empty file" %}</h2>
+    <p>{% blocktranslate %}Download the empty file, fill in one line per student, and keep the first line (the column names) as it is. These columns must be filled: <strong>admission_number</strong>, <strong>full_name</strong>, <strong>class</strong>. Write dates as DD-MM-YYYY. Up to two parents or guardians per student.{% endblocktranslate %}</p>
     <p class="button-row">
-      <a class="button-small" href="{% url 'students:import_template' 'xlsx' %}">Download Excel template</a>
-      <a class="button-small" href="{% url 'students:import_template' 'csv' %}">Download CSV template</a>
+      <a class="button-small" href="{% url 'students:import_template' 'xlsx' %}">{% translate "Download the empty file (Excel)" %}</a>
+      <a class="button-small" href="{% url 'students:import_template' 'csv' %}">{% translate "Download the empty file (CSV)" %}</a>
     </p>
-    <p class="muted">The import creates new students only. Students are added to <strong>{{ request.tenant.institute.name }}</strong>.</p>
+    <p class="muted">{% blocktranslate with name=request.tenant.institute.name %}This adds new students only. They are added to <strong>{{ name }}</strong>.{% endblocktranslate %}</p>
   </section>
 
   <section class="card form-card">
-    <h2>2. Upload and check</h2>
-    <p class="muted">Nothing is saved yet. You'll see a preview with any errors first.</p>
+    <h2>{% translate "2. Upload the file and check it" %}</h2>
+    <p class="muted">{% translate "Nothing is saved yet. First you see what will be added and any problems." %}</p>
     <form method="post" enctype="multipart/form-data" novalidate>
       {% csrf_token %}
       <div class="field">
-        <label for="{{ form.file.id_for_label }}">File</label>
+        <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
         {{ form.file }}
         <p class="help">{{ form.file.help_text }}</p>
         {% for e in form.file.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
       </div>
-      <button type="submit" class="button">Upload and check</button>
+      <button type="submit" class="button">{% translate "Upload and check" %}</button>
     </form>
   </section>
 
   {% if recent %}
     <section class="card">
-      <h2>Recent imports</h2>
+      <h2>{% translate "Files added recently" %}</h2>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>File</th><th>By</th><th>When</th><th>Rows</th><th>Result</th></tr></thead>
+          <thead><tr><th>{% translate "File" %}</th><th>{% translate "By" %}</th><th>{% translate "When" %}</th><th>{% translate "Lines" %}</th><th>{% translate "Result" %}</th></tr></thead>
           <tbody>
             {% for b in recent %}
               <tr>

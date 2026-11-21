@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Give access · Institute Platform{% endblock %}
+{% block title %}{% translate "Give someone access" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'core:access_list' %}">← Access management</a></p>
+  <p><a href="{% url 'core:access_list' %}">← {% translate "Who can use the portal" %}</a></p>
   <section class="card form-card">
-    <h1>Give access</h1>
+    <h1>{% translate "Give someone access" %}</h1>
 
     {% if form.non_field_errors %}
       <div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
@@ -21,7 +22,7 @@
           {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
         </div>
       {% endfor %}
-      <button type="submit" class="button">Give access</button>
+      <button type="submit" class="button">{% translate "Give access" %}</button>
     </form>
   </section>
 {% endblock %}

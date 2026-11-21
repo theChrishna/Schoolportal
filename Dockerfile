@@ -7,6 +7,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# gettext: tools to collect and compile translations (English now, Hindi later).
+RUN apt-get update && apt-get install -y --no-install-recommends gettext && rm -rf /var/lib/apt/lists/*
+
 # Install locked, hash-checked dependencies first (better layer caching).
 COPY requirements.txt .
 RUN pip install --require-hashes -r requirements.txt
