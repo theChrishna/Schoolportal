@@ -9,3 +9,6 @@ class CoreConfig(AppConfig):
 
     def ready(self):
         from . import signals  # noqa: F401  (connects audit log receivers)
+        from .fields import use_plain_error_messages
+
+        use_plain_error_messages()

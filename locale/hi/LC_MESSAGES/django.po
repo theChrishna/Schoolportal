@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 02:31+0530\n"
+"POT-Creation-Date: 2026-11-22 02:37+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,6 +37,56 @@ msgstr ""
 
 #: apps/accounts/models.py:37
 msgid "Someone already uses this email address."
+msgstr ""
+
+#: apps/accounts/session.py:44
+#, python-format
+msgid ""
+"For safety, everyone is signed out after %(hours)s hours. Please sign in "
+"again."
+msgstr ""
+
+#: apps/accounts/session.py:47
+#, python-format
+msgid ""
+"You were signed out because the portal was not used for %(hours)s hours. "
+"Please sign in again."
+msgstr ""
+
+#: apps/core/fields.py:28 apps/core/fields.py:41
+msgid "Write the date as DD-MM-YYYY, for example 05-08-2007."
+msgstr ""
+
+#: apps/core/fields.py:32
+msgid "Write it as DD-MM-YYYY, for example 05-08-2007."
+msgstr ""
+
+#: apps/core/fields.py:37 apps/students/forms.py:21
+msgid "Please fill this in."
+msgstr ""
+
+#: apps/core/fields.py:38 apps/core/fields.py:39
+msgid "Please choose one of the options in the list."
+msgstr ""
+
+#: apps/core/fields.py:40
+msgid "Write a full email address, for example name@example.com."
+msgstr ""
+
+#: apps/core/fields.py:42
+msgid "Please choose a file."
+msgstr ""
+
+#: apps/core/fields.py:43
+msgid "The chosen file is empty. Choose another file."
+msgstr ""
+
+#: apps/core/fields.py:44
+msgid "No file was received. Please choose the file again."
+msgstr ""
+
+#: apps/core/fields.py:45
+msgid "This is too long. Please shorten it."
 msgstr ""
 
 #: apps/core/forms.py:19
@@ -131,7 +181,7 @@ msgstr ""
 msgid "This role is for the whole system. Do not choose a group or institute."
 msgstr ""
 
-#: apps/core/roles.py:18 templates/home.html:22
+#: apps/core/roles.py:18
 msgid "System administrator"
 msgstr ""
 
@@ -176,7 +226,7 @@ msgid "Studies"
 msgstr ""
 
 #: apps/core/roles.py:137 apps/students/views.py:107
-#: templates/students/detail.html:101
+#: templates/students/detail.html:97
 msgid "Fees"
 msgstr ""
 
@@ -293,7 +343,7 @@ msgid ""
 "document). Please upload the zip file again."
 msgstr ""
 
-#: apps/documents/forms.py:14 apps/students/forms.py:153
+#: apps/documents/forms.py:14 apps/students/forms.py:154
 #: templates/documents/bulk_preview.html:49
 #: templates/documents/bulk_start.html:39 templates/documents/history.html:15
 #: templates/students/import_start.html:40
@@ -306,6 +356,10 @@ msgstr ""
 
 #: apps/documents/forms.py:29 templates/documents/bulk_preview.html:49
 msgid "Kind of document"
+msgstr ""
+
+#: apps/documents/forms.py:29 apps/students/forms.py:44
+msgid "Choose…"
 msgstr ""
 
 #: apps/documents/forms.py:30
@@ -545,116 +599,137 @@ msgstr ""
 msgid "Copy %(n)s of %(doc)s was added."
 msgstr ""
 
-#: apps/documents/views.py:121 apps/documents/views.py:134
+#: apps/documents/views.py:110
+#, python-format
+msgid "Mark %(doc)s of %(name)s as checked?"
+msgstr ""
+
+#: apps/documents/views.py:112
+#, python-format
+msgid ""
+"Mark it as checked only after you have opened copy %(n)s and seen that it is "
+"correct and readable."
+msgstr ""
+
+#: apps/documents/views.py:113
+msgid "Your name and today's date are saved with it."
+msgstr ""
+
+#: apps/documents/views.py:115
+msgid "Yes, mark as checked"
+msgstr ""
+
+#: apps/documents/views.py:123
+#, python-format
+msgid "%(doc)s is marked as checked."
+msgstr ""
+
+#: apps/documents/views.py:134 apps/documents/views.py:147
 #, python-format
 msgid "Mark as not acceptable: %(doc)s of %(name)s"
 msgstr ""
 
-#: apps/documents/views.py:121 apps/documents/views.py:134
-#: templates/documents/_tab.html:52
+#: apps/documents/views.py:134 apps/documents/views.py:147
+#: templates/documents/_tab.html:49
 msgid "Mark as not acceptable"
 msgstr ""
 
-#: apps/documents/views.py:188
+#: apps/documents/views.py:201
 #, python-format
 msgid "%(count)s kinds of documents were added."
 msgstr ""
 
-#: apps/documents/views.py:200 apps/documents/views.py:212
+#: apps/documents/views.py:213 apps/documents/views.py:225
 #, python-format
 msgid "Change: %(name)s"
 msgstr ""
 
-#: apps/documents/views.py:200 apps/documents/views.py:212
+#: apps/documents/views.py:213 apps/documents/views.py:225
 #: templates/documents/types.html:14
 msgid "Add a kind of document"
 msgstr ""
 
-#: apps/documents/views.py:201 apps/documents/views.py:213
+#: apps/documents/views.py:214 apps/documents/views.py:226
 #: apps/students/views.py:134
 msgid "Save"
 msgstr ""
 
-#: apps/documents/views.py:210
+#: apps/documents/views.py:223
 #, python-format
 msgid "%(name)s was saved."
 msgstr ""
 
-#: apps/documents/views.py:276
+#: apps/documents/views.py:289
 #, python-format
 msgid ""
 "%(count)s documents from %(file)s were added. They are waiting to be checked."
 msgstr ""
 
-#: apps/documents/views.py:285
+#: apps/documents/views.py:298
 msgid "Cancelled. Nothing was saved and the zip file was deleted."
 msgstr ""
 
-#: apps/students/forms.py:20
-msgid "Please fill this in."
-msgstr ""
-
-#: apps/students/forms.py:53
+#: apps/students/forms.py:54
 msgid ""
 "This admission number is already used by another student. Check the number, "
 "or find that student with the search on the Students page."
 msgstr ""
 
-#: apps/students/forms.py:78 templates/students/list.html:26
-#: templates/students/list.html:54
+#: apps/students/forms.py:79 templates/students/list.html:32
+#: templates/students/list.html:61
 msgid "Study status"
 msgstr ""
 
-#: apps/students/forms.py:81
+#: apps/students/forms.py:82
 msgid "Name of parent or guardian"
 msgstr ""
 
-#: apps/students/forms.py:83 apps/students/forms.py:131
+#: apps/students/forms.py:84 apps/students/forms.py:132
 #: templates/students/detail.html:53
 msgid "Relation to the student"
 msgstr ""
 
-#: apps/students/forms.py:85
+#: apps/students/forms.py:86
 msgid "Phone number of parent or guardian"
 msgstr ""
 
-#: apps/students/forms.py:96
+#: apps/students/forms.py:97
 msgid "Write the name of the parent or guardian, or leave both boxes empty."
 msgstr ""
 
-#: apps/students/forms.py:132
+#: apps/students/forms.py:133
 msgid "Main contact for this student"
 msgstr ""
 
-#: apps/students/forms.py:139
+#: apps/students/forms.py:140
 msgid "New study status"
 msgstr ""
 
-#: apps/students/forms.py:140
+#: apps/students/forms.py:141
 msgid "From which date"
 msgstr ""
 
-#: apps/students/forms.py:141
+#: apps/students/forms.py:142
 msgid "Why"
 msgstr ""
 
-#: apps/students/forms.py:142
+#: apps/students/forms.py:143
 msgid ""
 "For example: took transfer certificate, finished the course, or added twice "
 "by mistake."
 msgstr ""
 
-#: apps/students/forms.py:153
+#: apps/students/forms.py:154
 msgid "An Excel file (.xlsx) or a CSV file, up to 5 MB and 10,000 lines."
 msgstr ""
 
-#: apps/students/forms.py:159
+#: apps/students/forms.py:160
 msgid ""
 "This kind of file can't be used. Choose an Excel file (.xlsx) or a CSV file. "
 "An older Excel file (.xls) must first be saved as .xlsx."
 msgstr ""
 
-#: apps/students/forms.py:161
+#: apps/students/forms.py:162
 msgid "The file is larger than 5 MB. Split it into smaller files."
 msgstr ""
 
@@ -886,11 +961,11 @@ msgstr ""
 msgid "Documents"
 msgstr ""
 
-#: apps/students/views.py:108 templates/students/detail.html:103
+#: apps/students/views.py:108 templates/students/detail.html:99
 msgid "Scholarship"
 msgstr ""
 
-#: apps/students/views.py:144 apps/students/views.py:153
+#: apps/students/views.py:144 apps/students/views.py:153 templates/home.html:17
 #: templates/students/list.html:16
 msgid "Add a student"
 msgstr ""
@@ -958,21 +1033,40 @@ msgstr ""
 msgid "Changes apply to every student of this parent or guardian: %(names)s"
 msgstr ""
 
-#: apps/students/views.py:259
+#: apps/students/views.py:258
+#, python-format
+msgid "Remove %(guardian)s from %(student)s?"
+msgstr ""
+
+#: apps/students/views.py:260
+#, python-format
+msgid ""
+"%(guardian)s will no longer be shown as a parent or guardian of %(student)s."
+msgstr ""
+
+#: apps/students/views.py:261
+msgid "Their record is kept, and they stay linked to any other children."
+msgstr ""
+
+#: apps/students/views.py:263
+msgid "Yes, remove"
+msgstr ""
+
+#: apps/students/views.py:272
 #, python-format
 msgid "%(name)s is no longer linked to this student. Their record is kept."
 msgstr ""
 
-#: apps/students/views.py:331
+#: apps/students/views.py:344
 #, python-format
 msgid "%(count)s students from %(file)s were saved."
 msgstr ""
 
-#: apps/students/views.py:338
+#: apps/students/views.py:351
 msgid "Cancelled. Nothing was saved."
 msgstr ""
 
-#: apps/students/views.py:346
+#: apps/students/views.py:359
 msgid "This file's lines are no longer kept."
 msgstr ""
 
@@ -980,7 +1074,8 @@ msgstr ""
 msgid "No access"
 msgstr ""
 
-#: templates/403.html:4 templates/base.html:7 templates/base.html:13
+#: templates/403.html:4 templates/404.html:4 templates/base.html:7
+#: templates/base.html:13 templates/confirm.html:4
 #: templates/core/access_grant.html:4 templates/core/access_list.html:4
 #: templates/core/access_remove.html:4 templates/core/select_institute.html:4
 #: templates/documents/bulk_preview.html:4
@@ -1003,38 +1098,76 @@ msgstr ""
 msgid "Back to the home page"
 msgstr ""
 
-#: templates/base.html:20 templates/core/access_list.html:30
-msgid "Institute"
+#: templates/404.html:4
+msgid "Page not found"
 msgstr ""
 
-#: templates/base.html:22
-msgid "Choose the institute…"
+#: templates/404.html:8
+msgid "We couldn't find that page"
 msgstr ""
 
-#: templates/base.html:27 templates/documents/types.html:31
-#: templates/students/detail.html:63
-msgid "Change"
+#: templates/404.html:9
+msgid ""
+"The student, document or page you were looking for is not here. It may "
+"belong to another institute, or the link may be old."
 msgstr ""
 
-#: templates/base.html:38 templates/documents/bulk_start.html:7
+#: templates/404.html:11
+msgid "Go to the student list"
+msgstr ""
+
+#: templates/404.html:12 templates/500.html:15
+msgid "Go to the home page"
+msgstr ""
+
+#: templates/500.html:6 templates/500.html:12
+msgid "Something went wrong"
+msgstr ""
+
+#: templates/500.html:13
+msgid ""
+"Sorry, the portal could not finish this. Nothing you typed was lost if you "
+"go back now."
+msgstr ""
+
+#: templates/500.html:14
+msgid ""
+"Press the Back button of your browser and try again. If it happens again, "
+"tell the system administrator what you were doing."
+msgstr ""
+
+#: templates/base.html:16
+msgid "You are working in:"
+msgstr ""
+
+#: templates/base.html:18 templates/home.html:26
+msgid "Change institute"
+msgstr ""
+
+#: templates/base.html:26 templates/documents/bulk_start.html:7
 #: templates/students/detail.html:4 templates/students/detail.html:7
 #: templates/students/form.html:4 templates/students/import_start.html:7
 #: templates/students/list.html:4 templates/students/list.html:8
 msgid "Students"
 msgstr ""
 
-#: templates/base.html:41 templates/documents/types.html:4
-#: templates/documents/types.html:8
+#: templates/base.html:29 templates/documents/types.html:4
+#: templates/documents/types.html:8 templates/home.html:20
 msgid "Documents we collect"
 msgstr ""
 
-#: templates/base.html:44 templates/core/access_grant.html:7
+#: templates/base.html:32 templates/core/access_grant.html:7
 #: templates/core/access_list.html:4 templates/core/access_list.html:8
+#: templates/home.html:23 templates/home.html:33
 msgid "Who can use the portal"
 msgstr ""
 
-#: templates/base.html:61
+#: templates/base.html:49
 msgid "Sign out"
+msgstr ""
+
+#: templates/confirm.html:14 templates/core/access_remove.html:15
+msgid "No, go back"
 msgstr ""
 
 #: templates/core/access_grant.html:4 templates/core/access_grant.html:9
@@ -1063,12 +1196,15 @@ msgstr ""
 msgid "All roles"
 msgstr ""
 
-#: templates/core/access_list.html:32 templates/students/list.html:35
-#: templates/students/list.html:41
+#: templates/core/access_list.html:30
+msgid "Institute"
+msgstr ""
+
+#: templates/core/access_list.html:32
 msgid "All"
 msgstr ""
 
-#: templates/core/access_list.html:38
+#: templates/core/access_list.html:38 templates/students/list.html:51
 msgid "Show"
 msgstr ""
 
@@ -1097,7 +1233,7 @@ msgid "sign-in switched off"
 msgstr ""
 
 #: templates/core/access_list.html:60 templates/core/access_list.html:63
-#: templates/students/detail.html:89
+#: templates/students/detail.html:85
 msgid "the system"
 msgstr ""
 
@@ -1128,10 +1264,6 @@ msgstr ""
 
 #: templates/core/access_remove.html:14
 msgid "Yes, remove access"
-msgstr ""
-
-#: templates/core/access_remove.html:15
-msgid "No, go back"
 msgstr ""
 
 #: templates/core/select_institute.html:4
@@ -1199,23 +1331,23 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
+#: templates/documents/_tab.html:45 templates/documents/history.html:27
+msgid "To come back, press the Back button of your browser."
+msgstr ""
+
 #: templates/documents/_tab.html:46
 msgid "Upload a new copy"
 msgstr ""
 
-#: templates/documents/_tab.html:49
-msgid "Mark this document as checked?"
-msgstr ""
-
-#: templates/documents/_tab.html:50
+#: templates/documents/_tab.html:48
 msgid "Mark as checked"
 msgstr ""
 
-#: templates/documents/_tab.html:62
+#: templates/documents/_tab.html:59
 msgid "No documents yet."
 msgstr ""
 
-#: templates/documents/_tab.html:64
+#: templates/documents/_tab.html:61
 msgid ""
 "Documents open through a link that works for one minute. Every opening is "
 "written in the activity log."
@@ -1398,12 +1530,16 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
+#: templates/documents/form.html:20 templates/students/form.html:24
+msgid "required"
+msgstr ""
+
 #: templates/documents/form.html:28
 msgid "About these kinds of documents"
 msgstr ""
 
 #: templates/documents/history.html:9 templates/students/detail.html:13
-#: templates/students/import_preview.html:52 templates/students/list.html:54
+#: templates/students/import_preview.html:52 templates/students/list.html:61
 msgid "Admission number"
 msgstr ""
 
@@ -1452,7 +1588,7 @@ msgid ""
 msgstr ""
 
 #: templates/documents/types.html:21 templates/students/detail.html:53
-#: templates/students/import_preview.html:52 templates/students/list.html:54
+#: templates/students/import_preview.html:52 templates/students/list.html:61
 msgid "Name"
 msgstr ""
 
@@ -1481,6 +1617,10 @@ msgstr ""
 msgid "No"
 msgstr ""
 
+#: templates/documents/types.html:31 templates/students/detail.html:63
+msgid "Change"
+msgstr ""
+
 #: templates/documents/types.html:34
 msgid ""
 "No kinds of documents yet. Use “Add the usual list” to start with the usual "
@@ -1500,39 +1640,59 @@ msgstr ""
 msgid "Welcome"
 msgstr ""
 
-#: templates/home.html:8
+#: templates/home.html:10
 #, python-format
-msgid "You are signed in as <strong>%(email)s</strong>."
+msgid "You are working in <strong>%(institute)s</strong> as %(roles)s."
+msgstr ""
+
+#: templates/home.html:11
+msgid "What would you like to do?"
+msgstr ""
+
+#: templates/home.html:14 templates/students/list.html:24
+msgid "Find a student"
 msgstr ""
 
 #: templates/home.html:14
-msgid "Your role here:"
+msgid "Search by name, admission number or phone number."
 msgstr ""
 
-#: templates/home.html:16
-msgid "Go to Students"
+#: templates/home.html:17
+msgid "Fill in a new student's details."
 msgstr ""
 
-#: templates/home.html:18
+#: templates/home.html:20
+msgid "Choose which documents every student must give."
+msgstr ""
+
+#: templates/home.html:23
+msgid "See who has access, and their roles."
+msgstr ""
+
+#: templates/home.html:26
+msgid "Work in another institute of the group."
+msgstr ""
+
+#: templates/home.html:29
 msgid ""
 "Fees, scholarships, staff and payroll will appear here as each part is built."
 msgstr ""
 
-#: templates/home.html:23
+#: templates/home.html:31
 msgid ""
 "You manage who can use the portal in every group. You don't see student, fee "
 "or salary information."
 msgstr ""
 
-#: templates/home.html:24
-msgid "Go to Who can use the portal"
+#: templates/home.html:33
+msgid "Give or remove access."
 msgstr ""
 
-#: templates/home.html:28
+#: templates/home.html:37
 msgid "No institute yet"
 msgstr ""
 
-#: templates/home.html:29
+#: templates/home.html:38
 msgid ""
 "You haven't been given a role at any institute yet. Ask the system "
 "administrator to give you access."
@@ -1564,11 +1724,11 @@ msgid "Gender"
 msgstr ""
 
 #: templates/students/detail.html:37 templates/students/import_preview.html:52
-#: templates/students/list.html:33 templates/students/list.html:54
+#: templates/students/list.html:39 templates/students/list.html:61
 msgid "Class"
 msgstr ""
 
-#: templates/students/detail.html:38 templates/students/list.html:39
+#: templates/students/detail.html:38 templates/students/list.html:45
 msgid "Section"
 msgstr ""
 
@@ -1600,41 +1760,37 @@ msgstr ""
 msgid "main contact"
 msgstr ""
 
-#: templates/students/detail.html:65
-msgid "Remove this parent or guardian from the student? Their record is kept."
-msgstr ""
-
-#: templates/students/detail.html:67
+#: templates/students/detail.html:64
 msgid "Remove"
 msgstr ""
 
-#: templates/students/detail.html:77
+#: templates/students/detail.html:73
 msgid "No parents or guardians added yet."
 msgstr ""
 
-#: templates/students/detail.html:82
+#: templates/students/detail.html:78
 msgid "Study status history"
 msgstr ""
 
-#: templates/students/detail.html:88
+#: templates/students/detail.html:84
 #, python-format
 msgid "from %(date)s"
 msgstr ""
 
-#: templates/students/detail.html:89
+#: templates/students/detail.html:85
 #, python-format
 msgid "by %(who)s on %(when)s"
 msgstr ""
 
-#: templates/students/detail.html:95
+#: templates/students/detail.html:91
 msgid "The study status has not changed since the student was added."
 msgstr ""
 
-#: templates/students/detail.html:101
+#: templates/students/detail.html:97
 msgid "Fees will appear here in a later step."
 msgstr ""
 
-#: templates/students/detail.html:103
+#: templates/students/detail.html:99
 msgid "Scholarships will appear here in a later step."
 msgstr ""
 
@@ -1767,42 +1923,50 @@ msgstr ""
 msgid "Lines"
 msgstr ""
 
-#: templates/students/list.html:23 templates/students/list.html:45
-msgid "Search"
-msgstr ""
-
-#: templates/students/list.html:24
+#: templates/students/list.html:27
 msgid "Name, admission number or phone number"
 msgstr ""
 
-#: templates/students/list.html:46
+#: templates/students/list.html:28
+msgid "Search"
+msgstr ""
+
+#: templates/students/list.html:41
+msgid "All classes"
+msgstr ""
+
+#: templates/students/list.html:47
+msgid "All sections"
+msgstr ""
+
+#: templates/students/list.html:52
 msgid "Clear the search"
 msgstr ""
 
-#: templates/students/list.html:49
+#: templates/students/list.html:56
 #, python-format
 msgid "%(counter)s student"
 msgid_plural "%(counter)s students"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/students/list.html:54
+#: templates/students/list.html:61
 msgid "Main contact"
 msgstr ""
 
-#: templates/students/list.html:66
+#: templates/students/list.html:73
 msgid "No students match your search."
 msgstr ""
 
-#: templates/students/list.html:74
+#: templates/students/list.html:81
 msgid "Previous page"
 msgstr ""
 
-#: templates/students/list.html:75
+#: templates/students/list.html:82
 #, python-format
 msgid "Page %(number)s of %(total)s"
 msgstr ""
 
-#: templates/students/list.html:76
+#: templates/students/list.html:83
 msgid "Next page"
 msgstr ""

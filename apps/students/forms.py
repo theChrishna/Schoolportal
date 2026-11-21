@@ -4,11 +4,12 @@ from django import forms
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.fields import DateDMYField
+
 from .models import Guardian, Relation, Student
 from .services import clean_text, normalize_phone
 from .status import INITIAL_STATUSES, StudentStatus, allowed_next
 
-DATE_WIDGET = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 
 
 def _phone(value, required=False):
@@ -30,9 +31,8 @@ class StudentForm(forms.ModelForm):
             "admission_number", "full_name", "date_of_birth", "gender",
             "class_name", "section", "admission_date", "phone", "address",
         ]
+        field_classes = {"date_of_birth": DateDMYField, "admission_date": DateDMYField}
         widgets = {
-            "date_of_birth": DATE_WIDGET,
-            "admission_date": DATE_WIDGET,
             "address": forms.Textarea(attrs={"rows": 2}),
             "class_name": forms.TextInput(attrs={"list": "class-options"}),
             "section": forms.TextInput(attrs={"list": "section-options"}),
@@ -41,6 +41,7 @@ class StudentForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["date_of_birth"].required = True
+        self.fields["gender"].choices = [("", _("Choose…"))] + [c for c in self.fields["gender"].choices if c[0]]
 
     def clean_admission_number(self):
         number = clean_text(self.cleaned_data["admission_number"])
@@ -137,7 +138,7 @@ class AddGuardianForm(GuardianForm):
 
 class StatusChangeForm(forms.Form):
     to_status = forms.ChoiceField(label=_("New study status"))
-    effective_date = forms.DateField(label=_("From which date"), widget=DATE_WIDGET, initial=timezone.localdate)
+    effective_date = DateDMYField(label=_("From which date"), initial=timezone.localdate)
     reason = forms.CharField(label=_("Why"), widget=forms.Textarea(attrs={"rows": 3}), max_length=1000,
                              help_text=_("For example: took transfer certificate, finished the course, or added twice by mistake."))
 

@@ -56,9 +56,10 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "apps.accounts.language.UserLanguageMiddleware",  # each person's screen language
-    "apps.core.middleware.TenantMiddleware",  # active institute + tenant scope
     "django.contrib.messages.middleware.MessageMiddleware",
+    "apps.accounts.language.UserLanguageMiddleware",  # each person's screen language
+    "apps.accounts.session.SessionTimeLimitMiddleware",  # 2 h without activity, 12 h at most
+    "apps.core.middleware.TenantMiddleware",  # active institute + tenant scope
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -97,6 +98,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 AUTH_USER_MODEL = "accounts.User"
 
 LOGIN_URL = "accounts:login"
+LOGIN_URL_PATH = "/accounts/login/"
+
+# Sign-in time limits for shared office computers (apps/accounts/session.py).
+SESSION_IDLE_SECONDS = env.int("SESSION_IDLE_SECONDS", default=2 * 3600)
+SESSION_MAX_SECONDS = env.int("SESSION_MAX_SECONDS", default=12 * 3600)
+SESSION_COOKIE_AGE = SESSION_MAX_SECONDS
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "accounts:login"
 
@@ -125,6 +132,7 @@ LANGUAGES = [
     ("hi", "हिन्दी"),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
+FORMAT_MODULE_PATH = ["config.formats"]  # DD-MM-YYYY dates, Indian number grouping
 TIME_ZONE = "Asia/Kolkata"
 USE_I18N = True
 USE_TZ = True

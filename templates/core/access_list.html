@@ -58,10 +58,10 @@
             <td>{{ m.get_role_display }}</td>
             <td>{{ m.scope_label }}</td>
             <td>{{ m.granted_by.email|default:_("the system") }}</td>
-            <td>{{ m.granted_at|date:"d M Y" }}</td>
+            <td>{{ m.granted_at|date:"d-m-Y" }}</td>
             {% if show_ended %}
               <td>{{ m.ended_by.email|default:_("the system") }}</td>
-              <td>{{ m.ended_at|date:"d M Y" }}</td>
+              <td>{{ m.ended_at|date:"d-m-Y" }}</td>
             {% endif %}
             {% if can_manage and not show_ended %}
               <td class="actions">

@@ -5,24 +5,33 @@
 
 {% block content %}
   <h1>{% if user.first_name %}{% blocktranslate with name=user.first_name %}Welcome, {{ name }}{% endblocktranslate %}{% else %}{% translate "Welcome" %}{% endif %}</h1>
-  <p>{% blocktranslate with email=user.email %}You are signed in as <strong>{{ email }}</strong>.{% endblocktranslate %}</p>
 
   {% if request.tenant.institute %}
-    <section class="card">
-      <h2>{{ request.tenant.institute.name }}</h2>
-      <p class="muted">{{ request.tenant.institute.group.name }}</p>
-      <p>{% translate "Your role here:" %} <strong>{{ roles_here|join:", " }}</strong></p>
+    <p class="muted">{% blocktranslate with institute=request.tenant.institute.name roles=roles_here|join:", " %}You are working in <strong>{{ institute }}</strong> as {{ roles }}.{% endblocktranslate %}</p>
+    <h2>{% translate "What would you like to do?" %}</h2>
+    <ul class="tiles">
       {% if "students.view" in request.tenant.perms %}
-        <p><a href="{% url 'students:list' %}">{% translate "Go to Students" %}</a></p>
+        <li><a class="tile" href="{% url 'students:list' %}"><strong>{% translate "Find a student" %}</strong><span>{% translate "Search by name, admission number or phone number." %}</span></a></li>
       {% endif %}
-      <p class="muted">{% translate "Fees, scholarships, staff and payroll will appear here as each part is built." %}</p>
-    </section>
+      {% if "students.edit" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'students:create' %}"><strong>{% translate "Add a student" %}</strong><span>{% translate "Fill in a new student's details." %}</span></a></li>
+      {% endif %}
+      {% if "documents.types" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'documents:types' %}"><strong>{% translate "Documents we collect" %}</strong><span>{% translate "Choose which documents every student must give." %}</span></a></li>
+      {% endif %}
+      {% if request.tenant.can_view_access_page %}
+        <li><a class="tile" href="{% url 'core:access_list' %}"><strong>{% translate "Who can use the portal" %}</strong><span>{% translate "See who has access, and their roles." %}</span></a></li>
+      {% endif %}
+      {% if request.tenant.institutes|length > 1 %}
+        <li><a class="tile" href="{% url 'core:select_institute' %}"><strong>{% translate "Change institute" %}</strong><span>{% translate "Work in another institute of the group." %}</span></a></li>
+      {% endif %}
+    </ul>
+    <p class="muted">{% translate "Fees, scholarships, staff and payroll will appear here as each part is built." %}</p>
   {% elif is_platform_admin %}
-    <section class="card">
-      <h2>{% translate "System administrator" %}</h2>
-      <p>{% translate "You manage who can use the portal in every group. You don't see student, fee or salary information." %}</p>
-      <p><a href="{% url 'core:access_list' %}">{% translate "Go to Who can use the portal" %}</a></p>
-    </section>
+    <p class="muted">{% translate "You manage who can use the portal in every group. You don't see student, fee or salary information." %}</p>
+    <ul class="tiles">
+      <li><a class="tile" href="{% url 'core:access_list' %}"><strong>{% translate "Who can use the portal" %}</strong><span>{% translate "Give or remove access." %}</span></a></li>
+    </ul>
   {% else %}
     <section class="card">
       <h2>{% translate "No institute yet" %}</h2>

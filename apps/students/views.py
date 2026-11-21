@@ -252,6 +252,19 @@ def _back(student_id):
 
 
 class GuardianUnlinkView(EditStudents, View):
+    def get(self, request, pk, link_pk):
+        link = get_object_or_404(StudentGuardian.objects.select_related("student", "guardian"), pk=link_pk, student_id=pk)
+        return render(request, "confirm.html", {
+            "title": _("Remove %(guardian)s from %(student)s?") % {"guardian": link.guardian.full_name, "student": link.student.full_name},
+            "lines": [
+                _("%(guardian)s will no longer be shown as a parent or guardian of %(student)s.") % {"guardian": link.guardian.full_name, "student": link.student.full_name},
+                _("Their record is kept, and they stay linked to any other children."),
+            ],
+            "yes_label": _("Yes, remove"),
+            "back_url": link.student.get_absolute_url(),
+            "danger": True,
+        })
+
     def post(self, request, pk, link_pk):
         link = get_object_or_404(StudentGuardian.objects.select_related("student"), pk=link_pk, student_id=pk)
         name = link.guardian.full_name

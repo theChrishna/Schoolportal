@@ -19,31 +19,38 @@
     {% endif %}
   </div>
 
-  <form class="filters" method="get">
-    <label class="grow">{% translate "Search" %}
-      <input type="search" name="q" value="{{ q }}" placeholder="{% translate 'Name, admission number or phone number' %}">
-    </label>
-    <label>{% translate "Study status" %}
-      <select name="status">
-        {% for value, label in status_filters %}
-          <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>{% translate "Class" %}
-      <select name="class">
-        <option value="">{% translate "All" %}</option>
-        {% for c in classes %}<option {% if c == class_name %}selected{% endif %}>{{ c }}</option>{% endfor %}
-      </select>
-    </label>
-    <label>{% translate "Section" %}
-      <select name="section">
-        <option value="">{% translate "All" %}</option>
-        {% for s in sections %}<option {% if s == section %}selected{% endif %}>{{ s }}</option>{% endfor %}
-      </select>
-    </label>
-    <button type="submit" class="button-small">{% translate "Search" %}</button>
-    {% if q or class_name or section or status != "active" %}<a href="?">{% translate "Clear the search" %}</a>{% endif %}
+  <form method="get">
+    <div class="search-box">
+      <label for="student-search">{% translate "Find a student" %}</label>
+      <div class="search-row">
+        <input type="search" id="student-search" name="q" value="{{ q }}" autofocus
+               placeholder="{% translate 'Name, admission number or phone number' %}">
+        <button type="submit" class="button">{% translate "Search" %}</button>
+      </div>
+    </div>
+    <div class="filters">
+      <label>{% translate "Study status" %}
+        <select name="status">
+          {% for value, label in status_filters %}
+            <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>{% translate "Class" %}
+        <select name="class">
+          <option value="">{% translate "All classes" %}</option>
+          {% for c in classes %}<option {% if c == class_name %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>{% translate "Section" %}
+        <select name="section">
+          <option value="">{% translate "All sections" %}</option>
+          {% for s in sections %}<option {% if s == section %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="button-small">{% translate "Show" %}</button>
+      {% if q or class_name or section or status != "active" %}<a class="button-link" href="?">{% translate "Clear the search" %}</a>{% endif %}
+    </div>
   </form>
 
   <p class="muted">{% blocktranslate count counter=page.paginator.count %}{{ counter }} student{% plural %}{{ counter }} students{% endblocktranslate %}</p>

@@ -11,25 +11,13 @@
   <header class="site-header">
     <div class="header-left">
       <a class="brand" href="{% url 'home' %}">{% translate "Institute Platform" %}</a>
-      {% if user.is_authenticated %}
-        {% with tenant=request.tenant %}
-          {% if tenant.institutes|length > 1 %}
-            <form class="switcher" method="post" action="{% url 'core:select_institute' %}">
-              {% csrf_token %}
-              <input type="hidden" name="next" value="{{ request.get_full_path }}">
-              <label class="visually-hidden" for="institute-switcher">{% translate "Institute" %}</label>
-              <select id="institute-switcher" name="institute" onchange="this.form.submit()">
-                {% if not tenant.institute %}<option value="" selected disabled>{% translate "Choose the institute…" %}</option>{% endif %}
-                {% for inst in tenant.institutes %}
-                  <option value="{{ inst.pk }}" {% if tenant.institute and inst.pk == tenant.institute.pk %}selected{% endif %}>{{ inst.name }}</option>
-                {% endfor %}
-              </select>
-              <noscript><button type="submit" class="button-small">{% translate "Change" %}</button></noscript>
-            </form>
-          {% elif tenant.institute %}
-            <span class="current-institute">{{ tenant.institute.name }}</span>
+      {% if user.is_authenticated and request.tenant.institute %}
+        <div class="working-in">
+          <span>{% translate "You are working in:" %} <strong>{{ request.tenant.institute.name }}</strong></span>
+          {% if request.tenant.institutes|length > 1 %}
+            <a class="button-small" href="{% url 'core:select_institute' %}?next={{ request.get_full_path|urlencode }}">{% translate "Change institute" %}</a>
           {% endif %}
-        {% endwith %}
+        </div>
       {% endif %}
     </div>
     <nav class="user-menu">

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Page not found" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <section class="card form-card">
+    <h1>{% translate "We couldn't find that page" %}</h1>
+    <p>{% translate "The student, document or page you were looking for is not here. It may belong to another institute, or the link may be old." %}</p>
+    <div class="button-row">
+      {% if "students.view" in request.tenant.perms %}<a class="button button-inline" href="{% url 'students:list' %}">{% translate "Go to the student list" %}</a>{% endif %}
+      <a class="button-small" href="{% url 'home' %}">{% translate "Go to the home page" %}</a>
+    </div>
+  </section>
+{% endblock %}

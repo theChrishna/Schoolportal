@@ -120,7 +120,7 @@ class UploadAndReviewTests(DocumentTestBase):
         self.upload("BIRTH")
         document = self.doc("BIRTH")
         url = reverse("documents:reject", args=[self.student.pk, document.pk])
-        self.assertContains(self.client.post(url, {"reason": ""}), "This field is required")
+        self.assertContains(self.client.post(url, {"reason": ""}), "Please fill this in.")
         self.client.post(url, {"reason": "Unreadable fake scan"})
         version = self.doc("BIRTH").current_version
         self.assertEqual((version.status, version.reviewed_by), (VersionStatus.REJECTED, self.registrar))

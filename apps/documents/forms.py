@@ -26,7 +26,7 @@ class _CheckedFileMixin:
 
 class UploadForm(_CheckedFileMixin, forms.Form):
     # Empty placeholder (no query); the real, institute-filtered list is set in __init__.
-    document_type = forms.ModelChoiceField(queryset=DocumentType.unscoped.none(), label=_("Kind of document"),
+    document_type = forms.ModelChoiceField(queryset=DocumentType.unscoped.none(), label=_("Kind of document"), empty_label=_("Choose…"),
                                            error_messages={"invalid_choice": _("Choose a kind of document from the list.")})
     title = forms.CharField(label=_("Title"), required=False, max_length=150, help_text=_("Can be left empty. Useful when a student has more than one, for example: Term 1 receipt."))
     file = _FileField()

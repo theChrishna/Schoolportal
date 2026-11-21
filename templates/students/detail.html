@@ -32,11 +32,11 @@
     <section class="card">
       <h2>{% translate "Details" %}</h2>
       <dl class="details">
-        <dt>{% translate "Date of birth" %}</dt><dd>{{ student.date_of_birth|date:"d M Y"|default:"—" }}</dd>
+        <dt>{% translate "Date of birth" %}</dt><dd>{{ student.date_of_birth|date:"d-m-Y"|default:"—" }}</dd>
         <dt>{% translate "Gender" %}</dt><dd>{{ student.get_gender_display|default:"—" }}</dd>
         <dt>{% translate "Class" %}</dt><dd>{{ student.class_name }}</dd>
         <dt>{% translate "Section" %}</dt><dd>{{ student.section|default:"—" }}</dd>
-        <dt>{% translate "Date of admission" %}</dt><dd>{{ student.admission_date|date:"d M Y"|default:"—" }}</dd>
+        <dt>{% translate "Date of admission" %}</dt><dd>{{ student.admission_date|date:"d-m-Y"|default:"—" }}</dd>
         <dt>{% translate "Phone number" %}</dt><dd>{{ student.phone|default:"—" }}</dd>
         <dt>{% translate "Address" %}</dt><dd>{{ student.address|default:"—"|linebreaksbr }}</dd>
       </dl>
@@ -61,11 +61,7 @@
                   {% if can_edit %}
                     <td class="row-actions">
                       <a href="{% url 'students:guardian_edit' link.guardian.pk %}?student={{ student.pk }}">{% translate "Change" %}</a>
-                      <form method="post" action="{% url 'students:guardian_unlink' student.pk link.pk %}"
-                            onsubmit="return confirm('{% translate "Remove this parent or guardian from the student? Their record is kept." as q %}{{ q|escapejs }}');">
-                        {% csrf_token %}
-                        <button type="submit" class="button-link danger">{% translate "Remove" %}</button>
-                      </form>
+                      <a class="danger-link" href="{% url 'students:guardian_unlink' student.pk link.pk %}">{% translate "Remove" %}</a>
                     </td>
                   {% endif %}
                 </tr>
@@ -85,8 +81,8 @@
           {% for h in history %}
             <li>
               <strong>{{ h.get_from_status_display }} → {{ h.get_to_status_display }}</strong>
-              {% blocktranslate with date=h.effective_date|date:"d M Y" %}from {{ date }}{% endblocktranslate %}
-              <span class="muted">· {% blocktranslate with who=h.changed_by.email|default:_("the system") when=h.changed_at|date:"d M Y" %}by {{ who }} on {{ when }}{% endblocktranslate %}</span>
+              {% blocktranslate with date=h.effective_date|date:"d-m-Y" %}from {{ date }}{% endblocktranslate %}
+              <span class="muted">· {% blocktranslate with who=h.changed_by.email|default:_("the system") when=h.changed_at|date:"d-m-Y" %}by {{ who }} on {{ when }}{% endblocktranslate %}</span>
               <br>{{ h.reason }}
             </li>
           {% endfor %}

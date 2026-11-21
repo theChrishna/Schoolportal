@@ -43,7 +43,7 @@
               <tr>
                 <td>{% if b.state == "preview" %}<a href="{% url 'students:import_preview' b.pk %}">{{ b.file_name }}</a>{% else %}{{ b.file_name }}{% endif %}</td>
                 <td>{{ b.uploaded_by.email|default:"—" }}</td>
-                <td>{{ b.created_at|date:"d M Y H:i" }}</td>
+                <td>{{ b.created_at|date:"d-m-Y H:i" }}</td>
                 <td>{{ b.row_count }}</td>
                 <td>{{ b.get_state_display }}{% if b.state == "imported" %} ({{ b.imported_count }}){% endif %}</td>
               </tr>

@@ -103,11 +103,24 @@ class ReplaceView(InstitutePermissionRequiredMixin, View):
 class VerifyView(InstitutePermissionRequiredMixin, View):
     permission_required = Perm.DOCUMENTS_VERIFY
 
+    def get(self, request, student_pk, doc_pk):
+        student, document = _document(request, student_pk, doc_pk)
+        version = document.current_version
+        return render(request, "confirm.html", {
+            "title": _("Mark %(doc)s of %(name)s as checked?") % {"doc": document, "name": student.full_name},
+            "lines": [
+                _("Mark it as checked only after you have opened copy %(n)s and seen that it is correct and readable.") % {"n": version.version_number if version else 1},
+                _("Your name and today's date are saved with it."),
+            ],
+            "yes_label": _("Yes, mark as checked"),
+            "back_url": _tab_url(student),
+        })
+
     def post(self, request, student_pk, doc_pk):
         student, document = _document(request, student_pk, doc_pk)
         try:
             services.verify(request=request, document=document)
-            messages.success(request, f"{document} verified.")
+            messages.success(request, _("%(doc)s is marked as checked.") % {"doc": document})
         except services.NotAllowed as exc:
             messages.error(request, str(exc))
         return redirect(_tab_url(student))

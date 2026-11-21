@@ -43,6 +43,7 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17, SeaweedFS for private S3-
 - `apps/<module>/`: one Django app per module, app label = module name (e.g. `apps.accounts` → `accounts`)
 - `templates/` and `static/`: project-wide templates and CSS (fonts: self-hosted Noto Sans + Noto Sans Devanagari in `static/fonts/`)
 - Screen text: every visible word is translatable (`{% translate %}` / `{% blocktranslate %}` in templates, `gettext` / `gettext_lazy` in Python) and uses the plain words in `docs/ui-guidelines.md`. Each user's language is saved on `User.language` (`apps/accounts/language.py`).
+- Screen building blocks: dates with `apps.core.fields.DateDMYField` (DD-MM-YYYY), money with `{% load display %}{{ amount|inr }}`, risky actions confirmed on `templates/confirm.html` (never a browser pop-up), plain default form errors (`apps/core/fields.py`). Sign-in limits: 2 h without activity, 12 h at most (`apps/accounts/session.py`, `SESSION_IDLE_SECONDS` / `SESSION_MAX_SECONDS`).
 - Auth: `accounts.User` (email login, no username; email is lowercased in code and unique on `Lower(email)` in the DB). Only the chairman, heads and office staff log in. Parents and students have no login.
 - `apps/core`: Group, Institute, Membership (role at a scope), AuditEvent.
   - Roles and permissions: edit `apps/core/roles.py` only.

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <section class="card form-card">
+    <h1>{{ title }}</h1>
+    {% for line in lines %}<p>{{ line }}</p>{% endfor %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="button-row">
+        <button type="submit" class="button button-inline{% if danger %} button-danger{% endif %}">{{ yes_label }}</button>
+        <a class="button-small" href="{{ back_url }}">{% translate "No, go back" %}</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
