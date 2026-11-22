@@ -1,6 +1,6 @@
 # Finance
 
-Design notes, still open to change. Step 8 builds the fee part (8a done: payments, receipts, the ledger for cash, cheques and DDs; 8b and 8c to come).
+Design notes, still open to change. Step 8 builds the fee part (8a and 8b done; 8c, the daily cash close, to come).
 
 ## Principle
 - One **append-only ledger** per institute, and every money source feeds into it.
@@ -54,9 +54,21 @@ The chairman also gets a combined, read-only view across all institutes in the g
 - A cheque or DD lowers what is owed when received and waits in "Cheques and DDs waiting to clear"; the receipt says "Subject to the cheque/DD being cleared". Clearing and bouncing come in 8b.
 - Cash: today only. Cheque and DD: up to 30 days back (`PAYMENT_BACKDATE_DAYS`), never in the future.
 - **Cash limit:** cash of ₹2,00,000 or more from one student in one day is refused (`CASH_LIMIT_PER_DAY`). This follows section 269ST of the old Income-tax Act, 1961. India has a new Income-tax Act, so **the CA must confirm the current rule and section number** before go-live.
-- The printed receipt is a page sized for half an A4 sheet (A5), printed with one click from the "Print the receipt" button (which records the print). Printing the page any other way shows a note to use the button. No generated PDF yet.
+- The printed receipt is a page sized for half an A4 sheet (A5). No generated PDF yet.
+- **Every print is recorded**, whether from the "Print the receipt" button, Ctrl+P or the browser's menu. The page listens to the browser's `beforeprint` event: it shows "Duplicate copy" if the receipt was printed before, and sends the print record to the server (`navigator.sendBeacon`, or `fetch` with `keepalive`). After printing (`afterprint`) the next print on the same page is a duplicate too.
+  - `beforeprint` / `afterprint` are part of the HTML standard and work in current Chrome, Edge, Firefox and Safari (Chrome/Edge 63+, Firefox 6+, Safari 13+). Checked in the Chromium-based browser pane by sending the events; a real print dialog was not opened.
+  - Limits: a print dialog that is opened and then cancelled is still recorded as a print (browsers do not tell the page). Two copies of the same receipt page open at the same time can each print without "Duplicate copy" (the server still records the second as a duplicate). With JavaScript switched off, only the button records the print.
 - The cashier sees only their own collections ("My collections today", their own receipts on the Fees tab) and cannot see the fees due list.
 - "Still to pay" = charges − allocations, on the Fees tab, the fee statement, the fees due list, the collect page and the late fine suggestions.
+
+## Built in step 8b
+- **Cheques and DDs waiting to clear** (accountant, head, chairman): "Cleared" (bank account, date) moves the money from "waiting to clear" into the bank account. "Bounced" (date, the bank's reason, check page) takes the money out again and the student owes it again; the receipt stays, marked "CHEQUE/DD BOUNCED". No bounce charge.
+- **Bank transfer and UPI to the bank account**: on the same "Collect fees" page, only for the accountant, head and chairman. Needs the bank account and the reference number (UTR); a reference already used on another receipt is refused. Matching with the bank statement comes in step 9.
+- **Cancel a receipt** (accountant, head, chairman, with a reason and a check page): the receipt stays visible, marked CANCELLED with the reason; the money is taken out of the account and the student owes it again. Not allowed for a cleared or bounced cheque, a payment partly refunded, or (from 8c) cash already handed over: those need a refund.
+- **Paid more than owed** (after a concession, correction or cancellation): the Fees tab shows it with two choices:
+  - "Use it for other instalments" (accountant, head, chairman): moves the paid money to the instalments still owed, oldest first. No new money, no new receipt; the history keeps both.
+  - "Ask for a refund" (accountant): up to the extra amount. The chairman or head approves or refuses (refusing needs a note). The accountant then records it as paid out from cash or a bank account (bank needs a reference), which prints a numbered refund note (`ARTS/R/2026-27/00001`, its own sequence per financial year).
+- Every payment's allocations add up to its amount, less what was refunded from it; a cancelled or bounced payment adds up to 0. The tests check this.
 
 ## Open questions for the chairman and the CA
 - Are pre-printed paper receipt books used today? If so, how should the portal's numbers relate to them?

@@ -99,6 +99,8 @@ class Payment(TenantModel):
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.RECEIVED)
     collected_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     recorded_at = models.DateTimeField(default=timezone.now)
+    settled_on = models.DateField(_("date cleared or bounced"), null=True, blank=True)
+    bounce_reason = models.CharField(_("why it bounced"), max_length=300, blank=True)
 
     class Meta:
         ordering = ["-recorded_at"]
@@ -107,10 +109,10 @@ class Payment(TenantModel):
         constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="finance_payment_amount_positive")]
 
     # Only these may change after saving (through services.py, forward only).
-    CHANGEABLE = {"status", "updated_at"}
+    CHANGEABLE = {"status", "settled_on", "bounce_reason", "updated_at"}
 
     def save(self, *args, **kwargs):
-        if not self._state.adding and set(kwargs.get("update_fields") or []) - self.CHANGEABLE != set():
+        if not self._state.adding and set(kwargs.get("update_fields") or ["*"]) - self.CHANGEABLE != set():
             raise PermissionError("A payment's amount and details are never changed; cancel the receipt instead.")
         super().save(*args, **kwargs)
 
@@ -123,11 +125,17 @@ class Payment(TenantModel):
 
 
 class Allocation(AppendOnly):
-    """Which fee line a payment pays. `charge` is the line's fee entry (or late fine entry)."""
+    """
+    Which fee line a payment pays. `charge` is the line's fee entry (or late fine entry).
+    The allocations of a payment add up to its amount, less what was refunded from it
+    (a refund adds negative allocations that point at the refund).
+    """
 
     payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="allocations")
     charge = models.ForeignKey("fees.Charge", on_delete=models.PROTECT, related_name="allocations")
     amount = models.DecimalField(**MONEY)
+    refund = models.ForeignKey("Refund", on_delete=models.PROTECT, null=True, blank=True, related_name="allocations")
+    moved = models.BooleanField(default=False)  # part of "use the extra amount for other instalments"
     recorded_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
@@ -151,6 +159,7 @@ class LedgerEntry(AppendOnly):
     amount = models.DecimalField(**MONEY)
     kind = models.CharField(max_length=20, choices=Kind.choices)
     payment = models.ForeignKey(Payment, on_delete=models.PROTECT, null=True, blank=True, related_name="ledger_entries")
+    refund = models.ForeignKey("Refund", on_delete=models.PROTECT, null=True, blank=True, related_name="ledger_entries")
     note = models.CharField(max_length=300, blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     recorded_at = models.DateTimeField(default=timezone.now)
@@ -162,9 +171,12 @@ class LedgerEntry(AppendOnly):
 
 
 class ReceiptCounter(TenantModel):
-    """The last receipt number used, per institute and financial year. Locked while a number is taken."""
+    """
+    The last number used, per institute and financial year ("2026-27"), locked while a number is taken.
+    Refund notes have their own sequence ("R/2026-27").
+    """
 
-    financial_year = models.CharField(max_length=7)
+    financial_year = models.CharField(max_length=12)
     last_number = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -217,3 +229,42 @@ class ReceiptPrint(AppendOnly):
     printed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     printed_at = models.DateTimeField(default=timezone.now)
     duplicate = models.BooleanField(default=False)
+
+
+class Refund(TenantModel):
+    """
+    Money given back to a student, only from what they paid more than owed. The accountant asks,
+    the chairman or head approves, then the accountant records it as paid out (a numbered refund note).
+    """
+
+    class Status(models.TextChoices):
+        ASKED = "asked", _("Waiting for approval")
+        APPROVED = "approved", _("Approved, not paid yet")
+        REFUSED = "refused", _("Refused")
+        PAID = "paid", _("Paid out")
+
+    student = models.ForeignKey("students.Student", on_delete=models.PROTECT, related_name="refunds")
+    amount = models.DecimalField(_("amount to give back"), **MONEY)
+    reason = models.TextField(_("why"))
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.ASKED)
+    asked_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    asked_at = models.DateTimeField(default=timezone.now)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.TextField(_("note"), blank=True)
+    account = models.ForeignKey(MoneyAccount, verbose_name=_("paid from"), on_delete=models.PROTECT, null=True,
+                                blank=True, related_name="refunds")
+    paid_on = models.DateField(_("date paid"), null=True, blank=True)
+    reference = models.CharField(_("cheque or transfer reference"), max_length=50, blank=True)
+    paid_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    number = models.CharField(_("refund note number"), max_length=40, blank=True)
+
+    class Meta:
+        ordering = ["-asked_at"]
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="finance_refund_amount_positive")]
+
+    def __str__(self):
+        return self.number or f"{self.student} {self.amount}"
+
+    def delete(self, *args, **kwargs):
+        raise PermissionError("Refunds are never deleted.")

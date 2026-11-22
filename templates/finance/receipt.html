@@ -6,7 +6,6 @@
 {% block extra_head %}
   <style>
     @page { size: A5 portrait; margin: 8mm; }
-    {% if not printing %}@media print { .receipt { display: none; } .print-hint { display: block !important; } }{% endif %}
   </style>
 {% endblock %}
 
@@ -15,23 +14,26 @@
     {% if new %}<p class="success-box">{% blocktranslate with n=receipt.display_number %}Saved. Receipt {{ n }}.{% endblocktranslate %}</p>{% endif %}
     <div class="button-row">
       {% if can_print %}
-        <form method="post" action="{% url 'finance:receipt_print' receipt.pk %}">
+        <form method="post" action="{% url 'finance:receipt_print' receipt.pk %}" id="print-form">
           {% csrf_token %}
-          <button type="submit" class="button button-inline big-button" {% if new or printing %}{% if not printing %}autofocus{% endif %}{% endif %}>
-            {% if printed_before or printing %}{% translate "Print again (duplicate copy)" %}{% else %}{% translate "Print the receipt" %}{% endif %}</button>
+          <button type="submit" id="print-button" class="button button-inline big-button" {% if new %}autofocus{% endif %}
+                  data-again="{% translate 'Print again (duplicate copy)' %}">
+            {% if printed_before %}{% translate "Print again (duplicate copy)" %}{% else %}{% translate "Print the receipt" %}{% endif %}</button>
         </form>
       {% endif %}
       {% if "fees.collect" in request.tenant.perms %}
         <a class="button-small" href="{% url 'finance:collect_search' %}" {% if printing %}autofocus{% endif %}>{% translate "Collect from the next student" %}</a>
       {% endif %}
       <a class="button-link" href="{% url 'students:detail' student.pk %}?tab=fees">{% translate "Back to the student" %}</a>
+      {% if can_cancel %}<a class="danger-link" href="{% url 'finance:receipt_cancel' receipt.pk %}">{% translate "Cancel this receipt" %}</a>{% endif %}
     </div>
   </div>
-  <p class="print-hint" style="display:none">{% translate "Use the “Print the receipt” button on the screen, so the printed copy is recorded." %}</p>
 
+  {% if not details %}<p class="alert no-print">{% translate "The details printed on receipts are not filled in yet (Data tools)." %}</p>{% endif %}
   <article class="receipt">
-    {% if receipt.is_cancelled %}<p class="receipt-stamp">{% translate "CANCELLED" %}</p>{% endif %}
-    {% if duplicate %}<p class="receipt-copy">{% translate "Duplicate copy" %}</p>{% endif %}
+    {% if receipt.is_cancelled %}<p class="receipt-stamp">{% translate "CANCELLED" %}</p>
+    {% elif payment.status == "bounced" %}<p class="receipt-stamp">{% translate "CHEQUE/DD BOUNCED" %}</p>{% endif %}
+    <p class="receipt-copy" id="copy-mark" {% if not printed_before %}hidden{% endif %}>{% translate "Duplicate copy" %}</p>
     <header class="receipt-head">
       {% if details %}
         <strong class="receipt-name">{{ details.legal_name }}</strong><br>
@@ -39,7 +41,6 @@
         {% if details.registration_number %}<br>{% translate "Registration number" %}: {{ details.registration_number }}{% endif %}
       {% else %}
         <strong class="receipt-name">{{ request.tenant.institute.name }}</strong>
-        <br><span class="no-print alert">{% translate "The details printed on receipts are not filled in yet (Data tools)." %}</span>
       {% endif %}
     </header>
     <h1 class="receipt-title">{% translate "Fee receipt" %}</h1>
@@ -60,6 +61,7 @@
     <p>{{ in_words }}</p>
     <p>{% translate "Paid by" %}: {{ payment.get_kind_display }}{% if payment.is_cheque %} — {% blocktranslate with n=payment.cheque_number d=payment.cheque_date|date:"d-m-Y" b=payment.bank_name %}number {{ n }}, dated {{ d }}, {{ b }}{% endblocktranslate %}{% endif %}{% if payment.reference %} — {% translate "reference" %} {{ payment.reference }}{% endif %}</p>
     {% if payment.is_cheque %}<p><strong>{% translate "Subject to the cheque/DD being cleared." %}</strong></p>{% endif %}
+    {% if payment.status == "bounced" %}<p><strong>{% blocktranslate with d=payment.settled_on|date:"d-m-Y" r=payment.bounce_reason %}The cheque/DD bounced on {{ d }}: {{ r }}. The amount is owed again.{% endblocktranslate %}</strong></p>{% endif %}
     <p>{% blocktranslate with t=owed_after|inr %}Still to pay after this payment: {{ t }}{% endblocktranslate %}</p>
     {% if receipt.is_cancelled %}
       <p><strong>{% blocktranslate with d=receipt.cancelled_at|date:"d-m-Y" who=receipt.cancelled_by.email %}Cancelled on {{ d }} by {{ who }}.{% endblocktranslate %}</strong> {% translate "Why" %}: {{ receipt.cancel_reason }}</p>
@@ -69,5 +71,37 @@
       <span class="signature">{% translate "Signature" %}</span>
     </footer>
   </article>
-  {% if printing %}<script>window.addEventListener("load", function () { window.print(); });</script>{% endif %}
+  {% if can_print %}
+  <script>
+    /* Every print is recorded, from the button, Ctrl+P or the browser menu. The browser tells the page
+       just before printing ("beforeprint"); the page then shows "Duplicate copy" if this receipt was
+       printed before, and records the print. */
+    (function () {
+      var printed = {{ printed_before|yesno:"true,false" }};
+      var recorded = false;
+      var mark = document.getElementById("copy-mark");
+      var form = document.getElementById("print-form");
+      var button = document.getElementById("print-button");
+      window.addEventListener("beforeprint", function () {
+        mark.hidden = !printed;
+        if (recorded) { return; }
+        recorded = true;
+        var data = new FormData(form);
+        data.append("beacon", "1");
+        if (!(navigator.sendBeacon && navigator.sendBeacon(form.action, data))) {
+          fetch(form.action, {method: "POST", body: data, keepalive: true, credentials: "same-origin"});
+        }
+      });
+      window.addEventListener("afterprint", function () {
+        printed = true;
+        recorded = false;
+        button.textContent = button.dataset.again;
+      });
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        window.print();
+      });
+    })();
+  </script>
+  {% endif %}
 {% endblock %}

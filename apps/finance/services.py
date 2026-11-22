@@ -93,8 +93,11 @@ def cash_today(student, day):
             .exclude(status=Payment.Status.CANCELLED).aggregate(t=Sum("amount"))["t"] or ZERO)
 
 
+BANK_KINDS = (Payment.Kind.BANK_TRANSFER, Payment.Kind.UPI)
+
+
 def check_payment(*, student, amount, kind, received_on, chosen=None, cheque_number="", cheque_date=None,
-                  bank_name="", today=None):
+                  bank_name="", account=None, reference="", today=None):
     """
     Works out what a payment pays. Saves nothing.
     chosen: {charge id (str): amount} when the person chose the lines; otherwise oldest first.
@@ -129,6 +132,17 @@ def check_payment(*, student, amount, kind, received_on, chosen=None, cheque_num
             errors.append(_("Write the date on the cheque or DD."))
         if not bank_name.strip():
             errors.append(_("Write the bank of the cheque or DD."))
+    if kind in BANK_KINDS:
+        if account is None or account.kind != MoneyAccount.Kind.BANK:
+            errors.append(_("Choose the bank account the money came into."))
+        if not reference.strip():
+            errors.append(_("Write the reference number (UTR) from the bank."))
+        else:
+            used = (Payment.objects.filter(reference__iexact=reference.strip()).exclude(status=Payment.Status.CANCELLED)
+                    .select_related("receipt").first())
+            if used:
+                errors.append(_("This reference number is already on receipt %(receipt)s. Check the bank details.") % {
+                    "receipt": used.receipt.display_number})
     if chosen is None:
         parts = oldest_first(lines, amount)
     else:
@@ -151,18 +165,22 @@ def check_payment(*, student, amount, kind, received_on, chosen=None, cheque_num
 
 @transaction.atomic
 def record_payment(*, request, student, amount, kind, received_on, chosen=None, cheque_number="", cheque_date=None,
-                   bank_name="", paid_by=""):
-    if kind not in (Payment.Kind.CASH, Payment.Kind.CHEQUE, Payment.Kind.DD):
-        raise NotAllowed(_("Bank transfers and UPI are recorded on their own page."))
+                   bank_name="", paid_by="", account=None, reference=""):
+    from apps.core.roles import Perm
+
+    if kind in BANK_KINDS and not request.tenant.can(Perm.FEES_COLLECT_BANK):
+        raise NotAllowed(_("Bank transfers and UPI are recorded by the accountant, head or chairman."))
     Student.objects.select_for_update().get(pk=student.pk)  # one payment for this student at a time
     plan, errors = check_payment(student=student, amount=amount, kind=kind, received_on=received_on, chosen=chosen,
-                                 cheque_number=cheque_number, cheque_date=cheque_date, bank_name=bank_name)
+                                 cheque_number=cheque_number, cheque_date=cheque_date, bank_name=bank_name,
+                                 account=account, reference=reference)
     if errors:
         raise NotAllowed(errors[0])
-    cheque = kind != Payment.Kind.CASH
-    account = system_account(MoneyAccount.Kind.CHEQUES if cheque else MoneyAccount.Kind.CASH)
+    cheque = kind in (Payment.Kind.CHEQUE, Payment.Kind.DD)
+    if kind not in BANK_KINDS:
+        account = system_account(MoneyAccount.Kind.CHEQUES if cheque else MoneyAccount.Kind.CASH)
     payment = Payment.objects.create(
-        student=student, kind=kind, amount=amount, received_on=received_on, account=account,
+        student=student, kind=kind, amount=amount, received_on=received_on, account=account, reference=reference.strip(),
         cheque_number=cheque_number.strip(), cheque_date=cheque_date, bank_name=bank_name.strip(), paid_by=paid_by.strip(),
         status=Payment.Status.WAITING if cheque else Payment.Status.RECEIVED, collected_by=request.user)
     for line, part in plan["parts"]:
@@ -190,6 +208,250 @@ def log_print(*, request, receipt):
 
 def receipt_lines(receipt):
     return list(receipt.payment.allocations.select_related("charge").order_by("charge__due_date", "pk"))
+
+
+# --- Cheques and DDs: cleared or bounced -------------------------------------------------------------------------
+
+
+def _check_settle_date(payment, day):
+    if day is None:
+        raise NotAllowed(_("Write the date."))
+    if day > timezone.localdate():
+        raise NotAllowed(_("The date cannot be in the future."))
+    if day < payment.received_on:
+        raise NotAllowed(_("The date cannot be before the day the cheque or DD was received (%(d)s).") % {
+            "d": payment.received_on.strftime("%d-%m-%Y")})
+
+
+def _net_by_charge(payment):
+    return {r["charge_id"]: r["t"] for r in payment.allocations.values("charge_id").annotate(t=Sum("amount")).order_by()
+            if r["t"]}
+
+
+@transaction.atomic
+def clear_cheque(*, request, payment, account, cleared_on):
+    payment = Payment.objects.select_for_update().get(pk=payment.pk)
+    if payment.status != Payment.Status.WAITING:
+        raise NotAllowed(_("This cheque or DD is not waiting to clear."))
+    if account is None or account.kind != MoneyAccount.Kind.BANK:
+        raise NotAllowed(_("Choose the bank account it was paid into."))
+    _check_settle_date(payment, cleared_on)
+    note = _("%(kind)s %(number)s, receipt %(receipt)s") % {"kind": payment.get_kind_display(), "number": payment.cheque_number,
+                                                          "receipt": payment.receipt.display_number}
+    LedgerEntry.objects.create(account=payment.account, entry_date=cleared_on, amount=-payment.amount,
+                               kind=LedgerEntry.Kind.CHEQUE_CLEARED, payment=payment, note=note, created_by=request.user)
+    LedgerEntry.objects.create(account=account, entry_date=cleared_on, amount=payment.amount,
+                               kind=LedgerEntry.Kind.CHEQUE_CLEARED, payment=payment, note=note, created_by=request.user)
+    payment.status, payment.settled_on = Payment.Status.CLEARED, cleared_on
+    payment.save(update_fields=["status", "settled_on", "updated_at"])
+    audit.record("cheque_cleared", request=request, target=payment.student,
+                 changes={"receipt": payment.receipt.display_number, "account": str(account), "date": str(cleared_on)})
+
+
+@transaction.atomic
+def bounce_cheque(*, request, payment, bounced_on, reason):
+    """The money goes out of "waiting to clear" and the student owes it again. The receipt stays, marked bounced."""
+    payment = Payment.objects.select_for_update().get(pk=payment.pk)
+    if payment.status != Payment.Status.WAITING:
+        raise NotAllowed(_("This cheque or DD is not waiting to clear."))
+    if not reason.strip():
+        raise NotAllowed(_("Please write why."))
+    _check_settle_date(payment, bounced_on)
+    for charge_id, net in _net_by_charge(payment).items():
+        Allocation.objects.create(payment=payment, charge_id=charge_id, amount=-net)
+    LedgerEntry.objects.create(account=payment.account, entry_date=bounced_on, amount=-payment.amount,
+                               kind=LedgerEntry.Kind.CHEQUE_BOUNCED, payment=payment, note=reason[:300], created_by=request.user)
+    payment.status, payment.settled_on, payment.bounce_reason = Payment.Status.BOUNCED, bounced_on, reason[:300]
+    payment.save(update_fields=["status", "settled_on", "bounce_reason", "updated_at"])
+    audit.record("cheque_bounced", request=request, target=payment.student,
+                 changes={"receipt": payment.receipt.display_number, "amount": str(payment.amount), "reason": reason[:200]})
+
+
+# --- Cancelling a receipt ------------------------------------------------------------------------------------------
+
+
+def cancel_refusal(receipt):
+    """Why this receipt cannot be cancelled now (None if it can)."""
+    payment = receipt.payment
+    if receipt.is_cancelled:
+        return _("This receipt is already cancelled.")
+    if payment.status == Payment.Status.BOUNCED:
+        return _("The cheque or DD bounced, so the money is already taken back. The receipt cannot be cancelled.")
+    if payment.status == Payment.Status.CLEARED:
+        return _("The cheque or DD has cleared and the money is in the bank. Give it back with a refund instead.")
+    if payment.allocations.filter(refund__isnull=False).exists():
+        return _("Part of this payment was refunded. The receipt cannot be cancelled.")
+    if handed_over(payment):
+        return _("This cash was already handed over in a cash close. Give it back with a refund instead.")
+    return None
+
+
+def handed_over(payment):
+    """Cash already handed over in a cash close (step 8c)."""
+    return bool(getattr(payment, "cash_close_id", None))
+
+
+@transaction.atomic
+def cancel_receipt(*, request, receipt, reason):
+    receipt = Receipt.objects.select_for_update().select_related("payment").get(pk=receipt.pk)
+    if not reason.strip():
+        raise NotAllowed(_("Please write why."))
+    refusal = cancel_refusal(receipt)
+    if refusal:
+        raise NotAllowed(refusal)
+    payment = receipt.payment
+    for charge_id, net in _net_by_charge(payment).items():
+        Allocation.objects.create(payment=payment, charge_id=charge_id, amount=-net)
+    LedgerEntry.objects.create(account=payment.account, entry_date=timezone.localdate(), amount=-payment.amount,
+                               kind=LedgerEntry.Kind.RECEIPT_CANCELLED, payment=payment, note=reason[:300],
+                               created_by=request.user)
+    payment.status = Payment.Status.CANCELLED
+    payment.save(update_fields=["status", "updated_at"])
+    receipt.cancelled_at, receipt.cancelled_by, receipt.cancel_reason = timezone.now(), request.user, reason
+    receipt.save(update_fields=["cancelled_at", "cancelled_by", "cancel_reason", "updated_at"])
+    audit.record("receipt_cancelled", request=request, target=payment.student, changes={
+        "receipt": receipt.display_number, "amount": str(payment.amount), "reason": reason[:200]})
+
+
+# --- Money paid more than owed: use it for other instalments, or refund it -------------------------------------
+
+
+def extra_lines(student):
+    """Lines (all years) paid for more than they now cost, oldest first."""
+    from apps.academics.models import AcademicYear
+    from apps.fees.accounts import lines
+    from apps.fees.models import Charge
+
+    out = []
+    for year in AcademicYear.objects.filter(pk__in=Charge.objects.filter(student=student).values("year")).order_by("name"):
+        out += [line for line in lines(student, year) if line["owed"] < 0 and line["charge_id"]]
+    return out
+
+
+def extra_total(student):
+    return sum((-line["owed"] for line in extra_lines(student)), ZERO)
+
+
+def _take_from_extra(student, amount):
+    """[(charge id, payment id, part)] taking `amount` from the overpaid lines: oldest line, newest payment first."""
+    out, left = [], amount
+    for line in extra_lines(student):
+        excess = -line["owed"]
+        per_payment = (Allocation.objects.filter(charge_id=line["charge_id"]).values("payment_id")
+                       .annotate(t=Sum("amount")).filter(t__gt=0).order_by("-payment_id"))
+        for row in per_payment:
+            if left <= 0 or excess <= 0:
+                break
+            part = min(row["t"], excess, left)
+            out.append((line["charge_id"], row["payment_id"], part))
+            excess -= part
+            left -= part
+    return out
+
+
+def plan_move(student):
+    """What "use the extra amount for other instalments" would do. Saves nothing."""
+    open_ = open_lines(student)
+    amount = min(extra_total(student), sum((line["owed"] for line in open_), ZERO))
+    return {"amount": amount, "from": extra_lines(student), "to": oldest_first(open_, amount)}
+
+
+@transaction.atomic
+def move_extra(*, request, student):
+    Student.objects.select_for_update().get(pk=student.pk)
+    plan = plan_move(student)
+    if plan["amount"] <= 0:
+        raise NotAllowed(_("There is no extra amount to use, or nothing left to pay."))
+    sources = _take_from_extra(student, plan["amount"])
+    targets = [[line["charge_id"], part] for line, part in plan["to"]]
+    for charge_id, payment_id, part in sources:
+        Allocation.objects.create(payment_id=payment_id, charge_id=charge_id, amount=-part, moved=True)
+        while part > 0:
+            target = targets[0]
+            piece = min(part, target[1])
+            Allocation.objects.create(payment_id=payment_id, charge_id=target[0], amount=piece, moved=True)
+            part -= piece
+            target[1] -= piece
+            if target[1] == 0:
+                targets.pop(0)
+    audit.record("extra_payment_moved", request=request, target=student, changes={
+        "amount": str(plan["amount"]), "to": [[line["label"], str(p)] for line, p in plan["to"]]})
+    return plan
+
+
+def refund_room(student):
+    """What can still be asked for: the extra amount less refunds waiting or approved."""
+    from .models import Refund
+
+    pending = (Refund.objects.filter(student=student, status__in=[Refund.Status.ASKED, Refund.Status.APPROVED])
+               .aggregate(t=Sum("amount"))["t"] or ZERO)
+    return extra_total(student) - pending
+
+
+@transaction.atomic
+def ask_refund(*, request, student, amount, reason):
+    from .models import Refund
+
+    Student.objects.select_for_update().get(pk=student.pk)
+    if not reason.strip():
+        raise NotAllowed(_("Please write why."))
+    room = refund_room(student)
+    if amount is None or amount <= 0:
+        raise NotAllowed(_("Write the amount to give back."))
+    if amount > room:
+        raise NotAllowed(_("A refund can only be up to what was paid more than owed (%(room)s).") % {"room": inr(room)})
+    refund = Refund.objects.create(student=student, amount=amount, reason=reason, asked_by=request.user)
+    audit.record("refund_asked", request=request, target=student, changes={"amount": str(amount), "reason": reason[:200]})
+    return refund
+
+
+@transaction.atomic
+def decide_refund(*, request, refund, approve, note=""):
+    from .models import Refund
+
+    refund = Refund.objects.select_for_update().get(pk=refund.pk)
+    if refund.status != Refund.Status.ASKED:
+        raise NotAllowed(_("This refund has already been decided."))
+    if not approve and not note.strip():
+        raise NotAllowed(_("Please write why it is refused."))
+    refund.status = Refund.Status.APPROVED if approve else Refund.Status.REFUSED
+    refund.decided_by, refund.decided_at, refund.decision_note = request.user, timezone.now(), note
+    refund.save()
+    audit.record("refund_approved" if approve else "refund_refused", request=request, target=refund.student,
+                 changes={"refund": refund.pk, "amount": str(refund.amount), "note": note[:200]})
+
+
+@transaction.atomic
+def pay_refund(*, request, refund, account, paid_on, reference=""):
+    """Money goes out of an account; the extra amount on the student's lines goes down by the same amount."""
+    from .models import Refund
+
+    refund = Refund.objects.select_for_update().get(pk=refund.pk)
+    Student.objects.select_for_update().get(pk=refund.student_id)
+    if refund.status != Refund.Status.APPROVED:
+        raise NotAllowed(_("Only an approved refund can be paid out."))
+    if account is None or account.kind not in (MoneyAccount.Kind.CASH, MoneyAccount.Kind.BANK):
+        raise NotAllowed(_("Choose the cash or bank account the money is paid from."))
+    if paid_on is None or paid_on > timezone.localdate():
+        raise NotAllowed(_("Write the date paid (not in the future)."))
+    if account.kind == MoneyAccount.Kind.BANK and not reference.strip():
+        raise NotAllowed(_("Write the cheque or transfer reference."))
+    if refund.amount > extra_total(refund.student):
+        raise NotAllowed(_("The student no longer has this much paid more than owed (%(extra)s). Refuse this refund "
+                           "and ask again.") % {"extra": inr(extra_total(refund.student))})
+    for charge_id, payment_id, part in _take_from_extra(refund.student, refund.amount):
+        Allocation.objects.create(payment_id=payment_id, charge_id=charge_id, amount=-part, refund=refund)
+    year_label = "R/" + financial_year(paid_on)
+    number, _display = next_receipt_number(request.tenant.institute, year_label)
+    refund.number = f"{request.tenant.institute.code}/{year_label}/{number:05d}"
+    refund.status, refund.account, refund.paid_on, refund.reference, refund.paid_by = (
+        Refund.Status.PAID, account, paid_on, reference.strip(), request.user)
+    refund.save()
+    LedgerEntry.objects.create(account=account, entry_date=paid_on, amount=-refund.amount, kind=LedgerEntry.Kind.REFUND,
+                               refund=refund, note=refund.number, created_by=request.user)
+    audit.record("refund_paid", request=request, target=refund.student, changes={
+        "refund": refund.number, "amount": str(refund.amount), "account": str(account)})
+    return refund
 
 
 # --- Amount in words (Indian system) ------------------------------------------------------------------------------

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Refunds" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <div class="page-header"><h1>{% translate "Refunds" %}</h1>{% include "_print_button.html" %}</div>
+  <section class="card">
+    <h2>{% translate "Waiting for approval" %}</h2>
+    {% include "finance/_refund_table.html" with items=asked action="decide" %}
+  </section>
+  <section class="card">
+    <h2>{% translate "Approved, not paid yet" %}</h2>
+    {% include "finance/_refund_table.html" with items=approved action="pay" %}
+  </section>
+  <section class="card">
+    <h2>{% translate "Paid out or refused" %}</h2>
+    {% include "finance/_refund_table.html" with items=done action="note" %}
+  </section>
+{% endblock %}

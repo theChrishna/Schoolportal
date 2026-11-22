@@ -38,7 +38,15 @@
       <dt>{% translate "Not due yet" %}</dt><dd class="money">{{ fee_summary.not_yet_due|inr }}</dd>
       {% if fee_summary.extra %}<dt><strong>{% translate "Paid more than owed" %}</strong></dt><dd class="money"><strong>{{ fee_summary.extra|inr }}</strong></dd>{% endif %}
     </dl>
-    {% if fee_summary.extra %}<p class="alert">{% translate "This student has paid more than is now owed (after a concession, correction or cancellation). The accountant can use it for other instalments or ask for a refund." %}</p>{% endif %}
+    {% if student_extra %}
+      <div class="alert">
+        <p>{% blocktranslate with t=student_extra|inr %}This student has paid {{ t }} more than is now owed (after a concession, correction or cancellation).{% endblocktranslate %}</p>
+        <div class="button-row no-print">
+          {% if "fees.move_paid" in request.tenant.perms %}<a class="button-small" href="{% url 'finance:move_extra' student.pk %}">{% translate "Use it for other instalments" %}</a>{% endif %}
+          {% if "fees.refund_ask" in request.tenant.perms %}<a class="button-small" href="{% url 'finance:refund_ask' student.pk %}">{% translate "Ask for a refund" %}</a>{% endif %}
+        </div>
+      </div>
+    {% endif %}
     {% endif %}
     {% if has_scholarship %}<p class="muted">{% translate "This student has a scholarship this year. A scholarship is only for information here: it does not reduce the fee." %}</p>{% endif %}
 
@@ -87,7 +95,12 @@
         </table>
       </div>
       {% if not all_receipts %}<p class="muted">{% translate "You see only the receipts you made." %}</p>{% endif %}
-    {% else %}
+    {% endif %}
+    {% if fee_refunds %}
+      <h3>{% translate "Refunds" %}</h3>
+      <ul>{% for r in fee_refunds %}<li>{{ r.amount|inr }} — {{ r.get_status_display }}{% if r.number %} ({{ r.number }}){% endif %} — {{ r.reason }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if not fee_receipts %}
       <p class="muted">{% translate "No payments yet." %}</p>
     {% endif %}
   </section>

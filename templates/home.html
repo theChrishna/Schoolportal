@@ -14,6 +14,12 @@
         <li><a class="tile" href="{% url 'finance:collect_search' %}"><strong>{% translate "Collect fees" %}</strong><span>{% translate "Take a payment and print the receipt." %}</span></a></li>
         <li><a class="tile" href="{% url 'finance:collections' %}"><strong>{% if "finance.collections_all" in request.tenant.perms %}{% translate "Collections of the day" %}{% else %}{% translate "My collections today" %}{% endif %}</strong><span>{% translate "Receipts and totals, ready to print." %}</span></a></li>
       {% endif %}
+      {% if "finance.cheques" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'finance:cheques' %}"><strong>{% translate "Cheques and DDs waiting to clear" %}</strong><span>{% translate "Mark them as cleared or bounced." %}</span></a></li>
+      {% endif %}
+      {% if "fees.refund_ask" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'finance:refunds' %}"><strong>{% translate "Refunds" %}</strong><span>{% translate "Asked, approved and paid out." %}</span></a></li>
+      {% endif %}
       {% if "students.view" in request.tenant.perms %}
         <li><a class="tile" href="{% url 'students:list' %}"><strong>{% translate "Find a student" %}</strong><span>{% translate "Search by name, admission number or phone number." %}</span></a></li>
       {% endif %}

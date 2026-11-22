@@ -17,7 +17,7 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
   - [x] 7c. Concessions (RTE included), late fines (confirmed by a person), the Fees tab, the fees due list and printing
 - [ ] 8. Finance ledger: append-only ledger, cash receipts (numbered per institute and financial year), cheque/DD entries, the Cashier role, daily cash close (see `docs/finance.md`), in three commits:
   - [x] 8a. Money accounts, ledger, payments and allocations, receipts, the cashier role, "Collect fees", still to pay with payments
-  - [ ] 8b. Cheques/DDs cleared or bounced, bank transfer and UPI, cancelling receipts, using extra money for other instalments, refunds
+  - [x] 8b. Cheques/DDs cleared or bounced, bank transfer and UPI, cancelling receipts, using extra money for other instalments, refunds
   - [ ] 8c. Daily cash close, bank deposits, "Today's money"
 - [ ] 9. Gateway payments and reconciliation: online payments via webhook, gateway settlements, bank statement upload and matching
 - [ ] 10. Dashboards and reports: per-institute collection and cash dashboard, chairman's combined read-only view

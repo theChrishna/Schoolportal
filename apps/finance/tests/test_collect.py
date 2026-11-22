@@ -119,14 +119,22 @@ class ReceiptTests(CollectBase):
         with tenant_scope(self.w.a):
             self.receipt = Receipt.objects.get()
 
-    def test_first_print_is_the_original_then_duplicate_copy(self):
-        url = reverse("finance:receipt_print", args=[self.receipt.pk])
-        first = self.client.post(url)
-        self.assertNotContains(first, "Duplicate copy")
+    def test_every_print_is_recorded_and_later_ones_are_duplicate_copies(self):
+        page_url = reverse("finance:receipt", args=[self.receipt.pk])
+        print_url = reverse("finance:receipt_print", args=[self.receipt.pk])
+        first = self.client.get(page_url)
         self.assertContains(first, "Rupees twelve thousand five hundred and fifty paise only")
-        self.assertContains(self.client.post(url), "Duplicate copy")
+        self.assertContains(first, 'id="copy-mark" hidden')  # not printed yet: no "Duplicate copy"
+        self.assertContains(first, "beforeprint")  # Ctrl+P and the browser menu are recorded too
+        # The page records a print from the browser's before-print event (beacon=1).
+        self.assertEqual(self.client.post(print_url, {"beacon": "1"}).status_code, 204)
+        again = self.client.get(page_url)
+        self.assertNotContains(again, 'id="copy-mark" hidden')  # shown: a later print is a duplicate copy
+        self.assertContains(again, "Print again (duplicate copy)")
+        # Without JavaScript the button posts and gets the receipt back.
+        self.assertContains(self.client.post(print_url), "Duplicate copy")
         with tenant_scope(self.w.a):
-            self.assertEqual(list(ReceiptPrint.objects.values_list("duplicate", flat=True)), [False, True])
+            self.assertEqual(list(ReceiptPrint.objects.order_by("pk").values_list("duplicate", flat=True)), [False, True])
 
     def test_money_records_are_never_changed_or_deleted(self):
         with tenant_scope(self.w.a):

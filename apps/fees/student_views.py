@@ -72,9 +72,17 @@ def tab_context(request, student):
         "future_after_leaving": future,
         "has_scholarship": student.scholarship_applications.filter(academic_year=year).exists(),
         "fee_receipts": _receipts(request, student),
+        "student_extra": _extra(student),
+        "fee_refunds": student.refunds.all() if request.tenant.can(Perm.FEES_REFUND_ASK) else [],
         "all_receipts": request.tenant.can(Perm.FINANCE_COLLECTIONS_ALL),
     })
     return ctx
+
+
+def _extra(student):
+    from apps.finance.services import extra_total
+
+    return extra_total(student)
 
 
 def _receipts(request, student):

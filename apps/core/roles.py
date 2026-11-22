@@ -74,7 +74,8 @@ class Perm:
     FEES_DUE_LIST = "fees.due_list"  # fees due list and concessions list (not for the cashier)
     FEES_COLLECT_BANK = "fees.collect_bank"  # record a bank transfer or UPI to the bank account
     FEES_RECEIPT_CANCEL = "fees.receipt_cancel"
-    FEES_REFUND_ASK = "fees.refund_ask"  # ask for a refund (approved with fees.approve)
+    FEES_REFUND_ASK = "fees.refund_ask"  # ask for a refund (approved with fees.approve), then record it paid
+    FEES_MOVE_PAID = "fees.move_paid"  # use money paid more than owed for other instalments
     FEES_COLLECT = "fees.collect"
     FEES_CONCESSION_ASK = "fees.concession_ask"  # ask for a concession (approved by fees.approve)
     FEES_APPROVE = "fees.approve"  # approve concessions, confirm late fines, cancel or add instalments, refunds
@@ -141,6 +142,7 @@ ROLE_PERMISSIONS = {
         Perm.FEES_COLLECT_BANK,
         Perm.FEES_RECEIPT_CANCEL,
         Perm.FEES_REFUND_ASK,
+        Perm.FEES_MOVE_PAID,
         Perm.FINANCE_COLLECTIONS_ALL,
         Perm.FINANCE_CHEQUES,
         Perm.FINANCE_CASH_CLOSE_SUBMIT,

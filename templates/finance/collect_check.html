@@ -7,7 +7,9 @@
   <section class="card form-card">
     <h1>{% translate "Is this right?" %}</h1>
     <p class="big-line">{% blocktranslate with amount=plan.amount|inr kind=kind_label who=form.cleaned_data.paid_by|default:"—" name=student.full_name %}{{ amount }} by {{ kind }} from {{ who }} for {{ name }}.{% endblocktranslate %}</p>
-    {% if form.cleaned_data.kind != "cash" %}
+    {% if form.cleaned_data.kind == "bank_transfer" or form.cleaned_data.kind == "upi" %}
+      <p>{% blocktranslate with a=form.cleaned_data.account r=form.cleaned_data.reference d=received_on|date:"d-m-Y" %}Into {{ a }}, reference {{ r }}, received on {{ d }}.{% endblocktranslate %}</p>
+    {% elif form.cleaned_data.kind != "cash" %}
       <p>{% blocktranslate with n=form.cleaned_data.cheque_number d=form.cleaned_data.cheque_date|date:"d-m-Y" b=form.cleaned_data.bank_name r=received_on|date:"d-m-Y" %}Number {{ n }}, dated {{ d }}, {{ b }}. Received on {{ r }}.{% endblocktranslate %}</p>
     {% endif %}
     <p>{% translate "It pays:" %}</p>

@@ -111,6 +111,11 @@ Use these words on every screen, message and printout. Check new words with a st
 | Reprint | Print again (duplicate copy) |
 | Payer | Received from |
 | Ledger | Money book (ledger) |
+| Realised / honoured (cheque) | Cleared |
+| Dishonoured (cheque) | Bounced |
+| Void (receipt) | Cancel the receipt |
+| Re-allocate a credit | Use it for other instalments |
+| Refund voucher | Refund note |
 | **General** | |
 | Log out | Sign out |
 | Select institute | Choose the institute you are working in |

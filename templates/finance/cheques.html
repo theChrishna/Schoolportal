@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Cheques and DDs waiting to clear" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1>{% translate "Cheques and DDs waiting to clear" %}</h1>
+    {% include "_print_button.html" %}
+  </div>
+  <p>{% blocktranslate count n=waiting|length with t=total|inr %}{{ n }} cheque or DD, {{ t }} in all.{% plural %}{{ n }} cheques and DDs, {{ t }} in all.{% endblocktranslate %}
+     {% translate "When the bank statement shows it, mark it as cleared or bounced." %}</p>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{% translate "Received" %}</th><th>{% translate "Student" %}</th><th>{% translate "Number and bank" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Receipt number" %}</th><th class="no-print"></th></tr></thead>
+      <tbody>
+        {% for p in waiting %}
+          <tr><td class="nowrap">{{ p.received_on|date:"d-m-Y" }}</td>
+            <td>{{ p.student.full_name }}<br><span class="muted">{{ p.student.admission_number }}</span></td>
+            <td>{{ p.get_kind_display }} {{ p.cheque_number }}<br><span class="muted">{{ p.bank_name }}, {{ p.cheque_date|date:"d-m-Y" }}</span></td>
+            <td class="money">{{ p.amount|inr }}</td><td>{{ p.receipt.display_number }}</td>
+            <td class="row-actions no-print"><a href="{% url 'finance:cheque_clear' p.pk %}">{% translate "Cleared" %}</a>
+              <a class="danger-link" href="{% url 'finance:cheque_bounce' p.pk %}">{% translate "Bounced" %}</a></td></tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted">{% translate "Nothing is waiting to clear." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if recent %}
+    <h2>{% translate "Recently cleared or bounced" %}</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Student" %}</th><th>{% translate "Number" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
+        <tbody>{% for p in recent %}<tr><td class="nowrap">{{ p.settled_on|date:"d-m-Y" }}</td><td>{{ p.student.full_name }}</td>
+          <td>{{ p.cheque_number }}</td><td class="money">{{ p.amount|inr }}</td>
+          <td>{{ p.get_status_display }}{% if p.bounce_reason %}<br><span class="muted">{{ p.bounce_reason }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

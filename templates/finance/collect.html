@@ -27,14 +27,17 @@
         <label>{{ form.kind.label }}</label>
         {{ form.kind }}
       </div>
-      <fieldset class="cheque-fields" id="cheque-fields">
+      <fieldset class="cheque-fields" id="cheque-fields" data-kinds="cheque dd">
         <legend>{% translate "Only for a cheque or DD" %}</legend>
-        {% for name in form.CHEQUE_FIELDS %}{% with field=form|get_field:name %}
-          <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
-            {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
-            {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
-        {% endwith %}{% endfor %}
+        {% for name in form.CHEQUE_FIELDS %}{% with field=form|get_field:name %}{% include "finance/_field.html" %}{% endwith %}{% endfor %}
       </fieldset>
+      {% if form.allow_bank %}
+        <fieldset class="cheque-fields" id="bank-fields" data-kinds="bank_transfer upi">
+          <legend>{% translate "Only for a bank transfer or UPI" %}</legend>
+          {% for name in form.BANK_FIELDS %}{% with field=form|get_field:name %}{% include "finance/_field.html" %}{% endwith %}{% endfor %}
+        </fieldset>
+      {% endif %}
+      <div id="date-field" data-kinds="cheque dd bank_transfer upi">{% with field=form.received_on %}{% include "finance/_field.html" %}{% endwith %}</div>
       <div class="field">
         <label for="{{ form.paid_by.id_for_label }}">{{ form.paid_by.label }}</label>{{ form.paid_by }}
         <p class="help">{{ form.paid_by.help_text }}</p>
@@ -75,10 +78,11 @@
   <script>
     (function () {
       var form = document.getElementById("collect-form");
-      var box = document.getElementById("cheque-fields");
+      var boxes = form.querySelectorAll("[data-kinds]");
       function show() {
         var kind = form.querySelector("input[name=kind]:checked");
-        box.hidden = !kind || kind.value === "cash";
+        var value = kind ? kind.value : "cash";
+        boxes.forEach(function (box) { box.hidden = box.dataset.kinds.split(" ").indexOf(value) < 0; });
       }
       form.addEventListener("change", show);
       show();

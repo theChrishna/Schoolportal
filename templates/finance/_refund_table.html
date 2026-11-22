@@ -1,0 +1,22 @@
+{% load i18n display %}
+{% if items %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{% translate "Student" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Why" %}</th><th>{% translate "Status" %}</th><th class="no-print"></th></tr></thead>
+      <tbody>
+        {% for r in items %}
+          <tr><td><a href="{% url 'students:detail' r.student.pk %}?tab=fees">{{ r.student.full_name }}</a><br><span class="muted">{{ r.student.admission_number }}</span></td>
+            <td class="money">{{ r.amount|inr }}</td><td>{{ r.reason|truncatechars:120 }}</td>
+            <td>{{ r.get_status_display }}{% if r.number %}<br>{{ r.number }}{% endif %}<br><span class="muted">{{ r.asked_at|date:"d-m-Y" }}</span></td>
+            <td class="no-print">
+              {% if action == "decide" and can_approve %}<a href="{% url 'finance:refund_decide' r.pk %}">{% translate "Approve or refuse" %}</a>{% endif %}
+              {% if action == "pay" %}<a href="{% url 'finance:refund_pay' r.pk %}">{% translate "Pay out" %}</a>{% endif %}
+              {% if action == "note" and r.status == "paid" %}<a href="{% url 'finance:refund_note' r.pk %}">{% translate "Refund note" %}</a>{% endif %}
+            </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="muted">{% translate "None." %}</p>
+{% endif %}

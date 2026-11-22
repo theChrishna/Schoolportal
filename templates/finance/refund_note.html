@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Refund note" %} {{ r.number }}{% endblock %}
+{% block extra_head %}<style>@page { size: A5 portrait; margin: 8mm; }</style>{% endblock %}
+
+{% block content %}
+  <div class="button-row no-print">
+    {% include "_print_button.html" %}
+    <a class="button-link" href="{% url 'finance:refunds' %}">{% translate "Refunds" %}</a>
+  </div>
+  <article class="receipt">
+    <header class="receipt-head">
+      <strong class="receipt-name">{% if details %}{{ details.legal_name }}{% else %}{{ request.tenant.institute.name }}{% endif %}</strong>
+      {% if details %}<br>{{ details.address|linebreaksbr }}<br>{% translate "Phone" %}: {{ details.phone }}{% endif %}
+    </header>
+    <h1 class="receipt-title">{% translate "Refund note" %}</h1>
+    <dl class="receipt-facts">
+      <dt>{% translate "Number" %}</dt><dd><strong>{{ r.number }}</strong></dd>
+      <dt>{% translate "Date paid" %}</dt><dd>{{ r.paid_on|date:"d-m-Y" }}</dd>
+      <dt>{% translate "Student" %}</dt><dd>{{ r.student.full_name }} ({{ r.student.admission_number }})</dd>
+      <dt>{% translate "Amount" %}</dt><dd><strong>{{ r.amount|inr }}</strong></dd>
+      <dt>{% translate "Paid from" %}</dt><dd>{{ r.account }}{% if r.reference %} — {{ r.reference }}{% endif %}</dd>
+      <dt>{% translate "Why" %}</dt><dd>{{ r.reason }}</dd>
+      <dt>{% translate "Approved by" %}</dt><dd>{{ r.decided_by.email }}</dd>
+    </dl>
+    <p>{{ in_words }}</p>
+    <footer class="receipt-foot">
+      <span>{% blocktranslate with who=r.paid_by.get_full_name|default:r.paid_by.email %}Paid by {{ who }}{% endblocktranslate %}</span>
+      <span class="signature">{% translate "Signature of the person receiving the money" %}</span>
+    </footer>
+  </article>
+{% endblock %}

@@ -2,6 +2,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.db.models import Count, Q, Sum
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -64,11 +65,12 @@ class CollectView(Collect, View):
 
     def get(self, request, pk):
         student = get_object_or_404(Student.objects.with_class(), pk=pk)
-        return self._page(request, student, CollectForm(initial={"paid_by": _guardian_name(student)}))
+        return self._page(request, student, CollectForm(initial={"paid_by": _guardian_name(student)},
+                                                        allow_bank=request.tenant.can(Perm.FEES_COLLECT_BANK)))
 
     def post(self, request, pk):
         student = get_object_or_404(Student.objects.with_class(), pk=pk)
-        form = CollectForm(request.POST)
+        form = CollectForm(request.POST, allow_bank=request.tenant.can(Perm.FEES_COLLECT_BANK))
         step = request.POST.get("step", "check")
         if not form.is_valid() or step == "edit":
             return self._page(request, student, form)
@@ -86,7 +88,8 @@ class CollectView(Collect, View):
                         form.add_error(None, _("Write each amount in figures, for example 1500."))
                         return self._page(request, student, form, choosing=True)
         args = {"student": student, "amount": d["amount"], "kind": d["kind"], "received_on": received_on, "chosen": chosen,
-                "cheque_number": d["cheque_number"], "cheque_date": d["cheque_date"], "bank_name": d["bank_name"]}
+                "cheque_number": d["cheque_number"], "cheque_date": d["cheque_date"], "bank_name": d["bank_name"],
+                "account": d.get("account"), "reference": d.get("reference", "")}
         plan, errors = services.check_payment(**args)
         if step == "choose" or (errors and chosen is not None):
             for e in errors:
@@ -122,16 +125,17 @@ def _receipt_or_404(request, pk):
     return receipt
 
 
-def _receipt_context(request, receipt, duplicate=None, printing=False):
+def _receipt_context(request, receipt):
     payment = receipt.payment
     enrolment = payment.student.current_enrolment
     return {
-        "receipt": receipt, "payment": payment, "student": payment.student, "printing": printing,
-        "duplicate": duplicate, "allocations": services.receipt_lines(receipt),
+        "receipt": receipt, "payment": payment, "student": payment.student,
+        "allocations": services.receipt_lines(receipt),
         "in_words": services.in_words(payment.amount), "details": ReceiptDetails.objects.first(),
         "class_label": enrolment.label if enrolment else "",
         "owed_after": services.still_owed(payment.student),
         "can_print": request.tenant.can(Perm.FEES_COLLECT),
+        "can_cancel": request.tenant.can(Perm.FEES_RECEIPT_CANCEL) and services.cancel_refusal(receipt) is None,
     }
 
 
@@ -147,12 +151,21 @@ class ReceiptView(InstitutePermissionRequiredMixin, View):
 
 
 class ReceiptPrintView(Collect, View):
-    """One click: log the print (a reprint is a "Duplicate copy") and open the printer window."""
+    """
+    Records one print (any print after the first is a "Duplicate copy").
+    The receipt page calls this from the browser's "beforeprint" event (button, Ctrl+P or the menu),
+    with beacon=1, and gets an empty answer. Without JavaScript the button posts here and gets the
+    receipt page back, marked as printed.
+    """
 
     def post(self, request, pk):
         receipt = _receipt_or_404(request, pk)
-        duplicate = services.log_print(request=request, receipt=receipt)
-        return render(request, "finance/receipt.html", _receipt_context(request, receipt, duplicate=duplicate, printing=True))
+        services.log_print(request=request, receipt=receipt)
+        if request.POST.get("beacon") == "1":
+            return HttpResponse(status=204)
+        ctx = _receipt_context(request, receipt)
+        ctx["printed_before"] = True
+        return render(request, "finance/receipt.html", ctx)
 
 
 class CollectionsView(InstitutePermissionRequiredMixin, View):
