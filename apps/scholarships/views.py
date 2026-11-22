@@ -173,6 +173,9 @@ def detail_extra(request, application):
     for c in conditions:
         c.records = list(c.repayments.select_related("recorded_by", "proof_document"))
         c.reversed_ids = {r.reverses_id for r in c.records if r.reverses_id}
+        c.can_mark_absent = cond.can_mark_absent_by_hand(c)
+        back = cond.correction_back_to(c)
+        c.correction_label = ConditionStatus(back).label if back and not c.records else None
     tracked = {c.exam_id for c in conditions}
     hand_exams = Exam.objects.filter(academic_year=application.academic_year).exclude(pk__in=tracked)
     return {
@@ -858,3 +861,57 @@ class ImportCancelView(ImportScholarships, View):
         importer.cancel(request=request, batch=get_object_or_404(ScholarshipImport, pk=pk))
         messages.info(request, _("Cancelled. Nothing was saved."))
         return redirect("scholarships:import")
+
+
+class MarkAbsentView(InstitutePermissionRequiredMixin, View):
+    """Chairman or head: mark a followed-up student with no attendance (e.g. who left) as absent."""
+
+    permission_required = Perm.SCHOLARSHIPS_CONFIRM_REPAYMENT_DUE
+
+    def _form_page(self, request, condition, form):
+        student = condition.application.student
+        return render(request, "form_page.html", {
+            "form": form, "back_url": reverse("scholarships:absent"),
+            "title": _("Mark as absent from exam: %(name)s") % {"name": student.full_name},
+            "intro": [_("%(name)s has no attendance mark for %(exam)s. Study status: %(status)s.") % {
+                "name": student.full_name, "exam": condition.exam.name, "status": student.get_status_display()}],
+            "submit": _("Next: check"), "extra_hidden": {"step": "check"},
+        })
+
+    def get(self, request, pk):
+        condition = _condition(pk)
+        if not cond.can_mark_absent_by_hand(condition):
+            return redirect(condition.application)
+        return self._form_page(request, condition, ReasonForm(
+            help_text=_("For example: left the institute on 12-01-2027 and did not sit the exam.")))
+
+    def post(self, request, pk):
+        condition = _condition(pk)
+        form = ReasonForm(request.POST)
+        step = request.POST.get("step")
+        if step == "edit" or not form.is_valid():
+            return self._form_page(request, condition, form)
+        if step == "save":
+            try:
+                cond.mark_absent_by_hand(request=request, condition=condition, reason=form.cleaned_data["reason"])
+            except services.NotAllowed as exc:
+                form.add_error(None, str(exc))
+                return self._form_page(request, condition, form)
+            messages.success(request, _("%(name)s is now marked absent from the exam. You can now confirm “Must pay back”.") % {
+                "name": condition.application.student.full_name})
+            return redirect("scholarships:absent")
+        student = condition.application.student
+        left = student.status_changes.filter(to_status="left").order_by("-changed_at").first()
+        lines = [
+            _("Student: %(name)s (admission number %(number)s)") % {"name": student.full_name, "number": student.admission_number},
+            _("Study status: %(status)s") % {"status": student.get_status_display()}
+            + (_(" (from %(date)s)") % {"date": left.effective_date.strftime("%d-%m-%Y")} if left and student.status == "left" else ""),
+            _("Exam: %(exam)s, first day %(date)s") % {"exam": condition.exam.name, "date": condition.exam.start_date.strftime("%d-%m-%Y")},
+            _("Why: %(reason)s") % {"reason": form.cleaned_data["reason"]},
+            _("The status becomes “Absent from exam”. You can then confirm “Must pay back”. "
+              "This is kept in the history and the activity log, and can be undone with “Correct a mistake”."),
+        ]
+        return render(request, "scholarships/confirm.html", {
+            "title": _("Mark %(name)s as absent from the exam?") % {"name": student.full_name}, "lines": lines, "form": form,
+            "yes_label": _("Yes, mark as absent from exam"),
+        })

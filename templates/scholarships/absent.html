@@ -34,10 +34,11 @@
   {% if no_attendance %}
     <section class="card">
       <h2>{% translate "Exam has started, but no attendance yet" %}</h2>
-      <p class="muted">{% translate "These scholarship students have no attendance mark. They may have left the institute, or the attendance is not entered yet." %}</p>
+      <p class="muted">{% translate "These scholarship students have no attendance mark. They may have left the institute, or the attendance is not entered yet. The chairman or head can mark a student who did not sit the exam as absent, with a reason." %}</p>
       <ul class="history">
         {% for c in no_attendance %}
-          <li><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a> ({{ c.application.student.admission_number }}, {{ c.application.student.get_status_display }}) · {{ c.exam.name }}</li>
+          <li><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a> ({{ c.application.student.admission_number }}, {{ c.application.student.get_status_display }}) · {{ c.exam.name }}
+            {% if can_confirm %}<a class="button-small no-print" href="{% url 'scholarships:mark_absent' c.pk %}">{% translate "Mark as absent from exam" %}</a>{% endif %}</li>
         {% endfor %}
       </ul>
     </section>

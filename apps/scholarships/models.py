@@ -205,6 +205,9 @@ class ExamCondition(TenantModel):
     due_confirmed_at = models.DateTimeField(null=True, blank=True)
     added_by_hand = models.BooleanField(default=False)
     added_reason = models.TextField(blank=True)
+    # Marked "Absent from exam" by the chairman or head (e.g. the student left before the exam).
+    # Attendance sheets never overwrite such a mark; "Correct a mistake" undoes it.
+    marked_absent_by_hand = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["exam__start_date"]

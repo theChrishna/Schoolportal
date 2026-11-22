@@ -11,7 +11,7 @@ from apps.core.roles import Perm
 from apps.students.models import Student
 
 from . import services
-from .forms import AttendanceEntryForm, CorrectMarkForm, ExamForm, SheetUploadForm
+from .forms import AttendanceEntryForm, CorrectMarkForm, ExamForm, MoreAbsentForm, SheetUploadForm
 from .models import Exam, ExamAttendance, Mark
 
 
@@ -119,6 +119,41 @@ class AttendanceEntryView(EditExams, View):
             return redirect(exam)
         return render(request, "exams/attendance_check.html", {"exam": exam, "form": form, "check": check, "sheet": sheet,
                                                               "class_names": d["class_names"]})
+
+
+class MoreAbsentView(EditExams, View):
+    """Another sheet for classes already entered: type its absent students, check, then save."""
+
+    def _form(self, exam, data=None):
+        return MoreAbsentForm(data, classes=sorted(services.classes_entered(exam)), sheets=exam.sheets.all())
+
+    def _form_page(self, request, exam, form):
+        return render(request, "exams/more_absent.html", {"exam": exam, "form": form})
+
+    def get(self, request, pk):
+        exam = get_object_or_404(Exam, pk=pk)
+        if not services.classes_entered(exam):
+            return redirect("exams:attendance", pk=exam.pk)
+        return self._form_page(request, exam, self._form(exam))
+
+    def post(self, request, pk):
+        exam = get_object_or_404(Exam, pk=pk)
+        form = self._form(exam, request.POST)
+        step = request.POST.get("step")
+        if step == "edit" or not form.is_valid():
+            return self._form_page(request, exam, form)
+        d = form.cleaned_data
+        sheet = exam.sheets.filter(pk=d["sheet"]).first() if d["sheet"] else None
+        check = services.check_more_absent(exam, d["class_names"], d["absent_numbers"])
+        if step == "save" and check.ok:
+            entry = services.save_more_absent(request=request, exam=exam, class_names=d["class_names"],
+                                              absent_text=d["absent_numbers"], sheet=sheet, sheet_name=d["sheet_name"])
+            messages.success(request, _("%(count)s more students are now marked absent.") % {"count": entry.absent_count})
+            return redirect(exam)
+        return render(request, "exams/more_absent_check.html", {
+            "exam": exam, "form": form, "check": check, "class_names": d["class_names"],
+            "sheet_label": services.sheet_label(sheet, d["sheet_name"]),
+        })
 
 
 class SheetUploadView(EditExams, View):

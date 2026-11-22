@@ -94,15 +94,17 @@ def add_by_hand(*, request, application, exam, reason):
 # --- From the exam attendance -----------------------------------------------------------------
 
 
-def on_attendance_marked(sender, request, exam, marks, correction_reason="", **kwargs):
+def on_attendance_marked(sender, request, exam, marks, correction_reason="", note="", **kwargs):
     """Receiver of apps.exams.signals.attendance_marked."""
     by_student = {m.student_id: m for m in marks}
     conditions = ExamCondition.objects.filter(exam=exam, application__student_id__in=by_student)
     for condition in conditions:
         mark = by_student[condition.application.student_id]
-        if condition.status in PAST_ABSENT or condition.status == mark.status:
+        if condition.status in PAST_ABSENT or condition.status == mark.status or condition.marked_absent_by_hand:
             continue
-        if correction_reason:
+        if note:  # e.g. absent students added from a later sheet: new information, not a correction
+            record_condition_status(request=request, condition=condition, to_status=mark.status, reason=note)
+        elif correction_reason:
             record_condition_status(request=request, condition=condition, to_status=mark.status,
                                     reason=_("Attendance corrected: %(reason)s") % {"reason": correction_reason},
                                     is_correction=True)
@@ -151,17 +153,57 @@ def mark_excused(*, request, condition, reason):
     record_condition_status(request=request, condition=condition, to_status=ConditionStatus.EXCUSED, reason=reason)
 
 
+def can_mark_absent_by_hand(condition):
+    """The exam has started, the student has no attendance mark, and the status is still 'Exam not yet taken'."""
+    return (
+        condition.status == ConditionStatus.EXAM_PENDING
+        and condition.exam.start_date <= timezone.localdate()
+        and not ExamAttendance.objects.filter(exam=condition.exam, student=condition.application.student).exists()
+    )
+
+
+@transaction.atomic
+def mark_absent_by_hand(*, request, condition, reason):
+    """Chairman or head: mark a student without an attendance mark (e.g. who left) as absent, with a reason."""
+    if not can_mark_absent_by_hand(condition):
+        raise NotAllowed(_("This is only possible after the exam has started, for a student with no attendance mark "
+                           "whose status is still “Exam not yet taken”."))
+    if not reason.strip():
+        raise NotAllowed(_("Please write why."))
+    condition.marked_absent_by_hand = True
+    condition.save(update_fields=["marked_absent_by_hand", "updated_at"])
+    record_condition_status(request=request, condition=condition, to_status=ConditionStatus.ABSENT,
+                            reason=_("Marked absent by hand: %(reason)s") % {"reason": reason})
+    audit.record("scholarship_marked_absent_by_hand", request=request, target=condition.application,
+                 changes={"exam_id": condition.exam_id, "reason": reason[:200]})
+
+
+def correction_back_to(condition):
+    """The status "Correct a mistake" would go back to, or None."""
+    if condition.status in (ConditionStatus.REPAYMENT_DUE, ConditionStatus.EXCUSED):
+        return ConditionStatus.ABSENT
+    if condition.status == ConditionStatus.ABSENT and condition.marked_absent_by_hand:
+        return ConditionStatus.EXAM_PENDING
+    return None
+
+
 @transaction.atomic
 def correct_condition(*, request, condition, reason):
-    """Go back from "Must pay back" or "Excused" to "Absent from exam" (only before any paying back)."""
-    if condition.status not in (ConditionStatus.REPAYMENT_DUE, ConditionStatus.EXCUSED):
+    """
+    Go back one step: "Must pay back" or "Excused" -> "Absent from exam" (only before any paying back),
+    or a by-hand "Absent from exam" -> "Exam not yet taken".
+    """
+    target = correction_back_to(condition)
+    if target is None:
         raise NotAllowed(_("There is nothing to correct here."))
     if condition.paid_back > 0:
         raise NotAllowed(_("Paying back is already recorded. Correct those records first."))
     if not reason.strip():
         raise NotAllowed(_("Please write why."))
-    record_condition_status(request=request, condition=condition, to_status=ConditionStatus.ABSENT, reason=reason,
-                            is_correction=True)
+    if target == ConditionStatus.EXAM_PENDING:
+        condition.marked_absent_by_hand = False
+        condition.save(update_fields=["marked_absent_by_hand", "updated_at"])
+    record_condition_status(request=request, condition=condition, to_status=target, reason=reason, is_correction=True)
 
 
 # --- Paying back ------------------------------------------------------------------------------------

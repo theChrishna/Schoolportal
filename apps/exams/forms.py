@@ -82,3 +82,29 @@ class CorrectMarkForm(forms.Form):
     def __init__(self, *args, current, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["to_status"].choices = [(m.value, m.label) for m in Mark if m.value != current]
+
+
+class MoreAbsentForm(forms.Form):
+    class_names = forms.MultipleChoiceField(
+        label=_("Classes on this sheet"), widget=forms.CheckboxSelectMultiple,
+        error_messages={"required": _("Tick the classes that are on this sheet.")},
+    )
+    sheet = forms.TypedChoiceField(label=_("Which uploaded sheet is this?"), required=False, coerce=int, empty_value=None)
+    sheet_name = forms.CharField(label=_("Name of this sheet"), max_length=100, required=False,
+                                 help_text=_("Needed when no scan was uploaded. For example: Hall 2, day 3."))
+    absent_numbers = forms.CharField(
+        label=_("Admission numbers of the students marked ABSENT on this sheet"),
+        widget=forms.Textarea(attrs={"rows": 5, "autocomplete": "off"}),
+        help_text=_("One per line or separated by commas. Only these students change; nobody else does."),
+    )
+
+    def __init__(self, *args, classes, sheets, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["class_names"].choices = [(c, c) for c in classes]
+        self.fields["sheet"].choices = [("", _("No scan uploaded"))] + [(s.pk, str(s)) for s in sheets]
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("sheet") and not (cleaned.get("sheet_name") or "").strip():
+            self.add_error("sheet_name", _("Choose the uploaded sheet, or write a name for this sheet."))
+        return cleaned

@@ -57,9 +57,15 @@ class AttendanceSheet(TenantModel):
 class AttendanceEntry(TenantModel):
     """One entry of attendance from a sheet: who typed it, when, which classes and which sheet."""
 
+    class Kind(models.TextChoices):
+        FIRST = "first", _("First sheet: everyone marked")
+        MORE_ABSENT = "more_absent", _("Another sheet: absent students added")
+
     exam = models.ForeignKey(Exam, on_delete=models.PROTECT, related_name="entries")
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.FIRST)
     class_names = models.JSONField(default=list)
     sheet = models.ForeignKey(AttendanceSheet, on_delete=models.PROTECT, null=True, blank=True, related_name="entries")
+    sheet_name = models.CharField(max_length=100, blank=True)  # typed when no scan was uploaded
     entered_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
     entered_at = models.DateTimeField(auto_now_add=True)
     absent_count = models.PositiveIntegerField(default=0)

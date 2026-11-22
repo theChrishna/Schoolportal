@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Check the names" %} · {{ exam.name }}{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>{% translate "Check the names against the sheet" %}</h1>
+    <p class="checklist-line"><strong>{% blocktranslate count counter=check.changes|length %}{{ counter }} more absent{% plural %}{{ counter }} more absent{% endblocktranslate %}</strong>
+      · {% translate "nobody else changes" %}</p>
+    <p class="muted">{% translate "Sheet" %}: “{{ sheet_label }}” · {% translate "Classes" %}: {{ class_names|join:", " }}</p>
+    {% for e in check.errors %}<p class="alert">{{ e }}</p>{% endfor %}
+    {% for n in check.notes %}<p class="muted">{{ n }}</p>{% endfor %}
+    {% if check.changes %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Admission number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Class" %}</th><th>{% translate "Now" %}</th><th>{% translate "Becomes" %}</th></tr></thead>
+          <tbody>
+            {% for s, current in check.changes %}
+              <tr><td>{{ s.admission_number }}</td><td><strong>{{ s.full_name }}</strong></td><td>{{ s.class_section }}</td>
+                <td>{{ current|default:_("No mark yet") }}</td><td>{% translate "Absent from exam" %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+    <form method="post" class="button-row" style="margin-top:1.25rem">
+      {% csrf_token %}
+      {% for field in form %}{% if field.name == "class_names" %}{% for v in class_names %}<input type="hidden" name="class_names" value="{{ v }}">{% endfor %}{% else %}{{ field.as_hidden }}{% endif %}{% endfor %}
+      {% if check.ok %}
+        <button type="submit" name="step" value="save" class="button button-inline">{% blocktranslate count counter=check.changes|length %}Yes, save: {{ counter }} more absent{% plural %}Yes, save: {{ counter }} more absent{% endblocktranslate %}</button>
+      {% endif %}
+      <button type="submit" name="step" value="edit" class="button-small">{% translate "No, change the numbers" %}</button>
+    </form>
+  </section>
+{% endblock %}

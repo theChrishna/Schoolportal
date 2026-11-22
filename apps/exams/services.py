@@ -141,3 +141,93 @@ def upload_sheet(*, request, exam, checked, title=""):
 def open_sheet_link(*, request, sheet):
     audit.record("attendance_sheet_opened", request=request, target=sheet.exam, changes={"sheet_id": sheet.pk})
     return storage.signed_link(sheet.storage_key, sheet.content_type, f"attendance-sheet-{sheet.pk}.{sheet.extension}")
+
+
+# --- Another sheet for classes already entered ---------------------------------------------
+# Rule (open question in docs/scholarships.md): an absence on ANY day or paper counts as
+# "Absent from exam". So a later sheet for the same class only ADDS absent students; it
+# never marks anyone as having taken the exam.
+
+
+@dataclass
+class MoreAbsentCheck:
+    changes: list = field(default_factory=list)  # (student, current mark label or None)
+    errors: list = field(default_factory=list)
+    notes: list = field(default_factory=list)
+
+    @property
+    def ok(self):
+        return not self.errors and bool(self.changes)
+
+
+def check_more_absent(exam, class_names, text):
+    """Who will become absent from this other sheet, and any problems. Saves nothing."""
+    result = MoreAbsentCheck()
+    entered = classes_entered(exam)
+    for name in class_names:
+        if name not in entered:
+            result.errors.append(_("Attendance for %(class)s is not entered yet. Use “Enter attendance from a sheet” first.") % {"class": name})
+    seen = set()
+    for number in split_numbers(text):
+        if number in seen:
+            continue
+        seen.add(number)
+        student = Student.objects.exclude(status=StudentStatus.ENTERED_IN_ERROR).filter(admission_number=number).first()
+        if student is None:
+            result.errors.append(_("No student has the admission number %(number)s. Check it on the sheet.") % {"number": number})
+            continue
+        if student.class_name not in class_names:
+            result.errors.append(_("%(number)s is %(name)s of class %(class)s, which is not one of the classes on this sheet.") % {
+                "number": number, "name": student.full_name, "class": student.class_name})
+            continue
+        mark = ExamAttendance.objects.filter(exam=exam, student=student).first()
+        if mark and mark.status == Mark.ABSENT:
+            result.notes.append(_("%(name)s (%(number)s) is already marked absent; nothing changes.") % {
+                "name": student.full_name, "number": number})
+            continue
+        if mark:
+            for guard in CORRECTION_GUARDS:
+                message = guard(mark, Mark.ABSENT)
+                if message:
+                    result.errors.append(f"{student.full_name} ({number}): {message}")
+                    break
+            else:
+                result.changes.append((student, mark.get_status_display()))
+        else:
+            result.changes.append((student, None))
+    if not split_numbers(text):
+        result.errors.append(_("Type the admission numbers of the students marked absent on this sheet."))
+    return result
+
+
+def sheet_label(sheet, sheet_name):
+    return str(sheet) if sheet else sheet_name
+
+
+@transaction.atomic
+def save_more_absent(*, request, exam, class_names, absent_text, sheet=None, sheet_name=""):
+    check = check_more_absent(exam, class_names, absent_text)
+    if not check.ok:
+        raise NotAllowed((check.errors or [_("Nobody new is marked absent on this sheet.")])[0])
+    label = sheet_label(sheet, sheet_name)
+    reason = _("From the sheet “%(sheet)s”") % {"sheet": label}
+    entry = AttendanceEntry.objects.create(
+        exam=exam, kind=AttendanceEntry.Kind.MORE_ABSENT, class_names=list(class_names), sheet=sheet,
+        sheet_name=sheet_name, entered_by=request.user, absent_count=len(check.changes), appeared_count=0,
+    )
+    marks = []
+    for student, _current in check.changes:
+        mark = ExamAttendance.objects.filter(exam=exam, student=student).first()
+        if mark:
+            AttendanceChange.objects.create(attendance=mark, from_status=mark.status, to_status=Mark.ABSENT,
+                                            reason=reason, changed_by=request.user)
+            mark.status = Mark.ABSENT
+            mark.save(update_fields=["status", "updated_at"])
+        else:
+            mark = ExamAttendance.objects.create(exam=exam, student=student, status=Mark.ABSENT, entry=entry)
+        marks.append(mark)
+    audit.record("exam_absent_added_from_sheet", request=request, target=exam,
+                 changes={"classes": list(class_names), "absent_added": len(marks), "sheet": label})
+    attendance_marked.send(sender=ExamAttendance, request=request, exam=exam, marks=marks, correction_reason="",
+                           note=reason)
+    return entry

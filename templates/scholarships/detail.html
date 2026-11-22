@@ -74,7 +74,8 @@
         <div class="exam-condition">
           <p><strong>{{ c.exam.name }}</strong> ({{ c.exam.start_date|date:"d-m-Y" }}) ·
             <span class="status cond-{{ c.status }}">{{ c.get_status_display }}</span>
-            {% if c.added_by_hand %}<span class="muted">· {% translate "added by hand" %}: {{ c.added_reason }}</span>{% endif %}</p>
+            {% if c.added_by_hand %}<span class="muted">· {% translate "added by hand" %}: {{ c.added_reason }}</span>{% endif %}
+            {% if c.marked_absent_by_hand %}<span class="muted">· {% translate "marked absent by hand" %}</span>{% endif %}</p>
           {% if c.amount_due %}
             <p>{% translate "Amount to pay back" %}: <span class="money">{{ c.amount_due|inr }}</span> ·
                {% translate "Paid back" %}: <span class="money">{{ c.paid_back|inr }}</span> ·
@@ -84,7 +85,8 @@
           <div class="button-row">
             {% if c.status == "absent" and can_confirm_due %}<a class="button-small" href="{% url 'scholarships:confirm_due' c.pk %}">{% translate "Must pay back" %}</a>{% endif %}
             {% if c.status == "repayment_due" and can_mark_repaid %}<a class="button-small" href="{% url 'scholarships:repayment' c.pk %}">{% translate "Record paying back" %}</a>{% endif %}
-            {% if can_edit and c.status == "repayment_due" and not c.records %}<a class="danger-link" href="{% url 'scholarships:correct_condition' c.pk %}">{% translate "Correct a mistake" %}</a>{% endif %}
+            {% if c.can_mark_absent and can_confirm_due %}<a class="button-small" href="{% url 'scholarships:mark_absent' c.pk %}">{% translate "Mark as absent from exam" %}</a>{% endif %}
+            {% if can_edit and c.correction_label %}<a class="danger-link" href="{% url 'scholarships:correct_condition' c.pk %}">{% blocktranslate with to=c.correction_label %}Correct a mistake (go back to “{{ to }}”){% endblocktranslate %}</a>{% endif %}
           </div>
           {% if c.records %}
             <div class="table-wrap">

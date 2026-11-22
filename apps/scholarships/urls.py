@@ -28,6 +28,7 @@ urlpatterns = [
     path("pay-back/", views.PayBackListView.as_view(), name="pay_back"),
     path("exam-results/<int:pk>/must-pay-back/", views.ConfirmDueView.as_view(), name="confirm_due"),
     path("exam-results/<int:pk>/correct/", views.CorrectConditionView.as_view(), name="correct_condition"),
+    path("exam-results/<int:pk>/mark-absent/", views.MarkAbsentView.as_view(), name="mark_absent"),
     path("exam-results/<int:pk>/pay-back/", views.RepaymentView.as_view(), name="repayment"),
     path("exam-results/<int:pk>/proof/", views.ProofUploadView.as_view(), name="proof_upload"),
     path("exam-results/<int:pk>/pay-back/<int:repayment_pk>/correct/", views.ReverseRepaymentView.as_view(), name="repayment_reverse"),

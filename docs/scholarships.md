@@ -13,6 +13,8 @@ Scope for the first version: **record statuses only**. The system does not colle
 ## Open question to confirm
 Does the money go through the institute, or straight to the student's bank account? Also check the scheme's own rules (sanction letter) for the repayment rule and who receives the repaid money.
 
+**To confirm with the chairman:** does an absence on *any* day or paper of the main university exam count as "Absent from exam"? The portal assumes **yes** for now: a later attendance sheet for the same class only adds absent students and never marks anyone as having taken the exam.
+
 ## Two status tracks
 **Scholarship:** Applied → Under review → Approved (or Rejected) → Paid
 
@@ -46,3 +48,5 @@ Filters: Applied, Approved, Paid, Exam pending, Absent, Repayment due. Excel exp
 - Signed undertaking: linked per scholarship; a missing one shows a warning; each scheme has a switch to block approval.
 - Print views: Scholarship list, absent list, "Must pay back" list, blank attendance sheet. Excel download of the list is an extra.
 - The scholarship list upload is on the Data tools page (`scholarships.import`, chairman and head).
+- **Student who left before the exam** (no attendance mark): after the exam has started, the chairman or head can "Mark as absent from exam" with a reason and a confirmation page (history and activity log entries). Sheets never overwrite such a mark; "Correct a mistake" undoes it. "Must pay back" can then be confirmed as usual.
+- **Another sheet for the same class** (e.g. another day or paper): "Add absent students from another sheet" — type its absent numbers, check the names (each shows its current mark and "Absent from exam"), then save. Only those students change; a student at "Took the exam" moves to "Absent from exam" with the sheet name as the reason in both the attendance and the scholarship history.

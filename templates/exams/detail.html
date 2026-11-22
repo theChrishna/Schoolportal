@@ -13,6 +13,7 @@
     </div>
     <div class="button-row">
       {% if can_edit and classes_left %}<a class="button button-inline" href="{% url 'exams:attendance' exam.pk %}">{% translate "Enter attendance from a sheet" %}</a>{% endif %}
+      {% if can_edit and entries %}<a class="button-small" href="{% url 'exams:more_absent' exam.pk %}">{% translate "Add absent students from another sheet" %}</a>{% endif %}
       {% if can_edit %}<a class="button-small" href="{% url 'exams:edit' exam.pk %}">{% translate "Change the exam" %}</a>{% endif %}
     </div>
   </div>
@@ -95,8 +96,8 @@
       <h2>{% translate "Who entered the attendance" %}</h2>
       <ul class="history">
         {% for e in entries %}
-          <li>{{ e.class_names|join:", " }} · {% blocktranslate with absent=e.absent_count appeared=e.appeared_count %}{{ absent }} absent, {{ appeared }} took the exam{% endblocktranslate %}
-            <span class="muted">· {{ e.entered_at|date:"d-m-Y H:i" }} · {{ e.entered_by.email|default:"—" }}{% if e.sheet %} · {% translate "from the sheet" %} “{{ e.sheet }}”{% endif %}</span></li>
+          <li>{{ e.get_kind_display }}: {{ e.class_names|join:", " }} · {% blocktranslate with absent=e.absent_count appeared=e.appeared_count %}{{ absent }} absent, {{ appeared }} took the exam{% endblocktranslate %}
+            <span class="muted">· {{ e.entered_at|date:"d-m-Y H:i" }} · {{ e.entered_by.email|default:"—" }}{% if e.sheet or e.sheet_name %} · {% translate "from the sheet" %} “{% if e.sheet %}{{ e.sheet }}{% else %}{{ e.sheet_name }}{% endif %}”{% endif %}</span></li>
         {% endfor %}
       </ul>
     </section>
