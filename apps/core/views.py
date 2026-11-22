@@ -23,7 +23,10 @@ class HomeView(LoginRequiredMixin, TemplateView):
 
     def get(self, request, *args, **kwargs):
         if request.tenant.needs_selection:
-            return redirect("core:select_institute")
+            from apps.dashboards.views import can_see_combined
+
+            # The chairman starts on the view of all institutes, with "Open this institute" on each row.
+            return redirect("dashboards:combined" if can_see_combined(request.user) else "core:select_institute")
         return super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
@@ -38,6 +41,10 @@ class HomeView(LoginRequiredMixin, TemplateView):
 
             ctx["glance"], ctx["as_of"] = glance(self.request), timezone.localtime()
             ctx["has_dashboard"] = bool(pages_for(self.request))
+            from apps.dashboards.views import can_see_combined, combined_figures
+
+            if can_see_combined(self.request.user):
+                ctx["combined"] = combined_figures(self.request, "home")
         if institute and self.request.tenant.can(Perm.FEES_APPROVE):
             from apps.fees.models import Concession
 

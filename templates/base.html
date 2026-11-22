@@ -29,6 +29,9 @@
         {% if "finance.cash_close_submit" in request.tenant.perms and "finance.cash_close_verify" not in request.tenant.perms %}
           <a href="{% url 'finance:hand_over' %}">{% translate "Hand over my cash" %}</a>
         {% endif %}
+        {% if "combined.view" in request.tenant.perms %}
+          <a href="{% url 'dashboards:combined' %}">{% translate "All institutes" %}</a>
+        {% endif %}
         {% if "finance.today" in request.tenant.perms or "dashboard.students" in request.tenant.perms %}
           <a href="{% url 'dashboards:home' %}">{% translate "Dashboard" %}</a>
         {% endif %}

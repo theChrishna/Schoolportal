@@ -51,7 +51,7 @@ class Perm:
     ACCESS_VIEW = "access.view"  # see the Access management page
     ACCESS_MANAGE = "access.manage"  # grant and remove roles
     AUDIT_VIEW = "audit.view"
-    COMBINED_VIEW = "combined.view"  # read-only view across all institutes (step 11)
+    COMBINED_VIEW = "combined.view"  # read-only "All institutes" dashboard (apps/dashboards/combined.py)
 
     # Students and documents
     STUDENTS_VIEW = "students.view"

@@ -424,3 +424,4 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
   .big-figure { border: 1pt solid #000; }
 }
 .glance { margin-bottom: 1.5rem; }
+.total-row td { border-top: 2px solid var(--text); }

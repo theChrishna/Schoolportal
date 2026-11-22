@@ -1,0 +1,27 @@
+{% load i18n display %}
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>{% translate "Institute" %}</th><th>{% translate "Collected today" %}</th><th>{% translate "This month" %}</th><th>{% translate "This academic year" %}</th><th>{% translate "Still to pay" %}</th><th>{% translate "Overdue" %}</th><th class="no-print"></th></tr></thead>
+    <tbody>
+      {% for r in c.rows %}
+        <tr><td><strong>{{ r.name }}</strong><br><span class="muted">{{ r.year|default:_("No current year") }}</span></td>
+          <td class="money">{{ r.today|inr }}</td><td class="money">{{ r.month|inr }}</td><td class="money">{{ r.year_total|inr }}</td>
+          <td class="money">{{ r.owed|inr }}</td><td class="money">{{ r.overdue|inr }}<br><span class="muted">{% blocktranslate count n=r.overdue_students %}{{ n }} student{% plural %}{{ n }} students{% endblocktranslate %}</span></td>
+          <td class="no-print">
+            <form method="post" action="{% url 'core:select_institute' %}">
+              {% csrf_token %}
+              <input type="hidden" name="institute" value="{{ r.institute_id }}">
+              <input type="hidden" name="next" value="{% url 'dashboards:money' %}">
+              <button type="submit" class="button-small">{% translate "Open this institute" %}</button>
+            </form>
+          </td></tr>
+      {% endfor %}
+      {% if c.rows|length > 1 %}
+        <tr class="total-row"><td><strong>{% translate "All institutes" %}</strong></td>
+          <td class="money"><strong>{{ c.total.today|inr }}</strong></td><td class="money"><strong>{{ c.total.month|inr }}</strong></td>
+          <td class="money"><strong>{{ c.total.year_total|inr }}</strong></td><td class="money"><strong>{{ c.total.owed|inr }}</strong></td>
+          <td class="money"><strong>{{ c.total.overdue|inr }}</strong><br><span class="muted">{% blocktranslate count n=c.total.overdue_students %}{{ n }} student{% plural %}{{ n }} students{% endblocktranslate %}</span></td><td class="no-print"></td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>

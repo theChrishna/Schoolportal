@@ -4,7 +4,7 @@
 Group (the organisation) → Institute (each is an independent legal entity).
 - The Group is the top-level tenant. Another group that buys the product later is a separate tenant with no shared data.
 - Money, payroll registrations, receipts and bank accounts stay separate per Institute.
-- The chairman can view all institutes in the group through read-only combined dashboards.
+- The chairman can view all institutes in the group through the read-only "All institutes" dashboard (step 10b, `apps/dashboards/combined.py`): one institute at a time with the normal tenant filter, inside a read-only database transaction.
 
 ## Identity vs membership
 - One login per staff member (User).

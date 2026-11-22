@@ -8,6 +8,15 @@
 
   {% if request.tenant.institute %}
     <p class="muted">{% blocktranslate with institute=request.tenant.institute.name roles=roles_here|join:", " %}You are working in <strong>{{ institute }}</strong> as {{ roles }}.{% endblocktranslate %}</p>
+    {% if combined %}
+      <section class="glance">
+        <h2>{% translate "All institutes" %}</h2>
+        <p class="as-of">{% blocktranslate with t=as_of|date:"d-m-Y H:i" %}Figures as of {{ t }}{% endblocktranslate %}</p>
+        {% include "dashboards/_combined_money.html" with c=combined %}
+        <p><a class="button-small" href="{% url 'dashboards:combined' %}">{% translate "See all figures for all institutes" %}</a></p>
+      </section>
+      <h2>{{ request.tenant.institute.name }}</h2>
+    {% endif %}
     {% if glance %}
       <section class="glance">
         <h2>{% translate "At a glance" %}</h2>

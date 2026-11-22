@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "All institutes" %} · {% translate "Dashboard" %}{% endblock %}
+
+{% block content %}
+  {% include "dashboards/_top.html" %}
+  <p>{% translate "Read only. To see the lists behind a figure, or to do anything, open one institute." %}
+     {% if c.groups|length == 1 %}{% blocktranslate with g=c.groups.0 %}Group: {{ g }}.{% endblocktranslate %}{% endif %}</p>
+  {% if not c.rows %}
+    <p class="muted">{% translate "No institutes to show." %}</p>
+  {% else %}
+    <section class="card">
+      <h2>{% translate "Money" %}</h2>
+      <p class="muted">{% translate "Collected is the net amount: received, less bounced cheques and refunds. “This academic year” uses each institute's own current year." %}</p>
+      {% include "dashboards/_combined_money.html" %}
+    </section>
+    <section class="card">
+      <h2>{% translate "Students and scholarships" %}</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Institute" %}</th><th>{% translate "Studying" %}</th><th>{% translate "Students who must pay back a scholarship" %}</th><th>{% translate "Still to be paid back" %}</th></tr></thead>
+          <tbody>
+            {% for r in c.rows %}<tr><td><strong>{{ r.name }}</strong></td><td>{{ r.studying }}</td><td>{{ r.pay_back_students }}</td><td class="money">{{ r.pay_back_amount|inr }}</td></tr>{% endfor %}
+            {% if c.rows|length > 1 %}<tr class="total-row"><td><strong>{% translate "All institutes" %}</strong></td><td><strong>{{ c.total.studying }}</strong></td>
+              <td><strong>{{ c.total.pay_back_students }}</strong></td><td class="money"><strong>{{ c.total.pay_back_amount|inr }}</strong></td></tr>{% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>{% translate "Income against expenses" %}</h2>
+      <p class="muted">{% translate "Comes with the expenses step (step 11)." %}</p>
+    </section>
+  {% endif %}
+{% endblock %}

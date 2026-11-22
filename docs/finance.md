@@ -85,6 +85,15 @@ The chairman also gets a combined, read-only view across all institutes in the g
 - Nothing is stored: every figure is worked out when the page opens. With 3,000 fake students (about 12,000 fee entries) the money figures take about 0.05 seconds; the number of queries does not grow with the number of students (tested).
 - "Income against expenses" is a placeholder until the expenses step.
 
+## The chairman's view of all institutes (step 10b)
+- "All institutes" (`/dashboard/all-institutes/`, permission `combined.view`, chairman only): for each institute of the group, collected today / this month / this academic year (net), still to pay, overdue (amount and students), studying students, and scholarships to be paid back, with a total row. Each row has "Open this institute". The chairman's home page starts here, and shows the money table at the top once an institute is chosen.
+- **Safe by design** (`apps/dashboards/combined.py`):
+  - Which institutes: only the active institutes of the groups where the person holds a group-wide role with `combined.view`. Nothing is taken from the address bar.
+  - How: one institute at a time inside `tenant_scope(institute)`, with the same figure functions as that institute's own dashboard. It never uses the unfiltered `unscoped` managers (a test fails if it does).
+  - Read-only: the page accepts only GET, and the figures are worked out inside a PostgreSQL READ ONLY transaction (inside another transaction, a savepoint that is always rolled back), so nothing can be saved. Each opening is written to the activity log before the read-only part.
+  - Tested: the other group's chairman sees only their institute; heads, accountants, cashiers and the system administrator are refused; POST is refused; opening the page writes only the activity-log line; the database refuses a write inside the read-only part.
+- **Timings** (3,000 fake students per institute, about 1,000 scholarship applications each, rolled back afterwards; best of 3): Students dashboard 0.02 s, Scholarships dashboard 0.01 s, Money dashboard 0.03 s, All institutes (two institutes) 0.04 s.
+
 ## Open questions for the chairman and the CA
 - Are pre-printed paper receipt books used today? If so, how should the portal's numbers relate to them?
 - Which printer is at the counter (A4 laser, A5, or a small receipt printer)?

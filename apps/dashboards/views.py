@@ -6,6 +6,7 @@ from django.utils import timezone
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views import View
 
 from apps.academics.models import AcademicYear
@@ -143,3 +144,37 @@ def glance(request):
                       _tile(_("Documents waiting to be checked"), s["documents"]["waiting"], money=False)]
         return tiles
     return []
+
+
+# --- The chairman's combined, read-only view of all institutes ----------------------------------------------------
+
+
+def can_see_combined(user):
+    return user.is_authenticated and access.groups_with_perm(user, Perm.COMBINED_VIEW).exists()
+
+
+def combined_figures(request, where):
+    """Log the opening (before the read-only part), then work out the figures read-only."""
+    from apps.core import audit
+
+    from . import combined
+
+    groups = list(access.groups_with_perm(request.user, Perm.COMBINED_VIEW))
+    audit.record("combined_view_opened", request=request, institute=None, group=groups[0] if groups else None,
+                 changes={"where": where, "groups": [g.slug for g in groups]})
+    return combined.combined(request.user)
+
+
+class CombinedView(LoginRequiredMixin, View):
+    """All institutes of the chairman's group, side by side. Read-only: only GET is accepted."""
+
+    http_method_names = ["get", "head", "options"]
+
+    def get(self, request):
+        if not can_see_combined(request.user):
+            from apps.core.mixins import deny
+
+            deny(request, "combined view not allowed")
+        return render(request, "dashboards/combined.html", {
+            "c": combined_figures(request, "page"), "as_of": timezone.localtime(), "all_institutes": True,
+            "title": _("All institutes"), "pages": []})
