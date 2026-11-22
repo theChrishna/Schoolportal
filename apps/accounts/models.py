@@ -18,6 +18,9 @@ class User(AbstractUser):
     email = models.EmailField(_("email address"), unique=True)
     # Screen language chosen by this person (see settings.LANGUAGES).
     language = models.CharField(_("language"), max_length=10, default="en")
+    # True when someone else (an administrator) set the password. The person must then
+    # choose their own password at the next sign-in (apps/accounts/password.py).
+    must_change_password = models.BooleanField(_("must choose a new password"), default=False)
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"
@@ -42,9 +45,29 @@ class User(AbstractUser):
         super().clean()
         self.email = normalize_email_address(self.email)
 
+    @classmethod
+    def from_db(cls, db, field_names, values):
+        user = super().from_db(db, field_names, values)
+        user._password_on_load = user.__dict__.get("password")
+        return user
+
     def save(self, *args, **kwargs):
         self.email = normalize_email_address(self.email)
+        # Rule: a password set by someone else (admin reset, `changepassword`) must be
+        # changed at the next sign-in. Not when the person changes it themselves, not for
+        # seed commands (they set _skip_forced_change), and not for Django's automatic
+        # re-hashing at sign-in (which saves with update_fields=["password"]).
+        loaded = getattr(self, "_password_on_load", None)
+        if (
+            not self._state.adding
+            and loaded is not None
+            and self.password != loaded
+            and kwargs.get("update_fields") is None
+            and not getattr(self, "_skip_forced_change", False)
+        ):
+            self.must_change_password = True
         super().save(*args, **kwargs)
+        self._password_on_load = self.password
 
     def __str__(self):
         return self.email

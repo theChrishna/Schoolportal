@@ -59,6 +59,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "apps.accounts.language.UserLanguageMiddleware",  # each person's screen language
     "apps.accounts.session.SessionTimeLimitMiddleware",  # 2 h without activity, 12 h at most
+    "apps.accounts.password.ForcePasswordChangeMiddleware",  # admin-set passwords must be changed
     "apps.core.middleware.TenantMiddleware",  # active institute + tenant scope
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

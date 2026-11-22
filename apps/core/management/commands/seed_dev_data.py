@@ -59,6 +59,8 @@ class Command(BaseCommand):
             user, created = User.objects.get_or_create(email=email, defaults={"first_name": first_name})
             if created or not user.check_password(password):
                 user.set_password(password)
+                user.must_change_password = False  # seed commands are excepted from the rule
+                user._skip_forced_change = True
                 user.save()
             if role == Role.PLATFORM_ADMIN and not user.is_superuser:
                 user.is_staff = user.is_superuser = True

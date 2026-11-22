@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 02:43+0530\n"
+"POT-Creation-Date: 2026-11-22 15:24+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -35,8 +35,46 @@ msgstr ""
 msgid "language"
 msgstr ""
 
-#: apps/accounts/models.py:37
+#: apps/accounts/models.py:23
+msgid "must choose a new password"
+msgstr ""
+
+#: apps/accounts/models.py:40
 msgid "Someone already uses this email address."
+msgstr ""
+
+#: apps/accounts/password.py:23
+msgid "Your current password is not right. Please type it again."
+msgstr ""
+
+#: apps/accounts/password.py:24
+msgid "The two new passwords are not the same. Please type them again."
+msgstr ""
+
+#: apps/accounts/password.py:29
+msgid "Your current password"
+msgstr ""
+
+#: apps/accounts/password.py:30
+msgid "New password"
+msgstr ""
+
+#: apps/accounts/password.py:31
+msgid "New password again"
+msgstr ""
+
+#: apps/accounts/password.py:32
+msgid "Type the same new password again, to be sure."
+msgstr ""
+
+#: apps/accounts/password.py:53
+msgid "Your password was changed. Use the new password next time you sign in."
+msgstr ""
+
+#: apps/accounts/password.py:75
+msgid ""
+"Your password was set by someone else. Please choose your own password "
+"before you continue."
 msgstr ""
 
 #: apps/accounts/session.py:44
@@ -1147,8 +1185,9 @@ msgstr ""
 msgid "No access"
 msgstr ""
 
-#: templates/403.html:4 templates/404.html:4 templates/base.html:7
-#: templates/base.html:13 templates/base.html:56 templates/confirm.html:4
+#: templates/403.html:4 templates/404.html:4
+#: templates/accounts/change_password.html:4 templates/base.html:7
+#: templates/base.html:13 templates/base.html:57 templates/confirm.html:4
 #: templates/core/access_grant.html:4 templates/core/access_list.html:4
 #: templates/core/access_remove.html:4 templates/core/data_tools.html:4
 #: templates/core/select_institute.html:4
@@ -1214,6 +1253,26 @@ msgstr ""
 msgid "Print this page"
 msgstr ""
 
+#: templates/accounts/change_password.html:4
+#: templates/accounts/change_password.html:8 templates/base.html:32
+msgid "Change my password"
+msgstr ""
+
+#: templates/accounts/change_password.html:9
+msgid ""
+"Choose a password that only you know. Do not write it where others can see "
+"it."
+msgstr ""
+
+#: templates/accounts/change_password.html:19 templates/documents/form.html:20
+#: templates/students/form.html:24
+msgid "required"
+msgstr ""
+
+#: templates/accounts/change_password.html:25
+msgid "Save my new password"
+msgstr ""
+
 #: templates/base.html:16
 msgid "You are working in:"
 msgstr ""
@@ -1236,11 +1295,11 @@ msgstr ""
 msgid "Data tools"
 msgstr ""
 
-#: templates/base.html:48
+#: templates/base.html:49
 msgid "Sign out"
 msgstr ""
 
-#: templates/base.html:57
+#: templates/base.html:58
 #, python-format
 msgid "Printed on %(when)s by %(who)s"
 msgstr ""
@@ -1609,10 +1668,6 @@ msgstr ""
 
 #: templates/documents/form.html:7 templates/students/form.html:7
 msgid "Back"
-msgstr ""
-
-#: templates/documents/form.html:20 templates/students/form.html:24
-msgid "required"
 msgstr ""
 
 #: templates/documents/form.html:28

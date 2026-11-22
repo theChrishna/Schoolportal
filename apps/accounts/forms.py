@@ -24,6 +24,11 @@ class AdminUserCreationForm(UserCreationForm):
         model = User
         fields = ("email",)
 
+    def save(self, commit=True):
+        # The administrator typed this password, so the person must choose their own.
+        self.instance.must_change_password = True
+        return super().save(commit=commit)
+
 
 class AdminUserChangeForm(UserChangeForm):
     class Meta:

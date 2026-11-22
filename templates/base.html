@@ -29,6 +29,7 @@
           <a href="{% url 'core:data_tools' %}">{% translate "Data tools" %}</a>
         {% endif %}
         <span class="user-email">{{ user.email }}</span>
+        <a href="{% url 'accounts:change_password' %}">{% translate "Change my password" %}</a>
       {% endif %}
       <form method="post" action="{% url 'accounts:language' %}" class="language-switch">
         {% csrf_token %}
