@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Late fines to confirm" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p class="no-print"><a href="{% url 'fees:due' %}">← {% translate "Fees" %}</a></p>
+  <div class="page-header">
+    <h1>{% translate "Late fines to confirm" %}{% if year %} {{ year.name }}{% endif %}</h1>
+    {% include "_print_button.html" %}
+  </div>
+  {% if not rule %}
+    <p class="alert">{% translate "There is no late fine rule for this year. The chairman or head sets it on Data tools → Fee structure." %}</p>
+  {% else %}
+    <p>{% blocktranslate with a=rule.amount|inr d=rule.grace_days cap=rule.cap|inr %}{{ a }} for each instalment still owed {{ d }} days after its last day to pay, at most {{ cap }} for one student in the year.{% endblocktranslate %}</p>
+    <p>{% translate "These fines are only suggested. Untick any you do not want, then check and confirm." %}</p>
+    {% if rows %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="year" value="{{ year.pk }}">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th class="no-print">{% translate "Add the fine" %}</th><th>{% translate "Name" %}</th><th>{% translate "Class" %}</th><th>{% translate "Instalment due on" %}</th><th>{% translate "Still owed on it" %}</th><th>{% translate "Fine" %}</th></tr></thead>
+            <tbody>
+              {% for r in rows %}
+                <tr><td class="no-print"><input type="checkbox" name="line" value="{{ r.key }}" id="f{{ forloop.counter }}" {% if r.key in chosen %}checked{% endif %}></td>
+                  <td><label for="f{{ forloop.counter }}">{{ r.student.full_name }}</label><br><span class="muted">{{ r.student.admission_number }}</span></td>
+                  <td>{{ r.student.cur_class|default:"—" }}{% if r.student.cur_section %} – {{ r.student.cur_section }}{% endif %}</td>
+                  <td class="nowrap">{{ r.due_date|date:"d-m-Y" }}</td><td class="money">{{ r.owed|inr }}</td><td class="money">{{ r.fine|inr }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <button type="submit" name="step" value="check" class="button button-inline no-print">{% translate "Check" %}</button>
+      </form>
+    {% else %}
+      <p class="muted">{% translate "No late fines to suggest today." %}</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

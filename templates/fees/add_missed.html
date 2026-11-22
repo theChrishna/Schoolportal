@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Add an instalment" %} · {{ student.full_name }}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'students:detail' student.pk %}?tab=fees&year={{ year.pk }}">← {% translate "Back to the student" %}</a></p>
+  <section class="card">
+    <h1>{% blocktranslate with name=student.full_name y=year.name %}Add an instalment that was not charged: {{ name }}, {{ y }}{% endblocktranslate %}</h1>
+    <p>{% blocktranslate with d=student.admission_date|date:"d-m-Y"|default:"—" %}Students who joined during the year are not charged for instalments due before their date of admission ({{ d }}). Add one here only if the student must pay it.{% endblocktranslate %}</p>
+    {% for e in form.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
+    {% if rows %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="year" value="{{ year.pk }}">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>{% translate "Add" %}</th><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Amount" %}</th></tr></thead>
+            <tbody>
+              {% for r in rows %}
+                <tr><td><input type="checkbox" name="line" value="{{ r.key }}" id="m{{ forloop.counter }}" {% if r.key in chosen %}checked{% endif %}></td>
+                  <td><label for="m{{ forloop.counter }}">{{ r.label }}</label></td><td class="nowrap">{{ r.instalment.due_date|date:"d-m-Y" }}</td><td class="money">{{ r.amount|inr }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="field"><label for="{{ form.reason.id_for_label }}">{{ form.reason.label }} <span class="required">({% translate "required" %})</span></label>{{ form.reason }}
+          {% for e in form.reason.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+        <button type="submit" name="step" value="check" class="button button-inline">{% translate "Check" %}</button>
+      </form>
+    {% else %}
+      <p class="muted">{% translate "Every instalment of this student's class has been charged." %}</p>
+    {% endif %}
+  </section>
+{% endblock %}

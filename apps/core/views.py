@@ -31,6 +31,10 @@ class HomeView(LoginRequiredMixin, TemplateView):
         institute = self.request.tenant.institute
         ctx["roles_here"] = sorted(str(Role(r).label) for r in access.roles_at(self.request.user, institute))
         ctx["is_platform_admin"] = access.is_platform_admin(self.request.user)
+        if institute and self.request.tenant.can(Perm.FEES_APPROVE):
+            from apps.fees.models import Concession
+
+            ctx["concessions_waiting"] = Concession.objects.filter(status=Concession.Status.ASKED).count()
         return ctx
 
 

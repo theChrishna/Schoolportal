@@ -16,6 +16,7 @@ from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
 from apps.documents.services import checklist_rows
 from apps.documents.views import tab_context as documents_tab_context
+from apps.fees.student_views import tab_context as fees_tab_context
 from apps.scholarships.views import tab_context as scholarships_tab_context
 
 from . import importer, services
@@ -142,6 +143,8 @@ class StudentDetailView(ViewStudents, View):
         extra = documents_tab_context(request, student) if tab == "documents" else {}
         if tab == "scholarship":
             extra = scholarships_tab_context(request, student)
+        if tab == "fees":
+            extra = fees_tab_context(request, student)
         return render(request, "students/detail.html", {
             **extra,
             "student": student,
@@ -252,6 +255,20 @@ class StudentClassView(EditStudents, View):
         return self._page(request, form, student)
 
 
+def _cancel_offer(request, student):
+    """After "Left the institute": offer to cancel the fee instalments not yet due (with a check step)."""
+    from apps.fees import accounts as fee_accounts
+
+    year = current_year()
+    if student.status != StudentStatus.LEFT or year is None or not request.tenant.can(Perm.FEES_APPROVE):
+        return None
+    if not fee_accounts.cancellable(student, year, after=fee_accounts.leaving_date(student)):
+        return None
+    messages.info(request, _("This student has fee instalments that are not due yet. You can cancel them below, "
+                             "or go back to keep them."))
+    return f"{reverse('fees:cancel', args=[student.pk])}?{urlencode({'year': year.pk, 'leaving': 1})}"
+
+
 class StudentStatusView(EditStudents, View):
     def get(self, request, pk):
         student = get_object_or_404(Student, pk=pk)
@@ -270,6 +287,9 @@ class StudentStatusView(EditStudents, View):
                 form.add_error(None, str(exc))
             else:
                 messages.success(request, _("The study status is now: %(status)s.") % {"status": student.get_status_display()})
+                offer = _cancel_offer(request, student)
+                if offer:
+                    return redirect(offer)
                 return redirect("students:detail", pk=student.pk)
         return _form_page(request, form, _("Update study status: %(name)s") % {"name": student.full_name}, student,
                           _("Save the new study status"), {"student": student})

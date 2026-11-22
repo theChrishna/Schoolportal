@@ -16,6 +16,7 @@ We are in the building phase and the design is still changing, so some safeguard
 - [ ] Database-level block (trigger and DB permissions) on editing or deleting ledger entries, fee charges (`fees_charge`), and the scholarship payment and paying-back records, so even raw SQL cannot change them.
 - [ ] Schedule `manage.py clear_expired_imports` daily (Celery beat or cron). Until then, expired import previews are cleared whenever someone opens the import page, or by running the command by hand.
 - [ ] **Production document storage** must be S3-compatible in an Indian region (data residency), decided before go-live.
+- [ ] Fees: require a different person to approve a concession than the one who asked for it.
 - [ ] Documents: require a different person to verify than the one who uploaded.
 - [ ] Documents: a "withdrawn" action for the chairman and head. It stops the file from opening, deletes it from storage, and keeps a record of who withdrew it and why. For files uploaded to the wrong student, and for erasure requests.
 - [ ] Documents: virus scanning (e.g. ClamAV) before a file can be opened.

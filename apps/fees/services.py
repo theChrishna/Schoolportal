@@ -191,10 +191,23 @@ def create_charges(*, request, year, school_class):
         Charge.objects.create(student=row["student"], year=year, kind=Charge.Kind.FEE, head=rate.head, rate=rate,
                               instalment=instalment, label=f"{rate.head.name} – {instalment.label}",
                               due_date=instalment.due_date, amount=row["amount"], created_by=request.user)
+    _follow_concessions(request.user, year, {row["student"] for row in summary["rows"]})
     audit.record("fee_charges_created", request=request, changes={
         "year": year.name, "class": school_class.name, "charges": summary["count"],
         "students": summary["students"], "total": str(summary["total"])})
     return summary
+
+
+def _follow_concessions(user, year, students):
+    """Approved concessions follow the fee when it is charged or corrected."""
+    from .accounts import apply_concessions
+    from .models import Concession
+
+    with_concession = set(Concession.objects.filter(year=year, status=Concession.Status.APPROVED,
+                                                    student__in=list(students)).values_list("student_id", flat=True))
+    for student in students:
+        if student.pk in with_concession:
+            apply_concessions(user=user, student=student, year=year)
 
 
 # --- Correcting the fee of a class after charges exist -------------------------------------------------------
@@ -239,6 +252,7 @@ def correct_rate(*, request, rate, new_amount, reason):
     old = rate.amount
     rate.amount = new_amount
     rate.save(update_fields=["amount", "updated_at"])
+    _follow_concessions(request.user, rate.year, students.values())
     audit.record("fee_corrected", request=request, target=rate, changes={
         "from": str(old), "to": str(new_amount), "entries": len(rows), "reason": reason[:200]})
     return rows

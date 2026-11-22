@@ -19,6 +19,12 @@
       {% if "documents.view" in request.tenant.perms %}
         <li><a class="tile" href="{% url 'documents:missing' %}"><strong>{% translate "Students with missing documents" %}</strong><span>{% translate "A list you can print, class by class." %}</span></a></li>
       {% endif %}
+      {% if "fees.view" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'fees:due' %}"><strong>{% translate "Fees due" %}</strong><span>{% translate "Who owes fees, class by class. A list you can print." %}</span></a></li>
+      {% endif %}
+      {% if "fees.approve" in request.tenant.perms and concessions_waiting %}
+        <li><a class="tile" href="{% url 'fees:concessions' %}"><strong>{% blocktranslate count n=concessions_waiting %}{{ n }} concession waiting for approval{% plural %}{{ n }} concessions waiting for approval{% endblocktranslate %}</strong><span>{% translate "Approve or refuse." %}</span></a></li>
+      {% endif %}
       {% if "scholarships.view" in request.tenant.perms %}
         <li><a class="tile" href="{% url 'scholarships:list' %}"><strong>{% translate "Scholarships" %}</strong><span>{% translate "Applications, payment records and paying back." %}</span></a></li>
       {% endif %}
@@ -32,7 +38,7 @@
         <li><a class="tile" href="{% url 'core:select_institute' %}"><strong>{% translate "Change institute" %}</strong><span>{% translate "Work in another institute of the group." %}</span></a></li>
       {% endif %}
     </ul>
-    <p class="muted">{% translate "Fees, scholarships, staff and payroll will appear here as each part is built." %}</p>
+    <p class="muted">{% translate "Fee payments, staff and payroll will appear here as each part is built." %}</p>
   {% elif is_platform_admin %}
     <p class="muted">{% translate "You manage who can use the portal in every group. You don't see student, fee or salary information." %}</p>
     <ul class="tiles">

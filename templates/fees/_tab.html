@@ -1,0 +1,113 @@
+{% load i18n display %}
+{% if not fee_year %}
+  <section class="card"><p class="muted">{% translate "There is no current academic year yet." %}</p></section>
+{% else %}
+  <section class="card">
+    <div class="page-header">
+      <h2>{% blocktranslate with y=fee_year.name %}Fees for {{ y }}{% endblocktranslate %}</h2>
+      <div class="button-row no-print">
+        {% if fee_years|length > 1 %}
+          <form method="get" class="filters">
+            <input type="hidden" name="tab" value="fees">
+            <label>{% translate "Academic year" %}
+              <select name="year" onchange="this.form.submit()">{% for y in fee_years %}<option value="{{ y.pk }}" {% if y == fee_year %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select></label>
+            <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
+          </form>
+        {% endif %}
+        <a class="button-small" href="{% url 'fees:statement' student.pk %}?year={{ fee_year.pk }}">{% translate "Print the fee statement" %}</a>
+      </div>
+    </div>
+
+    {% if future_after_leaving %}
+      <div class="alert">
+        <p>{% blocktranslate count n=future_after_leaving|length %}This student has left the institute. {{ n }} instalment is not due yet.{% plural %}This student has left the institute. {{ n }} instalments are not due yet.{% endblocktranslate %}
+          <a href="{% url 'fees:cancel' student.pk %}?year={{ fee_year.pk }}&leaving=1">{% translate "Cancel the instalments not yet due" %}</a></p>
+      </div>
+    {% endif %}
+
+    {% if fee_lines %}
+    <dl class="details money-summary">
+      <dt>{% translate "Fees for the year" %}</dt><dd class="money">{{ fee_summary.fees|inr }}</dd>
+      {% if fee_summary.concessions %}<dt>{% translate "Concessions" %}</dt><dd class="money">{{ fee_summary.concessions|inr }}</dd>{% endif %}
+      {% if fee_summary.cancelled %}<dt>{% translate "Cancelled" %}</dt><dd class="money">{{ fee_summary.cancelled|inr }}</dd>{% endif %}
+      {% if fee_summary.fines %}<dt>{% translate "Late fines" %}</dt><dd class="money">{{ fee_summary.fines|inr }}</dd>{% endif %}
+      <dt><strong>{% translate "Owed for the year" %}</strong></dt><dd class="money"><strong>{{ fee_summary.owed|inr }}</strong></dd>
+      <dt>{% translate "Of this, due by today" %}</dt><dd class="money">{{ fee_summary.due_now|inr }}</dd>
+      <dt>{% translate "Not due yet" %}</dt><dd class="money">{{ fee_summary.not_yet_due|inr }}</dd>
+    </dl>
+    <p class="muted">{% translate "Payments are recorded in a later step. Until then, “owed” is everything charged." %}</p>
+    {% endif %}
+    {% if has_scholarship %}<p class="muted">{% translate "This student has a scholarship this year. A scholarship is only for information here: it does not reduce the fee." %}</p>{% endif %}
+
+    {% if fee_lines %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Fee" %}</th><th>{% translate "Concession" %}</th><th>{% translate "Owed" %}</th></tr></thead>
+          <tbody>
+            {% for l in fee_lines %}
+              <tr>
+                <td>{{ l.label }}{% if l.cancelled %} <span class="badge">{% translate "Cancelled" %}</span>{% elif l.late %} <span class="warning-badge">{% translate "Late" %}</span>{% endif %}</td>
+                <td class="nowrap">{{ l.due_date|date:"d-m-Y" }}</td>
+                <td class="money">{{ l.charged|inr }}</td>
+                <td class="money">{% if l.concession %}{{ l.concession|inr }}{% else %}—{% endif %}</td>
+                <td class="money"><strong>{{ l.owed|inr }}</strong></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">{% translate "No fees charged for this year yet." %}</p>
+    {% endif %}
+    {% if can_approve_fees %}
+      <div class="button-row no-print">
+        {% if fee_lines %}<a class="button-small" href="{% url 'fees:cancel' student.pk %}?year={{ fee_year.pk }}">{% translate "Cancel an instalment" %}</a>{% endif %}
+        {% if missed and fee_lines %}<a class="button-small" href="{% url 'fees:add_missed' student.pk %}?year={{ fee_year.pk }}">{% translate "Add an instalment that was not charged" %}</a>{% endif %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="page-header">
+      <h2>{% translate "Concessions" %}</h2>
+      {% if can_ask_concession %}<a class="button-small" href="{% url 'fees:concession_ask' student.pk %}?year={{ fee_year.pk }}">{% translate "Ask for a concession" %}</a>{% endif %}
+    </div>
+    {% for c in concessions %}
+      <div class="plan">
+        <strong>{{ c.get_kind_display }}</strong>: {{ c.what }} · <span class="status status-{% if c.status == 'approved' %}active{% elif c.status == 'asked' %}left{% else %}entered_in_error{% endif %}">{{ c.get_status_display }}</span>
+        <br>{{ c.reason }}
+        <br><span class="muted">{% blocktranslate with who=c.asked_by.email|default:"—" when=c.asked_at|date:"d-m-Y" %}Asked by {{ who }} on {{ when }}{% endblocktranslate %}{% if c.decided_by %} · {% blocktranslate with who=c.decided_by.email when=c.decided_at|date:"d-m-Y" %}decided by {{ who }} on {{ when }}{% endblocktranslate %}{% endif %}{% if c.decision_note %} · {{ c.decision_note }}{% endif %}</span>
+        {% if can_approve_fees %}
+          {% if c.status == "asked" %}<br><a href="{% url 'fees:concession_decide' c.pk %}">{% translate "Approve or refuse" %}</a>{% endif %}
+          {% if c.status == "approved" %}<br><a class="danger-link" href="{% url 'fees:concession_end' c.pk %}">{% translate "End the concession" %}</a>{% endif %}
+        {% endif %}
+      </div>
+    {% empty %}
+      <p class="muted">{% translate "No concessions this year." %}</p>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>{% translate "All fee entries" %}</h2>
+    <p class="muted">{% translate "Entries are never changed or removed. A correction is a new entry." %}</p>
+    {% if fee_entries %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Added on" %}</th><th>{% translate "What for" %}</th><th>{% translate "Amount" %}</th><th>{% translate "By" %}</th></tr></thead>
+          <tbody>
+            {% for e in fee_entries %}
+              <tr>
+                <td class="nowrap">{{ e.recorded_at|date:"d-m-Y" }}</td>
+                <td>{{ e.label }} <span class="muted">({{ e.get_kind_display }})</span>{% if e.reason %}<br><span class="muted">{{ e.reason }}</span>{% endif %}</td>
+                <td class="money">{{ e.amount|inr }}</td>
+                <td>{{ e.created_by.email|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">{% translate "No entries yet." %}</p>
+    {% endif %}
+  </section>
+{% endif %}

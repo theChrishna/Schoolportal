@@ -116,6 +116,75 @@ class OptionalFee(TenantModel):
         constraints = [models.UniqueConstraint(fields=["student", "year", "head"], name="fees_optional_unique")]
 
 
+class Concession(TenantModel):
+    """
+    A reduction of a student's fee for one year. Asked for, then approved or refused by the
+    chairman or head. Once approved, concession entries (negative charges) are added; they
+    follow the fee if it is corrected or charged later. Ending a concession takes them off again.
+    """
+
+    class Kind(models.TextChoices):
+        SIBLING = "sibling", _("Brother or sister in the institute")
+        STAFF_WARD = "staff_ward", _("Child of a staff member")
+        RTE = "rte", _("RTE (Right to Education): whole fee waived")
+        OTHER = "other", _("Other")
+
+    class Status(models.TextChoices):
+        ASKED = "asked", _("Waiting for approval")
+        APPROVED = "approved", _("Approved")
+        REFUSED = "refused", _("Refused")
+        ENDED = "ended", _("Ended")
+
+    student = models.ForeignKey("students.Student", on_delete=models.PROTECT, related_name="concessions")
+    year = models.ForeignKey("academics.AcademicYear", on_delete=models.PROTECT, related_name="+")
+    kind = models.CharField(_("kind of concession"), max_length=12, choices=Kind.choices)
+    head = models.ForeignKey(FeeHead, verbose_name=_("for which fee"), on_delete=models.PROTECT, null=True, blank=True,
+                             related_name="+", help_text=_("Leave empty for all fees."))
+    percent = models.DecimalField(_("share of the fee taken off (%)"), max_digits=5, decimal_places=2, null=True,
+                                  blank=True, validators=[MinValueValidator(Decimal("0.01")), MaxValueValidator(100)])
+    amount = models.DecimalField(_("amount taken off for the whole year"), null=True, blank=True, **MONEY)
+    reason = models.TextField(_("why"))
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.ASKED)
+    asked_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    asked_at = models.DateTimeField(default=timezone.now)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="+")
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.TextField(_("note"), blank=True)
+
+    class Meta:
+        ordering = ["-asked_at"]
+        constraints = [
+            # Either a share (%) or an amount, never both, never neither.
+            models.CheckConstraint(condition=(Q(percent__isnull=False) & Q(amount__isnull=True))
+                                   | (Q(percent__isnull=True) & Q(amount__gt=0)), name="fees_concession_percent_or_amount"),
+        ]
+
+    def __str__(self):
+        return f"{self.get_kind_display()} ({self.year.name})"
+
+    @property
+    def what(self):
+        fee = self.head.name if self.head_id else _("all fees")
+        if self.percent is not None:
+            return _("%(percent)s%% of %(fee)s") % {"percent": f"{self.percent.normalize():f}", "fee": fee}
+        return _("₹%(amount)s off %(fee)s for the year") % {"amount": f"{self.amount:,.2f}", "fee": fee}
+
+
+class LateFineRule(TenantModel):
+    """One rule per year: a fixed fine per late instalment after the grace days, up to a limit per student."""
+
+    year = models.OneToOneField("academics.AcademicYear", on_delete=models.PROTECT, related_name="late_fine_rule")
+    grace_days = models.PositiveSmallIntegerField(_("days allowed after the last day to pay"), default=15)
+    amount = models.DecimalField(_("fine for each late instalment"), validators=[MinValueValidator(Decimal("1"))],
+                                 **MONEY)
+    cap = models.DecimalField(_("most fine for one student in the year"), validators=[MinValueValidator(Decimal("1"))],
+                              **MONEY)
+
+    def __str__(self):
+        return f"{self.year.name}: {self.amount} after {self.grace_days} days, at most {self.cap}"
+
+
 class Charge(TenantModel):
     """What a student owes. Never changed or deleted: corrections are new entries."""
 
@@ -137,6 +206,8 @@ class Charge(TenantModel):
     amount = models.DecimalField(_("amount"), **MONEY,
                                  help_text=_("More than 0 adds to what the student owes; less than 0 takes away."))
     reason = models.TextField(_("why"), blank=True)
+    concession = models.ForeignKey(Concession, on_delete=models.PROTECT, null=True, blank=True, related_name="entries")
+    fine_for = models.DateField(_("late fine for the instalment due on"), null=True, blank=True)
     added_by_hand = models.BooleanField(default=False)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
     recorded_at = models.DateTimeField(default=timezone.now)

@@ -20,6 +20,15 @@ Rules:
 - Once a fee has been charged, the fee and its instalment plan are locked. "Correct the fee" changes the fee and adds a correction entry for each student charged, for the difference.
 - "Copy last year's fee structure" copies the plans (dates moved on by the difference between the years' first days) and the fees into an empty year.
 - No GST for now.
+
+### Concessions, late fines, Fees tab, fees due list (step 7c, built)
+- Concessions: sibling, child of a staff member, RTE (waives the whole fee), other. A share (%) or a yearly amount, for one fee or all fees. Asked by the accountant, head or chairman (`fees.concession_ask`); approved or refused (with a note) by the chairman or head (`fees.approve`). For now the person who asks may also approve (see LOCK-LATER). Approved concessions add negative entries and follow the fee when it is charged later or corrected; ending one takes them off again.
+- Late fines: one rule per year (days allowed, fixed fine per late instalment, most fine per student per year). The "Late fines to confirm" page only suggests; a person ticks and confirms. No daily interest.
+- Fees tab on the student profile: summary, one line per instalment, concessions, every entry; print the fee statement. Chairman/head can cancel instalments (with a reason) and add an instalment a mid-year joiner was not charged.
+- When a student's status changes to "Left the institute", the chairman/head is offered to cancel the instalments due after the leaving date (check step). Amounts already due stay owed.
+- Fees due list (nav "Fees"): by class/section and a "due by" date; print and Excel download.
+- A scholarship never reduces the fee (shown as information only).
+- Payments come in step 8, so "owed" is everything charged until then.
 - Fee ledger is separate from the fee structure: structure says what is due, ledger records what was charged and paid.
 - Numbered receipts that cannot be edited. Refunds are separate entries.
 - Each institute has its own payment gateway account (Razorpay or Cashfree), so money settles to that institute's bank account. Confirm payments on the server with webhooks.

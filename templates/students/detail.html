@@ -112,7 +112,7 @@
   {% elif tab == "documents" %}
     {% include "documents/_tab.html" %}
   {% elif tab == "fees" %}
-    <section class="card"><h2>{% translate "Fees" %}</h2><p class="muted">{% translate "Fees will appear here in a later step." %}</p></section>
+    {% include "fees/_tab.html" %}
   {% elif tab == "scholarship" %}
     {% include "scholarships/_tab.html" %}
   {% endif %}

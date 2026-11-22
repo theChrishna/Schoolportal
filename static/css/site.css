@@ -376,3 +376,4 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
   display: flex; align-items: center; gap: 0.6rem; font-weight: 400; min-height: var(--target); margin: 0;
 }
 .field div > label > input[type="radio"], .field div > label > input[type="checkbox"] { width: 1.4rem; height: 1.4rem; min-height: 0; margin: 0; flex: none; }
+.nowrap { white-space: nowrap; }

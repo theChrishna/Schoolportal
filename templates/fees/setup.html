@@ -74,6 +74,18 @@
     </section>
 
     <section class="card">
+      <div class="page-header">
+        <h2>{% blocktranslate with y=year.name %}Late fine for {{ y }}{% endblocktranslate %}</h2>
+        <a class="button-small" href="{% url 'fees:late_fine_rule' year.pk %}">{% if late_rule %}{% translate "Change" %}{% else %}{% translate "Set the late fine" %}{% endif %}</a>
+      </div>
+      {% if late_rule %}
+        <p>{% blocktranslate with a=late_rule.amount|inr d=late_rule.grace_days cap=late_rule.cap|inr %}{{ a }} for each instalment still owed {{ d }} days after its last day to pay, at most {{ cap }} for one student in the year. Fines are suggested and a person confirms them.{% endblocktranslate %}</p>
+      {% else %}
+        <p class="muted">{% translate "No late fine for this year." %}</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
       <h2>3. {% blocktranslate with y=year.name %}The fee of each class in {{ y }}{% endblocktranslate %}</h2>
       <div class="table-wrap">
         <table class="table">

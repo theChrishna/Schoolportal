@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Cancel instalments" %} · {{ student.full_name }}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'students:detail' student.pk %}?tab=fees&year={{ year.pk }}">← {% translate "Back to the student" %}</a></p>
+  <section class="card">
+    <h1>{% blocktranslate with name=student.full_name y=year.name %}Cancel instalments: {{ name }}, {{ y }}{% endblocktranslate %}</h1>
+    {% if after %}
+      <p>{% blocktranslate with d=after|date:"d-m-Y" %}The student left on {{ d }}. These instalments are due after that day. Amounts already due stay owed.{% endblocktranslate %}</p>
+    {% else %}
+      <p>{% translate "Tick the instalments to cancel. What is still owed on them is taken off. Nothing is deleted; the history keeps both." %}</p>
+    {% endif %}
+    {% for e in form.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
+    {% if rows %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="year" value="{{ year.pk }}">{% if after %}<input type="hidden" name="leaving" value="1">{% endif %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>{% translate "Cancel" %}</th><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Owed" %}</th></tr></thead>
+            <tbody>
+              {% for r in rows %}
+                <tr><td><input type="checkbox" name="line" value="{{ r.key }}" id="l{{ forloop.counter }}" {% if r.key in chosen %}checked{% endif %}></td>
+                  <td><label for="l{{ forloop.counter }}">{{ r.label }}</label></td><td class="nowrap">{{ r.due_date|date:"d-m-Y" }}</td><td class="money">{{ r.owed|inr }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="field"><label for="{{ form.reason.id_for_label }}">{{ form.reason.label }} <span class="required">({% translate "required" %})</span></label>{{ form.reason }}
+          {% for e in form.reason.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+        <button type="submit" name="step" value="check" class="button button-inline">{% translate "Check" %}</button>
+      </form>
+    {% else %}
+      <p class="muted">{% translate "Nothing to cancel." %}</p>
+    {% endif %}
+  </section>
+{% endblock %}

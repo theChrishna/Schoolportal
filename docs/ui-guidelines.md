@@ -98,6 +98,10 @@ Use these words on every screen, message and printout. Check new words with a st
 | Generate / raise invoices, demand | Create the fee charges |
 | Charge, debit entry | Fee entry |
 | Adjustment | Correction of the fee |
+| Waiver / discount | Concession |
+| Penalty | Late fine |
+| Outstanding / dues | Owed / Fees due |
+| Write off / reverse instalment | Cancel an instalment |
 | **General** | |
 | Log out | Sign out |
 | Select institute | Choose the institute you are working in |

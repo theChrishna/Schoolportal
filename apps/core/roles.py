@@ -70,7 +70,8 @@ class Perm:
     # Fees
     FEES_VIEW = "fees.view"
     FEES_COLLECT = "fees.collect"
-    FEES_APPROVE = "fees.approve"  # concessions, refunds
+    FEES_CONCESSION_ASK = "fees.concession_ask"  # ask for a concession (approved by fees.approve)
+    FEES_APPROVE = "fees.approve"  # approve concessions, confirm late fines, cancel or add instalments, refunds
     FEES_SETUP = "fees.setup"  # Data tools: fee heads, instalment plans, fee structure, creating charges
 
     # Scholarships
@@ -121,6 +122,7 @@ ROLE_PERMISSIONS = {
         Perm.DOCUMENTS_UPLOAD,  # fee and scholarship documents only
         Perm.FEES_VIEW,
         Perm.FEES_COLLECT,
+        Perm.FEES_CONCESSION_ASK,
         Perm.SCHOLARSHIPS_VIEW,
         Perm.SCHOLARSHIPS_RECORD_PAYOUT,
         Perm.SCHOLARSHIPS_MARK_REPAID,

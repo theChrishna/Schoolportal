@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Concessions" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p class="no-print"><a href="{% url 'fees:due' %}">← {% translate "Fees" %}</a></p>
+  <div class="page-header">
+    <h1>{% translate "Concessions" %}{% if year %} {{ year.name }}{% endif %}</h1>
+    <div class="button-row no-print">
+      <form method="get" class="filters"><label>{% translate "Academic year" %}
+        <select name="year" onchange="this.form.submit()">{% for y in years %}<option value="{{ y.pk }}" {% if y == year %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select></label>
+        <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript></form>
+      {% include "_print_button.html" %}
+    </div>
+  </div>
+  <section class="card">
+    <h2>{% translate "Waiting for approval" %}</h2>
+    {% include "fees/_concession_table.html" with items=waiting show_decide=can_approve %}
+  </section>
+  <section class="card">
+    <h2>{% translate "Decided" %}</h2>
+    {% include "fees/_concession_table.html" with items=others %}
+  </section>
+{% endblock %}

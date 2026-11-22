@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Approve or refuse" %} · {% translate "Concessions" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'fees:concessions' %}">← {% translate "Concessions" %}</a></p>
+  <section class="card form-card">
+    <h1>{% blocktranslate with name=c.student.full_name %}Concession for {{ name }}{% endblocktranslate %}</h1>
+    <ul class="confirm-lines">
+      <li>{{ c.student.admission_number }} · {{ c.year.name }}</li>
+      <li><strong>{{ c.get_kind_display }}</strong>: {{ c.what }}</li>
+      <li>{% translate "Why" %}: {{ c.reason }}</li>
+      <li>{% blocktranslate with who=c.asked_by.email|default:"—" when=c.asked_at|date:"d-m-Y" %}Asked by {{ who }} on {{ when }}{% endblocktranslate %}</li>
+      <li>{% blocktranslate with fees=summary.fees|inr %}Fees charged for the year so far: {{ fees }}{% endblocktranslate %}</li>
+    </ul>
+    {% if c.status != "asked" %}
+      <p class="alert">{% translate "This concession has already been decided." %} ({{ c.get_status_display }})</p>
+    {% else %}
+      {% for e in form.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="field"><label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>{{ form.note }}
+          <p class="help">{% translate "Needed when you refuse." %}</p></div>
+        <div class="button-row">
+          <button type="submit" name="decision" value="approve" class="button button-inline">{% translate "Yes, approve the concession" %}</button>
+          <button type="submit" name="decision" value="refuse" class="button-small button-danger">{% translate "Refuse" %}</button>
+        </div>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

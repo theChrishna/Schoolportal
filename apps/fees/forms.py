@@ -6,7 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.academics.models import AcademicYear
 from apps.core.fields import DateDMYField
 
-from .models import FeeHead, Instalment, InstalmentPlan
+from .models import Concession, FeeHead, Instalment, InstalmentPlan, LateFineRule
 from .services import PATTERNS
 
 MONEY_FIELD = {"max_digits": 12, "decimal_places": 2, "min_value": Decimal("0.01")}
@@ -119,3 +119,54 @@ class CopyForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["from_year"].queryset = AcademicYear.objects.all()
         self.fields["to_year"].queryset = AcademicYear.objects.filter(is_closed=False)
+
+
+# --- Step 7c: concessions, late fines, lists ----------------------------------------------------------------------
+
+
+class ConcessionForm(forms.Form):
+    kind = forms.ChoiceField(label=_("Kind of concession"), choices=Concession.Kind.choices, widget=forms.RadioSelect)
+    head = forms.ModelChoiceField(label=_("For which fee"), queryset=FeeHead.unscoped.none(), required=False,
+                                  empty_label=_("All fees"))
+    percent = forms.DecimalField(label=_("Share of the fee taken off (%)"), required=False, max_digits=5,
+                                 decimal_places=2, min_value=Decimal("0.01"), max_value=Decimal("100"),
+                                 help_text=_("For example 50 for half the fee. Or leave empty and write an amount below."))
+    amount = forms.DecimalField(label=_("Or: amount taken off for the whole year (₹)"), required=False, **MONEY_FIELD)
+    reason = forms.CharField(label=_("Why"), widget=forms.Textarea(attrs={"rows": 3}), max_length=2000,
+                             help_text=_("For example the name and class of the brother or sister, or the RTE admission order number."))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["head"].queryset = FeeHead.objects.filter(is_active=True)
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("kind") == Concession.Kind.RTE:
+            cleaned["head"], cleaned["percent"], cleaned["amount"] = None, Decimal(100), None
+            return cleaned
+        percent, amount = cleaned.get("percent"), cleaned.get("amount")
+        if percent is None and amount is None and "percent" not in self.errors and "amount" not in self.errors:
+            self.add_error("percent", _("Write a share (%) or an amount."))
+        if percent is not None and amount is not None:
+            self.add_error("amount", _("Write either a share (%) or an amount, not both."))
+        return cleaned
+
+
+class NoteForm(forms.Form):
+    note = forms.CharField(label=_("Note"), widget=forms.Textarea(attrs={"rows": 2}), max_length=1000, required=False)
+
+
+class ReasonForm(forms.Form):
+    reason = forms.CharField(label=_("Why"), widget=forms.Textarea(attrs={"rows": 2}), max_length=1000)
+
+
+class LateFineRuleForm(forms.ModelForm):
+    class Meta:
+        model = LateFineRule
+        fields = ["grace_days", "amount", "cap"]
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("amount") and cleaned.get("cap") and cleaned["cap"] < cleaned["amount"]:
+            self.add_error("cap", _("The most fine for a student cannot be less than one fine."))
+        return cleaned

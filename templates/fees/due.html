@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Fees due" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  {% if not year %}
+    <h1>{% translate "Fees due" %}</h1>
+    <p class="alert">{% translate "There is no current academic year yet." %}</p>
+  {% else %}
+    <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong><br>
+      {% blocktranslate with y=year.name d=by|date:"d-m-Y" %}Fees due by {{ d }} ({{ y }}){% endblocktranslate %}{% if class_label %} · {{ class_label.name }}{% endif %}</div>
+    <div class="page-header no-print">
+      <h1>{% blocktranslate with d=by|date:"d-m-Y" %}Fees due by {{ d }}{% endblocktranslate %}</h1>
+      <div class="button-row">
+        {% if "fees.approve" in request.tenant.perms %}<a class="button-small" href="{% url 'fees:late_fines' %}?year={{ year.pk }}">{% translate "Late fines to confirm" %}</a>{% endif %}
+        <a class="button-small" href="{% url 'fees:concessions' %}?year={{ year.pk }}">{% translate "Concessions" %}</a>
+      </div>
+    </div>
+    <form method="get" class="filters no-print">
+      <label>{% translate "Academic year" %}<select name="year">{% for y in years %}<option value="{{ y.pk }}" {% if y == year %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select></label>
+      <label>{% translate "Class" %}<select name="class"><option value="">{% translate "All classes" %}</option>
+        {% for c in classes %}<option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == class_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+      <label>{% translate "Section" %}<select name="section"><option value="">{% translate "All sections" %}</option>
+        {% for s in sections %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == section_id %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+      <label>{% translate "Due by (DD-MM-YYYY)" %}<input type="text" name="by" value="{{ by|date:'d-m-Y' }}" size="10"></label>
+      <button type="submit" class="button-small">{% translate "Show" %}</button>
+    </form>
+    <p>{% blocktranslate count n=rows|length with t=total|inr %}{{ n }} student owes {{ t }} in all.{% plural %}{{ n }} students owe {{ t }} in all.{% endblocktranslate %}
+       <span class="muted">{% translate "Payments are recorded in a later step. Until then, this list shows everything charged and due." %}</span></p>
+    <div class="button-row no-print">
+      {% include "_print_button.html" %}
+      <a class="button-small" href="{{ download_url }}">{% translate "Download for Excel" %}</a>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Phone number" %}</th><th>{% translate "Owed by this date" %}</th><th>{% translate "Owed for the year" %}</th></tr></thead>
+        <tbody>
+          {% for s in rows %}
+            <tr><td>{{ s.cur_class|default:"—" }}{% if s.cur_section %} – {{ s.cur_section }}{% endif %}</td>
+              <td><a href="{% url 'students:detail' s.pk %}?tab=fees&year={{ year.pk }}">{{ s.full_name }}</a></td>
+              <td>{{ s.admission_number }}</td><td>{{ s.phone|default:"—" }}</td>
+              <td class="money"><strong>{{ s.due|inr }}</strong></td><td class="money">{{ s.year_total|inr }}</td></tr>
+          {% empty %}
+            <tr><td colspan="6" class="muted">{% translate "Nobody owes anything by this date." %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

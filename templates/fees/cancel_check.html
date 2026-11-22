@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Is this right?" %} · {{ student.full_name }}{% endblock %}
+
+{% block content %}
+  <section class="card form-card">
+    <h1>{% translate "Is this right?" %}</h1>
+    <p>{% blocktranslate with name=student.full_name number=student.admission_number y=year.name %}Cancel these instalments of {{ name }} ({{ number }}), {{ y }}:{% endblocktranslate %}</p>
+    <ul class="confirm-lines">{% for r in chosen %}<li>{{ r.label }} ({{ r.due_date|date:"d-m-Y" }}): {{ r.owed|inr }}</li>{% endfor %}</ul>
+    <p>{% blocktranslate with t=total|inr %}In all {{ t }} is taken off.{% endblocktranslate %} {% translate "Why" %}: {{ form.cleaned_data.reason }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="year" value="{{ year.pk }}">{% if after %}<input type="hidden" name="leaving" value="1">{% endif %}
+      {% for r in chosen %}<input type="hidden" name="line" value="{{ r.key }}">{% endfor %}
+      <input type="hidden" name="reason" value="{{ form.cleaned_data.reason }}">
+      <div class="button-row">
+        <button type="submit" name="step" value="save" class="button button-inline button-danger">{% translate "Yes, cancel these instalments" %}</button>
+        <button type="submit" name="step" value="edit" class="button-small">{% translate "No, change the details" %}</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

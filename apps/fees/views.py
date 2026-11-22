@@ -18,7 +18,7 @@ from apps.core.templatetags.display import inr
 
 from . import services
 from .forms import CopyForm, CorrectRateForm, FeeHeadForm, InstalmentFormSet, PlanForm, RatesForm
-from .models import Charge, FeeHead, FeeRate, InstalmentPlan, OptionalFee
+from .models import Charge, FeeHead, FeeRate, InstalmentPlan, LateFineRule, OptionalFee
 
 
 class SetupFees(InstitutePermissionRequiredMixin):
@@ -58,6 +58,7 @@ class SetupView(SetupFees, View):
         return render(request, "fees/setup.html", {
             "year": year, "years": AcademicYear.objects.all(), "heads": FeeHead.objects.all(), "plans": plans,
             "classes": classes, "optional_heads": [h for h in heads if h.is_optional],
+            "late_rule": LateFineRule.objects.filter(year=year).first(),
         })
 
 
