@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ head.name }} · {% translate "Fee structure" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'fees:setup' %}?year={{ year.pk }}">← {% translate "Fee structure" %}</a></p>
+  <section class="card">
+    <h1>{% blocktranslate with fee=head.name c=school_class.name y=year.name %}Who takes {{ fee }}: {{ c }}, {{ y }}{% endblocktranslate %}</h1>
+    <p>{% translate "Tick the students who pay this fee. Students already charged for it cannot be taken off here; cancel their instalments on the student's Fees tab." %}</p>
+    {% if students %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>{% translate "Takes it" %}</th><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Section" %}</th></tr></thead>
+            <tbody>
+              {% for s in students %}
+                <tr>
+                  <td><input type="checkbox" name="student" value="{{ s.pk }}" id="s{{ s.pk }}" class="big-checkbox" {% if s.takes %}checked{% endif %} {% if s.charged %}disabled{% endif %}>
+                    {% if s.charged %}<input type="hidden" name="student" value="{{ s.pk }}">{% endif %}</td>
+                  <td><label for="s{{ s.pk }}">{{ s.full_name }}</label>{% if s.charged %} <span class="badge">{% translate "Charged" %}</span>{% endif %}</td>
+                  <td>{{ s.admission_number }}</td>
+                  <td>{{ s.cur_section|default:"—" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <button type="submit" class="button button-inline">{% translate "Save" %}</button>
+      </form>
+    {% else %}
+      <p class="muted">{% translate "No studying students in this class." %}</p>
+    {% endif %}
+  </section>
+{% endblock %}

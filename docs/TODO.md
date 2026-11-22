@@ -13,7 +13,7 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
 
 - [ ] 7. Academic year, classes and fee structure, in three commits:
   - [x] 7a. Academic years (dates set by each institute), classes and sections, a class per student per year (with history), "Check class names" to turn the old typed names into classes, "Move students to the next year" (chairman and head)
-  - [ ] 7b. Fee heads, instalment plans, fee rates per class and year, creating the fee charges
+  - [x] 7b. Fee heads, instalment plans, fee rates per class and year, creating the fee charges
   - [ ] 7c. Concessions (RTE included), late fines (confirmed by a person), the Fees tab, the fees due list and printing
 - [ ] 8. Finance ledger: append-only ledger, cash receipts (numbered per institute and financial year), cheque/DD entries, the Cashier role, daily cash close (see `docs/finance.md`)
 - [ ] 9. Gateway payments and reconciliation: online payments via webhook, gateway settlements, bank statement upload and matching

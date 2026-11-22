@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.core",
     "apps.academics",
+    "apps.fees",
     "apps.students",
     "apps.documents",
     "apps.exams",

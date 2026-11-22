@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Create the fee charges" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'fees:setup' %}{% if year %}?year={{ year.pk }}{% endif %}">← {% translate "Fee structure" %}</a></p>
+  <section class="card form-card">
+    <h1>{% translate "Create the fee charges" %}</h1>
+    <p>{% translate "This writes down what each studying student of a class owes for the year, instalment by instalment. You will see a check page before anything is saved." %}</p>
+    <p>{% translate "Students who joined during the year are charged only the instalments due on or after their date of admission. Students already charged are not charged again." %}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="field"><label for="id_year">{% translate "Academic year" %}</label>
+        <select name="year" id="id_year">{% for y in years %}<option value="{{ y.pk }}" {% if y == year %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="id_class">{% translate "Class" %}</label>
+        <select name="school_class" id="id_class" required><option value="">{% translate "Choose a class" %}</option>
+          {% for c in classes %}<option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == selected %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+      <button type="submit" name="step" value="check" class="button button-inline">{% translate "Check" %}</button>
+    </form>
+  </section>
+{% endblock %}

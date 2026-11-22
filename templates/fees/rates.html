@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{{ school_class.name }} · {% translate "Fee structure" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'fees:setup' %}?year={{ year.pk }}">← {% translate "Fee structure" %}</a></p>
+  <section class="card">
+    <h1>{% blocktranslate with c=school_class.name y=year.name %}Fees of {{ c }} for {{ y }}{% endblocktranslate %}</h1>
+    {% if not has_plans %}
+      <p class="alert">{% translate "Add an instalment plan for this year first." %} <a href="{% url 'fees:plan_create' %}?year={{ year.pk }}">{% translate "Add an instalment plan" %}</a></p>
+    {% endif %}
+    <p>{% translate "Write the fee for the whole year. Leave a fee empty if this class does not pay it." %}</p>
+    {% for e in form.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Fee" %}</th><th>{% translate "Fee for the whole year (₹)" %}</th><th>{% translate "Instalment plan" %}</th><th></th></tr></thead>
+          <tbody>
+            {% for head, amount, plan, rate in form.rows %}
+              <tr>
+                <td><strong>{{ head.name }}</strong>{% if head.is_optional %}<br><span class="muted">{% translate "only students who take it" %}</span>{% endif %}</td>
+                <td>{{ amount }}{% for e in amount.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</td>
+                <td>{{ plan }}{% for e in plan.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</td>
+                <td>{% if rate.is_charged %}<span class="badge">{% translate "Charged" %}</span><br><a href="{% url 'fees:correct' rate.pk %}">{% translate "Correct the fee" %}</a>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <button type="submit" class="button button-inline">{% translate "Save the fees" %}</button>
+    </form>
+  </section>
+{% endblock %}

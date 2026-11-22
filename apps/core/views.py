@@ -240,6 +240,9 @@ def data_tools_for(request):
             if waiting:
                 tools.append(("academics:convert", _("Check class names"),
                               _("%(count)s students still have only a typed class name. Turn the names into classes.") % {"count": waiting}))
+        if tenant.can(Perm.FEES_SETUP):
+            tools.append(("fees:setup", _("Fee structure"),
+                          _("Kinds of fee, instalment plans, the fee of each class, and creating the fee charges.")))
         if tenant.can(Perm.STUDENTS_PROMOTE):
             tools.append(("academics:promote", _("Move students to the next year"),
                           _("Once a year, class by class: move up, repeat, completed the course, or left.")))

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Fee structure" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
+  <div class="page-header">
+    <h1>{% translate "Fee structure" %}{% if year %} {{ year.name }}{% endif %}</h1>
+    {% if year %}
+      <form method="get" class="filters no-print">
+        <label>{% translate "Academic year" %}
+          <select name="year" onchange="this.form.submit()">{% for y in years %}<option value="{{ y.pk }}" {% if y == year %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select>
+        </label>
+        <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if not year %}
+    <p class="alert">{% translate "Add an academic year first." %} <a href="{% url 'academics:years' %}">{% translate "Academic years" %}</a></p>
+  {% else %}
+    <section class="card">
+      <h2>{% translate "Steps" %}</h2>
+      <ol class="steps">
+        <li>{% translate "Kinds of fee (for every year)" %}</li>
+        <li>{% blocktranslate with y=year.name %}Instalment plans for {{ y }}: when the fee is paid{% endblocktranslate %}</li>
+        <li>{% translate "The fee of each class" %}</li>
+        <li>{% translate "Who takes Transport, Hostel and other fees that not everyone pays" %}</li>
+        <li>{% translate "Create the fee charges: what each student owes" %}</li>
+      </ol>
+      <div class="button-row">
+        <a class="button button-inline" href="{% url 'fees:charge' %}?year={{ year.pk }}">{% translate "Create the fee charges" %}</a>
+        <a class="button-small" href="{% url 'fees:copy' %}">{% translate "Copy last year's fee structure" %}</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="page-header">
+        <h2>1. {% translate "Kinds of fee" %}</h2>
+        <a class="button-small" href="{% url 'fees:head_create' %}">{% translate "Add a kind of fee" %}</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Fee" %}</th><th>{% translate "Who pays it" %}</th><th>{% translate "In use" %}</th><th></th></tr></thead>
+          <tbody>
+            {% for h in heads %}
+              <tr><td><strong>{{ h.name }}</strong></td><td>{{ h.get_who_pays_display }}</td>
+                <td>{% if h.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</td>
+                <td><a href="{% url 'fees:head_edit' h.pk %}">{% translate "Change" %}</a></td></tr>
+            {% empty %}
+              <tr><td colspan="4" class="muted">{% translate "No kinds of fee yet. Start with “Add a kind of fee”, for example Tuition fee." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="page-header">
+        <h2>2. {% blocktranslate with y=year.name %}Instalment plans for {{ y }}{% endblocktranslate %}</h2>
+        <a class="button-small" href="{% url 'fees:plan_create' %}?year={{ year.pk }}">{% translate "Add an instalment plan" %}</a>
+      </div>
+      {% for plan in plans %}
+        <div class="plan">
+          <h3>{{ plan.name }} {% if plan.locked %}<span class="badge">{% translate "In use: fees charged" %}</span>{% endif %}</h3>
+          {% for p in plan.problems %}<p class="alert">{{ p }}</p>{% endfor %}
+          <p>{% for i in plan.instalments.all %}{% blocktranslate with label=i.label share=i.share|floatformat:"-2" date=i.due_date|date:"d-m-Y" %}{{ label }}: {{ share }}% by {{ date }}{% endblocktranslate %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+          <a href="{% url 'fees:plan' plan.pk %}">{% if plan.locked %}{% translate "See the plan" %}{% else %}{% translate "Change dates and shares" %}{% endif %}</a>
+        </div>
+      {% empty %}
+        <p class="muted">{% translate "No instalment plans for this year yet." %}</p>
+      {% endfor %}
+    </section>
+
+    <section class="card">
+      <h2>3. {% blocktranslate with y=year.name %}The fee of each class in {{ y }}{% endblocktranslate %}</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Fees set" %}</th><th>{% translate "Total for the year" %}</th><th>{% translate "Charged" %}</th><th></th></tr></thead>
+          <tbody>
+            {% for c in classes %}
+              <tr>
+                <td><strong>{{ c.name }}</strong></td>
+                <td>{{ c.fees.count|default:0 }}</td>
+                <td>{% if c.fees %}{{ c.fees.total|inr }}{% else %}—{% endif %}
+                  {% if optional_heads and c.fees %}<br><span class="muted">{% translate "including fees not everyone pays" %}</span>{% endif %}</td>
+                <td>{% if c.fees.charged %}{% translate "Yes" %}{% else %}{% translate "Not yet" %}{% endif %}</td>
+                <td class="row-actions">
+                  <a href="{% url 'fees:rates' year.pk c.pk %}">{% translate "Set the fees" %}</a>
+                  {% for h in optional_heads %}<a href="{% url 'fees:optional' year.pk c.pk h.pk %}">{% blocktranslate with fee=h.name %}Who takes {{ fee }}{% endblocktranslate %}</a>{% endfor %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="muted">{% translate "No classes yet." %} <a href="{% url 'academics:classes' %}">{% translate "Classes and sections" %}</a></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

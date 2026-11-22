@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Create the fee charges" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>{% translate "Is this right?" %}</h1>
+    {% if errors %}<div class="alert" role="alert">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    <p>{% blocktranslate with c=school_class.name y=year.name %}{{ c }}, {{ y }}:{% endblocktranslate %}</p>
+    <ul class="confirm-lines">
+      <li>{% blocktranslate with all=summary.student_total count n=summary.students %}{{ n }} student of {{ all }} studying gets new fee entries{% plural %}{{ n }} students of {{ all }} studying get new fee entries{% endblocktranslate %}</li>
+      <li>{% blocktranslate with n=summary.count total=summary.total|inr %}{{ n }} entries, {{ total }} in all{% endblocktranslate %}</li>
+      {% if summary.already %}<li>{% blocktranslate with n=summary.already %}{{ n }} entries already exist and are not made again{% endblocktranslate %}</li>{% endif %}
+    </ul>
+    {% if summary.per_head %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Fee" %}</th><th>{% translate "Total" %}</th></tr></thead>
+          <tbody>{% for name, total in summary.per_head %}<tr><td>{{ name }}</td><td>{{ total|inr }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    {% endif %}
+    {% if summary.joiners %}
+      <h2>{% translate "Joined during the year" %}</h2>
+      <p class="muted">{% translate "These students are not charged for instalments due before their date of admission. The head can add one by hand on the student's Fees tab." %}</p>
+      <ul>{% for j in summary.joiners %}<li>{{ j.student.full_name }} ({{ j.student.admission_number }}): {% blocktranslate with d=j.joined|date:"d-m-Y" count n=j.count %}joined {{ d }}, {{ n }} instalment not charged{% plural %}joined {{ d }}, {{ n }} instalments not charged{% endblocktranslate %}</li>{% endfor %}</ul>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="year" value="{{ year.pk }}">
+      <input type="hidden" name="school_class" value="{{ school_class.pk }}">
+      <div class="button-row">
+        {% if not errors %}<button type="submit" name="step" value="save" class="button button-inline">{% translate "Yes, create the fee charges" %}</button>{% endif %}
+        <a class="button-small" href="{% url 'fees:charge' %}?year={{ year.pk }}&school_class={{ school_class.pk }}">{% translate "No, go back" %}</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

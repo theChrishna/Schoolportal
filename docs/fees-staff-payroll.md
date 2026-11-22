@@ -3,6 +3,23 @@
 ## Fees
 - Fee structure per institute, class and year. Heads: tuition, transport, hostel, exam fees.
 - Concessions (sibling, staff ward, RTE), late fines, instalment schedules.
+
+### Fee structure and fee charges (step 7b, built)
+Set up by the chairman or head on Data tools → Fee structure (`fees.setup`), in this order:
+1. **Kinds of fee** (FeeHead), for every year: "Every student of the class" or "Only students who take it" (transport, hostel).
+2. **Instalment plans** for one year: one payment, 2, 3, 4 or 12 instalments, or other. Each instalment has a name, a last day to pay and a share (%). The shares must add up to 100 %.
+3. **The fee of each class** (FeeRate): for one year, class and kind of fee, the fee for the whole year and its instalment plan. Transport and hostel are one amount per class for now.
+4. **Who takes** each optional fee (OptionalFee), per class.
+5. **Create the fee charges**, one class at a time, with a check page. This writes Charge entries: one per student, fee and instalment.
+
+Rules:
+- Each instalment is rounded to whole rupees; whatever is left over goes on the last instalment.
+- A student who joined during the year (date of admission after the first day) is charged only the instalments due on or after the date of admission. The head can add an earlier one by hand, with a reason (Fees tab, step 7c).
+- A student is never charged twice for the same instalment of the same fee (database rule), so "Create the fee charges" can be run again for students added later.
+- Charges are never changed or deleted. A positive amount adds to what the student owes; a negative one takes away (concession, cancellation, correction).
+- Once a fee has been charged, the fee and its instalment plan are locked. "Correct the fee" changes the fee and adds a correction entry for each student charged, for the difference.
+- "Copy last year's fee structure" copies the plans (dates moved on by the difference between the years' first days) and the fees into an empty year.
+- No GST for now.
 - Fee ledger is separate from the fee structure: structure says what is due, ledger records what was charged and paid.
 - Numbered receipts that cannot be edited. Refunds are separate entries.
 - Each institute has its own payment gateway account (Razorpay or Cashfree), so money settles to that institute's bank account. Confirm payments on the server with webhooks.

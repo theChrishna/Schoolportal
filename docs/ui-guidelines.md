@@ -88,6 +88,16 @@ Use these words on every screen, message and printout. Check new words with a st
 | Class mapping / migration | Check class names; Class it becomes |
 | Merge | Join (names joined) |
 | Not enrolled | No class yet |
+| **Fees** | |
+| Fee head | Kind of fee |
+| Fee structure | Fee structure (the page); The fee of each class |
+| Mandatory / optional fee head | Every student of the class / Only students who take it |
+| Due date | Last day to pay |
+| Instalment schedule | Instalment plan |
+| Percentage | Share (%) |
+| Generate / raise invoices, demand | Create the fee charges |
+| Charge, debit entry | Fee entry |
+| Adjustment | Correction of the fee |
 | **General** | |
 | Log out | Sign out |
 | Select institute | Choose the institute you are working in |
