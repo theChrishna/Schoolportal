@@ -355,3 +355,9 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
 .app-approved, .app-paid { background: var(--ok-bg); color: var(--ok-text); border-color: #a7d3b5; }
 .app-applied, .app-under_review { background: #e8effb; color: #173f80; border-color: #b7c9ec; }
 .app-rejected, .app-cancelled { background: #eef1f5; color: var(--text); }
+.attendance-sheet td:nth-child(5), .attendance-sheet td:nth-child(6) { text-align: center; font-size: 1.3rem; }
+.attendance-sheet td:last-child { min-width: 9rem; }
+.cond-appeared, .cond-repaid { background: var(--ok-bg); color: var(--ok-text); border-color: #a7d3b5; }
+.cond-absent, .cond-repayment_due { background: var(--danger-bg); color: var(--danger-text); border-color: #efb4b4; }
+.cond-exam_pending, .cond-excused { background: #e8effb; color: #173f80; border-color: #b7c9ec; }
+.exam-condition + .exam-condition { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }

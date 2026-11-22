@@ -64,7 +64,53 @@
     {% endif %}
   </section>
 
-  {% block exam_part %}{% endblock %}
+  {% if conditions or can_add_exam_by_hand %}
+    <section class="card">
+      <div class="page-header">
+        <h2>{% translate "University exam" %}</h2>
+        {% if can_add_exam_by_hand %}<a class="button-small" href="{% url 'scholarships:exam_by_hand' application.pk %}">{% translate "Add an older exam by hand" %}</a>{% endif %}
+      </div>
+      {% for c in conditions %}
+        <div class="exam-condition">
+          <p><strong>{{ c.exam.name }}</strong> ({{ c.exam.start_date|date:"d-m-Y" }}) ·
+            <span class="status cond-{{ c.status }}">{{ c.get_status_display }}</span>
+            {% if c.added_by_hand %}<span class="muted">· {% translate "added by hand" %}: {{ c.added_reason }}</span>{% endif %}</p>
+          {% if c.amount_due %}
+            <p>{% translate "Amount to pay back" %}: <span class="money">{{ c.amount_due|inr }}</span> ·
+               {% translate "Paid back" %}: <span class="money">{{ c.paid_back|inr }}</span> ·
+               {% translate "Still to pay back" %}: <strong class="money">{{ c.balance|inr }}</strong>
+               <span class="muted">· {% translate "confirmed by" %} {{ c.due_confirmed_by.email|default:"—" }}, {{ c.due_confirmed_at|date:"d-m-Y" }}</span></p>
+          {% endif %}
+          <div class="button-row">
+            {% if c.status == "absent" and can_confirm_due %}<a class="button-small" href="{% url 'scholarships:confirm_due' c.pk %}">{% translate "Must pay back" %}</a>{% endif %}
+            {% if c.status == "repayment_due" and can_mark_repaid %}<a class="button-small" href="{% url 'scholarships:repayment' c.pk %}">{% translate "Record paying back" %}</a>{% endif %}
+            {% if can_edit and c.status == "repayment_due" and not c.records %}<a class="danger-link" href="{% url 'scholarships:correct_condition' c.pk %}">{% translate "Correct a mistake" %}</a>{% endif %}
+          </div>
+          {% if c.records %}
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Receipt or reference number" %}</th><th>{% translate "Proof" %}</th><th>{% translate "Recorded by" %}</th><th></th></tr></thead>
+                <tbody>
+                  {% for r in c.records %}
+                    <tr>
+                      <td>{{ r.paid_on|date:"d-m-Y" }}</td>
+                      <td class="money">{% if r.kind == "reversal" %}− {% endif %}{{ r.amount|inr }}</td>
+                      <td>{% if r.kind == "reversal" %}{% translate "Correction of a mistake" %}: {{ r.reason }}{% else %}{{ r.reference|default:"—" }}{% endif %}</td>
+                      <td>{% if r.proof_document %}<a href="{% url 'documents:history' student.pk r.proof_document.pk %}">{{ r.proof_document }}</a>{% else %}—{% endif %}</td>
+                      <td>{{ r.recorded_by.email|default:"—" }}</td>
+                      <td>{% if can_edit and r.kind == "repayment" and r.pk not in c.reversed_ids %}<a class="danger-link" href="{% url 'scholarships:repayment_reverse' c.pk r.pk %}">{% translate "Correct a mistake" %}</a>{% elif r.pk in c.reversed_ids %}{% translate "Corrected" %}{% endif %}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="muted">{% translate "No exam is followed up for this scholarship yet." %}</p>
+      {% endfor %}
+    </section>
+  {% endif %}
 
   <section class="card">
     <div class="page-header">

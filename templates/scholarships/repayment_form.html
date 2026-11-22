@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Record paying back" %} · {% translate "Scholarships" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'scholarships:pay_back' %}">← {% translate "Must pay back" %}</a></p>
+  <section class="card form-card">
+    <h1>{% blocktranslate with name=student.full_name %}Record paying back: {{ name }}{% endblocktranslate %}</h1>
+    <p>{% translate "Amount to pay back" %}: <span class="money">{{ condition.amount_due|inr }}</span> ·
+       {% translate "Still to pay back" %}: <strong class="money">{{ condition.balance|inr }}</strong></p>
+    <p class="muted">{% translate "Paying back in parts is allowed. Each part needs a receipt or reference number, or a proof document." %}</p>
+    {% if form.non_field_errors %}<div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="step" value="check">
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required">({% translate "required" %})</span>{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+          {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="button button-inline">{% translate "Next: check the details" %}</button>
+    </form>
+  </section>
+
+  <section class="card form-card">
+    <h2>{% translate "No proof document yet? Add a scan or photo first" %}</h2>
+    <p class="muted">{% translate "It is kept on the student's Documents tab and can then be chosen above." %}</p>
+    <form method="post" action="{% url 'scholarships:proof_upload' condition.pk %}" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="field"><label for="proof-file">{% translate "Scan or photo of the receipt or proof" %}</label>
+        <input type="file" id="proof-file" name="file" accept=".pdf,.jpg,.jpeg,.png">
+        <p class="help">{% translate "A PDF, JPG or PNG file, up to 10 MB." %}</p></div>
+      <button type="submit" class="button-small">{% translate "Add the proof document" %}</button>
+    </form>
+  </section>
+{% endblock %}

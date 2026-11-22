@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Attendance sheet" %} · {{ exam.name }}{% endblock %}
+
+{% block content %}
+  <div class="button-row no-print">
+    {% include "_print_button.html" %}
+    <a class="button-link" href="{{ exam.get_absolute_url }}">{% translate "Back to the exam" %}</a>
+  </div>
+  <h1>{% translate "Attendance sheet" %}</h1>
+  <p><strong>{{ exam.name }}</strong> · {% translate "Class" %}: <strong>{{ class_name }}</strong> · {% translate "Date" %}: ____________ · {% translate "Hall" %}: ____________</p>
+  <p class="muted">{% translate "Tick Present or Absent for every student. The office types only the absent students into the portal." %}</p>
+  <table class="table attendance-sheet">
+    <thead><tr><th>#</th><th>{% translate "Admission number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Section" %}</th><th>{% translate "Present" %}</th><th>{% translate "Absent" %}</th><th>{% translate "Signature" %}</th></tr></thead>
+    <tbody>
+      {% for s in students %}
+        <tr><td>{{ forloop.counter }}</td><td>{{ s.admission_number }}</td><td>{{ s.full_name }}</td><td>{{ s.section }}</td><td>☐</td><td>☐</td><td></td></tr>
+      {% empty %}
+        <tr><td colspan="7">{% translate "No students are studying in this class." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p style="margin-top:2rem">{% translate "Signature of the invigilator" %}: ______________________</p>
+{% endblock %}

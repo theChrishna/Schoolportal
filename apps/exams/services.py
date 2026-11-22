@@ -1,0 +1,143 @@
+"""
+Exam attendance from the paper sheet.
+
+The staff member types only the admission numbers of the students marked ABSENT.
+check_absent() shows who they are; nothing is saved until save_entry() after the
+person confirms. Then everyone else studying in those classes is marked as appeared.
+"""
+
+import re
+from dataclasses import dataclass, field
+
+from django.db import transaction
+from django.utils.translation import gettext as _
+
+from apps.core import audit
+from apps.documents import storage
+from apps.students.models import Student
+from apps.students.status import StudentStatus
+
+from .models import AttendanceChange, AttendanceEntry, AttendanceSheet, ExamAttendance, Mark
+from .signals import CORRECTION_GUARDS, attendance_marked
+
+
+class NotAllowed(Exception):
+    pass
+
+
+def classes_entered(exam):
+    done = set()
+    for names in exam.entries.values_list("class_names", flat=True):
+        done |= set(names)
+    return done
+
+
+def classes_left(exam):
+    done = classes_entered(exam)
+    return [c for c in exam.class_names if c not in done]
+
+
+@dataclass
+class AbsentCheck:
+    absent: list = field(default_factory=list)       # Students found
+    errors: list = field(default_factory=list)       # problems that block saving
+    warnings: list = field(default_factory=list)
+    appeared_count: int = 0
+    numbers: list = field(default_factory=list)      # cleaned admission numbers
+
+    @property
+    def ok(self):
+        return not self.errors
+
+
+def split_numbers(text):
+    return [n for n in re.split(r"[\s,;]+", text or "") if n]
+
+
+def check_absent(exam, class_names, text):
+    """Who is absent, who will be marked as appeared, and any problems. Saves nothing."""
+    result = AbsentCheck()
+    seen = set()
+    for number in split_numbers(text):
+        if number in seen:
+            result.warnings.append(_("%(number)s was typed twice; it counts once.") % {"number": number})
+            continue
+        seen.add(number)
+        student = Student.objects.exclude(status=StudentStatus.ENTERED_IN_ERROR).filter(admission_number=number).first()
+        if student is None:
+            result.errors.append(_("No student has the admission number %(number)s. Check it on the sheet.") % {"number": number})
+        elif student.class_name not in class_names:
+            result.errors.append(_("%(number)s is %(name)s of class %(class)s, which is not one of the classes on this sheet.") % {
+                "number": number, "name": student.full_name, "class": student.class_name})
+        else:
+            result.absent.append(student)
+            result.numbers.append(number)
+    absent_ids = {s.pk for s in result.absent}
+    result.appeared_count = (Student.objects.filter(status=StudentStatus.ACTIVE, class_name__in=class_names)
+                             .exclude(pk__in=absent_ids).count())
+    already = ExamAttendance.objects.filter(exam=exam, student__class_name__in=class_names).exists()
+    if already:
+        result.errors.append(_("Attendance for one of these classes was already entered. To change one student, use “Correct a mark”."))
+    return result
+
+
+@transaction.atomic
+def save_entry(*, request, exam, class_names, absent_text, sheet=None):
+    """Save the attendance for the classes on one sheet: the typed ones absent, everyone else appeared."""
+    check = check_absent(exam, class_names, absent_text)
+    if not check.ok:
+        raise NotAllowed(check.errors[0])
+    absent_ids = {s.pk for s in check.absent}
+    appeared = Student.objects.filter(status=StudentStatus.ACTIVE, class_name__in=class_names).exclude(pk__in=absent_ids)
+    entry = AttendanceEntry.objects.create(
+        exam=exam, class_names=list(class_names), sheet=sheet, entered_by=request.user,
+        absent_count=len(absent_ids), appeared_count=appeared.count(),
+    )
+    marks = [ExamAttendance.objects.create(exam=exam, student=s, status=Mark.ABSENT, entry=entry) for s in check.absent]
+    marks += [ExamAttendance.objects.create(exam=exam, student=s, status=Mark.APPEARED, entry=entry) for s in appeared]
+    audit.record("exam_attendance_entered", request=request, target=exam,
+                 changes={"classes": list(class_names), "absent": entry.absent_count,
+                          "appeared": entry.appeared_count, "sheet_id": sheet.pk if sheet else None})
+    attendance_marked.send(sender=ExamAttendance, request=request, exam=exam, marks=marks, correction_reason="")
+    return entry
+
+
+@transaction.atomic
+def correct_mark(*, request, attendance, to_status, reason):
+    if to_status == attendance.status:
+        raise NotAllowed(_("This student is already marked like that."))
+    if not reason.strip():
+        raise NotAllowed(_("Please write why."))
+    for guard in CORRECTION_GUARDS:
+        message = guard(attendance, to_status)
+        if message:
+            raise NotAllowed(message)
+    AttendanceChange.objects.create(attendance=attendance, from_status=attendance.status, to_status=to_status,
+                                    reason=reason, changed_by=request.user)
+    from_status = attendance.status
+    attendance.status = to_status
+    attendance.save(update_fields=["status", "updated_at"])
+    audit.record("exam_attendance_corrected", request=request, target=attendance.exam,
+                 changes={"student_id": attendance.student_id, "from": from_status, "to": to_status, "reason": reason[:200]})
+    attendance_marked.send(sender=ExamAttendance, request=request, exam=attendance.exam, marks=[attendance],
+                           correction_reason=reason)
+
+
+def upload_sheet(*, request, exam, checked, title=""):
+    key = storage.new_key(request.tenant.institute.pk, checked.kind, prefix="sheets")
+    storage.put(key, checked.data, checked.content_type, f"attendance-sheet-{exam.pk}.{checked.kind}")
+    try:
+        sheet = AttendanceSheet.objects.create(
+            exam=exam, title=title, storage_key=key, original_name=checked.original_name,
+            content_type=checked.content_type, size=checked.size, sha256=checked.sha256, uploaded_by=request.user,
+        )
+    except Exception:
+        storage.delete(key)
+        raise
+    audit.record("attendance_sheet_uploaded", request=request, target=exam, changes={"sheet_id": sheet.pk})
+    return sheet
+
+
+def open_sheet_link(*, request, sheet):
+    audit.record("attendance_sheet_opened", request=request, target=sheet.exam, changes={"sheet_id": sheet.pk})
+    return storage.signed_link(sheet.storage_key, sheet.content_type, f"attendance-sheet-{sheet.pk}.{sheet.extension}")

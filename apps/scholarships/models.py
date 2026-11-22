@@ -15,7 +15,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import TenantModel
 
-from .status import ApplicationStatus
+from .status import ApplicationStatus, ConditionStatus
 
 MONEY = {"max_digits": 12, "decimal_places": 2}
 POSITIVE = [MinValueValidator(Decimal("0.01"))]
@@ -158,6 +158,8 @@ class StatusEntry(TenantModel):
         EXAM = "exam", _("Exam")
 
     application = models.ForeignKey(Application, on_delete=models.PROTECT, related_name="status_entries")
+    condition = models.ForeignKey("scholarships.ExamCondition", on_delete=models.PROTECT, null=True, blank=True,
+                                  related_name="status_entries")
     track = models.CharField(max_length=20, choices=Track.choices, default=Track.APPLICATION)
     from_status = models.CharField(max_length=20, blank=True)
     to_status = models.CharField(max_length=20)
@@ -188,3 +190,108 @@ def status_label(track, value):
         return choices(value).label
     except (TypeError, ValueError):
         return value
+
+
+class ExamCondition(TenantModel):
+    """A paid scholarship's rule that the student must sit one exam."""
+
+    application = models.ForeignKey(Application, on_delete=models.PROTECT, related_name="conditions")
+    exam = models.ForeignKey("exams.Exam", on_delete=models.PROTECT, related_name="scholarship_conditions")
+    status = models.CharField(max_length=20, choices=ConditionStatus.choices, default=ConditionStatus.EXAM_PENDING)
+    status_changed_at = models.DateTimeField(default=timezone.now)
+    amount_due = models.DecimalField(_("amount to pay back"), null=True, blank=True, validators=POSITIVE, **MONEY)
+    due_confirmed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                         related_name="+")
+    due_confirmed_at = models.DateTimeField(null=True, blank=True)
+    added_by_hand = models.BooleanField(default=False)
+    added_reason = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["exam__start_date"]
+        constraints = [
+            models.UniqueConstraint(fields=["application", "exam"], name="scholarships_one_condition_per_exam"),
+        ]
+
+    def __str__(self):
+        return f"{self.application} – {self.exam}"
+
+    @property
+    def paid_back(self):
+        totals = self.repayments.aggregate(
+            paid=Sum("amount", filter=Q(kind=Repayment.Kind.REPAYMENT)),
+            reversed=Sum("amount", filter=Q(kind=Repayment.Kind.REVERSAL)),
+        )
+        return (totals["paid"] or Decimal("0")) - (totals["reversed"] or Decimal("0"))
+
+    @property
+    def balance(self):
+        return (self.amount_due or Decimal("0")) - self.paid_back
+
+
+class Repayment(TenantModel):
+    """A record that money was paid back. Never changed; mistakes get a reversal entry."""
+
+    class Kind(models.TextChoices):
+        REPAYMENT = "repayment", _("Paid back")
+        REVERSAL = "reversal", _("Correction of a mistake")
+
+    condition = models.ForeignKey(ExamCondition, on_delete=models.PROTECT, related_name="repayments")
+    kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.REPAYMENT)
+    amount = models.DecimalField(_("amount"), validators=POSITIVE, **MONEY)
+    paid_on = models.DateField(_("date paid back"))
+    reference = models.CharField(_("receipt or reference number"), max_length=100, blank=True)
+    proof_document = models.ForeignKey("documents.StudentDocument", verbose_name=_("proof"),
+                                       on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    reverses = models.OneToOneField("self", on_delete=models.PROTECT, null=True, blank=True, related_name="reversed_by")
+    reason = models.TextField(_("why"), blank=True)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    recorded_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["paid_on", "recorded_at"]
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name="scholarships_repayment_amount_positive"),
+            # "Paid back" needs a reference number or a proof document.
+            models.CheckConstraint(
+                condition=Q(kind="reversal") | ~Q(reference="") | Q(proof_document__isnull=False),
+                name="scholarships_repayment_needs_reference_or_proof",
+            ),
+            models.CheckConstraint(
+                condition=Q(kind="repayment", reverses__isnull=True)
+                | (Q(kind="reversal", reverses__isnull=False) & ~Q(reason="")),
+                name="scholarships_repayment_reversal_complete",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise PermissionError("Paying-back records are never changed; add a correction instead.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise PermissionError("Paying-back records are never deleted; add a correction instead.")
+
+
+class ScholarshipImport(TenantModel):
+    """One uploaded scholarship list, between "check" and "save". Rows are cleared after 24 hours."""
+
+    class State(models.TextChoices):
+        PREVIEW = "preview", _("Checked, not saved yet")
+        IMPORTED = "imported", _("Saved")
+        CANCELLED = "cancelled", _("Cancelled")
+        EXPIRED = "expired", _("Too old, not saved")
+
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    file_name = models.CharField(max_length=255)
+    state = models.CharField(max_length=20, choices=State.choices, default=State.PREVIEW)
+    rows = models.JSONField(default=list, blank=True)
+    row_count = models.PositiveIntegerField(default=0)
+    error_count = models.PositiveIntegerField(default=0)
+    imported_count = models.PositiveIntegerField(default=0)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.file_name

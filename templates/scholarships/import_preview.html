@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Check before saving" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p class="no-print"><a href="{% url 'scholarships:import' %}">← {% translate "Add the scholarship list from a file" %}</a></p>
+  <h1>{% blocktranslate with name=batch.file_name %}Check before saving: {{ name }}{% endblocktranslate %}</h1>
+  {% if batch.state != "preview" %}
+    <section class="card"><p>{% blocktranslate with state=batch.get_state_display %}This file is: <strong>{{ state }}</strong>.{% endblocktranslate %} {% translate "Its lines are no longer kept." %}</p></section>
+  {% elif expired %}
+    <section class="card"><p>{% translate "This check is more than 24 hours old. Please upload the file again." %}</p></section>
+  {% else %}
+    <div class="summary">
+      <div class="summary-item"><span class="summary-number">{{ batch.row_count }}</span> {% translate "lines" %}</div>
+      <div class="summary-item ok"><span class="summary-number">{{ ok_count }}</span> {% translate "ready" %}</div>
+      <div class="summary-item {% if batch.error_count %}bad{% endif %}"><span class="summary-number">{{ batch.error_count }}</span> {% translate "with problems" %}</div>
+    </div>
+    <section class="card">
+      {% if batch.error_count %}
+        <p><strong>{% translate "Nothing can be saved until every problem is fixed." %}</strong> {% translate "Fix the lines listed below in your file, then upload it again." %}</p>
+      {% else %}
+        <p>{% translate "Every line is fine. Saving adds or moves forward all these scholarships at once." %}</p>
+      {% endif %}
+      <div class="button-row no-print">
+        {% if not batch.error_count %}
+          <form method="post" action="{% url 'scholarships:import_confirm' batch.pk %}">{% csrf_token %}
+            <button type="submit" class="button button-inline">{% blocktranslate count counter=batch.row_count %}Save {{ counter }} line{% plural %}Save {{ counter }} lines{% endblocktranslate %}</button></form>
+        {% endif %}
+        {% include "_print_button.html" %}
+        <form method="post" action="{% url 'scholarships:import_cancel' batch.pk %}">{% csrf_token %}
+          <button type="submit" class="button-link">{% translate "Cancel — nothing will be saved" %}</button></form>
+      </div>
+    </section>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{% translate "Line" %}</th><th>{% translate "Student" %}</th><th>{% translate "Scheme and year" %}</th><th>{% translate "Status" %}</th><th>{% translate "Problems and things to check" %}</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+            <tr class="{% if r.errors %}row-error{% elif r.warnings %}row-warning{% endif %}">
+              <td>{{ r.row }}</td>
+              <td>{{ r.clean.student_name|default:r.clean.admission_number }}<br><span class="muted">{{ r.clean.admission_number }}</span></td>
+              <td>{{ r.clean.scheme_name }} {{ r.clean.academic_year }}</td>
+              <td>{% for value, label in status_labels.items %}{% if value == r.clean.status %}{{ label }}{% endif %}{% endfor %}</td>
+              <td>{% for e in r.errors %}<div class="field-error">{% translate "Problem:" %} {{ e }}</div>{% endfor %}
+                  {% for w in r.warnings %}<div class="muted">{% translate "Check:" %} {{ w }}</div>{% endfor %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

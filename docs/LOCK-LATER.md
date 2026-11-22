@@ -13,7 +13,7 @@ We are in the building phase and the design is still changing, so some safeguard
 - [ ] Hash or mask the email address stored in failed-login audit entries.
 - [ ] Full role × permission test matrix, generated from `apps/core/roles.py`.
 - [ ] Period closing: lock a month or financial year so its ledger entries can no longer be added to or changed (corrections go into an open period).
-- [ ] Database-level block (trigger and DB permissions) on editing or deleting ledger entries, so even raw SQL cannot change them.
+- [ ] Database-level block (trigger and DB permissions) on editing or deleting ledger entries and the scholarship payment and paying-back records, so even raw SQL cannot change them.
 - [ ] Schedule `manage.py clear_expired_imports` daily (Celery beat or cron). Until then, expired import previews are cleared whenever someone opens the import page, or by running the command by hand.
 - [ ] **Production document storage** must be S3-compatible in an Indian region (data residency), decided before go-live.
 - [ ] Documents: require a different person to verify than the one who uploaded.

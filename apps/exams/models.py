@@ -27,3 +27,77 @@ class Exam(TenantModel):
 
     def get_absolute_url(self):
         return reverse("exams:detail", args=[self.pk])
+
+
+class AttendanceSheet(TenantModel):
+    """A scan or photo of a paper attendance sheet. Private storage, same checks as documents."""
+
+    exam = models.ForeignKey(Exam, on_delete=models.PROTECT, related_name="sheets")
+    title = models.CharField(_("name of the sheet"), max_length=100, blank=True,
+                             help_text=_("For example: Hall 2, first day. Can be left empty."))
+    storage_key = models.CharField(max_length=200, unique=True)  # random; never the original name
+    original_name = models.CharField(max_length=150, blank=True)
+    content_type = models.CharField(max_length=50)
+    size = models.PositiveIntegerField()
+    sha256 = models.CharField(max_length=64)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["uploaded_at"]
+
+    def __str__(self):
+        return self.title or _("Sheet %(n)s") % {"n": self.pk}
+
+    @property
+    def extension(self):
+        return self.storage_key.rsplit(".", 1)[-1]
+
+
+class AttendanceEntry(TenantModel):
+    """One entry of attendance from a sheet: who typed it, when, which classes and which sheet."""
+
+    exam = models.ForeignKey(Exam, on_delete=models.PROTECT, related_name="entries")
+    class_names = models.JSONField(default=list)
+    sheet = models.ForeignKey(AttendanceSheet, on_delete=models.PROTECT, null=True, blank=True, related_name="entries")
+    entered_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    entered_at = models.DateTimeField(auto_now_add=True)
+    absent_count = models.PositiveIntegerField(default=0)
+    appeared_count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["entered_at"]
+
+
+class Mark(models.TextChoices):
+    APPEARED = "appeared", _("Took the exam")
+    ABSENT = "absent", _("Absent from exam")
+
+
+class ExamAttendance(TenantModel):
+    """Whether one student took the exam. One row per student per exam."""
+
+    exam = models.ForeignKey(Exam, on_delete=models.PROTECT, related_name="attendance")
+    student = models.ForeignKey("students.Student", on_delete=models.PROTECT, related_name="exam_attendance")
+    status = models.CharField(max_length=10, choices=Mark.choices)
+    entry = models.ForeignKey(AttendanceEntry, on_delete=models.PROTECT, related_name="marks")
+
+    class Meta:
+        ordering = ["student__class_name", "student__full_name"]
+        constraints = [
+            models.UniqueConstraint(fields=["exam", "student"], name="exams_one_mark_per_student"),
+        ]
+
+
+class AttendanceChange(TenantModel):
+    """A correction of one mark, with the reason. Rows are only ever added."""
+
+    attendance = models.ForeignKey(ExamAttendance, on_delete=models.PROTECT, related_name="changes")
+    from_status = models.CharField(max_length=10, choices=Mark.choices)
+    to_status = models.CharField(max_length=10, choices=Mark.choices)
+    reason = models.TextField()
+    changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    changed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-changed_at"]

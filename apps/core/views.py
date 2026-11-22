@@ -227,8 +227,8 @@ def data_tools_for(request):
             tools.append(("documents:bulk", _("Add many scanned documents at once"),
                           _("Upload one zip file with scanned documents for many students.")))
         if tenant.can(Perm.SCHOLARSHIPS_IMPORT):
-            tools.append((None, _("Add the scholarship list from a file"),
-                          _("Coming with the scholarships part of the portal.")))
+            tools.append(("scholarships:import", _("Add the scholarship list from a file"),
+                          _("Applicants and recipients from an Excel or CSV file, checked before saving.")))
         if tenant.can(Perm.DOCUMENTS_TYPES):
             tools.append(("documents:types", _("Documents we collect"),
                           _("Choose which documents every student must give.")))

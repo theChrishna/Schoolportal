@@ -9,7 +9,9 @@ from django.test import RequestFactory
 
 from apps.core.models import Institute
 from apps.core.tenancy import tenant_scope
+from apps.exams.models import Exam
 from apps.scholarships import services
+from apps.scholarships.conditions import track_exam
 from apps.scholarships.models import Application, Scheme
 from apps.students.models import Student
 
@@ -25,7 +27,8 @@ class Command(BaseCommand):
         for institute in Institute.objects.filter(group__slug="demo"):
             with tenant_scope(institute):
                 if Application.objects.exists():
-                    self.stdout.write(f"  {institute.name}: already has scholarships, skipped")
+                    self.stdout.write(f"  {institute.name}: already has scholarships")
+                    self._exam(institute)
                     continue
                 head = User.objects.filter(memberships__institute=institute, memberships__role="institute_head",
                                            memberships__ended_at=None).first()
@@ -49,3 +52,19 @@ class Command(BaseCommand):
                         services.record_payment(request=request, application=app, amount=Decimal("12000"),
                                                 paid_on=datetime.date(2026, 9, 15), reference=f"FAKE-TXN-{i:03d}")
                 self.stdout.write(f"  {institute.name}: 1 fake scheme, {len(students)} fake applications")
+                self._exam(institute)
+
+    def _exam(self, institute):
+        """A fake university exam after the payment date, with paid scholarships followed up."""
+        if Exam.objects.exists():
+            return
+        head = get_user_model().objects.filter(memberships__institute=institute, memberships__role="institute_head",
+                                               memberships__ended_at=None).first()
+        classes = sorted(set(Student.objects.filter(status="active").values_list("class_name", flat=True)))
+        exam = Exam.objects.create(name="Fake University Exam (Part I) 2027", academic_year="2026-27",
+                                   start_date=datetime.date(2027, 3, 10), end_date=datetime.date(2027, 3, 25),
+                                   class_names=classes, created_by=head)
+        request = RequestFactory().post("/")
+        request.user = head
+        count, _older = track_exam(request=request, exam=exam)
+        self.stdout.write(f"  {institute.name}: 1 fake exam, {count} scholarships followed up")

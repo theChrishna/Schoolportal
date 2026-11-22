@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Exams to follow up" %} · {% translate "Scholarships" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'scholarships:list' %}">← {% translate "Scholarships" %}</a></p>
+  <h1>{% translate "Exams to follow up" %}</h1>
+  <p class="muted">{% translate "Students with scholarship money paid must sit the main university exam. Only exams that start on or after the payment date are followed up." %}</p>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{% translate "Exam" %}</th><th>{% translate "First day" %}</th><th>{% translate "Followed up" %}</th><th>{% translate "Waiting to be followed up" %}</th><th>{% translate "Paid after the exam started" %}</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for exam, tracked, waiting, older in rows %}
+          <tr>
+            <td>{{ exam.name }}<br><span class="muted">{{ exam.academic_year }} · {{ exam.class_names|join:", " }}</span></td>
+            <td>{{ exam.start_date|date:"d-m-Y" }}</td>
+            <td>{{ tracked }}</td>
+            <td>{{ waiting }}</td>
+            <td>{% for a in older %}<a href="{% url 'scholarships:detail' a.pk %}">{{ a.student.full_name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+            {% if can_edit %}<td>{% if waiting %}<a class="button-small" href="{% url 'scholarships:track_exam' exam.pk %}">{% translate "Follow up these students" %}</a>{% endif %}</td>{% endif %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted">{% translate "No exams yet. Exams are added on the Exams page." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

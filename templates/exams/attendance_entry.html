@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Enter attendance" %} · {{ exam.name }}{% endblock %}
+
+{% block content %}
+  <p><a href="{{ exam.get_absolute_url }}">← {{ exam.name }}</a></p>
+  <section class="card form-card">
+    <h1>{% translate "Enter attendance from a sheet" %}</h1>
+    <p>{% translate "Look at the paper sheet. Type only the students marked absent. On the next screen you see their names and can check them against the sheet. Nothing is saved before you confirm." %}</p>
+    {% if form.non_field_errors %}<div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="step" value="check">
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+          {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="button button-inline">{% translate "Next: check the names" %}</button>
+    </form>
+  </section>
+{% endblock %}

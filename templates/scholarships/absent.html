@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Absent from exam" %} · {% translate "Scholarships" %}{% endblock %}
+
+{% block content %}
+  <p class="no-print"><a href="{% url 'scholarships:list' %}">← {% translate "Scholarships" %}</a></p>
+  <div class="page-header">
+    <h1>{% translate "Scholarship students absent from the exam" %}</h1>
+    {% include "_print_button.html" %}
+  </div>
+  <p class="muted">{% translate "For each student, the chairman or head confirms “Must pay back”, one at a time." %}</p>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{% translate "Student" %}</th><th>{% translate "Class" %}</th><th>{% translate "Scheme and year" %}</th><th>{% translate "Exam" %}</th><th>{% translate "Money paid" %}</th>{% if can_confirm %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for c in absent %}
+          <tr>
+            <td><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a><br><span class="muted">{{ c.application.student.admission_number }}{% if c.application.student.status != "active" %} · {{ c.application.student.get_status_display }}{% endif %}</span></td>
+            <td>{{ c.application.student.class_section }}</td>
+            <td>{{ c.application.scheme.name }}<br><span class="muted">{{ c.application.academic_year }}</span>
+              {% if not c.application.undertaking_ok %}<br><span class="warning-badge">{% translate "Undertaking missing" %}</span>{% endif %}</td>
+            <td>{{ c.exam.name }}<br><span class="muted">{{ c.exam.start_date|date:"d-m-Y" }}</span></td>
+            <td class="money">{{ c.net_paid|inr }}</td>
+            {% if can_confirm %}<td class="row-actions"><a class="button-small" href="{% url 'scholarships:confirm_due' c.pk %}">{% translate "Must pay back" %}</a></td>{% endif %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted">{% translate "No scholarship student is waiting here." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if no_attendance %}
+    <section class="card">
+      <h2>{% translate "Exam has started, but no attendance yet" %}</h2>
+      <p class="muted">{% translate "These scholarship students have no attendance mark. They may have left the institute, or the attendance is not entered yet." %}</p>
+      <ul class="history">
+        {% for c in no_attendance %}
+          <li><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a> ({{ c.application.student.admission_number }}, {{ c.application.student.get_status_display }}) · {{ c.exam.name }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

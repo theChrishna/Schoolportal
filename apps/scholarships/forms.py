@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from apps.core.fields import DateDMYField
 from apps.documents.models import StudentDocument
 from apps.documents.validation import FileRejected, read_upload
+from apps.exams.models import Exam
 from apps.students.models import Student
 from apps.students.services import clean_text
 from apps.students.status import StudentStatus
@@ -125,3 +126,38 @@ class UndertakingChooseForm(forms.Form):
     def __init__(self, *args, documents, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["document"].queryset = documents
+
+
+class DueForm(forms.Form):
+    amount = money_field(_("Amount to pay back"))
+    reason = forms.CharField(label=_("Why the amount is different"), required=False,
+                             widget=forms.Textarea(attrs={"rows": 2}), max_length=1000,
+                             help_text=_("Only needed if the amount is not the money paid."))
+
+
+class RepaymentForm(forms.Form):
+    amount = money_field(_("Amount paid back"))
+    paid_on = DateDMYField(label=_("Date paid back"))
+    reference = forms.CharField(label=_("Receipt or reference number"), max_length=100, required=False)
+    proof_document = forms.ModelChoiceField(label=_("Proof document"), required=False,
+                                            queryset=StudentDocument.unscoped.none(), empty_label=_("No proof document"))
+
+    def __init__(self, *args, proofs, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["proof_document"].queryset = proofs
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("reference", "").strip() and not cleaned.get("proof_document"):
+            raise forms.ValidationError(_("Write the receipt or reference number, or choose a proof document."))
+        return cleaned
+
+
+class ExamByHandForm(forms.Form):
+    exam = forms.ModelChoiceField(label=_("Exam"), queryset=Exam.unscoped.none(), empty_label=_("Choose…"))
+    reason = forms.CharField(label=_("Why"), widget=forms.Textarea(attrs={"rows": 3}), max_length=1000,
+                             help_text=_("For example: the payment came after the exam, but the scheme's rule still applies."))
+
+    def __init__(self, *args, exams, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["exam"].queryset = exams

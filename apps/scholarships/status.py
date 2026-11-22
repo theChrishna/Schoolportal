@@ -55,3 +55,21 @@ def is_forward(from_status, to_status):
     if from_status not in ORDER or to_status not in ORDER:
         return False
     return ORDER.index(to_status) > ORDER.index(from_status)
+
+
+class ConditionStatus(models.TextChoices):
+    """The exam condition of a paid scholarship (one per exam the student must sit)."""
+
+    EXAM_PENDING = "exam_pending", _("Exam not yet taken")
+    APPEARED = "appeared", _("Took the exam")
+    ABSENT = "absent", _("Absent from exam")
+    EXCUSED = "excused", _("Excused")
+    REPAYMENT_DUE = "repayment_due", _("Must pay back")
+    REPAID = "repaid", _("Paid back")
+
+
+# Set from the exam attendance (never by hand): exam_pending -> appeared / absent.
+# A person confirms absent -> repayment_due (chairman or head, one student at a time).
+# repayment_due -> repaid happens when the paying-back records cover the amount due.
+# "Excused" is only possible when the scheme allows it (switched off for now).
+PAST_ABSENT = {ConditionStatus.REPAYMENT_DUE, ConditionStatus.REPAID, ConditionStatus.EXCUSED}

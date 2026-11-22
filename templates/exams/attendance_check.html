@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Check the names" %} · {{ exam.name }}{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>{% translate "Check the names against the sheet" %}</h1>
+    <p class="checklist-line"><strong>{% blocktranslate count counter=check.absent|length %}{{ counter }} absent{% plural %}{{ counter }} absent{% endblocktranslate %}</strong>
+      · {% blocktranslate count counter=check.appeared_count %}{{ counter }} other student will be marked as having taken the exam{% plural %}{{ counter }} other students will be marked as having taken the exam{% endblocktranslate %}</p>
+    <p class="muted">{% translate "Classes" %}: {{ class_names|join:", " }}{% if sheet %} · {% translate "Sheet" %}: {{ sheet }}{% endif %}</p>
+
+    {% for e in check.errors %}<p class="alert">{{ e }}</p>{% endfor %}
+    {% for w in check.warnings %}<p class="warning-badge">{{ w }}</p>{% endfor %}
+
+    {% if check.absent %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Admission number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Class" %}</th></tr></thead>
+          <tbody>{% for s in check.absent %}<tr><td>{{ s.admission_number }}</td><td><strong>{{ s.full_name }}</strong></td><td>{{ s.class_section }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>{% translate "Nobody is marked absent." %}</p>
+    {% endif %}
+
+    <form method="post" class="button-row" style="margin-top:1.25rem">
+      {% csrf_token %}
+      {% for field in form %}{% if field.name == "class_names" %}{% for v in class_names %}<input type="hidden" name="class_names" value="{{ v }}">{% endfor %}{% else %}{{ field.as_hidden }}{% endif %}{% endfor %}
+      {% if check.ok %}
+        <button type="submit" name="step" value="save" class="button button-inline">{% blocktranslate count counter=check.absent|length with appeared=check.appeared_count %}Yes, save: {{ counter }} absent, {{ appeared }} took the exam{% plural %}Yes, save: {{ counter }} absent, {{ appeared }} took the exam{% endblocktranslate %}</button>
+      {% endif %}
+      <button type="submit" name="step" value="edit" class="button-small">{% translate "No, change the numbers" %}</button>
+    </form>
+  </section>
+{% endblock %}

@@ -6,13 +6,17 @@
 {% block content %}
   <div class="page-header">
     <h1>{% translate "Scholarships" %}</h1>
-    <div class="button-row">
+    <div class="button-row no-print">
+      <a class="button-small" href="{% url 'scholarships:absent' %}">{% translate "Absent from exam" %}</a>
+      <a class="button-small" href="{% url 'scholarships:pay_back' %}">{% translate "Must pay back" %}</a>
+      <a class="button-small" href="{% url 'scholarships:exams' %}">{% translate "Exams to follow up" %}</a>
       <a class="button-small" href="{% url 'scholarships:schemes' %}">{% translate "Scholarship schemes" %}</a>
       {% if can_edit %}<a class="button button-inline" href="{% url 'scholarships:create' %}">{% translate "Add an application" %}</a>{% endif %}
     </div>
   </div>
   <p class="muted">{% translate "Records only: the portal does not collect, hold or send money." %}</p>
 
+  <h2 class="print-only">{% translate "Scholarships" %}</h2>
   <form method="get">
     <div class="search-box">
       <label for="scholarship-search">{% translate "Find a student" %}</label>
@@ -25,9 +29,12 @@
       <label>{% translate "Status" %}
         <select name="status">
           <option value="">{% translate "All" %}</option>
-          {% block status_options %}
-          {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
-          {% endblock %}
+          <optgroup label="{% translate 'Scholarship' %}">
+            {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </optgroup>
+          <optgroup label="{% translate 'University exam' %}">
+            {% for value, label in exam_statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </optgroup>
         </select>
       </label>
       <label>{% translate "Scheme" %}
@@ -55,7 +62,11 @@
 
   <div class="page-header">
     <p class="muted">{% blocktranslate count counter=total %}{{ counter }} scholarship{% plural %}{{ counter }} scholarships{% endblocktranslate %}</p>
-    {% block list_actions %}{% endblock %}
+    <div class="button-row no-print">
+      {% if print_mode %}{% include "_print_button.html" %}<a class="button-link" href="?{{ querystring }}">{% translate "Back to the normal list" %}</a>
+      {% elif total %}<a class="button-small" href="?{{ querystring }}{% if querystring %}&{% endif %}print=1">{% translate "Print this list" %}</a>
+        <a class="button-link" href="?{{ querystring }}{% if querystring %}&{% endif %}export=xlsx">{% translate "Download as Excel" %}</a>{% endif %}
+    </div>
   </div>
 
   <div class="table-wrap">
@@ -63,7 +74,7 @@
       <thead><tr>
         <th>{% translate "Student" %}</th><th>{% translate "Class" %}</th><th>{% translate "Scheme and year" %}</th>
         <th>{% translate "Status" %}</th><th>{% translate "Sanctioned" %}</th><th>{% translate "Money paid" %}</th>
-        {% block extra_heads %}{% endblock %}
+        <th>{% translate "Exam" %}</th><th>{% translate "Still to pay back" %}</th>
       </tr></thead>
       <tbody>
         {% for a in rows %}
@@ -75,7 +86,8 @@
               {% if not a.undertaking_ok and a.status != "rejected" and a.status != "cancelled" %}<br><span class="warning-badge">{% translate "Undertaking missing" %}</span>{% endif %}</td>
             <td class="money">{{ a.amount_sanctioned|inr }}</td>
             <td class="money">{{ a.net|inr }}</td>
-            {% block extra_cells %}{% endblock %}
+            <td>{{ a.exam_status|default:"—" }}</td>
+            <td class="money">{% if a.still_to_pay_back %}{{ a.still_to_pay_back|inr }}{% else %}—{% endif %}</td>
           </tr>
         {% empty %}
           <tr><td colspan="8" class="muted">{% translate "No scholarships match." %}</td></tr>

@@ -35,3 +35,14 @@ Does the money go through the institute, or straight to the student's bank accou
 
 ## Screen: Scholarship list
 Filters: Applied, Approved, Paid, Exam pending, Absent, Repayment due. Excel export. Upload a list by Excel/CSV with a preview and error check before saving.
+
+## How it is built (step 6)
+- **Records only.** Each payment record has "how the money went": not known (default), straight to the student's bank account, or through the institute. Nothing goes to the finance ledger yet.
+- **Words on screen:** Applied → Being checked → Approved / Not approved → Money paid (only by recording a payment), or Cancelled. Exam: Exam not yet taken → Took the exam / Absent from exam → Must pay back → Paid back. "Excused" exists per scheme and is switched off.
+- Rules live in `apps/scholarships/status.py` and `conditions.py`. Corrections go back one step with a reason; payment and paying-back records are corrected by reversal entries, which move the status back.
+- **Which exams:** a paid scholarship is followed up for exams of its academic year and class that start **on or after the payment date** ("Exams to follow up"). The head can add an older exam by hand, with a reason.
+- **Attendance** comes from the paper sheet: staff type only the admission numbers marked absent, check the names and the "N absent" line, then confirm; everyone else in those classes is marked as having taken the exam. A scan or photo of the sheet is kept privately on the exam page. One mark can be corrected with a reason, but not once the scholarship is past "Absent from exam".
+- **Absent list → Must pay back:** the chairman or head confirms each student; the amount is the money paid, changeable with a reason. **Paying back** (accountant, head, chairman) needs a receipt or reference number or a proof document (kept on the Documents tab, scholarships category); paying back in parts is allowed.
+- Signed undertaking: linked per scholarship; a missing one shows a warning; each scheme has a switch to block approval.
+- Print views: Scholarship list, absent list, "Must pay back" list, blank attendance sheet. Excel download of the list is an extra.
+- The scholarship list upload is on the Data tools page (`scholarships.import`, chairman and head).

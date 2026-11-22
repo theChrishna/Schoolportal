@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
@@ -7,9 +8,11 @@ from django.views import View
 from apps.core import audit
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
+from apps.students.models import Student
 
-from .forms import ExamForm
-from .models import Exam
+from . import services
+from .forms import AttendanceEntryForm, CorrectMarkForm, ExamForm, SheetUploadForm
+from .models import Exam, ExamAttendance, Mark
 
 
 class ViewExams(InstitutePermissionRequiredMixin):
@@ -39,8 +42,21 @@ class ExamDetailView(ViewExams, View):
 
 
 def exam_detail_extra(request, exam):
-    """Hook for attendance details (added with attendance entry)."""
-    return {}
+    """Attendance part of the exam page."""
+    done = services.classes_entered(exam)
+    counts = {}
+    for row in exam.attendance.values("student__class_name", "status"):
+        c = counts.setdefault(row["student__class_name"], {"appeared": 0, "absent": 0})
+        c[row["status"]] += 1
+    classes = [(name, name in done, counts.get(name, {"appeared": 0, "absent": 0})) for name in exam.class_names]
+    return {
+        "classes": classes,
+        "classes_left": services.classes_left(exam),
+        "entries": exam.entries.select_related("entered_by", "sheet"),
+        "sheets": exam.sheets.select_related("uploaded_by"),
+        "absent_marks": exam.attendance.filter(status=Mark.ABSENT).select_related("student"),
+        "sheet_form": SheetUploadForm(),
+    }
 
 
 class ExamEditView(EditExams, View):
@@ -64,3 +80,123 @@ class ExamEditView(EditExams, View):
             messages.success(request, _("The exam %(name)s was saved.") % {"name": saved.name})
             return redirect(saved)
         return self._page(request, form, exam)
+
+
+# --- Attendance ---------------------------------------------------------------------------
+
+
+class AttendanceEntryView(EditExams, View):
+    """Type the absent students from the sheet, check the names, then save."""
+
+    def _form(self, request, exam, data=None):
+        return AttendanceEntryForm(data, classes=services.classes_left(exam), sheets=exam.sheets.all(),
+                                   initial={"class_names": services.classes_left(exam)} if data is None else None)
+
+    def _form_page(self, request, exam, form):
+        return render(request, "exams/attendance_entry.html", {"exam": exam, "form": form})
+
+    def get(self, request, pk):
+        exam = get_object_or_404(Exam, pk=pk)
+        if not services.classes_left(exam):
+            messages.info(request, _("Attendance for every class of this exam is already entered."))
+            return redirect(exam)
+        return self._form_page(request, exam, self._form(request, exam))
+
+    def post(self, request, pk):
+        exam = get_object_or_404(Exam, pk=pk)
+        form = self._form(request, exam, request.POST)
+        step = request.POST.get("step")
+        if step == "edit" or not form.is_valid():
+            return self._form_page(request, exam, form)
+        d = form.cleaned_data
+        sheet = exam.sheets.filter(pk=d["sheet"]).first() if d["sheet"] else None
+        check = services.check_absent(exam, d["class_names"], d["absent_numbers"])
+        if step == "save" and check.ok:
+            entry = services.save_entry(request=request, exam=exam, class_names=d["class_names"],
+                                        absent_text=d["absent_numbers"], sheet=sheet)
+            messages.success(request, _("Attendance saved: %(absent)s absent, %(appeared)s took the exam.") % {
+                "absent": entry.absent_count, "appeared": entry.appeared_count})
+            return redirect(exam)
+        return render(request, "exams/attendance_check.html", {"exam": exam, "form": form, "check": check, "sheet": sheet,
+                                                              "class_names": d["class_names"]})
+
+
+class SheetUploadView(EditExams, View):
+    def post(self, request, pk):
+        exam = get_object_or_404(Exam, pk=pk)
+        form = SheetUploadForm(request.POST, request.FILES)
+        if form.is_valid():
+            services.upload_sheet(request=request, exam=exam, checked=form.cleaned_data["file"],
+                                  title=form.cleaned_data["title"])
+            messages.success(request, _("The attendance sheet was added."))
+        else:
+            for errors in form.errors.values():
+                for e in errors:
+                    messages.error(request, e)
+        return redirect(exam)
+
+
+class SheetOpenView(ViewExams, View):
+    def get(self, request, pk, sheet_pk):
+        exam = get_object_or_404(Exam, pk=pk)
+        sheet = get_object_or_404(exam.sheets, pk=sheet_pk)
+        response = HttpResponseRedirect(services.open_sheet_link(request=request, sheet=sheet))
+        response["Cache-Control"] = "no-store"
+        response["Referrer-Policy"] = "no-referrer"
+        return response
+
+
+class FindMarkView(EditExams, View):
+    def get(self, request, pk):
+        exam = get_object_or_404(Exam, pk=pk)
+        number = request.GET.get("number", "").strip()
+        mark = exam.attendance.filter(student__admission_number=number).first()
+        if mark is None:
+            messages.error(request, _("No attendance mark for admission number %(number)s in this exam.") % {"number": number or "—"})
+            return redirect(exam)
+        return redirect("exams:correct", pk=exam.pk, mark_pk=mark.pk)
+
+
+class CorrectMarkView(EditExams, View):
+    def _mark(self, pk, mark_pk):
+        exam = get_object_or_404(Exam, pk=pk)
+        return exam, get_object_or_404(ExamAttendance.objects.select_related("student"), exam=exam, pk=mark_pk)
+
+    def _page(self, request, exam, mark, form):
+        return render(request, "form_page.html", {
+            "form": form, "back_url": exam.get_absolute_url(),
+            "title": _("Correct a mark: %(name)s") % {"name": mark.student.full_name},
+            "intro": [_("%(name)s (admission number %(number)s) is now marked: %(mark)s.") % {
+                "name": mark.student.full_name, "number": mark.student.admission_number, "mark": mark.get_status_display()}],
+            "submit": _("Save the corrected mark"),
+        })
+
+    def get(self, request, pk, mark_pk):
+        exam, mark = self._mark(pk, mark_pk)
+        return self._page(request, exam, mark, CorrectMarkForm(current=mark.status))
+
+    def post(self, request, pk, mark_pk):
+        exam, mark = self._mark(pk, mark_pk)
+        form = CorrectMarkForm(request.POST, current=mark.status)
+        if form.is_valid():
+            try:
+                services.correct_mark(request=request, attendance=mark, to_status=form.cleaned_data["to_status"],
+                                      reason=form.cleaned_data["reason"])
+            except services.NotAllowed as exc:
+                form.add_error(None, str(exc))
+            else:
+                messages.success(request, _("The mark was corrected."))
+                return redirect(exam)
+        return self._page(request, exam, mark, form)
+
+
+class BlankSheetView(ViewExams, View):
+    """A printable attendance sheet for one class, to mark on paper."""
+
+    def get(self, request, pk):
+        exam = get_object_or_404(Exam, pk=pk)
+        class_name = request.GET.get("class", "")
+        if class_name not in exam.class_names:
+            class_name = exam.class_names[0] if exam.class_names else ""
+        students = Student.objects.filter(status="active", class_name=class_name).order_by("section", "full_name")
+        return render(request, "exams/blank_sheet.html", {"exam": exam, "class_name": class_name, "students": students})

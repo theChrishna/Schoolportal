@@ -11,12 +11,94 @@
       <p class="muted">{% translate "Academic year" %} {{ exam.academic_year }} ·
         {{ exam.start_date|date:"d-m-Y" }}{% if exam.end_date and exam.end_date != exam.start_date %} – {{ exam.end_date|date:"d-m-Y" }}{% endif %}</p>
     </div>
-    {% if can_edit %}<a class="button-small" href="{% url 'exams:edit' exam.pk %}">{% translate "Change the exam" %}</a>{% endif %}
+    <div class="button-row">
+      {% if can_edit and classes_left %}<a class="button button-inline" href="{% url 'exams:attendance' exam.pk %}">{% translate "Enter attendance from a sheet" %}</a>{% endif %}
+      {% if can_edit %}<a class="button-small" href="{% url 'exams:edit' exam.pk %}">{% translate "Change the exam" %}</a>{% endif %}
+    </div>
   </div>
+  {% if exam.notes %}<p class="muted">{{ exam.notes|linebreaksbr }}</p>{% endif %}
+
   <section class="card">
-    <h2>{% translate "Classes that sit this exam" %}</h2>
-    <p>{{ exam.class_names|join:", " }}</p>
-    {% if exam.notes %}<p class="muted">{{ exam.notes|linebreaksbr }}</p>{% endif %}
+    <h2>{% translate "Attendance by class" %}</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Attendance" %}</th><th>{% translate "Took the exam" %}</th><th>{% translate "Absent from exam" %}</th><th></th></tr></thead>
+        <tbody>
+          {% for name, entered, count in classes %}
+            <tr>
+              <td>{{ name }}</td>
+              <td>{% if entered %}{% translate "Entered" %}{% else %}{% translate "Not entered yet" %}{% endif %}</td>
+              <td>{{ count.appeared }}</td>
+              <td>{{ count.absent }}</td>
+              <td><a href="{% url 'exams:blank_sheet' exam.pk %}?class={{ name|urlencode }}">{% translate "Print a blank attendance sheet" %}</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </section>
-  {% block attendance %}{% endblock %}
+
+  <section class="card">
+    <div class="page-header">
+      <h2>{% translate "Students absent from the exam" %}</h2>
+      {% include "_print_button.html" %}
+    </div>
+    {% if absent_marks %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Admission number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Class" %}</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+          <tbody>
+            {% for m in absent_marks %}
+              <tr><td>{{ m.student.admission_number }}</td><td>{{ m.student.full_name }}</td><td>{{ m.student.class_section }}</td>
+                {% if can_edit %}<td class="row-actions"><a href="{% url 'exams:correct' exam.pk m.pk %}">{% translate "Correct this mark" %}</a></td>{% endif %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}<p class="muted">{% translate "Nobody is marked absent." %}</p>{% endif %}
+    {% if can_edit and entries %}
+      <form method="get" action="{% url 'exams:find_mark' exam.pk %}" class="filters no-print">
+        <label>{% translate "Correct the mark of another student: admission number" %}
+          <input type="text" name="number" autocomplete="off">
+        </label>
+        <button type="submit" class="button-small">{% translate "Find" %}</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <section class="card no-print">
+    <h2>{% translate "Attendance sheets (scans or photos)" %}</h2>
+    <p class="muted">{% translate "Keep a scan or photo of each paper sheet here. Only people who may see exams can open them, and every opening is logged." %}</p>
+    {% if sheets %}
+      <ul class="history">
+        {% for s in sheets %}
+          <li><span class="open-with-hint"><a href="{% url 'exams:sheet_open' exam.pk s.pk %}">{% translate "Open" %}: {{ s }}</a>
+            <span class="open-hint">{% translate "To come back, press the Back button of your browser." %}</span></span>
+            <span class="muted">· {{ s.uploaded_at|date:"d-m-Y H:i" }} · {{ s.uploaded_by.email|default:"—" }}</span></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if can_edit %}
+      <form method="post" action="{% url 'exams:sheet_upload' exam.pk %}" enctype="multipart/form-data" novalidate class="form-card">
+        {% csrf_token %}
+        {% for field in sheet_form %}
+          <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+            {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}</div>
+        {% endfor %}
+        <button type="submit" class="button-small">{% translate "Add the sheet" %}</button>
+      </form>
+    {% endif %}
+  </section>
+
+  {% if entries %}
+    <section class="card">
+      <h2>{% translate "Who entered the attendance" %}</h2>
+      <ul class="history">
+        {% for e in entries %}
+          <li>{{ e.class_names|join:", " }} · {% blocktranslate with absent=e.absent_count appeared=e.appeared_count %}{{ absent }} absent, {{ appeared }} took the exam{% endblocktranslate %}
+            <span class="muted">· {{ e.entered_at|date:"d-m-Y H:i" }} · {{ e.entered_by.email|default:"—" }}{% if e.sheet %} · {% translate "from the sheet" %} “{{ e.sheet }}”{% endif %}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
 {% endblock %}
