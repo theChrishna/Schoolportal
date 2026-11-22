@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Receipt" %} {{ receipt.display_number }}{% endblock %}
+
+{% block extra_head %}
+  <style>
+    @page { size: A5 portrait; margin: 8mm; }
+    {% if not printing %}@media print { .receipt { display: none; } .print-hint { display: block !important; } }{% endif %}
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="no-print">
+    {% if new %}<p class="success-box">{% blocktranslate with n=receipt.display_number %}Saved. Receipt {{ n }}.{% endblocktranslate %}</p>{% endif %}
+    <div class="button-row">
+      {% if can_print %}
+        <form method="post" action="{% url 'finance:receipt_print' receipt.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="button button-inline big-button" {% if new or printing %}{% if not printing %}autofocus{% endif %}{% endif %}>
+            {% if printed_before or printing %}{% translate "Print again (duplicate copy)" %}{% else %}{% translate "Print the receipt" %}{% endif %}</button>
+        </form>
+      {% endif %}
+      {% if "fees.collect" in request.tenant.perms %}
+        <a class="button-small" href="{% url 'finance:collect_search' %}" {% if printing %}autofocus{% endif %}>{% translate "Collect from the next student" %}</a>
+      {% endif %}
+      <a class="button-link" href="{% url 'students:detail' student.pk %}?tab=fees">{% translate "Back to the student" %}</a>
+    </div>
+  </div>
+  <p class="print-hint" style="display:none">{% translate "Use the “Print the receipt” button on the screen, so the printed copy is recorded." %}</p>
+
+  <article class="receipt">
+    {% if receipt.is_cancelled %}<p class="receipt-stamp">{% translate "CANCELLED" %}</p>{% endif %}
+    {% if duplicate %}<p class="receipt-copy">{% translate "Duplicate copy" %}</p>{% endif %}
+    <header class="receipt-head">
+      {% if details %}
+        <strong class="receipt-name">{{ details.legal_name }}</strong><br>
+        {{ details.address|linebreaksbr }}<br>{% translate "Phone" %}: {{ details.phone }}
+        {% if details.registration_number %}<br>{% translate "Registration number" %}: {{ details.registration_number }}{% endif %}
+      {% else %}
+        <strong class="receipt-name">{{ request.tenant.institute.name }}</strong>
+        <br><span class="no-print alert">{% translate "The details printed on receipts are not filled in yet (Data tools)." %}</span>
+      {% endif %}
+    </header>
+    <h1 class="receipt-title">{% translate "Fee receipt" %}</h1>
+    <dl class="receipt-facts">
+      <dt>{% translate "Receipt number" %}</dt><dd><strong>{{ receipt.display_number }}</strong></dd>
+      <dt>{% translate "Date" %}</dt><dd>{{ payment.received_on|date:"d-m-Y" }} <span class="muted">({{ receipt.issued_at|date:"H:i" }})</span></dd>
+      <dt>{% translate "Student" %}</dt><dd>{{ student.full_name }}</dd>
+      <dt>{% translate "Admission number" %}</dt><dd>{{ student.admission_number }}{% if class_label %} · {{ class_label }}{% endif %}</dd>
+      {% if payment.paid_by %}<dt>{% translate "Received from" %}</dt><dd>{{ payment.paid_by }}</dd>{% endif %}
+    </dl>
+    <table class="table receipt-table">
+      <thead><tr><th>{% translate "What for" %}</th><th>{% translate "Amount" %}</th></tr></thead>
+      <tbody>
+        {% for a in allocations %}<tr><td>{{ a.charge.label }} ({{ a.charge.year.name }})</td><td class="money">{{ a.amount|inr }}</td></tr>{% endfor %}
+        <tr><td><strong>{% translate "Total" %}</strong></td><td class="money"><strong>{{ payment.amount|inr }}</strong></td></tr>
+      </tbody>
+    </table>
+    <p>{{ in_words }}</p>
+    <p>{% translate "Paid by" %}: {{ payment.get_kind_display }}{% if payment.is_cheque %} — {% blocktranslate with n=payment.cheque_number d=payment.cheque_date|date:"d-m-Y" b=payment.bank_name %}number {{ n }}, dated {{ d }}, {{ b }}{% endblocktranslate %}{% endif %}{% if payment.reference %} — {% translate "reference" %} {{ payment.reference }}{% endif %}</p>
+    {% if payment.is_cheque %}<p><strong>{% translate "Subject to the cheque/DD being cleared." %}</strong></p>{% endif %}
+    <p>{% blocktranslate with t=owed_after|inr %}Still to pay after this payment: {{ t }}{% endblocktranslate %}</p>
+    {% if receipt.is_cancelled %}
+      <p><strong>{% blocktranslate with d=receipt.cancelled_at|date:"d-m-Y" who=receipt.cancelled_by.email %}Cancelled on {{ d }} by {{ who }}.{% endblocktranslate %}</strong> {% translate "Why" %}: {{ receipt.cancel_reason }}</p>
+    {% endif %}
+    <footer class="receipt-foot">
+      <span>{% blocktranslate with who=payment.collected_by.get_full_name|default:payment.collected_by.email %}Collected by {{ who }}{% endblocktranslate %}</span>
+      <span class="signature">{% translate "Signature" %}</span>
+    </footer>
+  </article>
+  {% if printing %}<script>window.addEventListener("load", function () { window.print(); });</script>{% endif %}
+{% endblock %}

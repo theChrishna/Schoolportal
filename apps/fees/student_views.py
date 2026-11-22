@@ -71,8 +71,20 @@ def tab_context(request, student):
         "missed": accounts.missed_instalments(student, year) if can_approve else [],
         "future_after_leaving": future,
         "has_scholarship": student.scholarship_applications.filter(academic_year=year).exists(),
+        "fee_receipts": _receipts(request, student),
+        "all_receipts": request.tenant.can(Perm.FINANCE_COLLECTIONS_ALL),
     })
     return ctx
+
+
+def _receipts(request, student):
+    """Receipts of the student; the cashier sees only their own (all years: payments are not per year)."""
+    from apps.finance.models import Receipt
+
+    receipts = Receipt.objects.filter(payment__student=student).select_related("payment")
+    if not request.tenant.can(Perm.FINANCE_COLLECTIONS_ALL):
+        receipts = receipts.filter(payment__collected_by=request.user)
+    return receipts.order_by("-issued_at")
 
 
 class StudentFeesMixin(InstitutePermissionRequiredMixin):
@@ -94,8 +106,12 @@ class StatementView(StudentFeesMixin, View):
         student, year = self.student_and_year(request, pk)
         if year is None:
             return redirect("students:detail", pk=student.pk)
+        from apps.finance.models import Receipt
+
         return render(request, "fees/statement.html", {
             "student": student, "year": year, "summary": accounts.summary(student, year),
+            "receipts": Receipt.objects.filter(payment__student=student, payment__allocations__charge__year=year)
+                                       .select_related("payment").distinct().order_by("issued_at"),
             "lines": accounts.lines(student, year), "today": timezone.localdate(),
             "class_name": (student.enrolments.filter(year=year, ended_at__isnull=True).select_related("school_class", "section")
                            .first()),
@@ -148,7 +164,7 @@ class ConcessionAskView(StudentFeesMixin, View):
 
 
 class ConcessionListView(InstitutePermissionRequiredMixin, View):
-    permission_required = Perm.FEES_VIEW
+    permission_required = Perm.FEES_DUE_LIST
 
     def get(self, request):
         year = _year_for(request)
@@ -264,7 +280,8 @@ class CancelView(StudentFeesMixin, View):
             return redirect(_tab_url(student, year))
         return render(request, "fees/cancel_check.html", {
             "student": student, "year": year, "chosen": chosen, "after": after, "form": form,
-            "total": sum((r["owed"] for r in chosen), Decimal(0))})
+            "total": sum((r["net"] for r in chosen), Decimal(0)),
+            "paid": sum((r["paid"] for r in chosen), Decimal(0))})
 
 
 class AddMissedView(StudentFeesMixin, View):
@@ -363,7 +380,7 @@ class LateFinesView(InstitutePermissionRequiredMixin, View):
 
 
 class DueListView(InstitutePermissionRequiredMixin, View):
-    permission_required = Perm.FEES_VIEW
+    permission_required = Perm.FEES_DUE_LIST
 
     def get(self, request):
         from django.db.models import OuterRef, Subquery, Sum
@@ -375,12 +392,19 @@ class DueListView(InstitutePermissionRequiredMixin, View):
         by = _date(request.GET.get("by", "")) or timezone.localdate()
         class_id, section_id = request.GET.get("class", ""), request.GET.get("section", "")
 
-        def owed(**filters):
+        from apps.finance.models import Allocation
+
+        def charged(**filters):
             return Coalesce(Subquery(Charge.objects.filter(student=OuterRef("pk"), year=year, **filters)
                                      .values("student").annotate(t=Sum("amount")).values("t")), Decimal(0))
 
+        def paid(**filters):
+            return Coalesce(Subquery(Allocation.objects.filter(charge__student=OuterRef("pk"), charge__year=year, **filters)
+                                     .values("charge__student").annotate(t=Sum("amount")).values("t")), Decimal(0))
+
         students = (Student.objects.filter(enrolments__year=year, enrolments__ended_at__isnull=True).with_class(year)
-                    .annotate(due=owed(due_date__lte=by), year_total=owed())
+                    .annotate(due=charged(due_date__lte=by) - paid(charge__due_date__lte=by),
+                              year_total=charged() - paid(), paid_total=paid())
                     .filter(due__gt=0).distinct())
         if class_id.isdigit():
             students = students.filter(enrolments__year=year, enrolments__ended_at__isnull=True,
@@ -393,8 +417,10 @@ class DueListView(InstitutePermissionRequiredMixin, View):
         total = sum((s.due for s in rows), Decimal(0))
         if request.GET.get("download") == "xlsx":
             headers = [_("Class"), _("Section"), _("Admission number"), _("Name"), _("Phone number"),
-                       _("Owed by %(date)s") % {"date": by.strftime("%d-%m-%Y")}, _("Owed for the whole year")]
-            data = [[s.cur_class or "", s.cur_section or "", s.admission_number, s.full_name, s.phone, s.due, s.year_total]
+                       _("Owed by %(date)s") % {"date": by.strftime("%d-%m-%Y")}, _("Still to pay for the year"),
+                       _("Paid this year")]
+            data = [[s.cur_class or "", s.cur_section or "", s.admission_number, s.full_name, s.phone, s.due, s.year_total,
+                     s.paid_total]
                     for s in rows]
             response = HttpResponse(to_xlsx([str(h) for h in headers], data, sheet_title="Fees due"),
                                     content_type=XLSX_CONTENT_TYPE)

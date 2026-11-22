@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Collect fees" %}: {{ student.full_name }}{% endblock %}
+
+{% block content %}
+  {% include "finance/_student_head.html" %}
+  <div class="big-figures">
+    <div class="big-figure"><span>{% translate "Due by today" %}</span><strong>{{ due_now|inr }}</strong></div>
+    <div class="big-figure"><span>{% translate "Not due yet" %}</span><strong>{{ not_yet_due|inr }}</strong></div>
+  </div>
+
+  {% if not lines %}
+    <p class="alert">{% translate "This student owes nothing. There is nothing to collect." %}</p>
+  {% else %}
+  <form method="post" novalidate id="collect-form">
+    {% csrf_token %}
+    {% for e in form.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
+
+    <section class="card">
+      <div class="field">
+        <label for="{{ form.amount.id_for_label }}">{{ form.amount.label }}</label>
+        {{ form.amount }}
+        {% for e in form.amount.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="field kind-field">
+        <label>{{ form.kind.label }}</label>
+        {{ form.kind }}
+      </div>
+      <fieldset class="cheque-fields" id="cheque-fields">
+        <legend>{% translate "Only for a cheque or DD" %}</legend>
+        {% for name in form.CHEQUE_FIELDS %}{% with field=form|get_field:name %}
+          <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+            {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+            {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+        {% endwith %}{% endfor %}
+      </fieldset>
+      <div class="field">
+        <label for="{{ form.paid_by.id_for_label }}">{{ form.paid_by.label }}</label>{{ form.paid_by }}
+        <p class="help">{{ form.paid_by.help_text }}</p>
+      </div>
+      <div class="button-row">
+        <button type="submit" name="step" value="check" class="button button-inline big-button">{% translate "Check" %}</button>
+        {% if not choosing %}<button type="submit" name="step" value="choose" class="button-small">{% translate "Choose which instalments" %}</button>{% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>{% if choosing %}{% translate "How much for each instalment" %}{% else %}{% translate "Still to pay, oldest first" %}{% endif %}</h2>
+      {% if choosing %}
+        <input type="hidden" name="chosen" value="1">
+        <p>{% translate "The amounts must add up to the amount received. Leave a box empty to pay nothing on it." %}</p>
+      {% else %}
+        <p class="muted">{% translate "The payment pays the oldest instalments first, unless you choose." %}</p>
+      {% endif %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Year" %}</th><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Still to pay" %}</th>{% if choosing %}<th>{% translate "Pay now (₹)" %}</th>{% endif %}</tr></thead>
+          <tbody>
+            {% for l in lines %}
+              <tr>
+                <td>{{ l.year.name }}</td>
+                <td>{{ l.label }}{% if l.late %} <span class="warning-badge">{% translate "Late" %}</span>{% endif %}</td>
+                <td class="nowrap">{{ l.due_date|date:"d-m-Y" }}</td>
+                <td class="money">{{ l.owed|inr }}</td>
+                {% if choosing %}<td><input type="text" inputmode="decimal" name="line_{{ l.charge_id }}" value="{{ l.part }}" aria-label="{% blocktranslate with what=l.label %}Pay now for {{ what }}{% endblocktranslate %}"></td>{% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p><strong>{% blocktranslate with t=owed|inr %}Still to pay in all: {{ t }}{% endblocktranslate %}</strong></p>
+    </section>
+  </form>
+  <script>
+    (function () {
+      var form = document.getElementById("collect-form");
+      var box = document.getElementById("cheque-fields");
+      function show() {
+        var kind = form.querySelector("input[name=kind]:checked");
+        box.hidden = !kind || kind.value === "cash";
+      }
+      form.addEventListener("change", show);
+      show();
+    })();
+  </script>
+  {% endif %}
+{% endblock %}

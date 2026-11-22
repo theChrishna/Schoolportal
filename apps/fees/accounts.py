@@ -3,7 +3,9 @@ A student's fees for a year: what is owed, concessions, cancelling and adding in
 students who leave, and late fines. Every write adds Charge entries (never changes them)
 and goes into the activity log.
 
-Payments are recorded in step 8 (finance ledger). Until then "owed" is everything charged.
+Payments (apps/finance) pay fee lines through Allocation rows: what is still owed on a line is
+its charges minus what is allocated to it. A line paid for more than it now costs (after a later
+concession, correction or cancellation) gives "Paid more than owed".
 """
 
 from collections import OrderedDict
@@ -36,17 +38,31 @@ def total(qs):
 
 
 def summary(student, year, today=None):
+    """
+    owed: still to pay (lines with something left to pay); due_now / not_yet_due split it by the last
+    day to pay; extra: paid more than owed (lines paid for more than they now cost).
+    """
     today = today or timezone.localdate()
     qs = Charge.objects.filter(student=student, year=year)
+    all_lines = lines(student, year, today)
     return {
         "fees": total(qs.filter(kind__in=FEE_KINDS)),
         "concessions": total(qs.filter(kind=Charge.Kind.CONCESSION)),
         "cancelled": total(qs.filter(kind=Charge.Kind.CANCELLED)),
         "fines": total(qs.filter(kind=Charge.Kind.LATE_FINE)),
-        "owed": total(qs),
-        "due_now": total(qs.filter(due_date__lte=today)),
-        "not_yet_due": total(qs.filter(due_date__gt=today)),
+        "paid": sum((line["paid"] for line in all_lines), ZERO),
+        "owed": sum((line["owed"] for line in all_lines if line["owed"] > 0), ZERO),
+        "due_now": sum((line["owed"] for line in all_lines if line["owed"] > 0 and line["due_date"] <= today), ZERO),
+        "not_yet_due": sum((line["owed"] for line in all_lines if line["owed"] > 0 and line["due_date"] > today), ZERO),
+        "extra": sum((-line["owed"] for line in all_lines if line["owed"] < 0), ZERO),
     }
+
+
+def paid_by_charge(charge_ids):
+    from apps.finance.models import Allocation
+
+    return {r["charge_id"]: r["t"] for r in Allocation.objects.filter(charge_id__in=list(charge_ids))
+            .values("charge_id").annotate(t=Sum("amount")).order_by()}
 
 
 def lines(student, year, today=None):
@@ -57,8 +73,11 @@ def lines(student, year, today=None):
         # A late fine (and its cancellation) has no fee rate; it is one line per late due date.
         key = ("fine", e.fine_for) if e.rate_id is None else ("fee", e.rate_id, e.instalment_id)
         line = out.setdefault(key, {"label": e.label, "due_date": e.due_date, "kind": "fine" if key[0] == "fine" else "fee",
-                                    "charged": ZERO, "concession": ZERO, "cancelled": False, "owed": ZERO,
-                                    "rate_id": e.rate_id, "instalment_id": e.instalment_id, "fine_for": e.fine_for})
+                                    "charged": ZERO, "concession": ZERO, "cancelled": False, "owed": ZERO, "paid": ZERO,
+                                    "rate_id": e.rate_id, "instalment_id": e.instalment_id, "fine_for": e.fine_for,
+                                    "charge_id": None, "year": year})
+        if e.kind in (Charge.Kind.FEE, Charge.Kind.LATE_FINE) and line["charge_id"] is None:
+            line["charge_id"], line["label"] = e.pk, e.label  # the line's main entry: payments point at it
         if e.kind in FEE_KINDS or e.kind == Charge.Kind.LATE_FINE:
             line["charged"] += e.amount
         elif e.kind == Charge.Kind.CONCESSION:
@@ -66,10 +85,24 @@ def lines(student, year, today=None):
         elif e.kind == Charge.Kind.CANCELLED:
             line["cancelled"] = True
         line["owed"] += e.amount
+    paid = paid_by_charge(line["charge_id"] for line in out.values() if line["charge_id"])
+    for line in out.values():
+        line["paid"] = paid.get(line["charge_id"], ZERO)
+        line["owed"] -= line["paid"]
     result = sorted(out.values(), key=lambda line: (line["due_date"], line["label"]))
     for line in result:
         line["late"] = line["owed"] > 0 and line["due_date"] < today
     return result
+
+
+def open_lines(student, today=None):
+    """Every line still owed by the student, all years, oldest first (previous years first)."""
+    from apps.academics.models import AcademicYear
+
+    out = []
+    for year in AcademicYear.objects.filter(pk__in=Charge.objects.filter(student=student).values("year")).order_by("name"):
+        out += [line for line in lines(student, year, today) if line["owed"] > 0 and line["charge_id"]]
+    return out
 
 
 # --- Concessions ------------------------------------------------------------------------------------------------
@@ -179,9 +212,17 @@ def end_concession(*, request, concession, note):
 
 
 def cancellable(student, year, after=None):
-    """Fee lines (and fines) still owed, not cancelled; only those due after `after` if given."""
-    return [line for line in lines(student, year)
-            if line["owed"] > 0 and not line["cancelled"] and (after is None or line["due_date"] > after)]
+    """
+    Lines not cancelled whose fee (less concession) is more than 0; only those due after `after` if given.
+    Cancelling takes off the whole fee of the line: whatever was already paid on it becomes
+    "Paid more than owed" (to use for other instalments or to refund).
+    """
+    out = []
+    for line in lines(student, year):
+        line["net"] = line["charged"] + line["concession"]
+        if line["net"] > 0 and not line["cancelled"] and (after is None or line["due_date"] > after):
+            out.append(line)
+    return out
 
 
 @transaction.atomic
@@ -195,8 +236,8 @@ def cancel_lines(*, request, student, year, chosen, reason):
                               head_id=FeeRate.objects.filter(pk=line["rate_id"]).values_list("head_id", flat=True).first(),
                               instalment_id=line["instalment_id"], fine_for=line["fine_for"],
                               label=_("Cancelled – %(what)s") % {"what": line["label"]}, due_date=line["due_date"],
-                              amount=-line["owed"], reason=reason, created_by=request.user)
-        taken += line["owed"]
+                              amount=-line["net"], reason=reason, created_by=request.user)
+        taken += line["net"]
     audit.record("fee_instalments_cancelled", request=request, target=student,
                  changes={"year": year.name, "lines": len(chosen), "total": str(taken), "reason": reason[:200]})
     return taken
@@ -266,8 +307,15 @@ def late_fine_suggestions(year, today=None):
     from datetime import timedelta
 
     last_day = today - timedelta(days=rule.grace_days)
-    owed = (Charge.objects.filter(year=year, due_date__lt=last_day, rate__isnull=False)
-            .values("student_id", "due_date").annotate(t=Sum("amount")).filter(t__gt=0).order_by("student_id", "due_date"))
+    from apps.finance.models import Allocation
+
+    charged = (Charge.objects.filter(year=year, due_date__lt=last_day, rate__isnull=False)
+               .values("student_id", "due_date").annotate(t=Sum("amount")).order_by("student_id", "due_date"))
+    paid = {(r["charge__student_id"], r["charge__due_date"]): r["t"] for r in
+            Allocation.objects.filter(charge__year=year, charge__due_date__lt=last_day, charge__rate__isnull=False)
+            .values("charge__student_id", "charge__due_date").annotate(t=Sum("amount")).order_by()}
+    owed = [{**r, "t": r["t"] - paid.get((r["student_id"], r["due_date"]), ZERO)} for r in charged]
+    owed = [r for r in owed if r["t"] > 0]
     fined = set(Charge.objects.filter(year=year, kind=Charge.Kind.LATE_FINE).values_list("student_id", "fine_for"))
     fines_so_far = {r["student_id"]: r["t"] for r in Charge.objects.filter(year=year, rate__isnull=True)
         .values("student_id").annotate(t=Sum("amount")).order_by()}

@@ -1,0 +1,8 @@
+{% load i18n display %}
+<div class="page-header">
+  <div>
+    <h1>{{ student.full_name }}</h1>
+    <p class="muted">{% translate "Admission number" %} {{ student.admission_number }} · {{ student.cur_class|default:_("No class yet") }}{% if student.cur_section %} – {{ student.cur_section }}{% endif %}</p>
+  </div>
+  <a class="button-small no-print" href="{% url 'finance:collect_search' %}">{% translate "Another student" %}</a>
+</div>

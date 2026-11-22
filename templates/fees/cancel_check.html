@@ -7,8 +7,9 @@
   <section class="card form-card">
     <h1>{% translate "Is this right?" %}</h1>
     <p>{% blocktranslate with name=student.full_name number=student.admission_number y=year.name %}Cancel these instalments of {{ name }} ({{ number }}), {{ y }}:{% endblocktranslate %}</p>
-    <ul class="confirm-lines">{% for r in chosen %}<li>{{ r.label }} ({{ r.due_date|date:"d-m-Y" }}): {{ r.owed|inr }}</li>{% endfor %}</ul>
-    <p>{% blocktranslate with t=total|inr %}In all {{ t }} is taken off.{% endblocktranslate %} {% translate "Why" %}: {{ form.cleaned_data.reason }}</p>
+    <ul class="confirm-lines">{% for r in chosen %}<li>{{ r.label }} ({{ r.due_date|date:"d-m-Y" }}): {{ r.net|inr }}{% if r.paid %} ({% blocktranslate with p=r.paid|inr %}{{ p }} already paid{% endblocktranslate %}){% endif %}</li>{% endfor %}</ul>
+    <p>{% blocktranslate with t=total|inr %}In all {{ t }} is taken off.{% endblocktranslate %}
+       {% if paid %}{% blocktranslate with p=paid|inr %}{{ p }} already paid becomes “Paid more than owed”.{% endblocktranslate %}{% endif %} {% translate "Why" %}: {{ form.cleaned_data.reason }}</p>
     <form method="post">
       {% csrf_token %}
       <input type="hidden" name="year" value="{{ year.pk }}">{% if after %}<input type="hidden" name="leaving" value="1">{% endif %}

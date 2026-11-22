@@ -10,6 +10,10 @@
     <p class="muted">{% blocktranslate with institute=request.tenant.institute.name roles=roles_here|join:", " %}You are working in <strong>{{ institute }}</strong> as {{ roles }}.{% endblocktranslate %}</p>
     <h2>{% translate "What would you like to do?" %}</h2>
     <ul class="tiles">
+      {% if "fees.collect" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'finance:collect_search' %}"><strong>{% translate "Collect fees" %}</strong><span>{% translate "Take a payment and print the receipt." %}</span></a></li>
+        <li><a class="tile" href="{% url 'finance:collections' %}"><strong>{% if "finance.collections_all" in request.tenant.perms %}{% translate "Collections of the day" %}{% else %}{% translate "My collections today" %}{% endif %}</strong><span>{% translate "Receipts and totals, ready to print." %}</span></a></li>
+      {% endif %}
       {% if "students.view" in request.tenant.perms %}
         <li><a class="tile" href="{% url 'students:list' %}"><strong>{% translate "Find a student" %}</strong><span>{% translate "Search by name, admission number or phone number." %}</span></a></li>
       {% endif %}
@@ -19,7 +23,7 @@
       {% if "documents.view" in request.tenant.perms %}
         <li><a class="tile" href="{% url 'documents:missing' %}"><strong>{% translate "Students with missing documents" %}</strong><span>{% translate "A list you can print, class by class." %}</span></a></li>
       {% endif %}
-      {% if "fees.view" in request.tenant.perms %}
+      {% if "fees.due_list" in request.tenant.perms %}
         <li><a class="tile" href="{% url 'fees:due' %}"><strong>{% translate "Fees due" %}</strong><span>{% translate "Who owes fees, class by class. A list you can print." %}</span></a></li>
       {% endif %}
       {% if "fees.approve" in request.tenant.perms and concessions_waiting %}

@@ -1,0 +1,238 @@
+from decimal import Decimal, InvalidOperation
+
+from django.contrib import messages
+from django.db.models import Count, Q, Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.views import View
+
+from apps.core import audit
+from apps.core.fields import DateDMYField
+from apps.core.mixins import InstitutePermissionRequiredMixin, deny
+from apps.core.roles import Perm
+from apps.students.models import Student
+from apps.students.status import StudentStatus
+
+from . import services
+from .forms import BankAccountForm, CollectForm, ReceiptDetailsForm
+from .models import MoneyAccount, Payment, Receipt, ReceiptDetails
+
+
+class Collect(InstitutePermissionRequiredMixin):
+    permission_required = Perm.FEES_COLLECT
+
+
+def _guardian_name(student):
+    link = student.guardian_links.select_related("guardian").order_by("-is_primary_contact", "pk").first()
+    return link.guardian.full_name if link else ""
+
+
+# --- Collect fees ----------------------------------------------------------------------------------------------------
+
+
+class CollectSearchView(Collect, View):
+    """One big search box. An exact admission number goes straight to the student."""
+
+    def get(self, request):
+        q = " ".join(request.GET.get("q", "").split())[:100]
+        students = []
+        if q:
+            exact = Student.objects.exclude(status=StudentStatus.ENTERED_IN_ERROR).filter(admission_number__iexact=q)
+            if exact.count() == 1:
+                return redirect("finance:collect", pk=exact.get().pk)
+            students = list(Student.objects.exclude(status=StudentStatus.ENTERED_IN_ERROR)
+                            .filter(Q(full_name__icontains=q) | Q(admission_number__icontains=q) | Q(phone__icontains=q)
+                                    | Q(guardian_links__guardian__phone__icontains=q))
+                            .distinct().with_class().order_by("full_name")[:30])
+        return render(request, "finance/collect_search.html", {"q": q, "students": students})
+
+
+class CollectView(Collect, View):
+    def _page(self, request, student, form, **extra):
+        lines = extra.pop("lines", None)
+        if lines is None:
+            lines = services.open_lines(student)
+        today = timezone.localdate()
+        return render(request, "finance/collect.html", {
+            "student": student, "form": form, "lines": lines, **extra,
+            "due_now": sum((l["owed"] for l in lines if l["due_date"] <= today), Decimal(0)),
+            "not_yet_due": sum((l["owed"] for l in lines if l["due_date"] > today), Decimal(0)),
+            "owed": sum((l["owed"] for l in lines), Decimal(0)),
+        })
+
+    def get(self, request, pk):
+        student = get_object_or_404(Student.objects.with_class(), pk=pk)
+        return self._page(request, student, CollectForm(initial={"paid_by": _guardian_name(student)}))
+
+    def post(self, request, pk):
+        student = get_object_or_404(Student.objects.with_class(), pk=pk)
+        form = CollectForm(request.POST)
+        step = request.POST.get("step", "check")
+        if not form.is_valid() or step == "edit":
+            return self._page(request, student, form)
+        d = form.cleaned_data
+        today = timezone.localdate()
+        received_on = today if d["kind"] == Payment.Kind.CASH else (d["received_on"] or today)
+        chosen = None
+        if request.POST.get("chosen") == "1":
+            chosen = {}
+            for key, value in request.POST.items():
+                if key.startswith("line_") and value.strip():
+                    try:
+                        chosen[key[5:]] = Decimal(value.replace(",", "").strip())
+                    except InvalidOperation:
+                        form.add_error(None, _("Write each amount in figures, for example 1500."))
+                        return self._page(request, student, form, choosing=True)
+        args = {"student": student, "amount": d["amount"], "kind": d["kind"], "received_on": received_on, "chosen": chosen,
+                "cheque_number": d["cheque_number"], "cheque_date": d["cheque_date"], "bank_name": d["bank_name"]}
+        plan, errors = services.check_payment(**args)
+        if step == "choose" or (errors and chosen is not None):
+            for e in errors:
+                form.add_error(None, e)
+            parts = dict((services.line_key(l), p) for l, p in plan["parts"])
+            for line in plan["lines"]:
+                line["part"] = (chosen or {}).get(services.line_key(line), parts.get(services.line_key(line), ""))
+            return self._page(request, student, form, lines=plan["lines"], choosing=True)
+        if errors:
+            for e in errors:
+                form.add_error(None, e)
+            return self._page(request, student, form)
+        if step == "save":
+            try:
+                receipt = services.record_payment(request=request, paid_by=d["paid_by"], **args)
+            except services.NotAllowed as exc:
+                form.add_error(None, str(exc))
+                return self._page(request, student, form)
+            return redirect(f"{reverse('finance:receipt', args=[receipt.pk])}?new=1")
+        return render(request, "finance/collect_check.html", {
+            "student": student, "form": form, "plan": plan, "received_on": received_on, "chosen": chosen,
+            "kind_label": dict(Payment.Kind.choices)[d["kind"]]})
+
+
+# --- Receipts ---------------------------------------------------------------------------------------------------------
+
+
+def _receipt_or_404(request, pk):
+    receipt = get_object_or_404(Receipt.objects.select_related("payment__student", "payment__collected_by", "issued_by",
+                                                               "cancelled_by"), pk=pk)
+    if not request.tenant.can(Perm.FINANCE_COLLECTIONS_ALL) and receipt.payment.collected_by_id != request.user.pk:
+        deny(request, "receipt of another collector")  # the cashier sees only their own collections
+    return receipt
+
+
+def _receipt_context(request, receipt, duplicate=None, printing=False):
+    payment = receipt.payment
+    enrolment = payment.student.current_enrolment
+    return {
+        "receipt": receipt, "payment": payment, "student": payment.student, "printing": printing,
+        "duplicate": duplicate, "allocations": services.receipt_lines(receipt),
+        "in_words": services.in_words(payment.amount), "details": ReceiptDetails.objects.first(),
+        "class_label": enrolment.label if enrolment else "",
+        "owed_after": services.still_owed(payment.student),
+        "can_print": request.tenant.can(Perm.FEES_COLLECT),
+    }
+
+
+class ReceiptView(InstitutePermissionRequiredMixin, View):
+    permission_required = Perm.FEES_VIEW
+
+    def get(self, request, pk):
+        receipt = _receipt_or_404(request, pk)
+        ctx = _receipt_context(request, receipt)
+        ctx["new"] = request.GET.get("new") == "1"
+        ctx["printed_before"] = receipt.prints.exists()
+        return render(request, "finance/receipt.html", ctx)
+
+
+class ReceiptPrintView(Collect, View):
+    """One click: log the print (a reprint is a "Duplicate copy") and open the printer window."""
+
+    def post(self, request, pk):
+        receipt = _receipt_or_404(request, pk)
+        duplicate = services.log_print(request=request, receipt=receipt)
+        return render(request, "finance/receipt.html", _receipt_context(request, receipt, duplicate=duplicate, printing=True))
+
+
+class CollectionsView(InstitutePermissionRequiredMixin, View):
+    """My collections (cashier), or everyone's (accountant, head), for one day."""
+
+    permission_required = Perm.FEES_COLLECT
+
+    def get(self, request):
+        try:
+            day = DateDMYField(required=False).clean(request.GET.get("day", "")) or timezone.localdate()
+        except Exception:
+            day = timezone.localdate()
+        everyone = request.tenant.can(Perm.FINANCE_COLLECTIONS_ALL)
+        receipts = (Receipt.objects.filter(payment__received_on=day)
+                    .select_related("payment__student", "payment__collected_by").order_by("number"))
+        if not everyone:
+            receipts = receipts.filter(payment__collected_by=request.user)
+        valid = Payment.objects.filter(receipt__in=receipts, receipt__cancelled_at__isnull=True)
+        by_kind = valid.values("kind").annotate(t=Sum("amount"), n=Count("id")).order_by("kind")
+        kinds = dict(Payment.Kind.choices)
+        return render(request, "finance/collections.html", {
+            "day": day, "receipts": receipts, "everyone": everyone,
+            "by_kind": [(kinds[r["kind"]], r["n"], r["t"]) for r in by_kind],
+            "total": valid.aggregate(t=Sum("amount"))["t"] or Decimal(0)})
+
+
+# --- Data tools: receipt details and money accounts -----------------------------------------------------------------
+
+
+class SetupFinance(InstitutePermissionRequiredMixin):
+    permission_required = Perm.FINANCE_SETUP
+
+
+class ReceiptDetailsView(SetupFinance, View):
+    def _page(self, request, form):
+        return render(request, "form_page.html", {
+            "form": form, "back_url": reverse("core:data_tools"), "submit": _("Save"),
+            "title": _("Details printed on receipts"),
+            "intro": [_("These are printed at the top of every fee receipt. Check them carefully.")]})
+
+    def get(self, request):
+        return self._page(request, ReceiptDetailsForm(instance=ReceiptDetails.objects.first()))
+
+    def post(self, request):
+        form = ReceiptDetailsForm(request.POST, instance=ReceiptDetails.objects.first() or ReceiptDetails())
+        if form.is_valid():
+            form.save()
+            audit.record("receipt_details_saved", request=request, changes={"fields": form.changed_data})
+            messages.success(request, _("The receipt details were saved."))
+            return redirect("core:data_tools")
+        return self._page(request, form)
+
+
+class MoneyAccountsView(SetupFinance, View):
+    def get(self, request):
+        for kind in (MoneyAccount.Kind.CASH, MoneyAccount.Kind.CHEQUES):
+            services.system_account(kind)
+        accounts = list(MoneyAccount.objects.all())
+        for a in accounts:
+            a.balance = services.balance(a)
+        return render(request, "finance/accounts.html", {"accounts": accounts})
+
+
+class BankAccountEditView(SetupFinance, View):
+    def _page(self, request, form, account):
+        return render(request, "form_page.html", {
+            "form": form, "back_url": reverse("finance:accounts"), "submit": _("Save the bank account"),
+            "title": _("Change the bank account") if account.pk else _("Add a bank account"),
+            "intro": [_("Only the last 4 digits of the account number are kept, to tell accounts apart.")]})
+
+    def get(self, request, pk=None):
+        account = get_object_or_404(MoneyAccount, pk=pk, kind=MoneyAccount.Kind.BANK) if pk else MoneyAccount(kind=MoneyAccount.Kind.BANK)
+        return self._page(request, BankAccountForm(instance=account), account)
+
+    def post(self, request, pk=None):
+        account = get_object_or_404(MoneyAccount, pk=pk, kind=MoneyAccount.Kind.BANK) if pk else MoneyAccount(kind=MoneyAccount.Kind.BANK)
+        form = BankAccountForm(request.POST, instance=account)
+        if form.is_valid():
+            saved = form.save()
+            audit.record("bank_account_saved", request=request, target=saved, changes={"fields": form.changed_data})
+            messages.success(request, _("The bank account was saved."))
+            return redirect("finance:accounts")
+        return self._page(request, form, account)

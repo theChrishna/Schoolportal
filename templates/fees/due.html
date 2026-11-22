@@ -27,22 +27,22 @@
       <button type="submit" class="button-small">{% translate "Show" %}</button>
     </form>
     <p>{% blocktranslate count n=rows|length with t=total|inr %}{{ n }} student owes {{ t }} in all.{% plural %}{{ n }} students owe {{ t }} in all.{% endblocktranslate %}
-       <span class="muted">{% translate "Payments are recorded in a later step. Until then, this list shows everything charged and due." %}</span></p>
+</p>
     <div class="button-row no-print">
       {% include "_print_button.html" %}
       <a class="button-small" href="{{ download_url }}">{% translate "Download for Excel" %}</a>
     </div>
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Phone number" %}</th><th>{% translate "Owed by this date" %}</th><th>{% translate "Owed for the year" %}</th></tr></thead>
+        <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Phone number" %}</th><th>{% translate "Owed by this date" %}</th><th>{% translate "Still to pay for the year" %}</th><th>{% translate "Paid this year" %}</th></tr></thead>
         <tbody>
           {% for s in rows %}
             <tr><td>{{ s.cur_class|default:"—" }}{% if s.cur_section %} – {{ s.cur_section }}{% endif %}</td>
               <td><a href="{% url 'students:detail' s.pk %}?tab=fees&year={{ year.pk }}">{{ s.full_name }}</a></td>
               <td>{{ s.admission_number }}</td><td>{{ s.phone|default:"—" }}</td>
-              <td class="money"><strong>{{ s.due|inr }}</strong></td><td class="money">{{ s.year_total|inr }}</td></tr>
+              <td class="money"><strong>{{ s.due|inr }}</strong></td><td class="money">{{ s.year_total|inr }}</td><td class="money">{{ s.paid_total|inr }}</td></tr>
           {% empty %}
-            <tr><td colspan="6" class="muted">{% translate "Nobody owes anything by this date." %}</td></tr>
+            <tr><td colspan="7" class="muted">{% translate "Nobody owes anything by this date." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>

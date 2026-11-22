@@ -28,3 +28,18 @@ def inr(value):
             groups.insert(0, head)
         rupees = ",".join(groups) + "," + last3
     return f"{sign}₹{rupees}.{paise}"
+
+
+@register.filter
+def get_field(form, name):
+    """{% with field=form|get_field:"name" %}: a form field by name."""
+    return form[name]
+
+
+@register.filter
+def sub(value, other):
+    """value - other (money in templates)."""
+    try:
+        return Decimal(str(value)) - Decimal(str(other))
+    except (InvalidOperation, ValueError):
+        return value

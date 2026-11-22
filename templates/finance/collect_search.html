@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Collect fees" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <h1>{% translate "Collect fees" %}</h1>
+  <form method="get" class="search-row">
+    <label for="q" class="visually-hidden">{% translate "Find a student" %}</label>
+    <input type="search" id="q" name="q" value="{{ q }}" autofocus autocomplete="off" class="big-input"
+           placeholder="{% translate 'Admission number, name or phone number' %}">
+    <button type="submit" class="button button-inline">{% translate "Find" %}</button>
+  </form>
+  <p class="muted">{% translate "Type the admission number and press Enter to go straight to the student." %}</p>
+  {% if q %}
+    {% if students %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Class" %}</th><th></th></tr></thead>
+          <tbody>
+            {% for s in students %}
+              <tr><td><strong>{{ s.full_name }}</strong></td><td>{{ s.admission_number }}</td>
+                <td>{{ s.cur_class|default:"—" }}{% if s.cur_section %} – {{ s.cur_section }}{% endif %}</td>
+                <td><a class="button-small" href="{% url 'finance:collect' s.pk %}" {% if forloop.first %}autofocus{% endif %}>{% translate "Collect" %}</a></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="alert">{% blocktranslate %}No student found for “{{ q }}”. Check the spelling or try the admission number.{% endblocktranslate %}</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

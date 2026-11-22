@@ -28,6 +28,7 @@ PEOPLE = [
     ("accountant.both@example.test", "Accountant Both", Role.ACCOUNTANT, "demo", "SCI"),
     ("hr.arts@example.test", "HR Arts", Role.HR, "demo", "ARTS"),
     ("registrar.arts@example.test", "Registrar Arts", Role.REGISTRAR, "demo", "ARTS"),
+    ("cashier.arts@example.test", "Cashier Arts", Role.CASHIER, "demo", "ARTS"),
     ("head.other@example.test", "Head Other", Role.INSTITUTE_HEAD, "other", "OTH"),
 ]
 

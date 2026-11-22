@@ -21,6 +21,7 @@ class Role(models.TextChoices):
     ACCOUNTANT = "accountant", _("Accountant")
     HR = "hr", _("Staff office (HR)")
     REGISTRAR = "registrar", _("Registrar")
+    CASHIER = "cashier", _("Cashier")
 
 
 class Scope(models.TextChoices):
@@ -36,6 +37,7 @@ ROLE_SCOPE = {
     Role.ACCOUNTANT: Scope.INSTITUTE,
     Role.HR: Scope.INSTITUTE,
     Role.REGISTRAR: Scope.INSTITUTE,
+    Role.CASHIER: Scope.INSTITUTE,
 }
 
 INSTITUTE_ROLES = [role for role, scope in ROLE_SCOPE.items() if scope == Scope.INSTITUTE]
@@ -68,11 +70,23 @@ class Perm:
     EXAMS_EDIT = "exams.edit"
 
     # Fees
-    FEES_VIEW = "fees.view"
+    FEES_VIEW = "fees.view"  # a student's fees (Fees tab, the collect page)
+    FEES_DUE_LIST = "fees.due_list"  # fees due list and concessions list (not for the cashier)
+    FEES_COLLECT_BANK = "fees.collect_bank"  # record a bank transfer or UPI to the bank account
+    FEES_RECEIPT_CANCEL = "fees.receipt_cancel"
+    FEES_REFUND_ASK = "fees.refund_ask"  # ask for a refund (approved with fees.approve)
     FEES_COLLECT = "fees.collect"
     FEES_CONCESSION_ASK = "fees.concession_ask"  # ask for a concession (approved by fees.approve)
     FEES_APPROVE = "fees.approve"  # approve concessions, confirm late fines, cancel or add instalments, refunds
     FEES_SETUP = "fees.setup"  # Data tools: fee heads, instalment plans, fee structure, creating charges
+
+    # Finance (money accounts, ledger, collections, cash close)
+    FINANCE_SETUP = "finance.setup"  # Data tools: money accounts, details printed on receipts
+    FINANCE_COLLECTIONS_ALL = "finance.collections_all"  # everyone's collections (without it: only your own)
+    FINANCE_CHEQUES = "finance.cheques"  # mark cheques/DDs cleared or bounced
+    FINANCE_CASH_CLOSE_SUBMIT = "finance.cash_close_submit"
+    FINANCE_CASH_CLOSE_VERIFY = "finance.cash_close_verify"  # count, record the difference, mark deposited
+    FINANCE_TODAY = "finance.today"  # "Today's money" page
 
     # Scholarships
     SCHOLARSHIPS_VIEW = "scholarships.view"
@@ -100,7 +114,7 @@ _INSTITUTE_DATA = ALL_PERMISSIONS - {Perm.ACCESS_VIEW, Perm.ACCESS_MANAGE, Perm.
 # everyone. Chairman and head have them through _INSTITUTE_DATA; no other role does.
 DATA_TOOL_PERMISSIONS = frozenset({
     Perm.STUDENTS_IMPORT, Perm.DOCUMENTS_BULK_UPLOAD, Perm.SCHOLARSHIPS_IMPORT,
-    Perm.STUDENTS_PROMOTE, Perm.ACADEMICS_SETUP, Perm.FEES_SETUP,
+    Perm.STUDENTS_PROMOTE, Perm.ACADEMICS_SETUP, Perm.FEES_SETUP, Perm.FINANCE_SETUP,
 })
 
 ROLE_PERMISSIONS = {
@@ -123,6 +137,15 @@ ROLE_PERMISSIONS = {
         Perm.FEES_VIEW,
         Perm.FEES_COLLECT,
         Perm.FEES_CONCESSION_ASK,
+        Perm.FEES_DUE_LIST,
+        Perm.FEES_COLLECT_BANK,
+        Perm.FEES_RECEIPT_CANCEL,
+        Perm.FEES_REFUND_ASK,
+        Perm.FINANCE_COLLECTIONS_ALL,
+        Perm.FINANCE_CHEQUES,
+        Perm.FINANCE_CASH_CLOSE_SUBMIT,
+        Perm.FINANCE_CASH_CLOSE_VERIFY,
+        Perm.FINANCE_TODAY,
         Perm.SCHOLARSHIPS_VIEW,
         Perm.SCHOLARSHIPS_RECORD_PAYOUT,
         Perm.SCHOLARSHIPS_MARK_REPAID,
@@ -133,6 +156,15 @@ ROLE_PERMISSIONS = {
         Perm.STAFF_EDIT,
         Perm.PAYROLL_VIEW,
         Perm.PAYROLL_RUN,
+    }),
+    # Collects cash, cheques and DDs at the counter and prints receipts. Sees only their own
+    # collections. Cannot cancel receipts, record bank payments, or see the fees due list.
+    Role.CASHIER: frozenset({
+        Perm.INSTITUTE_VIEW,
+        Perm.STUDENTS_VIEW,
+        Perm.FEES_VIEW,
+        Perm.FEES_COLLECT,
+        Perm.FINANCE_CASH_CLOSE_SUBMIT,
     }),
     Role.REGISTRAR: frozenset({
         Perm.INSTITUTE_VIEW,

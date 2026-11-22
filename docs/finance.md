@@ -1,6 +1,6 @@
 # Finance
 
-Design notes. Not built yet, and still open to change.
+Design notes, still open to change. Step 8 builds the fee part (8a done: payments, receipts, the ledger for cash, cheques and DDs; 8b and 8c to come).
 
 ## Principle
 - One **append-only ledger** per institute, and every money source feeds into it.
@@ -48,7 +48,23 @@ The chairman also gets a combined, read-only view across all institutes in the g
 - **Expenses** have an attached bill. Large amounts need approval.
 - **Salaries** from payroll become expense entries.
 
+## Built in step 8a
+- `apps/finance`: MoneyAccount ("Cash in hand" and "Cheques and DDs waiting to clear" are made automatically; bank accounts keep only name, bank and last 4 digits), LedgerEntry (append-only, signed amount; an account's balance is the sum), Payment (amount and details never change; status moves forward), Allocation (which fee line a payment pays; append-only), Receipt + ReceiptCounter (numbers `<institute code>/<financial year>/<5 digits>`, e.g. `ARTS/2026-27/00042`, per institute and April–March year, counter row locked so there are no gaps), ReceiptPrint (every print logged; any print after the first says "Duplicate copy"), ReceiptDetails (legal name, address, phone, optional registration number).
+- "Collect fees" (cashier, accountant, head, chairman): find the student (an exact admission number goes straight to them), amount, cash / cheque / DD, check, save, print. Lines are paid oldest first (previous years first), or the person chooses the amount per line. Part and advance payments (instalments charged but not yet due) are allowed; more than the student owes is refused.
+- A cheque or DD lowers what is owed when received and waits in "Cheques and DDs waiting to clear"; the receipt says "Subject to the cheque/DD being cleared". Clearing and bouncing come in 8b.
+- Cash: today only. Cheque and DD: up to 30 days back (`PAYMENT_BACKDATE_DAYS`), never in the future.
+- **Cash limit:** cash of ₹2,00,000 or more from one student in one day is refused (`CASH_LIMIT_PER_DAY`). This follows section 269ST of the old Income-tax Act, 1961. India has a new Income-tax Act, so **the CA must confirm the current rule and section number** before go-live.
+- The printed receipt is a page sized for half an A4 sheet (A5), printed with one click from the "Print the receipt" button (which records the print). Printing the page any other way shows a note to use the button. No generated PDF yet.
+- The cashier sees only their own collections ("My collections today", their own receipts on the Fees tab) and cannot see the fees due list.
+- "Still to pay" = charges − allocations, on the Fees tab, the fee statement, the fees due list, the collect page and the late fine suggestions.
+
 ## Open questions for the chairman and the CA
+- Are pre-printed paper receipt books used today? If so, how should the portal's numbers relate to them?
+- Which printer is at the counter (A4 laser, A5, or a small receipt printer)?
+- Does the office keep a copy of each receipt? (An "Office copy" print option could be added.)
+- Do the institutes charge for a bounced cheque? (No charge for now.)
+- May parents pay ahead of the charged fees (for example next year's fee before it is charged)? (Refused for now.)
+- The cash limit: confirm the current rule and section under the new Income-tax Act.
 - Do the institutes use Tally? If so, do they want an export to it?
 - Are the institutes trusts or societies? That brings special accounting and donation-receipt rules.
 - How does money reach the bank today?

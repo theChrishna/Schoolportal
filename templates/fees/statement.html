@@ -15,21 +15,30 @@
   <h1>{{ student.full_name }}</h1>
   <p>{% translate "Admission number" %} <strong>{{ student.admission_number }}</strong>{% if class_name %} · {{ class_name.label }}{% endif %}</p>
   <table class="table">
-    <thead><tr><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Fee" %}</th><th>{% translate "Concession" %}</th><th>{% translate "Owed" %}</th></tr></thead>
+    <thead><tr><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Fee" %}</th><th>{% translate "Concession" %}</th><th>{% translate "Paid" %}</th><th>{% translate "Still to pay" %}</th></tr></thead>
     <tbody>
       {% for l in lines %}
         <tr><td>{{ l.label }}{% if l.cancelled %} ({% translate "Cancelled" %}){% endif %}</td><td class="nowrap">{{ l.due_date|date:"d-m-Y" }}</td>
           <td class="money">{{ l.charged|inr }}</td><td class="money">{% if l.concession %}{{ l.concession|inr }}{% else %}—{% endif %}</td>
-          <td class="money">{{ l.owed|inr }}</td></tr>
+          <td class="money">{% if l.paid %}{{ l.paid|inr }}{% else %}—{% endif %}</td><td class="money">{{ l.owed|inr }}</td></tr>
       {% empty %}
-        <tr><td colspan="5">{% translate "No fees charged for this year yet." %}</td></tr>
+        <tr><td colspan="6">{% translate "No fees charged for this year yet." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
   <dl class="details money-summary">
-    <dt><strong>{% translate "Owed for the year" %}</strong></dt><dd class="money"><strong>{{ summary.owed|inr }}</strong></dd>
+    <dt>{% translate "Paid" %}</dt><dd class="money">{{ summary.paid|inr }}</dd>
+    <dt><strong>{% translate "Still to pay for the year" %}</strong></dt><dd class="money"><strong>{{ summary.owed|inr }}</strong></dd>
     <dt>{% blocktranslate with d=today|date:"d-m-Y" %}Of this, due by {{ d }}{% endblocktranslate %}</dt><dd class="money">{{ summary.due_now|inr }}</dd>
     <dt>{% translate "Not due yet" %}</dt><dd class="money">{{ summary.not_yet_due|inr }}</dd>
   </dl>
-  <p class="muted">{% translate "Payments are not shown on this statement yet." %}</p>
+  {% if summary.extra %}<p><strong>{% blocktranslate with t=summary.extra|inr %}Paid more than owed: {{ t }}{% endblocktranslate %}</strong></p>{% endif %}
+  {% if receipts %}
+    <h2>{% translate "Payments" %}</h2>
+    <table class="table">
+      <thead><tr><th>{% translate "Receipt number" %}</th><th>{% translate "Date" %}</th><th>{% translate "How it was paid" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
+      <tbody>{% for r in receipts %}<tr><td>{{ r.display_number }}</td><td class="nowrap">{{ r.payment.received_on|date:"d-m-Y" }}</td><td>{{ r.payment.get_kind_display }}</td>
+        <td class="money">{{ r.payment.amount|inr }}</td><td>{% if r.is_cancelled %}{% translate "Cancelled" %}{% else %}{{ r.payment.get_status_display }}{% endif %}</td></tr>{% endfor %}</tbody>
+    </table>
+  {% endif %}
 {% endblock %}

@@ -10,7 +10,7 @@
     {% if after %}
       <p>{% blocktranslate with d=after|date:"d-m-Y" %}The student left on {{ d }}. These instalments are due after that day. Amounts already due stay owed.{% endblocktranslate %}</p>
     {% else %}
-      <p>{% translate "Tick the instalments to cancel. What is still owed on them is taken off. Nothing is deleted; the history keeps both." %}</p>
+      <p>{% translate "Tick the instalments to cancel. Their whole fee is taken off. Anything already paid on them becomes “Paid more than owed”, to use for other instalments or to refund. Nothing is deleted; the history keeps both." %}</p>
     {% endif %}
     {% for e in form.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
     {% if rows %}
@@ -19,11 +19,11 @@
         <input type="hidden" name="year" value="{{ year.pk }}">{% if after %}<input type="hidden" name="leaving" value="1">{% endif %}
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>{% translate "Cancel" %}</th><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Owed" %}</th></tr></thead>
+            <thead><tr><th>{% translate "Cancel" %}</th><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Fee" %}</th><th>{% translate "Paid" %}</th></tr></thead>
             <tbody>
               {% for r in rows %}
                 <tr><td><input type="checkbox" name="line" value="{{ r.key }}" id="l{{ forloop.counter }}" {% if r.key in chosen %}checked{% endif %}></td>
-                  <td><label for="l{{ forloop.counter }}">{{ r.label }}</label></td><td class="nowrap">{{ r.due_date|date:"d-m-Y" }}</td><td class="money">{{ r.owed|inr }}</td></tr>
+                  <td><label for="l{{ forloop.counter }}">{{ r.label }}</label></td><td class="nowrap">{{ r.due_date|date:"d-m-Y" }}</td><td class="money">{{ r.net|inr }}</td><td class="money">{{ r.paid|inr }}</td></tr>
               {% endfor %}
             </tbody>
           </table>

@@ -16,6 +16,12 @@ We are in the building phase and the design is still changing, so some safeguard
 - [ ] Database-level block (trigger and DB permissions) on editing or deleting ledger entries, fee charges (`fees_charge`), and the scholarship payment and paying-back records, so even raw SQL cannot change them.
 - [ ] Schedule `manage.py clear_expired_imports` daily (Celery beat or cron). Until then, expired import previews are cleared whenever someone opens the import page, or by running the command by hand.
 - [ ] **Production document storage** must be S3-compatible in an Indian region (data residency), decided before go-live.
+- [ ] Finance: database block (trigger) on editing or deleting ledger entries, allocations, receipts and receipt prints, and a database check that a payment's allocations add up to its amount.
+- [ ] Finance: a different person must count a cash close than the one who handed it over.
+- [ ] Finance: a different person must approve a refund than the one who asked; cancelling a receipt needs a second person or a time limit.
+- [ ] Finance: a report of receipt number gaps and cancelled receipts for the auditor.
+- [ ] Finance: a generated PDF receipt with a verification QR code.
+- [ ] Finance: move the cash limit and back-dating days from settings into a settings table with effective dates (design rule 4), after the CA confirms the current law.
 - [ ] Fees: require a different person to approve a concession than the one who asked for it.
 - [ ] Documents: require a different person to verify than the one who uploaded.
 - [ ] Documents: a "withdrawn" action for the chairman and head. It stops the file from opening, deletes it from storage, and keeps a record of who withdrew it and why. For files uploaded to the wrong student, and for erasure requests.

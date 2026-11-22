@@ -102,6 +102,15 @@ Use these words on every screen, message and printout. Check new words with a st
 | Penalty | Late fine |
 | Outstanding / dues | Owed / Fees due |
 | Write off / reverse instalment | Cancel an instalment |
+| **Money** | |
+| Payment mode | How it was paid |
+| Tender / collect payment | Collect fees |
+| Allocation | What it pays; How much for each instalment |
+| Balance due | Still to pay |
+| Credit / excess | Paid more than owed |
+| Reprint | Print again (duplicate copy) |
+| Payer | Received from |
+| Ledger | Money book (ledger) |
 | **General** | |
 | Log out | Sign out |
 | Select institute | Choose the institute you are working in |

@@ -147,7 +147,7 @@ class PagesTests(StudentFeesBase):
         self.client.force_login(self.w.accountant_both)
         self.client.post(reverse("core:select_institute"), {"institute": self.w.a.pk})
         tab = self.client.get(reverse("students:detail", args=[self.asha.pk]), {"tab": "fees"})
-        self.assertContains(tab, "Owed for the year")
+        self.assertContains(tab, "Still to pay for the year")
         self.assertContains(tab, "Ask for a concession")
         self.assertNotContains(tab, "Cancel an instalment")  # only the chairman or head
         self.assertEqual(self.client.get(reverse("fees:statement", args=[self.asha.pk])).status_code, 200)
@@ -168,7 +168,7 @@ class PagesTests(StudentFeesBase):
         self.client.force_login(registrar)
         self.assertEqual(self.client.get(reverse("fees:due")).status_code, 403)
         tab = self.client.get(reverse("students:detail", args=[self.asha.pk]), {"tab": "fees"})
-        self.assertNotContains(tab, "Owed for the year")
+        self.assertNotContains(tab, "Still to pay for the year")
 
     def test_other_institute_sees_no_fees(self):
         with tenant_scope(self.w.b):

@@ -244,6 +244,11 @@ def data_tools_for(request):
             if waiting:
                 tools.append(("academics:convert", _("Check class names"),
                               _("%(count)s students still have only a typed class name. Turn the names into classes.") % {"count": waiting}))
+        if tenant.can(Perm.FINANCE_SETUP):
+            tools.append(("finance:receipt_details", _("Details printed on receipts"),
+                          _("The institute's legal name, address and phone number at the top of each receipt.")))
+            tools.append(("finance:accounts", _("Money accounts"),
+                          _("Cash in hand, cheques waiting to clear, and the institute's bank accounts.")))
         if tenant.can(Perm.FEES_SETUP):
             tools.append(("fees:setup", _("Fee structure"),
                           _("Kinds of fee, instalment plans, the fee of each class, and creating the fee charges.")))

@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.academics",
     "apps.fees",
+    "apps.finance",
     "apps.students",
     "apps.documents",
     "apps.exams",
@@ -187,3 +188,10 @@ if TESTING:
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Cash taken from one student in one day must stay below this (₹). Income-tax law limits cash receipts
+# (₹2 lakh under the old Act's section 269ST). India has a new Income-tax Act: the CA must confirm the
+# current rule and section before go-live. See docs/finance.md.
+CASH_LIMIT_PER_DAY = env.int("CASH_LIMIT_PER_DAY", default=200000)
+# Cheques, DDs and bank payments may be dated up to this many days back; cash only today.
+PAYMENT_BACKDATE_DAYS = env.int("PAYMENT_BACKDATE_DAYS", default=30)

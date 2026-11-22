@@ -377,3 +377,34 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
 }
 .field div > label > input[type="radio"], .field div > label > input[type="checkbox"] { width: 1.4rem; height: 1.4rem; min-height: 0; margin: 0; flex: none; }
 .nowrap { white-space: nowrap; }
+/* Collect fees: fast counter screen */
+.big-input { font-size: 1.6rem !important; min-height: 3.2rem; max-width: 22rem; }
+.search-row .big-input { max-width: none; }
+.big-button { font-size: 1.25rem; min-height: 3.2rem; padding-left: 1.6rem; padding-right: 1.6rem; }
+.big-figures { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem; }
+.big-figure { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 1.25rem; min-width: 14rem; }
+.big-figure span { display: block; font-weight: 600; }
+.big-figure strong { font-size: 1.8rem; }
+.big-line { font-size: 1.3rem; font-weight: 600; }
+.kind-field div > label:has(> input[type="radio"]) { font-size: 1.2rem; }
+.kind-field > div { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.cheque-fields { border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 1rem; margin: 0 0 1.25rem; }
+.cheque-fields legend { font-weight: 600; padding: 0 0.4rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.success-box { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #a7d3b5; border-radius: 8px; padding: 0.6rem 1rem; font-weight: 600; }
+/* The receipt: half an A4 sheet (A5) */
+.receipt { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; max-width: 38rem; }
+.receipt-head { text-align: center; line-height: 1.35; }
+.receipt-name { font-size: 1.3rem; }
+.receipt-title { text-align: center; font-size: 1.3rem; margin: 0.6rem 0; }
+.receipt-facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; margin: 0 0 0.6rem; }
+.receipt-facts dt { font-weight: 600; }
+.receipt-facts dd { margin: 0; }
+.receipt-copy { position: absolute; top: 0.5rem; right: 0.75rem; margin: 0; font-weight: 700; border: 2px solid #000; padding: 0.1rem 0.5rem; }
+.receipt-stamp { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-size: 2.5rem; font-weight: 800; color: #b00020; transform: rotate(-12deg); opacity: 0.6; margin: 0; }
+.receipt-foot { display: flex; justify-content: space-between; margin-top: 2.2rem; }
+.receipt-foot .signature { border-top: 1px solid #000; padding-top: 0.2rem; min-width: 10rem; text-align: center; }
+@media print {
+  .receipt { border: 0; padding: 0; max-width: none; font-size: 11pt; }
+  .receipt .table th, .receipt .table td { padding: 2pt 4pt; }
+}

@@ -14,6 +14,7 @@
             <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
           </form>
         {% endif %}
+        {% if "fees.collect" in request.tenant.perms and fee_summary.owed %}<a class="button button-inline" href="{% url 'finance:collect' student.pk %}">{% translate "Collect fees" %}</a>{% endif %}
         <a class="button-small" href="{% url 'fees:statement' student.pk %}?year={{ fee_year.pk }}">{% translate "Print the fee statement" %}</a>
       </div>
     </div>
@@ -31,18 +32,20 @@
       {% if fee_summary.concessions %}<dt>{% translate "Concessions" %}</dt><dd class="money">{{ fee_summary.concessions|inr }}</dd>{% endif %}
       {% if fee_summary.cancelled %}<dt>{% translate "Cancelled" %}</dt><dd class="money">{{ fee_summary.cancelled|inr }}</dd>{% endif %}
       {% if fee_summary.fines %}<dt>{% translate "Late fines" %}</dt><dd class="money">{{ fee_summary.fines|inr }}</dd>{% endif %}
-      <dt><strong>{% translate "Owed for the year" %}</strong></dt><dd class="money"><strong>{{ fee_summary.owed|inr }}</strong></dd>
+      {% if fee_summary.paid %}<dt>{% translate "Paid" %}</dt><dd class="money">{{ fee_summary.paid|inr }}</dd>{% endif %}
+      <dt><strong>{% translate "Still to pay for the year" %}</strong></dt><dd class="money"><strong>{{ fee_summary.owed|inr }}</strong></dd>
       <dt>{% translate "Of this, due by today" %}</dt><dd class="money">{{ fee_summary.due_now|inr }}</dd>
       <dt>{% translate "Not due yet" %}</dt><dd class="money">{{ fee_summary.not_yet_due|inr }}</dd>
+      {% if fee_summary.extra %}<dt><strong>{% translate "Paid more than owed" %}</strong></dt><dd class="money"><strong>{{ fee_summary.extra|inr }}</strong></dd>{% endif %}
     </dl>
-    <p class="muted">{% translate "Payments are recorded in a later step. Until then, “owed” is everything charged." %}</p>
+    {% if fee_summary.extra %}<p class="alert">{% translate "This student has paid more than is now owed (after a concession, correction or cancellation). The accountant can use it for other instalments or ask for a refund." %}</p>{% endif %}
     {% endif %}
     {% if has_scholarship %}<p class="muted">{% translate "This student has a scholarship this year. A scholarship is only for information here: it does not reduce the fee." %}</p>{% endif %}
 
     {% if fee_lines %}
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Fee" %}</th><th>{% translate "Concession" %}</th><th>{% translate "Owed" %}</th></tr></thead>
+          <thead><tr><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Fee" %}</th><th>{% translate "Concession" %}</th><th>{% translate "Paid" %}</th><th>{% translate "Still to pay" %}</th></tr></thead>
           <tbody>
             {% for l in fee_lines %}
               <tr>
@@ -50,6 +53,7 @@
                 <td class="nowrap">{{ l.due_date|date:"d-m-Y" }}</td>
                 <td class="money">{{ l.charged|inr }}</td>
                 <td class="money">{% if l.concession %}{{ l.concession|inr }}{% else %}—{% endif %}</td>
+                <td class="money">{% if l.paid %}{{ l.paid|inr }}{% else %}—{% endif %}</td>
                 <td class="money"><strong>{{ l.owed|inr }}</strong></td>
               </tr>
             {% endfor %}
@@ -64,6 +68,27 @@
         {% if fee_lines %}<a class="button-small" href="{% url 'fees:cancel' student.pk %}?year={{ fee_year.pk }}">{% translate "Cancel an instalment" %}</a>{% endif %}
         {% if missed and fee_lines %}<a class="button-small" href="{% url 'fees:add_missed' student.pk %}?year={{ fee_year.pk }}">{% translate "Add an instalment that was not charged" %}</a>{% endif %}
       </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{% translate "Payments" %}</h2>
+    {% if fee_receipts %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Receipt number" %}</th><th>{% translate "Date" %}</th><th>{% translate "How it was paid" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
+          <tbody>
+            {% for r in fee_receipts %}
+              <tr><td><a href="{% url 'finance:receipt' r.pk %}">{{ r.display_number }}</a></td><td class="nowrap">{{ r.payment.received_on|date:"d-m-Y" }}</td>
+                <td>{{ r.payment.get_kind_display }}</td><td class="money">{{ r.payment.amount|inr }}</td>
+                <td>{% if r.is_cancelled %}<span class="badge">{% translate "Cancelled" %}</span>{% else %}{{ r.payment.get_status_display }}{% endif %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if not all_receipts %}<p class="muted">{% translate "You see only the receipts you made." %}</p>{% endif %}
+    {% else %}
+      <p class="muted">{% translate "No payments yet." %}</p>
     {% endif %}
   </section>
 

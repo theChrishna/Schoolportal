@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Institute Platform" %}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
   <header class="site-header">
@@ -22,10 +23,13 @@
     </div>
     <nav class="user-menu">
       {% if user.is_authenticated %}
+        {% if "fees.collect" in request.tenant.perms %}
+          <a href="{% url 'finance:collect_search' %}"><strong>{% translate "Collect fees" %}</strong></a>
+        {% endif %}
         {% if "students.view" in request.tenant.perms %}
           <a href="{% url 'students:list' %}">{% translate "Students" %}</a>
         {% endif %}
-        {% if "fees.view" in request.tenant.perms %}
+        {% if "fees.due_list" in request.tenant.perms %}
           <a href="{% url 'fees:due' %}">{% translate "Fees" %}</a>
         {% endif %}
         {% if "scholarships.view" in request.tenant.perms %}
