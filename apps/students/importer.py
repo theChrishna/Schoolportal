@@ -77,8 +77,12 @@ def _cell_to_json(value):
     return str(value).strip()
 
 
-def read_file(uploaded):
-    """Return (headers, rows) where rows are dicts of plain strings keyed by header."""
+def read_file(uploaded, required=None):
+    """
+    Return (headers, rows) where rows are dicts of plain strings keyed by header.
+    Shared by every Excel/CSV upload; `required` lists the columns that must be present.
+    """
+    required = REQUIRED if required is None else required
     name = uploaded.name.lower()
     if name.endswith(".xlsx"):
         try:
@@ -100,9 +104,9 @@ def read_file(uploaded):
     try:
         header = next(raw_rows)
     except StopIteration:
-        raise ImportFileError(_("The file is empty. Fill in the students and upload it again."))
+        raise ImportFileError(_("The file is empty. Fill it in and upload it again."))
     headers = [_header_key(h) for h in header]
-    missing = [c for c in REQUIRED if c not in headers]
+    missing = [c for c in required if c not in headers]
     if missing:
         raise ImportFileError(
             _("These columns are missing: %(columns)s. Start from the empty file and keep its first line as it is.") % {"columns": ", ".join(missing)}
@@ -116,7 +120,7 @@ def read_file(uploaded):
         if len(rows) > MAX_ROWS:
             raise ImportFileError(_("The file has more than %(max)s lines. Split it into smaller files.") % {"max": f"{MAX_ROWS:,}"})
     if not rows:
-        raise ImportFileError(_("The file has the column names but no students. Fill in the students and upload it again."))
+        raise ImportFileError(_("The file has the column names but nothing else. Fill it in and upload it again."))
     return [h for h in headers if h], rows
 
 

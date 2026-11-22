@@ -19,6 +19,12 @@
       {% if "documents.view" in request.tenant.perms %}
         <li><a class="tile" href="{% url 'documents:missing' %}"><strong>{% translate "Students with missing documents" %}</strong><span>{% translate "A list you can print, class by class." %}</span></a></li>
       {% endif %}
+      {% if "scholarships.view" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'scholarships:list' %}"><strong>{% translate "Scholarships" %}</strong><span>{% translate "Applications, payment records and paying back." %}</span></a></li>
+      {% endif %}
+      {% if "exams.view" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'exams:list' %}"><strong>{% translate "Exams" %}</strong><span>{% translate "University exams and attendance." %}</span></a></li>
+      {% endif %}
       {% if request.tenant.has_data_tools %}
         <li><a class="tile" href="{% url 'core:data_tools' %}"><strong>{% translate "Data tools" %}</strong><span>{% translate "Add many students or documents at once, documents we collect, who can use the portal." %}</span></a></li>
       {% endif %}

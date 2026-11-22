@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 15:24+0530\n"
+"POT-Creation-Date: 2026-11-22 15:51+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -251,28 +251,30 @@ msgstr ""
 msgid "One institute"
 msgstr ""
 
-#: apps/core/roles.py:141
+#: apps/core/roles.py:143
 msgid "Admission"
 msgstr ""
 
-#: apps/core/roles.py:142
+#: apps/core/roles.py:144
 msgid "Identity"
 msgstr ""
 
-#: apps/core/roles.py:143
+#: apps/core/roles.py:145
 msgid "Studies"
 msgstr ""
 
-#: apps/core/roles.py:144 apps/students/views.py:128
+#: apps/core/roles.py:146 apps/students/views.py:129
 #: templates/students/detail.html:98
 msgid "Fees"
 msgstr ""
 
-#: apps/core/roles.py:145
+#: apps/core/roles.py:147 templates/base.html:29 templates/home.html:23
+#: templates/scholarships/detail.html:7 templates/scholarships/list.html:4
+#: templates/scholarships/list.html:8 templates/scholarships/schemes.html:7
 msgid "Scholarships"
 msgstr ""
 
-#: apps/core/roles.py:146 apps/students/models.py:16 apps/students/models.py:23
+#: apps/core/roles.py:148 apps/students/models.py:16 apps/students/models.py:23
 msgid "Other"
 msgstr ""
 
@@ -324,7 +326,7 @@ msgstr ""
 
 #: apps/core/views.py:236 templates/core/access_grant.html:7
 #: templates/core/access_list.html:4 templates/core/access_list.html:8
-#: templates/home.html:33
+#: templates/home.html:39
 msgid "Who can use the portal"
 msgstr ""
 
@@ -434,7 +436,7 @@ msgstr ""
 msgid "File"
 msgstr ""
 
-#: apps/documents/forms.py:15
+#: apps/documents/forms.py:15 apps/scholarships/forms.py:112
 msgid "A PDF, JPG or PNG file, up to 10 MB."
 msgstr ""
 
@@ -442,7 +444,8 @@ msgstr ""
 msgid "Kind of document"
 msgstr ""
 
-#: apps/documents/forms.py:29 apps/students/forms.py:44
+#: apps/documents/forms.py:29 apps/scholarships/forms.py:66
+#: apps/scholarships/forms.py:123 apps/students/forms.py:44
 msgid "Choose…"
 msgstr ""
 
@@ -544,7 +547,7 @@ msgstr ""
 msgid "A short note shown when someone adds this document."
 msgstr ""
 
-#: apps/documents/models.py:25
+#: apps/documents/models.py:25 apps/scholarships/models.py:43
 msgid "in use"
 msgstr ""
 
@@ -580,7 +583,8 @@ msgstr ""
 msgid "Saved"
 msgstr ""
 
-#: apps/documents/models.py:112 apps/students/models.py:137
+#: apps/documents/models.py:112 apps/scholarships/status.py:20
+#: apps/students/models.py:137
 msgid "Cancelled"
 msgstr ""
 
@@ -588,7 +592,7 @@ msgstr ""
 msgid "Too old, not saved"
 msgstr ""
 
-#: apps/documents/services.py:98
+#: apps/documents/services.py:98 templates/scholarships/list.html:48
 msgid "Missing"
 msgstr ""
 
@@ -747,7 +751,7 @@ msgid "Add a kind of document"
 msgstr ""
 
 #: apps/documents/views.py:221 apps/documents/views.py:233
-#: apps/students/views.py:155
+#: apps/students/views.py:158
 msgid "Save"
 msgstr ""
 
@@ -764,6 +768,586 @@ msgstr ""
 
 #: apps/documents/views.py:305
 msgid "Cancelled. Nothing was saved and the zip file was deleted."
+msgstr ""
+
+#: apps/exams/forms.py:18
+msgid "First day of the exam"
+msgstr ""
+
+#: apps/exams/forms.py:19
+msgid "Last day of the exam"
+msgstr ""
+
+#: apps/exams/forms.py:21 templates/exams/detail.html:17
+msgid "Classes that sit this exam"
+msgstr ""
+
+#: apps/exams/forms.py:22
+msgid "Tick at least one class."
+msgstr ""
+
+#: apps/exams/forms.py:40
+msgid "The last day cannot be before the first day."
+msgstr ""
+
+#: apps/exams/models.py:12
+msgid "name of the exam"
+msgstr ""
+
+#: apps/exams/models.py:13
+msgid "For example: BA Part I University Exam 2027"
+msgstr ""
+
+#: apps/exams/models.py:14 apps/scholarships/models.py:58
+msgid "academic year"
+msgstr ""
+
+#: apps/exams/models.py:14 apps/scholarships/forms.py:32
+#: apps/scholarships/models.py:58
+msgid "For example: 2026-27"
+msgstr ""
+
+#: apps/exams/models.py:15
+msgid "first day of the exam"
+msgstr ""
+
+#: apps/exams/models.py:16
+msgid "last day of the exam"
+msgstr ""
+
+#: apps/exams/models.py:18
+msgid "classes that sit this exam"
+msgstr ""
+
+#: apps/exams/models.py:19
+msgid "notes"
+msgstr ""
+
+#: apps/exams/views.py:48
+#, python-format
+msgid "Change the exam: %(name)s"
+msgstr ""
+
+#: apps/exams/views.py:48 templates/exams/list.html:9
+msgid "Add an exam"
+msgstr ""
+
+#: apps/exams/views.py:51
+msgid "Save the exam"
+msgstr ""
+
+#: apps/exams/views.py:64
+#, python-format
+msgid "The exam %(name)s was saved."
+msgstr ""
+
+#: apps/scholarships/forms.py:19
+msgid "In rupees, for example 12000 or 12000.50."
+msgstr ""
+
+#: apps/scholarships/forms.py:22
+msgid ""
+"Write the amount in rupees with numbers only, for example 12000 or 12000.50."
+msgstr ""
+
+#: apps/scholarships/forms.py:23
+msgid "The amount must be more than zero."
+msgstr ""
+
+#: apps/scholarships/forms.py:24
+msgid "Use at most 2 digits after the point (paise)."
+msgstr ""
+
+#: apps/scholarships/forms.py:31 templates/exams/detail.html:11
+#: templates/exams/list.html:14 templates/scholarships/list.html:39
+msgid "Academic year"
+msgstr ""
+
+#: apps/scholarships/forms.py:39
+msgid "Write the academic year like this: 2026-27"
+msgstr ""
+
+#: apps/scholarships/forms.py:53
+msgid "Use only letters, numbers and _ (the code is used in files)."
+msgstr ""
+
+#: apps/scholarships/forms.py:56
+msgid "Another scheme already uses this short code. Choose a different one."
+msgstr ""
+
+#: apps/scholarships/forms.py:64
+msgid "Admission number of the student"
+msgstr ""
+
+#: apps/scholarships/forms.py:65
+msgid "Scholarship scheme"
+msgstr ""
+
+#: apps/scholarships/forms.py:68
+msgid "Date of application"
+msgstr ""
+
+#: apps/scholarships/forms.py:69 apps/scholarships/forms.py:97
+#: templates/scholarships/detail.html:16
+msgid "Amount sanctioned"
+msgstr ""
+
+#: apps/scholarships/forms.py:70
+msgid "Can be filled in later, when the scholarship is approved."
+msgstr ""
+
+#: apps/scholarships/forms.py:71 apps/scholarships/forms.py:98
+#: templates/scholarships/detail.html:17
+msgid "Sanction letter number"
+msgstr ""
+
+#: apps/scholarships/forms.py:81
+msgid ""
+"No student has this admission number. Check the number on the student's "
+"record."
+msgstr ""
+
+#: apps/scholarships/forms.py:87 apps/students/forms.py:142
+msgid "Why"
+msgstr ""
+
+#: apps/scholarships/forms.py:102
+msgid "Amount paid"
+msgstr ""
+
+#: apps/scholarships/forms.py:103
+msgid "Date of payment"
+msgstr ""
+
+#: apps/scholarships/forms.py:104 templates/scholarships/detail.html:47
+msgid "Reference number"
+msgstr ""
+
+#: apps/scholarships/forms.py:105 apps/scholarships/models.py:126
+msgid "For example the transaction or sanction number."
+msgstr ""
+
+#: apps/scholarships/forms.py:106 templates/scholarships/detail.html:47
+msgid "How the money went"
+msgstr ""
+
+#: apps/scholarships/forms.py:111
+msgid "Scan or photo of the signed undertaking"
+msgstr ""
+
+#: apps/scholarships/forms.py:122
+msgid "A signed undertaking already on the Documents tab"
+msgstr ""
+
+#: apps/scholarships/models.py:25
+msgid "name of the scheme"
+msgstr ""
+
+#: apps/scholarships/models.py:26
+msgid "short code"
+msgstr ""
+
+#: apps/scholarships/models.py:27
+msgid "Used in the scholarship list file, for example POSTMATRIC."
+msgstr ""
+
+#: apps/scholarships/models.py:28
+msgid "who gives the money"
+msgstr ""
+
+#: apps/scholarships/models.py:29
+msgid "For example: State Government"
+msgstr ""
+
+#: apps/scholarships/models.py:30
+msgid "rules of the scheme"
+msgstr ""
+
+#: apps/scholarships/models.py:31
+msgid "The terms from the sanction letter, including the rule for paying back."
+msgstr ""
+
+#: apps/scholarships/models.py:32
+msgid "person in charge"
+msgstr ""
+
+#: apps/scholarships/models.py:34
+msgid "the student must sit the university exam"
+msgstr ""
+
+#: apps/scholarships/models.py:36
+msgid "allow 'Excused' for students absent from the exam"
+msgstr ""
+
+#: apps/scholarships/models.py:37
+msgid "Off for now: every absent student must pay back."
+msgstr ""
+
+#: apps/scholarships/models.py:40
+msgid "approval needs a checked signed undertaking"
+msgstr ""
+
+#: apps/scholarships/models.py:41
+msgid "When off, a missing undertaking only shows a warning."
+msgstr ""
+
+#: apps/scholarships/models.py:61
+msgid "date of application"
+msgstr ""
+
+#: apps/scholarships/models.py:62
+msgid "amount sanctioned"
+msgstr ""
+
+#: apps/scholarships/models.py:63
+msgid "sanction letter number"
+msgstr ""
+
+#: apps/scholarships/models.py:64
+msgid "signed undertaking"
+msgstr ""
+
+#: apps/scholarships/models.py:74 apps/scholarships/views.py:141
+msgid "This student already has an application for this scheme and year."
+msgstr ""
+
+#: apps/scholarships/models.py:113
+msgid "Payment"
+msgstr ""
+
+#: apps/scholarships/models.py:114 templates/scholarships/detail.html:54
+msgid "Correction of a mistake"
+msgstr ""
+
+#: apps/scholarships/models.py:117
+msgid "Not known"
+msgstr ""
+
+#: apps/scholarships/models.py:118
+msgid "Straight to the student's bank account"
+msgstr ""
+
+#: apps/scholarships/models.py:119
+msgid "Through the institute"
+msgstr ""
+
+#: apps/scholarships/models.py:123
+msgid "amount"
+msgstr ""
+
+#: apps/scholarships/models.py:124
+msgid "date of payment"
+msgstr ""
+
+#: apps/scholarships/models.py:125
+msgid "reference number"
+msgstr ""
+
+#: apps/scholarships/models.py:127
+msgid "how the money went"
+msgstr ""
+
+#: apps/scholarships/models.py:129
+msgid "why"
+msgstr ""
+
+#: apps/scholarships/models.py:157 apps/students/views.py:130
+#: templates/scholarships/_tab.html:3 templates/scholarships/detail.html:4
+msgid "Scholarship"
+msgstr ""
+
+#: apps/scholarships/models.py:158 templates/exams/list.html:14
+msgid "Exam"
+msgstr ""
+
+#: apps/scholarships/services.py:53
+msgid "Application added"
+msgstr ""
+
+#: apps/scholarships/services.py:61
+#, python-format
+msgid "This change is not allowed from the status “%(status)s”."
+msgstr ""
+
+#: apps/scholarships/services.py:64 apps/scholarships/services.py:97
+#: apps/scholarships/services.py:123
+msgid "Please write why."
+msgstr ""
+
+#: apps/scholarships/services.py:67
+msgid ""
+"This scheme needs a signed undertaking that has been checked before "
+"approval. Add it on this page, mark it as checked on the Documents tab, then "
+"approve."
+msgstr ""
+
+#: apps/scholarships/services.py:95
+msgid "There is no earlier status to go back to."
+msgstr ""
+
+#: apps/scholarships/services.py:107
+msgid "A payment can only be recorded after the scholarship is approved."
+msgstr ""
+
+#: apps/scholarships/services.py:114
+msgid "Payment record added"
+msgstr ""
+
+#: apps/scholarships/services.py:121
+msgid "This payment record was already corrected."
+msgstr ""
+
+#: apps/scholarships/services.py:134
+msgid "All payment records were corrected"
+msgstr ""
+
+#: apps/scholarships/services.py:145 templates/scholarships/detail.html:30
+#: templates/scholarships/list.html:45
+#: templates/scholarships/undertaking.html:4
+#: templates/scholarships/undertaking.html:8
+msgid "Signed undertaking"
+msgstr ""
+
+#: apps/scholarships/services.py:146
+msgid "Signed by the guardian when the scholarship is given."
+msgstr ""
+
+#: apps/scholarships/services.py:158
+msgid "Choose a signed undertaking of this student."
+msgstr ""
+
+#: apps/scholarships/services.py:184
+msgid ""
+"This student has a scholarship that is not cancelled. Cancel the scholarship "
+"first, then mark the student as added by mistake."
+msgstr ""
+
+#: apps/scholarships/status.py:15
+msgid "Applied"
+msgstr ""
+
+#: apps/scholarships/status.py:16
+msgid "Being checked"
+msgstr ""
+
+#: apps/scholarships/status.py:17
+msgid "Approved"
+msgstr ""
+
+#: apps/scholarships/status.py:18
+msgid "Not approved"
+msgstr ""
+
+#: apps/scholarships/status.py:19 templates/scholarships/_tab.html:9
+#: templates/scholarships/detail.html:18 templates/scholarships/list.html:65
+msgid "Money paid"
+msgstr ""
+
+#: apps/scholarships/views.py:127
+msgid "Add a scholarship application"
+msgstr ""
+
+#: apps/scholarships/views.py:128
+msgid "Save the application"
+msgstr ""
+
+#: apps/scholarships/views.py:147
+msgid "The application was added."
+msgstr ""
+
+#: apps/scholarships/views.py:157 apps/scholarships/views.py:159
+msgid "Can be left empty."
+msgstr ""
+
+#: apps/scholarships/views.py:165
+msgid ""
+"The signed undertaking is missing. You can still approve, but add it soon."
+msgstr ""
+
+#: apps/scholarships/views.py:167
+msgid "This scheme needs a checked signed undertaking before approval."
+msgstr ""
+
+#: apps/scholarships/views.py:170
+#, python-format
+msgid "Change to “%(status)s”?"
+msgstr ""
+
+#: apps/scholarships/views.py:171
+#, python-format
+msgid ""
+"%(student)s – %(scheme)s %(year)s. The status will change from “%(from)s” to "
+"“%(to)s”. This is kept in the history with your name."
+msgstr ""
+
+#: apps/scholarships/views.py:176
+#, python-format
+msgid "Yes, change to “%(status)s”"
+msgstr ""
+
+#: apps/scholarships/views.py:197
+#, python-format
+msgid "The status is now “%(status)s”."
+msgstr ""
+
+#: apps/scholarships/views.py:209
+msgid "Correct a mistake in the status?"
+msgstr ""
+
+#: apps/scholarships/views.py:210
+#, python-format
+msgid ""
+"The status goes back from “%(from)s” to “%(to)s”. Both changes stay in the "
+"history."
+msgstr ""
+
+#: apps/scholarships/views.py:212
+#, python-format
+msgid "Yes, go back to “%(status)s”"
+msgstr ""
+
+#: apps/scholarships/views.py:227
+msgid "The mistake was corrected."
+msgstr ""
+
+#: apps/scholarships/views.py:241
+#, python-format
+msgid "Record a payment: %(name)s"
+msgstr ""
+
+#: apps/scholarships/views.py:242
+msgid ""
+"This only records that scholarship money was paid. The portal does not send "
+"any money."
+msgstr ""
+
+#: apps/scholarships/views.py:243
+msgid "Next: check the details"
+msgstr ""
+
+#: apps/scholarships/views.py:267
+#, python-format
+msgid "The payment of %(amount)s was recorded."
+msgstr ""
+
+#: apps/scholarships/views.py:272
+#, python-format
+msgid "Student: %(name)s (admission number %(number)s)"
+msgstr ""
+
+#: apps/scholarships/views.py:274
+#, python-format
+msgid "Scheme: %(scheme)s, %(year)s"
+msgstr ""
+
+#: apps/scholarships/views.py:275
+#, python-format
+msgid "Amount paid: %(amount)s on %(date)s"
+msgstr ""
+
+#: apps/scholarships/views.py:276
+#, python-format
+msgid "Reference number: %(ref)s"
+msgstr ""
+
+#: apps/scholarships/views.py:277
+#, python-format
+msgid "How the money went: %(route)s"
+msgstr ""
+
+#: apps/scholarships/views.py:280
+msgid "The status will change to “Money paid”."
+msgstr ""
+
+#: apps/scholarships/views.py:281
+msgid ""
+"A payment record is never changed later. A mistake is fixed with a "
+"correction entry."
+msgstr ""
+
+#: apps/scholarships/views.py:283
+msgid "Record this payment?"
+msgstr ""
+
+#: apps/scholarships/views.py:284
+#, python-format
+msgid "Yes, record the payment of %(amount)s"
+msgstr ""
+
+#: apps/scholarships/views.py:285
+msgid "Yes, and record the next payment"
+msgstr ""
+
+#: apps/scholarships/views.py:298
+msgid "Correct a mistake in a payment record"
+msgstr ""
+
+#: apps/scholarships/views.py:299
+#, python-format
+msgid ""
+"Payment of %(amount)s on %(date)s. A correction entry of the same amount is "
+"added; the original record stays visible."
+msgstr ""
+
+#: apps/scholarships/views.py:302
+msgid "Next: check"
+msgstr ""
+
+#: apps/scholarships/views.py:321
+msgid "The payment record was corrected."
+msgstr ""
+
+#: apps/scholarships/views.py:323
+#, python-format
+msgid ""
+"The payment of %(amount)s on %(date)s will be cancelled by a correction "
+"entry."
+msgstr ""
+
+#: apps/scholarships/views.py:326
+msgid "No payment will be left, so the status goes back to “Approved”."
+msgstr ""
+
+#: apps/scholarships/views.py:327
+#, python-format
+msgid "Why: %(reason)s"
+msgstr ""
+
+#: apps/scholarships/views.py:329
+msgid "Cancel this payment record?"
+msgstr ""
+
+#: apps/scholarships/views.py:330
+#, python-format
+msgid "Yes, cancel the payment of %(amount)s"
+msgstr ""
+
+#: apps/scholarships/views.py:365
+msgid ""
+"The signed undertaking was added. It now waits to be checked on the "
+"Documents tab."
+msgstr ""
+
+#: apps/scholarships/views.py:372
+msgid "The signed undertaking is now linked to this scholarship."
+msgstr ""
+
+#: apps/scholarships/views.py:391
+msgid "Save the scheme"
+msgstr ""
+
+#: apps/scholarships/views.py:392
+#, python-format
+msgid "Change the scheme: %(name)s"
+msgstr ""
+
+#: apps/scholarships/views.py:392
+msgid "Add a scholarship scheme"
+msgstr ""
+
+#: apps/scholarships/views.py:406
+#, python-format
+msgid "The scheme %(name)s was saved."
 msgstr ""
 
 #: apps/students/forms.py:54
@@ -806,10 +1390,6 @@ msgstr ""
 msgid "From which date"
 msgstr ""
 
-#: apps/students/forms.py:142
-msgid "Why"
-msgstr ""
-
 #: apps/students/forms.py:143
 msgid ""
 "For example: took transfer certificate, finished the course, or added twice "
@@ -830,118 +1410,118 @@ msgstr ""
 msgid "The file is larger than 5 MB. Split it into smaller files."
 msgstr ""
 
-#: apps/students/importer.py:87
+#: apps/students/importer.py:91
 msgid ""
 "This file could not be opened as an Excel file. Open it in Excel, save it "
 "again as .xlsx, and upload it."
 msgstr ""
 
-#: apps/students/importer.py:98
+#: apps/students/importer.py:102
 msgid "Choose an Excel file (.xlsx) or a CSV file."
 msgstr ""
 
-#: apps/students/importer.py:103
-msgid "The file is empty. Fill in the students and upload it again."
+#: apps/students/importer.py:107
+msgid "The file is empty. Fill it in and upload it again."
 msgstr ""
 
-#: apps/students/importer.py:108
+#: apps/students/importer.py:112
 #, python-format
 msgid ""
 "These columns are missing: %(columns)s. Start from the empty file and keep "
 "its first line as it is."
 msgstr ""
 
-#: apps/students/importer.py:117
+#: apps/students/importer.py:121
 #, python-format
 msgid "The file has more than %(max)s lines. Split it into smaller files."
 msgstr ""
 
-#: apps/students/importer.py:119
+#: apps/students/importer.py:123
 msgid ""
-"The file has the column names but no students. Fill in the students and "
-"upload it again."
+"The file has the column names but nothing else. Fill it in and upload it "
+"again."
 msgstr ""
 
-#: apps/students/importer.py:135
+#: apps/students/importer.py:139
 #, python-format
 msgid ""
 "'%(value)s' is not a date. Write it as DD-MM-YYYY, for example 05-08-2007."
 msgstr ""
 
-#: apps/students/importer.py:145
+#: apps/students/importer.py:149
 #, python-format
 msgid "%(column)s is empty; it must be filled in"
 msgstr ""
 
-#: apps/students/importer.py:154
+#: apps/students/importer.py:158
 #, python-format
 msgid "%(column)s is too long (at most %(limit)s letters)"
 msgstr ""
 
-#: apps/students/importer.py:161
+#: apps/students/importer.py:165
 #, python-format
 msgid "%(column)s is a date in the future"
 msgstr ""
 
-#: apps/students/importer.py:166
+#: apps/students/importer.py:170
 msgid "date of birth is empty"
 msgstr ""
 
-#: apps/students/importer.py:170
+#: apps/students/importer.py:174
 #, python-format
 msgid "gender '%(value)s' must be male, female or other"
 msgstr ""
 
-#: apps/students/importer.py:175
+#: apps/students/importer.py:179
 #, python-format
 msgid "status '%(value)s' must be active, left or alumni"
 msgstr ""
 
-#: apps/students/importer.py:192
+#: apps/students/importer.py:196
 #, python-format
 msgid "guardian%(n)s_name is empty, but other guardian%(n)s columns are filled"
 msgstr ""
 
-#: apps/students/importer.py:194
+#: apps/students/importer.py:198
 #, python-format
 msgid ""
 "guardian%(n)s_relation '%(value)s' must be father, mother, guardian or other"
 msgstr ""
 
-#: apps/students/importer.py:198
+#: apps/students/importer.py:202
 #, python-format
 msgid "guardian%(n)s_phone is empty; a phone number is needed"
 msgstr ""
 
-#: apps/students/importer.py:206
+#: apps/students/importer.py:210
 msgid "no parent or guardian given"
 msgstr ""
 
-#: apps/students/importer.py:219
+#: apps/students/importer.py:223
 #, python-format
 msgid ""
 "admission number %(number)s is used twice in the file (also on line %(line)s)"
 msgstr ""
 
-#: apps/students/importer.py:227
+#: apps/students/importer.py:231
 #, python-format
 msgid ""
 "admission number %(number)s already belongs to a student of this institute"
 msgstr ""
 
-#: apps/students/importer.py:274 templates/students/import_preview.html:17
+#: apps/students/importer.py:278 templates/students/import_preview.html:17
 msgid "This check is more than 24 hours old. Please upload the file again."
 msgstr ""
 
-#: apps/students/importer.py:282
+#: apps/students/importer.py:286
 msgid "This file was already saved or cancelled."
 msgstr ""
 
-#: apps/students/importer.py:284
+#: apps/students/importer.py:288
 msgid "Fix the problems in the file and upload it again."
 msgstr ""
 
-#: apps/students/importer.py:290
+#: apps/students/importer.py:294
 #, python-format
 msgid ""
 "Since the check, someone added students with some of these admission numbers "
@@ -1025,7 +1605,7 @@ msgstr ""
 msgid "The phone number must have 10 digits, for example 9876543210."
 msgstr ""
 
-#: apps/students/services.py:106
+#: apps/students/services.py:116
 msgid "This change of study status is not allowed."
 msgstr ""
 
@@ -1045,139 +1625,135 @@ msgstr ""
 msgid "Added by mistake"
 msgstr ""
 
-#: apps/students/views.py:56
+#: apps/students/views.py:57
 msgid "All students"
 msgstr ""
 
-#: apps/students/views.py:126 templates/students/detail.html:34
+#: apps/students/views.py:127 templates/students/detail.html:34
 #: templates/students/print.html:17
 msgid "Details"
 msgstr ""
 
-#: apps/students/views.py:127 templates/documents/_tab.html:4
+#: apps/students/views.py:128 templates/documents/_tab.html:4
 #: templates/documents/bulk_start.html:39
 msgid "Documents"
 msgstr ""
 
-#: apps/students/views.py:129 templates/students/detail.html:100
-msgid "Scholarship"
-msgstr ""
-
-#: apps/students/views.py:169 templates/home.html:17
+#: apps/students/views.py:172 templates/home.html:17
 #: templates/students/list.html:10
 msgid "Add a student"
 msgstr ""
 
-#: apps/students/views.py:169
+#: apps/students/views.py:172
 msgid "Save student"
 msgstr ""
 
-#: apps/students/views.py:170
+#: apps/students/views.py:173
 msgid "Save and add the next student"
 msgstr ""
 
-#: apps/students/views.py:182
+#: apps/students/views.py:185
 #, python-format
 msgid "%(name)s was added. Now add the next student."
 msgstr ""
 
-#: apps/students/views.py:187 apps/students/views.py:256
+#: apps/students/views.py:190 apps/students/views.py:263
 #, python-format
 msgid "%(name)s was added."
 msgstr ""
 
-#: apps/students/views.py:195 apps/students/views.py:205
-#: apps/students/views.py:272 apps/students/views.py:284
+#: apps/students/views.py:198 apps/students/views.py:208
+#: apps/students/views.py:279 apps/students/views.py:291
 #, python-format
 msgid "Change details: %(name)s"
 msgstr ""
 
-#: apps/students/views.py:195 apps/students/views.py:205
+#: apps/students/views.py:198 apps/students/views.py:208
 msgid "Save changes"
 msgstr ""
 
-#: apps/students/views.py:203 apps/students/views.py:282
+#: apps/students/views.py:206 apps/students/views.py:289
 msgid "The changes were saved."
 msgstr ""
 
-#: apps/students/views.py:211 apps/students/views.py:223
+#: apps/students/views.py:214 apps/students/views.py:230
 #, python-format
 msgid "Update study status: %(name)s"
 msgstr ""
 
-#: apps/students/views.py:212 apps/students/views.py:224
+#: apps/students/views.py:215 apps/students/views.py:231
 msgid "Save the new study status"
 msgstr ""
 
-#: apps/students/views.py:221
+#: apps/students/views.py:228
 #, python-format
 msgid "The study status is now: %(status)s."
 msgstr ""
 
-#: apps/students/views.py:233 apps/students/views.py:260
+#: apps/students/views.py:240 apps/students/views.py:267
 #, python-format
 msgid "Add a parent or guardian: %(name)s"
 msgstr ""
 
-#: apps/students/views.py:233 apps/students/views.py:260
+#: apps/students/views.py:240 apps/students/views.py:267
 msgid "Save parent or guardian"
 msgstr ""
 
-#: apps/students/views.py:234 apps/students/views.py:261
+#: apps/students/views.py:241 apps/students/views.py:268
 msgid "Save and add another parent or guardian"
 msgstr ""
 
-#: apps/students/views.py:252
+#: apps/students/views.py:259
 #, python-format
 msgid ""
 "%(name)s was already in the records (parent or guardian of %(others)s), so "
 "that record was used."
 msgstr ""
 
-#: apps/students/views.py:254
+#: apps/students/views.py:261
 #, python-format
 msgid "%(name)s was already in the records, so that record was used."
 msgstr ""
 
-#: apps/students/views.py:266
+#: apps/students/views.py:273
 #, python-format
 msgid "Changes apply to every student of this parent or guardian: %(names)s"
 msgstr ""
 
-#: apps/students/views.py:298
+#: apps/students/views.py:305
 #, python-format
 msgid "Remove %(guardian)s from %(student)s?"
 msgstr ""
 
-#: apps/students/views.py:300
+#: apps/students/views.py:307
 #, python-format
 msgid ""
 "%(guardian)s will no longer be shown as a parent or guardian of %(student)s."
 msgstr ""
 
-#: apps/students/views.py:301
+#: apps/students/views.py:308
 msgid "Their record is kept, and they stay linked to any other children."
 msgstr ""
 
-#: apps/students/views.py:303
+#: apps/students/views.py:310
 msgid "Yes, remove"
 msgstr ""
 
-#: apps/students/views.py:312
+#: apps/students/views.py:319
 #, python-format
 msgid "%(name)s is no longer linked to this student. Their record is kept."
 msgstr ""
 
-#: apps/students/views.py:384
+#: apps/students/views.py:391
 #, python-format
 msgid "%(count)s students from %(file)s were saved."
 msgstr ""
 
-#: apps/students/views.py:391
+#: apps/students/views.py:398
 msgid "Cancelled. Nothing was saved."
 msgstr ""
 
-#: apps/students/views.py:399
+#: apps/students/views.py:406
 msgid "This file's lines are no longer kept."
 msgstr ""
 
@@ -1187,14 +1763,18 @@ msgstr ""
 
 #: templates/403.html:4 templates/404.html:4
 #: templates/accounts/change_password.html:4 templates/base.html:7
-#: templates/base.html:13 templates/base.html:57 templates/confirm.html:4
+#: templates/base.html:13 templates/base.html:63 templates/confirm.html:4
 #: templates/core/access_grant.html:4 templates/core/access_list.html:4
 #: templates/core/access_remove.html:4 templates/core/data_tools.html:4
 #: templates/core/select_institute.html:4
 #: templates/documents/bulk_preview.html:4
 #: templates/documents/bulk_start.html:4 templates/documents/missing.html:4
-#: templates/documents/types.html:4 templates/home.html:4
-#: templates/registration/login.html:4 templates/students/import_preview.html:4
+#: templates/documents/types.html:4 templates/exams/list.html:4
+#: templates/form_page.html:4 templates/home.html:4
+#: templates/registration/login.html:4 templates/scholarships/confirm.html:4
+#: templates/scholarships/list.html:4 templates/scholarships/schemes.html:4
+#: templates/scholarships/undertaking.html:4
+#: templates/students/import_preview.html:4
 #: templates/students/import_start.html:4 templates/students/list.html:4
 msgid "Institute Platform"
 msgstr ""
@@ -1254,7 +1834,7 @@ msgid "Print this page"
 msgstr ""
 
 #: templates/accounts/change_password.html:4
-#: templates/accounts/change_password.html:8 templates/base.html:32
+#: templates/accounts/change_password.html:8 templates/base.html:38
 msgid "Change my password"
 msgstr ""
 
@@ -1265,7 +1845,7 @@ msgid ""
 msgstr ""
 
 #: templates/accounts/change_password.html:19 templates/documents/form.html:20
-#: templates/students/form.html:24
+#: templates/form_page.html:23 templates/students/form.html:24
 msgid "required"
 msgstr ""
 
@@ -1277,7 +1857,7 @@ msgstr ""
 msgid "You are working in:"
 msgstr ""
 
-#: templates/base.html:18 templates/home.html:26
+#: templates/base.html:18 templates/home.html:32
 msgid "Change institute"
 msgstr ""
 
@@ -1288,18 +1868,24 @@ msgstr ""
 msgid "Students"
 msgstr ""
 
-#: templates/base.html:29 templates/core/data_tools.html:4
+#: templates/base.html:32 templates/exams/detail.html:4
+#: templates/exams/detail.html:7 templates/exams/list.html:4
+#: templates/exams/list.html:8 templates/home.html:26
+msgid "Exams"
+msgstr ""
+
+#: templates/base.html:35 templates/core/data_tools.html:4
 #: templates/core/data_tools.html:7 templates/documents/bulk_start.html:7
-#: templates/documents/types.html:7 templates/home.html:23
+#: templates/documents/types.html:7 templates/home.html:29
 #: templates/students/import_start.html:7
 msgid "Data tools"
 msgstr ""
 
-#: templates/base.html:49
+#: templates/base.html:55
 msgid "Sign out"
 msgstr ""
 
-#: templates/base.html:58
+#: templates/base.html:64
 #, python-format
 msgid "Printed on %(when)s by %(who)s"
 msgstr ""
@@ -1338,12 +1924,13 @@ msgstr ""
 msgid "Institute"
 msgstr ""
 
-#: templates/core/access_list.html:35
+#: templates/core/access_list.html:35 templates/scholarships/list.html:27
+#: templates/scholarships/list.html:47
 msgid "All"
 msgstr ""
 
 #: templates/core/access_list.html:41 templates/documents/missing.html:26
-#: templates/students/list.html:43
+#: templates/scholarships/list.html:51 templates/students/list.html:43
 msgid "Show"
 msgstr ""
 
@@ -1372,7 +1959,7 @@ msgid "sign-in switched off"
 msgstr ""
 
 #: templates/core/access_list.html:63 templates/core/access_list.html:66
-#: templates/students/detail.html:86
+#: templates/scholarships/detail.html:78 templates/students/detail.html:86
 msgid "the system"
 msgstr ""
 
@@ -1449,6 +2036,8 @@ msgid "Document"
 msgstr ""
 
 #: templates/documents/_tab.html:27 templates/documents/history.html:18
+#: templates/scholarships/_tab.html:9 templates/scholarships/detail.html:15
+#: templates/scholarships/list.html:25 templates/scholarships/list.html:65
 #: templates/students/print.html:45
 msgid "Status"
 msgstr ""
@@ -1589,7 +2178,7 @@ msgstr ""
 msgid "Showing %(shown)s of %(total)s files."
 msgstr ""
 
-#: templates/documents/bulk_preview.html:50
+#: templates/documents/bulk_preview.html:50 templates/scholarships/list.html:64
 msgid "Student"
 msgstr ""
 
@@ -1666,7 +2255,8 @@ msgstr ""
 msgid "Result"
 msgstr ""
 
-#: templates/documents/form.html:7 templates/students/form.html:7
+#: templates/documents/form.html:7 templates/form_page.html:7
+#: templates/scholarships/undertaking.html:7 templates/students/form.html:7
 msgid "Back"
 msgstr ""
 
@@ -1675,8 +2265,9 @@ msgid "About these kinds of documents"
 msgstr ""
 
 #: templates/documents/history.html:12 templates/documents/missing.html:34
-#: templates/students/detail.html:13 templates/students/import_preview.html:53
-#: templates/students/list.html:62 templates/students/print.html:13
+#: templates/scholarships/detail.html:9 templates/students/detail.html:13
+#: templates/students/import_preview.html:53 templates/students/list.html:62
+#: templates/students/print.html:13
 msgid "Admission number"
 msgstr ""
 
@@ -1724,8 +2315,9 @@ msgid ""
 msgstr ""
 
 #: templates/documents/missing.html:14 templates/documents/missing.html:34
-#: templates/students/detail.html:38 templates/students/import_preview.html:53
-#: templates/students/list.html:31 templates/students/list.html:62
+#: templates/scholarships/list.html:64 templates/students/detail.html:38
+#: templates/students/import_preview.html:53 templates/students/list.html:31
+#: templates/students/list.html:62
 msgid "Class"
 msgstr ""
 
@@ -1775,7 +2367,7 @@ msgid ""
 "deleted; switch them off instead. \"Used for\" decides who can see them."
 msgstr ""
 
-#: templates/documents/types.html:22
+#: templates/documents/types.html:22 templates/scholarships/schemes.html:14
 msgid "Short code"
 msgstr ""
 
@@ -1787,20 +2379,23 @@ msgstr ""
 msgid "More than one allowed"
 msgstr ""
 
-#: templates/documents/types.html:22
+#: templates/documents/types.html:22 templates/scholarships/schemes.html:14
 msgid "In use"
 msgstr ""
 
 #: templates/documents/types.html:29 templates/documents/types.html:30
-#: templates/documents/types.html:31
+#: templates/documents/types.html:31 templates/scholarships/schemes.html:19
+#: templates/scholarships/schemes.html:20
 msgid "Yes"
 msgstr ""
 
-#: templates/documents/types.html:31
+#: templates/documents/types.html:31 templates/scholarships/schemes.html:19
+#: templates/scholarships/schemes.html:20
 msgid "No"
 msgstr ""
 
-#: templates/documents/types.html:32 templates/students/detail.html:64
+#: templates/documents/types.html:32 templates/scholarships/schemes.html:21
+#: templates/students/detail.html:64
 msgid "Change"
 msgstr ""
 
@@ -1808,6 +2403,28 @@ msgstr ""
 msgid ""
 "No kinds of documents yet. Use “Add the usual list” to start with the usual "
 "ones."
+msgstr ""
+
+#: templates/exams/detail.html:14
+msgid "Change the exam"
+msgstr ""
+
+#: templates/exams/list.html:11
+msgid ""
+"Main university exams. Attendance is entered from the printed attendance "
+"sheet."
+msgstr ""
+
+#: templates/exams/list.html:14
+msgid "Dates"
+msgstr ""
+
+#: templates/exams/list.html:14
+msgid "Classes"
+msgstr ""
+
+#: templates/exams/list.html:24
+msgid "No exams added yet."
 msgstr ""
 
 #: templates/home.html:4
@@ -1832,7 +2449,8 @@ msgstr ""
 msgid "What would you like to do?"
 msgstr ""
 
-#: templates/home.html:14 templates/students/list.html:16
+#: templates/home.html:14 templates/scholarships/list.html:18
+#: templates/students/list.html:16
 msgid "Find a student"
 msgstr ""
 
@@ -1849,35 +2467,43 @@ msgid "A list you can print, class by class."
 msgstr ""
 
 #: templates/home.html:23
+msgid "Applications, payment records and paying back."
+msgstr ""
+
+#: templates/home.html:26
+msgid "University exams and attendance."
+msgstr ""
+
+#: templates/home.html:29
 msgid ""
 "Add many students or documents at once, documents we collect, who can use "
 "the portal."
 msgstr ""
 
-#: templates/home.html:26
+#: templates/home.html:32
 msgid "Work in another institute of the group."
 msgstr ""
 
-#: templates/home.html:29
+#: templates/home.html:35
 msgid ""
 "Fees, scholarships, staff and payroll will appear here as each part is built."
 msgstr ""
 
-#: templates/home.html:31
+#: templates/home.html:37
 msgid ""
 "You manage who can use the portal in every group. You don't see student, fee "
 "or salary information."
 msgstr ""
 
-#: templates/home.html:33
+#: templates/home.html:39
 msgid "Give or remove access."
 msgstr ""
 
-#: templates/home.html:37
+#: templates/home.html:43
 msgid "No institute yet"
 msgstr ""
 
-#: templates/home.html:38
+#: templates/home.html:44
 msgid ""
 "You haven't been given a role at any institute yet. Ask the system "
 "administrator to give you access."
@@ -1890,6 +2516,187 @@ msgstr ""
 
 #: templates/registration/login.html:34
 msgid "Forgot your password? Ask your office administrator."
+msgstr ""
+
+#: templates/scholarships/_tab.html:4 templates/scholarships/list.html:11
+msgid "Add an application"
+msgstr ""
+
+#: templates/scholarships/_tab.html:9 templates/scholarships/list.html:64
+msgid "Scheme and year"
+msgstr ""
+
+#: templates/scholarships/_tab.html:22
+msgid "No scholarship for this student."
+msgstr ""
+
+#: templates/scholarships/confirm.html:19
+msgid "No, change the details"
+msgstr ""
+
+#: templates/scholarships/detail.html:22
+#, python-format
+msgid "Change to “%(label)s”"
+msgstr ""
+
+#: templates/scholarships/detail.html:24
+msgid "Record a payment"
+msgstr ""
+
+#: templates/scholarships/detail.html:35
+msgid "See the document"
+msgstr ""
+
+#: templates/scholarships/detail.html:38 templates/scholarships/list.html:75
+msgid "Undertaking missing"
+msgstr ""
+
+#: templates/scholarships/detail.html:39
+msgid "Use another signed undertaking"
+msgstr ""
+
+#: templates/scholarships/detail.html:39
+msgid "Add the signed undertaking"
+msgstr ""
+
+#: templates/scholarships/detail.html:43
+msgid "Payment records"
+msgstr ""
+
+#: templates/scholarships/detail.html:47
+msgid "Date"
+msgstr ""
+
+#: templates/scholarships/detail.html:47
+msgid "Amount"
+msgstr ""
+
+#: templates/scholarships/detail.html:47
+msgid "Recorded by"
+msgstr ""
+
+#: templates/scholarships/detail.html:56
+msgid "Correct a mistake"
+msgstr ""
+
+#: templates/scholarships/detail.html:56
+msgid "Corrected"
+msgstr ""
+
+#: templates/scholarships/detail.html:63
+msgid "No payment recorded yet."
+msgstr ""
+
+#: templates/scholarships/detail.html:71
+msgid "History"
+msgstr ""
+
+#: templates/scholarships/detail.html:72
+#, python-format
+msgid "Correct a mistake (go back to “%(to)s”)"
+msgstr ""
+
+#: templates/scholarships/detail.html:77
+msgid "Correction"
+msgstr ""
+
+#: templates/scholarships/list.html:10 templates/scholarships/schemes.html:4
+#: templates/scholarships/schemes.html:9
+msgid "Scholarship schemes"
+msgstr ""
+
+#: templates/scholarships/list.html:14
+msgid "Records only: the portal does not collect, hold or send money."
+msgstr ""
+
+#: templates/scholarships/list.html:20
+msgid "Name or admission number"
+msgstr ""
+
+#: templates/scholarships/list.html:21 templates/students/list.html:20
+msgid "Search"
+msgstr ""
+
+#: templates/scholarships/list.html:33 templates/scholarships/schemes.html:14
+msgid "Scheme"
+msgstr ""
+
+#: templates/scholarships/list.html:35
+msgid "All schemes"
+msgstr ""
+
+#: templates/scholarships/list.html:41
+msgid "All years"
+msgstr ""
+
+#: templates/scholarships/list.html:52 templates/students/list.html:44
+msgid "Clear the search"
+msgstr ""
+
+#: templates/scholarships/list.html:57
+#, python-format
+msgid "%(counter)s scholarship"
+msgid_plural "%(counter)s scholarships"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/scholarships/list.html:65
+msgid "Sanctioned"
+msgstr ""
+
+#: templates/scholarships/list.html:81
+msgid "No scholarships match."
+msgstr ""
+
+#: templates/scholarships/list.html:89 templates/students/list.html:82
+msgid "Previous page"
+msgstr ""
+
+#: templates/scholarships/list.html:90 templates/students/list.html:83
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr ""
+
+#: templates/scholarships/list.html:91 templates/students/list.html:84
+msgid "Next page"
+msgstr ""
+
+#: templates/scholarships/schemes.html:10
+msgid "Add a scheme"
+msgstr ""
+
+#: templates/scholarships/schemes.html:14
+msgid "Who gives the money"
+msgstr ""
+
+#: templates/scholarships/schemes.html:14
+msgid "University exam needed"
+msgstr ""
+
+#: templates/scholarships/schemes.html:24
+msgid "No schemes yet."
+msgstr ""
+
+#: templates/scholarships/undertaking.html:10
+msgid ""
+"The guardian signs an undertaking when the scholarship is given. It is kept "
+"on the student's Documents tab, where it is checked like other documents."
+msgstr ""
+
+#: templates/scholarships/undertaking.html:13
+msgid "Add a scan or photo of the signed undertaking"
+msgstr ""
+
+#: templates/scholarships/undertaking.html:22
+msgid "Save the signed undertaking"
+msgstr ""
+
+#: templates/scholarships/undertaking.html:28
+msgid "Or use one that is already on the Documents tab"
+msgstr ""
+
+#: templates/scholarships/undertaking.html:36
+msgid "Use this one"
 msgstr ""
 
 #: templates/students/detail.html:18
@@ -1970,10 +2777,6 @@ msgstr ""
 
 #: templates/students/detail.html:98
 msgid "Fees will appear here in a later step."
-msgstr ""
-
-#: templates/students/detail.html:100
-msgid "Scholarships will appear here in a later step."
 msgstr ""
 
 #: templates/students/form.html:11
@@ -2103,14 +2906,6 @@ msgstr ""
 msgid "Name, admission number or phone number"
 msgstr ""
 
-#: templates/students/list.html:20
-msgid "Search"
-msgstr ""
-
-#: templates/students/list.html:44
-msgid "Clear the search"
-msgstr ""
-
 #: templates/students/list.html:49
 #, python-format
 msgid "%(counter)s student"
@@ -2137,19 +2932,6 @@ msgstr ""
 
 #: templates/students/list.html:74
 msgid "No students match your search."
-msgstr ""
-
-#: templates/students/list.html:82
-msgid "Previous page"
-msgstr ""
-
-#: templates/students/list.html:83
-#, python-format
-msgid "Page %(number)s of %(total)s"
-msgstr ""
-
-#: templates/students/list.html:84
-msgid "Next page"
 msgstr ""
 
 #: templates/students/print.html:4

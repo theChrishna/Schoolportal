@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Scholarships" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1>{% translate "Scholarships" %}</h1>
+    <div class="button-row">
+      <a class="button-small" href="{% url 'scholarships:schemes' %}">{% translate "Scholarship schemes" %}</a>
+      {% if can_edit %}<a class="button button-inline" href="{% url 'scholarships:create' %}">{% translate "Add an application" %}</a>{% endif %}
+    </div>
+  </div>
+  <p class="muted">{% translate "Records only: the portal does not collect, hold or send money." %}</p>
+
+  <form method="get">
+    <div class="search-box">
+      <label for="scholarship-search">{% translate "Find a student" %}</label>
+      <div class="search-row">
+        <input type="search" id="scholarship-search" name="q" value="{{ q }}" placeholder="{% translate 'Name or admission number' %}">
+        <button type="submit" class="button">{% translate "Search" %}</button>
+      </div>
+    </div>
+    <div class="filters">
+      <label>{% translate "Status" %}
+        <select name="status">
+          <option value="">{% translate "All" %}</option>
+          {% block status_options %}
+          {% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          {% endblock %}
+        </select>
+      </label>
+      <label>{% translate "Scheme" %}
+        <select name="scheme">
+          <option value="">{% translate "All schemes" %}</option>
+          {% for s in schemes %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == scheme %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>{% translate "Academic year" %}
+        <select name="year">
+          <option value="">{% translate "All years" %}</option>
+          {% for y in years %}<option {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>{% translate "Signed undertaking" %}
+        <select name="undertaking">
+          <option value="">{% translate "All" %}</option>
+          <option value="missing" {% if undertaking == "missing" %}selected{% endif %}>{% translate "Missing" %}</option>
+        </select>
+      </label>
+      <button type="submit" class="button-small">{% translate "Show" %}</button>
+      <a class="button-link" href="?">{% translate "Clear the search" %}</a>
+    </div>
+  </form>
+
+  <div class="page-header">
+    <p class="muted">{% blocktranslate count counter=total %}{{ counter }} scholarship{% plural %}{{ counter }} scholarships{% endblocktranslate %}</p>
+    {% block list_actions %}{% endblock %}
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr>
+        <th>{% translate "Student" %}</th><th>{% translate "Class" %}</th><th>{% translate "Scheme and year" %}</th>
+        <th>{% translate "Status" %}</th><th>{% translate "Sanctioned" %}</th><th>{% translate "Money paid" %}</th>
+        {% block extra_heads %}{% endblock %}
+      </tr></thead>
+      <tbody>
+        {% for a in rows %}
+          <tr>
+            <td><a href="{% url 'scholarships:detail' a.pk %}">{{ a.student.full_name }}</a><br><span class="muted">{{ a.student.admission_number }}</span></td>
+            <td>{{ a.student.class_section }}</td>
+            <td>{{ a.scheme.name }}<br><span class="muted">{{ a.academic_year }}</span></td>
+            <td><span class="status app-{{ a.status }}">{{ a.get_status_display }}</span>
+              {% if not a.undertaking_ok and a.status != "rejected" and a.status != "cancelled" %}<br><span class="warning-badge">{% translate "Undertaking missing" %}</span>{% endif %}</td>
+            <td class="money">{{ a.amount_sanctioned|inr }}</td>
+            <td class="money">{{ a.net|inr }}</td>
+            {% block extra_cells %}{% endblock %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="8" class="muted">{% translate "No scholarships match." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page and page.has_other_pages %}
+    <nav class="pagination">
+      {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">← {% translate "Previous page" %}</a>{% endif %}
+      <span>{% blocktranslate with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
+      {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">{% translate "Next page" %} →</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

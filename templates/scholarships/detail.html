@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{{ student.full_name }} · {% translate "Scholarship" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'scholarships:list' %}">← {% translate "Scholarships" %}</a> · <a href="{% url 'students:detail' student.pk %}?tab=scholarship">{{ student.full_name }}</a></p>
+  <h1>{{ application.scheme.name }} · {{ application.academic_year }}</h1>
+  <p>{{ student.full_name }} · {% translate "Admission number" %} {{ student.admission_number }} · {{ student.class_section }}
+     {% if student.status != "active" %}· <span class="status status-{{ student.status }}">{{ student.get_status_display }}</span>{% endif %}</p>
+
+  <section class="card">
+    <div class="page-header">
+      <div>
+        <h2>{% translate "Status" %}: <span class="status app-{{ application.status }}">{{ application.get_status_display }}</span></h2>
+        <p class="muted">{% translate "Amount sanctioned" %}: <span class="money">{{ application.amount_sanctioned|inr }}</span>
+          {% if application.sanction_reference %} · {% translate "Sanction letter number" %}: {{ application.sanction_reference }}{% endif %}
+          · {% translate "Money paid" %}: <strong class="money">{{ net_paid|inr }}</strong></p>
+      </div>
+      <div class="button-row">
+        {% for value, label in next_statuses %}
+          <a class="{% if forloop.first %}button button-inline{% else %}button-small{% endif %}" href="{% url 'scholarships:status' application.pk value %}">{% blocktranslate %}Change to “{{ label }}”{% endblocktranslate %}</a>
+        {% endfor %}
+        {% if can_pay %}<a class="button button-inline" href="{% url 'scholarships:payment' application.pk %}">{% translate "Record a payment" %}</a>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{% translate "Signed undertaking" %}</h2>
+    {% if application.undertaking %}
+      {% with v=application.undertaking.current_version %}
+        <p>{{ application.undertaking }} ·
+          {% if v %}<span class="status doc-{{ v.status }}">{{ v.get_status_display }}</span>{% endif %}
+          · <a href="{% url 'documents:history' student.pk application.undertaking.pk %}">{% translate "See the document" %}</a></p>
+      {% endwith %}
+    {% endif %}
+    {% if not application.undertaking_ok %}<p class="warning-badge">{% translate "Undertaking missing" %}</p>{% endif %}
+    {% if can_link_undertaking %}<p><a class="button-small" href="{% url 'scholarships:undertaking' application.pk %}">{% if application.undertaking %}{% translate "Use another signed undertaking" %}{% else %}{% translate "Add the signed undertaking" %}{% endif %}</a></p>{% endif %}
+  </section>
+
+  <section class="card">
+    <h2>{% translate "Payment records" %}</h2>
+    {% if payments %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Reference number" %}</th><th>{% translate "How the money went" %}</th><th>{% translate "Recorded by" %}</th><th></th></tr></thead>
+          <tbody>
+            {% for p in payments %}
+              <tr>
+                <td>{{ p.paid_on|date:"d-m-Y" }}</td>
+                <td class="money">{% if p.kind == "reversal" %}− {% endif %}{{ p.amount|inr }}</td>
+                <td>{{ p.reference|default:"—" }}</td>
+                <td>{% if p.kind == "reversal" %}{% translate "Correction of a mistake" %}: {{ p.reason }}{% else %}{{ p.get_route_display }}{% endif %}</td>
+                <td>{{ p.recorded_by.email|default:"—" }}<br><span class="muted">{{ p.recorded_at|date:"d-m-Y H:i" }}</span></td>
+                <td>{% if can_edit and p.kind == "payment" and p.pk not in reversed_ids %}<a class="danger-link" href="{% url 'scholarships:payment_reverse' application.pk p.pk %}">{% translate "Correct a mistake" %}</a>{% elif p.pk in reversed_ids %}{% translate "Corrected" %}{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="muted">{% translate "No payment recorded yet." %}</p>
+    {% endif %}
+  </section>
+
+  {% block exam_part %}{% endblock %}
+
+  <section class="card">
+    <div class="page-header">
+      <h2>{% translate "History" %}</h2>
+      {% if correction_to %}<a class="button-small" href="{% url 'scholarships:correct' application.pk %}">{% blocktranslate with to=correction_to %}Correct a mistake (go back to “{{ to }}”){% endblocktranslate %}</a>{% endif %}
+    </div>
+    <ul class="history">
+      {% for e in entries %}
+        <li>
+          <strong>{% if e.is_correction %}{% translate "Correction" %}: {% endif %}{{ e.to_status_label }}</strong>
+          <span class="muted">· {{ e.changed_at|date:"d-m-Y H:i" }} · {{ e.changed_by.email|default:_("the system") }}</span>
+          {% if e.reason %}<br>{{ e.reason }}{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endblock %}

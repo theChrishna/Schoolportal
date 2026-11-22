@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.students",
     "apps.documents",
+    "apps.exams",
+    "apps.scholarships",
 ]
 
 # Test-only app (a small tenant model used by the core tests). Installed only for

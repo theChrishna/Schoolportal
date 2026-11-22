@@ -100,10 +100,24 @@ def record_update(request, obj, changed_fields):
         )
 
 
+class StatusChangeRefused(ValueError):
+    """A study-status change was refused; the message says why, in plain words."""
+
+
+# Other parts of the portal can refuse a study-status change (for example scholarships:
+# no "Added by mistake" while a scholarship is active). Each guard is a function
+# (student, to_status) -> message or None, registered in that app's AppConfig.ready().
+STATUS_CHANGE_GUARDS = []
+
+
 @transaction.atomic
 def change_status(*, request, student, to_status, effective_date, reason):
     if not can_change(student.status, to_status):
-        raise ValueError(_("This change of study status is not allowed."))
+        raise StatusChangeRefused(_("This change of study status is not allowed."))
+    for guard in STATUS_CHANGE_GUARDS:
+        message = guard(student, to_status)
+        if message:
+            raise StatusChangeRefused(message)
     from_status = student.status
     StudentStatusChange.objects.create(
         student=student,

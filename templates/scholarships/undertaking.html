@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Signed undertaking" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{{ application.get_absolute_url }}">← {% translate "Back" %}</a></p>
+  <h1>{% translate "Signed undertaking" %}</h1>
+  <p>{{ application.student.full_name }} · {{ application.scheme.name }} {{ application.academic_year }}</p>
+  <p class="muted">{% translate "The guardian signs an undertaking when the scholarship is given. It is kept on the student's Documents tab, where it is checked like other documents." %}</p>
+
+  <section class="card form-card">
+    <h2>{% translate "Add a scan or photo of the signed undertaking" %}</h2>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="{{ upload_form.file.id_for_label }}">{{ upload_form.file.label }}</label>
+        {{ upload_form.file }}
+        <p class="help">{{ upload_form.file.help_text }}</p>
+        {% for e in upload_form.file.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      <button type="submit" class="button button-inline">{% translate "Save the signed undertaking" %}</button>
+    </form>
+  </section>
+
+  {% if has_existing %}
+    <section class="card form-card">
+      <h2>{% translate "Or use one that is already on the Documents tab" %}</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="field">
+          <label for="{{ choose_form.document.id_for_label }}">{{ choose_form.document.label }}</label>
+          {{ choose_form.document }}
+          {% for e in choose_form.document.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+        <button type="submit" class="button-small">{% translate "Use this one" %}</button>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

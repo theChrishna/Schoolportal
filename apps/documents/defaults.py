@@ -10,7 +10,7 @@ STANDARD_TYPES = [
     {"code": "TC", "name": "Transfer certificate", "category": "academic", "is_required": True},
     {"code": "INCOME", "name": "Income certificate", "category": "scholarships"},
     {"code": "SCHAPP", "name": "Scholarship application", "category": "scholarships"},
-    {"code": "UNDERTAKING", "name": "Signed undertaking", "category": "scholarships",
+    {"code": "UNDERTAKING", "name": "Signed undertaking", "category": "scholarships", "allow_multiple": True,
      "guidance": "Signed by the guardian when the scholarship is given."},
     {"code": "FEERCPT", "name": "Fee receipt", "category": "fees", "allow_multiple": True},
     {"code": "LETTER", "name": "Letter", "category": "other", "allow_multiple": True},

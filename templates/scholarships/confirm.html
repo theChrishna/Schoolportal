@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <section class="card form-card">
+    <h1>{{ title }}</h1>
+    <ul class="confirm-lines">
+      {% for line in lines %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}{{ field.as_hidden }}{% endfor %}
+      {% for name, value in extra_hidden.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <div class="button-row">
+        <button type="submit" name="step" value="save" class="button button-inline{% if danger %} button-danger{% endif %}">{{ yes_label }}</button>
+        {% if next_label %}<button type="submit" name="step" value="save_next" class="button-small">{{ next_label }}</button>{% endif %}
+        <button type="submit" name="step" value="edit" class="button-small">{% translate "No, change the details" %}</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

@@ -7,6 +7,8 @@ urlpatterns = [
     path("", HomeView.as_view(), name="home"),
     path("accounts/", include("apps.accounts.urls")),
     path("students/", include("apps.students.urls")),
+    path("exams/", include("apps.exams.urls")),
+    path("scholarships/", include("apps.scholarships.urls")),
     path("", include("apps.documents.urls")),
     path("", include("apps.core.urls")),
     path("admin/", admin.site.urls),

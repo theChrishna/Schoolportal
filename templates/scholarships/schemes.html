@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Scholarship schemes" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'scholarships:list' %}">← {% translate "Scholarships" %}</a></p>
+  <div class="page-header">
+    <h1>{% translate "Scholarship schemes" %}</h1>
+    {% if can_edit %}<a class="button button-inline" href="{% url 'scholarships:scheme_create' %}">{% translate "Add a scheme" %}</a>{% endif %}
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{% translate "Scheme" %}</th><th>{% translate "Short code" %}</th><th>{% translate "Who gives the money" %}</th><th>{% translate "University exam needed" %}</th><th>{% translate "In use" %}</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for s in schemes %}
+          <tr>
+            <td>{{ s.name }}</td><td><code>{{ s.code }}</code></td><td>{{ s.funder|default:"—" }}</td>
+            <td>{% if s.requires_exam %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</td>
+            <td>{% if s.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</td>
+            {% if can_edit %}<td><a href="{% url 'scholarships:scheme_edit' s.pk %}">{% translate "Change" %}</a></td>{% endif %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted">{% translate "No schemes yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% load i18n display %}<section class="card">
+  <div class="page-header">
+    <h2>{% translate "Scholarship" %}</h2>
+    {% if "scholarships.edit" in request.tenant.perms %}<a class="button-small" href="{% url 'scholarships:create' %}?student={{ student.admission_number|urlencode }}">{% translate "Add an application" %}</a>{% endif %}
+  </div>
+  {% if scholarship_applications %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{% translate "Scheme and year" %}</th><th>{% translate "Status" %}</th><th>{% translate "Money paid" %}</th></tr></thead>
+        <tbody>
+          {% for a in scholarship_applications %}
+            <tr>
+              <td><a href="{% url 'scholarships:detail' a.pk %}">{{ a.scheme.name }}</a><br><span class="muted">{{ a.academic_year }}</span></td>
+              <td><span class="status app-{{ a.status }}">{{ a.get_status_display }}</span></td>
+              <td class="money">{{ a.net|inr }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="muted">{% translate "No scholarship for this student." %}</p>
+  {% endif %}
+</section>

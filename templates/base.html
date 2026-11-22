@@ -25,6 +25,12 @@
         {% if "students.view" in request.tenant.perms %}
           <a href="{% url 'students:list' %}">{% translate "Students" %}</a>
         {% endif %}
+        {% if "scholarships.view" in request.tenant.perms %}
+          <a href="{% url 'scholarships:list' %}">{% translate "Scholarships" %}</a>
+        {% endif %}
+        {% if "exams.view" in request.tenant.perms %}
+          <a href="{% url 'exams:list' %}">{% translate "Exams" %}</a>
+        {% endif %}
         {% if request.tenant.has_data_tools %}
           <a href="{% url 'core:data_tools' %}">{% translate "Data tools" %}</a>
         {% endif %}

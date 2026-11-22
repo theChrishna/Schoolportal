@@ -16,6 +16,7 @@ from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
 from apps.documents.services import checklist_rows
 from apps.documents.views import tab_context as documents_tab_context
+from apps.scholarships.views import tab_context as scholarships_tab_context
 
 from . import importer, services
 from .forms import AddGuardianForm, GuardianForm, ImportUploadForm, NewStudentForm, StatusChangeForm, StudentForm
@@ -136,6 +137,8 @@ class StudentDetailView(ViewStudents, View):
         if tab not in dict(tabs):
             tab = "details"
         extra = documents_tab_context(request, student) if tab == "documents" else {}
+        if tab == "scholarship":
+            extra = scholarships_tab_context(request, student)
         return render(request, "students/detail.html", {
             **extra,
             "student": student,
@@ -216,10 +219,14 @@ class StudentStatusView(EditStudents, View):
         form = StatusChangeForm(request.POST, student=student)
         if form.is_valid():
             d = form.cleaned_data
-            services.change_status(request=request, student=student, to_status=d["to_status"],
-                                   effective_date=d["effective_date"], reason=d["reason"])
-            messages.success(request, _("The study status is now: %(status)s.") % {"status": student.get_status_display()})
-            return redirect("students:detail", pk=student.pk)
+            try:
+                services.change_status(request=request, student=student, to_status=d["to_status"],
+                                       effective_date=d["effective_date"], reason=d["reason"])
+            except services.StatusChangeRefused as exc:
+                form.add_error(None, str(exc))
+            else:
+                messages.success(request, _("The study status is now: %(status)s.") % {"status": student.get_status_display()})
+                return redirect("students:detail", pk=student.pk)
         return _form_page(request, form, _("Update study status: %(name)s") % {"name": student.full_name}, student,
                           _("Save the new study status"), {"student": student})
 

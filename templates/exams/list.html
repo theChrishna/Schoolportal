@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Exams" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <h1>{% translate "Exams" %}</h1>
+    {% if can_edit %}<a class="button button-inline" href="{% url 'exams:create' %}">{% translate "Add an exam" %}</a>{% endif %}
+  </div>
+  <p class="muted">{% translate "Main university exams. Attendance is entered from the printed attendance sheet." %}</p>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{% translate "Exam" %}</th><th>{% translate "Academic year" %}</th><th>{% translate "Dates" %}</th><th>{% translate "Classes" %}</th></tr></thead>
+      <tbody>
+        {% for exam in exams %}
+          <tr>
+            <td><a href="{% url 'exams:detail' exam.pk %}">{{ exam.name }}</a></td>
+            <td>{{ exam.academic_year }}</td>
+            <td>{{ exam.start_date|date:"d-m-Y" }}{% if exam.end_date and exam.end_date != exam.start_date %} – {{ exam.end_date|date:"d-m-Y" }}{% endif %}</td>
+            <td>{{ exam.class_names|join:", " }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="muted">{% translate "No exams added yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

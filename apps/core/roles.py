@@ -75,6 +75,7 @@ class Perm:
     SCHOLARSHIPS_EDIT = "scholarships.edit"
     SCHOLARSHIPS_CONFIRM_REPAYMENT_DUE = "scholarships.confirm_repayment_due"
     SCHOLARSHIPS_MARK_REPAID = "scholarships.mark_repaid"
+    SCHOLARSHIPS_RECORD_PAYOUT = "scholarships.record_payout"  # record that money was paid out
     SCHOLARSHIPS_IMPORT = "scholarships.import"  # Data tools: scholarship list from a file
 
     # Staff and payroll
@@ -115,6 +116,7 @@ ROLE_PERMISSIONS = {
         Perm.FEES_VIEW,
         Perm.FEES_COLLECT,
         Perm.SCHOLARSHIPS_VIEW,
+        Perm.SCHOLARSHIPS_RECORD_PAYOUT,
         Perm.SCHOLARSHIPS_MARK_REPAID,
     }),
     Role.HR: frozenset({

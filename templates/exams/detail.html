@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ exam.name }} · {% translate "Exams" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'exams:list' %}">← {% translate "Exams" %}</a></p>
+  <div class="page-header">
+    <div>
+      <h1>{{ exam.name }}</h1>
+      <p class="muted">{% translate "Academic year" %} {{ exam.academic_year }} ·
+        {{ exam.start_date|date:"d-m-Y" }}{% if exam.end_date and exam.end_date != exam.start_date %} – {{ exam.end_date|date:"d-m-Y" }}{% endif %}</p>
+    </div>
+    {% if can_edit %}<a class="button-small" href="{% url 'exams:edit' exam.pk %}">{% translate "Change the exam" %}</a>{% endif %}
+  </div>
+  <section class="card">
+    <h2>{% translate "Classes that sit this exam" %}</h2>
+    <p>{{ exam.class_names|join:", " }}</p>
+    {% if exam.notes %}<p class="muted">{{ exam.notes|linebreaksbr }}</p>{% endif %}
+  </section>
+  {% block attendance %}{% endblock %}
+{% endblock %}
