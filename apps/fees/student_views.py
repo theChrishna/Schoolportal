@@ -391,29 +391,17 @@ class DueListView(InstitutePermissionRequiredMixin, View):
     permission_required = Perm.FEES_DUE_LIST
 
     def get(self, request):
-        from django.db.models import OuterRef, Subquery, Sum
-        from django.db.models.functions import Coalesce
-
         year = _year_for(request)
         if year is None:
             return render(request, "fees/due.html", {"year": None})
         by = _date(request.GET.get("by", "")) or timezone.localdate()
         class_id, section_id = request.GET.get("class", ""), request.GET.get("section", "")
 
-        from apps.finance.models import Allocation
-
-        def charged(**filters):
-            return Coalesce(Subquery(Charge.objects.filter(student=OuterRef("pk"), year=year, **filters)
-                                     .values("student").annotate(t=Sum("amount")).values("t")), Decimal(0))
-
-        def paid(**filters):
-            return Coalesce(Subquery(Allocation.objects.filter(charge__student=OuterRef("pk"), charge__year=year, **filters)
-                                     .values("charge__student").annotate(t=Sum("amount")).values("t")), Decimal(0))
-
-        students = (Student.objects.filter(enrolments__year=year, enrolments__ended_at__isnull=True).with_class(year)
-                    .annotate(due=charged(due_date__lte=by) - paid(charge__due_date__lte=by),
-                              year_total=charged() - paid(), paid_total=paid())
-                    .filter(due__gt=0).distinct())
+        # The same per-line rule as the Fees tab (accounts.student_balances), so the two always agree.
+        balances = accounts.student_balances(year, by=by)
+        owing = [sid for sid, b in balances.items() if b["due"] > 0]
+        students = (Student.objects.filter(pk__in=owing, enrolments__year=year, enrolments__ended_at__isnull=True)
+                    .with_class(year).distinct())
         if class_id.isdigit():
             students = students.filter(enrolments__year=year, enrolments__ended_at__isnull=True,
                                        enrolments__school_class_id=int(class_id))
@@ -422,6 +410,9 @@ class DueListView(InstitutePermissionRequiredMixin, View):
                                        enrolments__section_id=int(section_id))
         students = students.order_by("cur_position", "cur_class", "cur_section", "full_name")
         rows = list(students[:5000])
+        for s in rows:
+            b = balances[s.pk]
+            s.due, s.year_total, s.paid_total = b["due"], b["owed"], b["paid"]
         total = sum((s.due for s in rows), Decimal(0))
         if request.GET.get("download") == "xlsx":
             headers = [_("Class"), _("Section"), _("Admission number"), _("Name"), _("Phone number"),

@@ -1,0 +1,5 @@
+{% load display %}
+<div class="big-figure">
+  <span>{{ label }}</span>
+  {% if url %}<a href="{{ url }}"><strong>{% if money %}{{ value|inr }}{% else %}{{ value }}{% endif %}</strong></a>{% else %}<strong>{% if money %}{{ value|inr }}{% else %}{{ value }}{% endif %}</strong>{% endif %}
+</div>

@@ -20,7 +20,9 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
   - [x] 8b. Cheques/DDs cleared or bounced, bank transfer and UPI, cancelling receipts, using extra money for other instalments, refunds
   - [x] 8c. Daily cash close, bank deposits, "Today's money"
 - [ ] 9. Gateway payments and reconciliation: online payments via webhook, gateway settlements, bank statement upload and matching
-- [ ] 10. Dashboards and reports: per-institute collection and cash dashboard, chairman's combined read-only view
+- [ ] 10. Dashboards and reports: per-institute collection and cash dashboard, chairman's combined read-only view (built before step 9), in two commits:
+  - [x] 10a. Shared per-line calculation (Fees tab, fees due list and dashboards always agree), "At a glance" on each home page, Money / Students / Scholarships dashboards with print and period choice
+  - [ ] 10b. The chairman's combined read-only view of all institutes
 - [ ] 11. Expenses: categories, bills attached, approval for large amounts
 - [ ] 12. Staff, attendance, leave
 - [ ] 13. Payroll, posting salaries to the ledger as expense entries

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Scholarships" %} · {% translate "Dashboard" %}{% endblock %}
+
+{% block content %}
+  {% translate "Scholarships" as title %}
+  {% blocktranslate asvar period_words with y=period.year.name|default:"—" %}Academic year {{ y }}{% endblocktranslate %}
+  {% include "dashboards/_top.html" %}
+  {% if full %}<h2 class="period-title">{{ period_words }}</h2>{% endif %}
+  <section class="card">
+    <h2>{% translate "Paying back" %}</h2>
+    <div class="big-figures">
+      {% url 'scholarships:pay_back' as pay_back_url %}
+      {% translate "Students who must pay back" as l %}{% include "dashboards/_big.html" with label=l value=sc.must_pay_back_students url=pay_back_url %}
+      {% translate "Still to be paid back" as l %}{% include "dashboards/_big.html" with label=l value=sc.must_pay_back_amount url=pay_back_url money=True %}
+      {% translate "Paid back" as l %}{% with u=pay_back_url|add:"?show=repaid" %}{% include "dashboards/_big.html" with label=l value=sc.paid_back url=u %}{% endwith %}
+    </div>
+    <p class="muted">{% translate "Paying back is counted for all years." %}</p>
+  </section>
+  {% if full %}
+    <section class="card">
+      <h2>{% translate "Applications, by status" %}</h2>
+      {% url 'scholarships:list' as list_url %}
+      {% include "dashboards/_bars.html" with items=sc.by_status link_base=list_url %}
+      <p>{% blocktranslate with t=sc.paid_out|inr %}Money paid out to students this year: {{ t }}{% endblocktranslate %}</p>
+    </section>
+    <section class="card">
+      <h2>{% translate "Exams of paid scholarships" %}</h2>
+      <dl class="details money-summary">{% for label, n in sc.conditions %}<dt>{{ label }}</dt><dd>{{ n }}</dd>{% endfor %}</dl>
+    </section>
+  {% endif %}
+{% endblock %}

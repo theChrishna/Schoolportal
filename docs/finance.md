@@ -77,6 +77,14 @@ The chairman also gets a combined, read-only view across all institutes in the g
 - A **cash receipt in a handed-over close can no longer be cancelled**. The message says so and points to a refund on the student's Fees tab. (A refund needs "Paid more than owed": for a receipt on the wrong student, first cancel the instalments it paid, then ask for the refund.)
 - **Today's money** (accountant, head, chairman), one institute and one day at a time: collected by how it was paid and by person, refunds paid out, cash not yet handed over (by person), handovers waiting to be counted, counted cash not yet in the bank, differences found that day, cheques waiting to clear, and the balance of each money account. The month view, fees still owed in all, and the chairman's view of all institutes are step 10.
 
+## Dashboards (step 10a)
+- **One rule for "still to pay"** everywhere (`apps/fees/accounts.py`): for each fee line (one instalment of one fee, or one late fine), its charges minus what is paid on it. A line paid for more than it costs is "Paid more than owed" and is not taken off other lines. The Fees tab (`summary()`), the fees due list and the dashboards (`student_balances()`, two grouped queries for the whole institute) all use it, so they always show the same amounts.
+- **"At a glance"** on the home page, by main role: head/chairman (collected today, still to pay this year, students with fees overdue, approvals waiting), accountant (collected today, cash not yet handed over, cheques waiting, handovers to count), cashier (only their own collections today and this month, their cash not yet handed over), registrar (studying students, new admissions, students with documents missing, documents waiting to be checked).
+- **Dashboard pages** (menu "Dashboard"): Money (chairman, head, accountant: `finance.today`), Students (chairman, head, registrar: `dashboard.students`), Scholarships (chairman, head; the accountant sees only paying back). Period: today, a month, or the academic year. Every page shows "Figures as of <date and time>" on screen and on paper, and prints cleanly.
+- **Overdue** = the last day to pay has passed (late-fine grace days are not used). **Collected** = payments received in the period (not cancelled), then bounced cheques and refunds as separate lines, then the net.
+- Nothing is stored: every figure is worked out when the page opens. With 3,000 fake students (about 12,000 fee entries) the money figures take about 0.05 seconds; the number of queries does not grow with the number of students (tested).
+- "Income against expenses" is a placeholder until the expenses step.
+
 ## Open questions for the chairman and the CA
 - Are pre-printed paper receipt books used today? If so, how should the portal's numbers relate to them?
 - Which printer is at the counter (A4 laser, A5, or a small receipt printer)?

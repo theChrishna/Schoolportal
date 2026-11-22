@@ -1,0 +1,30 @@
+{% load i18n %}
+{# Header for every dashboard: the page choice, the period choice, "Figures as of", print. #}
+<div class="print-only print-header"><strong>{% if all_institutes %}{% translate "All institutes" %}{% else %}{{ request.tenant.institute.name }}{% endif %}</strong> — {{ title }}<br>
+  {% if period %}{{ period_words }}<br>{% endif %}
+  {% blocktranslate with t=as_of|date:"d-m-Y H:i" %}Figures as of {{ t }}{% endblocktranslate %} · {% blocktranslate with who=user.email %}Printed by {{ who }}{% endblocktranslate %}</div>
+<div class="page-header no-print">
+  <h1>{{ title }}</h1>
+  {% include "_print_button.html" %}
+</div>
+<p class="as-of no-print">{% blocktranslate with t=as_of|date:"d-m-Y H:i" %}Figures as of {{ t }}{% endblocktranslate %}</p>
+{% if pages|length > 1 %}
+  <nav class="tabs no-print">{% for name, label in pages %}<a href="{% url name %}" {% if name == current %}class="active"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% endif %}
+{% if period %}
+  <form method="get" class="filters no-print">
+    {% if not year_only %}
+      <label>{% translate "Show" %}
+        <select name="period">
+          <option value="today" {% if period.kind == "today" %}selected{% endif %}>{% translate "Today" %}</option>
+          <option value="month" {% if period.kind == "month" %}selected{% endif %}>{% translate "A month" %}</option>
+          <option value="year" {% if period.kind == "year" %}selected{% endif %}>{% translate "The academic year" %}</option>
+        </select></label>
+      <label>{% translate "Month" %}
+        <select name="month">{% for m in months %}<option value="{{ m|date:'Y-m' }}" {% if period.kind == "month" %}{% if m|date:'Y-m' == period.start|date:'Y-m' %}selected{% endif %}{% elif m|date:'Y-m' == as_of|date:'Y-m' %}selected{% endif %}>{{ m|date:"F Y" }}</option>{% endfor %}</select></label>
+    {% endif %}
+    <label>{% translate "Academic year" %}
+      <select name="year">{% for y in years %}<option value="{{ y.pk }}" {% if y == period.year %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select></label>
+    <button type="submit" class="button-small">{% translate "Show" %}</button>
+  </form>
+{% endif %}

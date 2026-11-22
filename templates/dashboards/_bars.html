@@ -1,0 +1,17 @@
+{% load i18n display %}
+{# Simple bars: the number is always written next to the bar. #}
+{% if items %}
+  <table class="bar-table">
+    <tbody>
+      {% for b in items %}
+        <tr>
+          <th scope="row">{% if b.link and link_base %}<a href="{{ link_base }}?{% for k, v in b.link.items %}{{ k }}={{ v }}{% if not forloop.last %}&{% endif %}{% endfor %}{{ link_extra }}">{{ b.label }}</a>{% else %}{{ b.label }}{% endif %}</th>
+          <td class="bar-cell"><span class="bar" style="width: {{ b.width }}%"></span></td>
+          <td class="money">{% if money %}{{ b.value|inr }}{% else %}{{ b.value }}{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="muted">{% translate "Nothing to show." %}</p>
+{% endif %}

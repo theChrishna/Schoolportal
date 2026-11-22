@@ -121,6 +121,9 @@ Use these words on every screen, message and printout. Check new words with a st
 | Variance / discrepancy | Difference (cash short / cash over) |
 | Bank deposit | Pay into the bank; deposit slip number |
 | Cash dashboard | Today's money |
+| KPI / metrics / widgets | At a glance; big numbers |
+| As at / timestamp | Figures as of <date and time> |
+| Outstanding (dashboard) | Still to pay; Overdue (last day to pay has passed) |
 | **General** | |
 | Log out | Sign out |
 | Select institute | Choose the institute you are working in |

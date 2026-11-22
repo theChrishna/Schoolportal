@@ -89,6 +89,9 @@ class Perm:
     FINANCE_CASH_CLOSE_VERIFY = "finance.cash_close_verify"  # count, record the difference, mark deposited
     FINANCE_TODAY = "finance.today"  # "Today's money" page
 
+    # Dashboards (money: finance.today; scholarships: scholarships.view)
+    DASHBOARD_STUDENTS = "dashboard.students"  # student and document figures
+
     # Scholarships
     SCHOLARSHIPS_VIEW = "scholarships.view"
     SCHOLARSHIPS_EDIT = "scholarships.edit"
@@ -177,6 +180,7 @@ ROLE_PERMISSIONS = {
         Perm.DOCUMENTS_VERIFY,
         Perm.EXAMS_VIEW,
         Perm.EXAMS_EDIT,
+        Perm.DASHBOARD_STUDENTS,
     }),
 }
 

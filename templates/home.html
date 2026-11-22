@@ -8,6 +8,16 @@
 
   {% if request.tenant.institute %}
     <p class="muted">{% blocktranslate with institute=request.tenant.institute.name roles=roles_here|join:", " %}You are working in <strong>{{ institute }}</strong> as {{ roles }}.{% endblocktranslate %}</p>
+    {% if glance %}
+      <section class="glance">
+        <h2>{% translate "At a glance" %}</h2>
+        <p class="as-of">{% blocktranslate with t=as_of|date:"d-m-Y H:i" %}Figures as of {{ t }}{% endblocktranslate %}</p>
+        <div class="big-figures">
+          {% for t in glance %}<div class="big-figure"><span>{{ t.label }}</span>{% if t.url %}<a href="{{ t.url }}"><strong>{{ t.value }}</strong></a>{% else %}<strong>{{ t.value }}</strong>{% endif %}</div>{% endfor %}
+        </div>
+        {% if has_dashboard %}<p><a class="button-small" href="{% url 'dashboards:home' %}">{% translate "Open the dashboard" %}</a></p>{% endif %}
+      </section>
+    {% endif %}
     <h2>{% translate "What would you like to do?" %}</h2>
     <ul class="tiles">
       {% if "fees.collect" in request.tenant.perms %}

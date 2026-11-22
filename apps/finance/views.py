@@ -174,12 +174,18 @@ class CollectionsView(InstitutePermissionRequiredMixin, View):
     permission_required = Perm.FEES_COLLECT
 
     def get(self, request):
-        try:
-            day = DateDMYField(required=False).clean(request.GET.get("day", "")) or timezone.localdate()
-        except Exception:
-            day = timezone.localdate()
+        def read(name):
+            try:
+                return DateDMYField(required=False).clean(request.GET.get(name, ""))
+            except Exception:
+                return None
+
+        day = read("day") or timezone.localdate()
+        start, end = read("from"), read("to")
+        if not (start and end and start <= end):
+            start = end = day
         everyone = request.tenant.can(Perm.FINANCE_COLLECTIONS_ALL)
-        receipts = (Receipt.objects.filter(payment__received_on=day)
+        receipts = (Receipt.objects.filter(payment__received_on__range=(start, end))
                     .select_related("payment__student", "payment__collected_by").order_by("number"))
         if not everyone:
             receipts = receipts.filter(payment__collected_by=request.user)
@@ -187,7 +193,7 @@ class CollectionsView(InstitutePermissionRequiredMixin, View):
         by_kind = valid.values("kind").annotate(t=Sum("amount"), n=Count("id")).order_by("kind")
         kinds = dict(Payment.Kind.choices)
         return render(request, "finance/collections.html", {
-            "day": day, "receipts": receipts, "everyone": everyone,
+            "day": start, "end": end if end != start else None, "receipts": receipts, "everyone": everyone,
             "by_kind": [(kinds[r["kind"]], r["n"], r["t"]) for r in by_kind],
             "total": valid.aggregate(t=Sum("amount"))["t"] or Decimal(0)})
 

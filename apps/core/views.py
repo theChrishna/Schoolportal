@@ -31,6 +31,13 @@ class HomeView(LoginRequiredMixin, TemplateView):
         institute = self.request.tenant.institute
         ctx["roles_here"] = sorted(str(Role(r).label) for r in access.roles_at(self.request.user, institute))
         ctx["is_platform_admin"] = access.is_platform_admin(self.request.user)
+        if institute:
+            from django.utils import timezone
+
+            from apps.dashboards.views import glance, pages_for
+
+            ctx["glance"], ctx["as_of"] = glance(self.request), timezone.localtime()
+            ctx["has_dashboard"] = bool(pages_for(self.request))
         if institute and self.request.tenant.can(Perm.FEES_APPROVE):
             from apps.fees.models import Concession
 

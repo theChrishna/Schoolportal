@@ -95,6 +95,59 @@ def lines(student, year, today=None):
     return result
 
 
+# --- Many students at once (fees due list, dashboards): the same per-line rule, as database totals ------------
+
+
+def line_balances(year, student_ids=None):
+    """
+    One row per fee line of the year (one instalment of one fee, or one late fine), for every student:
+    {"student_id", "due_date", "charged", "paid", "owed"}. Two grouped database queries, whatever the
+    number of students. Same rule as lines(): what is owed on a line is its charges minus what is paid on it.
+    """
+    from django.db.models import Min
+
+    from apps.finance.models import Allocation
+
+    charges = Charge.objects.filter(year=year)
+    allocations = Allocation.objects.filter(charge__year=year)
+    if student_ids is not None:
+        charges = charges.filter(student_id__in=student_ids)
+        allocations = allocations.filter(charge__student_id__in=student_ids)
+    key = ("student_id", "rate_id", "instalment_id", "fine_for")
+    paid = {tuple(r[f"charge__{k}"] for k in key): r["t"] for r in
+            allocations.values(*[f"charge__{k}" for k in key]).annotate(t=Sum("amount")).order_by()}
+    out = []
+    for r in charges.values(*key).annotate(charged=Sum("amount"), due_date=Min("due_date")).order_by():
+        got = paid.get(tuple(r[k] for k in key), ZERO)
+        out.append({"student_id": r["student_id"], "due_date": r["due_date"], "charged": r["charged"], "paid": got,
+                    "owed": r["charged"] - got})
+    return out
+
+
+def student_balances(year, by=None, today=None, student_ids=None):
+    """
+    {student id: {"owed", "due", "overdue", "extra", "paid"}} for the year, from line_balances():
+    owed = still to pay (lines with something left), due = owed on lines due by `by` (default today),
+    overdue = owed on lines whose last day to pay has passed, extra = paid more than owed.
+    Matches the Fees tab (summary()) for every student.
+    """
+    today = today or timezone.localdate()
+    by = by or today
+    out = {}
+    for line in line_balances(year, student_ids):
+        b = out.setdefault(line["student_id"], {"owed": ZERO, "due": ZERO, "overdue": ZERO, "extra": ZERO, "paid": ZERO})
+        b["paid"] += line["paid"]
+        if line["owed"] > 0:
+            b["owed"] += line["owed"]
+            if line["due_date"] <= by:
+                b["due"] += line["owed"]
+            if line["due_date"] < today:
+                b["overdue"] += line["owed"]
+        elif line["owed"] < 0:
+            b["extra"] -= line["owed"]
+    return out
+
+
 def open_lines(student, today=None):
     """Every line still owed by the student, all years, oldest first (previous years first)."""
     from apps.academics.models import AcademicYear

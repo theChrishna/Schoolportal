@@ -408,3 +408,19 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
   .receipt { border: 0; padding: 0; max-width: none; font-size: 11pt; }
   .receipt .table th, .receipt .table td { padding: 2pt 4pt; }
 }
+/* Dashboards: big numbers and simple bars (the number is always written next to the bar) */
+.as-of { font-weight: 600; margin: -0.5rem 0 1rem; }
+.period-title { margin: 0 0 1rem; }
+.big-figure a { text-decoration: none; }
+.big-figure a strong { text-decoration: underline; text-underline-offset: 4px; }
+.bar-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+.bar-table th { text-align: left; font-weight: 600; padding: 0.35rem 0.75rem 0.35rem 0; white-space: nowrap; width: 1%; }
+.bar-table td { padding: 0.35rem 0; }
+.bar-table td.money { padding-left: 0.75rem; white-space: nowrap; width: 1%; text-align: right; }
+.bar-cell { width: 100%; }
+.bar { display: block; height: 1.1rem; background: var(--accent); border-radius: 4px; min-width: 2px; }
+@media print {
+  .bar { background: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .big-figure { border: 1pt solid #000; }
+}
+.glance { margin-bottom: 1.5rem; }
