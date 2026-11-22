@@ -101,6 +101,7 @@ class Payment(TenantModel):
     recorded_at = models.DateTimeField(default=timezone.now)
     settled_on = models.DateField(_("date cleared or bounced"), null=True, blank=True)
     bounce_reason = models.CharField(_("why it bounced"), max_length=300, blank=True)
+    cash_close = models.ForeignKey("CashClose", on_delete=models.PROTECT, null=True, blank=True, related_name="payments")
 
     class Meta:
         ordering = ["-recorded_at"]
@@ -109,7 +110,7 @@ class Payment(TenantModel):
         constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="finance_payment_amount_positive")]
 
     # Only these may change after saving (through services.py, forward only).
-    CHANGEABLE = {"status", "settled_on", "bounce_reason", "updated_at"}
+    CHANGEABLE = {"status", "settled_on", "bounce_reason", "cash_close", "updated_at"}
 
     def save(self, *args, **kwargs):
         if not self._state.adding and set(kwargs.get("update_fields") or ["*"]) - self.CHANGEABLE != set():
@@ -258,6 +259,7 @@ class Refund(TenantModel):
     reference = models.CharField(_("cheque or transfer reference"), max_length=50, blank=True)
     paid_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     number = models.CharField(_("refund note number"), max_length=40, blank=True)
+    cash_close = models.ForeignKey("CashClose", on_delete=models.PROTECT, null=True, blank=True, related_name="refunds")
 
     class Meta:
         ordering = ["-asked_at"]
@@ -268,3 +270,65 @@ class Refund(TenantModel):
 
     def delete(self, *args, **kwargs):
         raise PermissionError("Refunds are never deleted.")
+
+
+class Deposit(TenantModel):
+    """Counted cash paid into a bank account. Never changed or deleted."""
+
+    account = models.ForeignKey(MoneyAccount, verbose_name=_("bank account"), on_delete=models.PROTECT, related_name="deposits")
+    deposited_on = models.DateField(_("date paid into the bank"))
+    slip_number = models.CharField(_("deposit slip number"), max_length=50)
+    total = models.DecimalField(**MONEY)
+    made_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    recorded_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-deposited_on", "-pk"]
+        constraints = [models.CheckConstraint(condition=Q(total__gt=0), name="finance_deposit_total_positive")]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise PermissionError("Deposits are never changed.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise PermissionError("Deposits are never deleted.")
+
+
+class CashClose(TenantModel):
+    """
+    One handover of cash by one person: all their cash not yet handed over (cash receipts, less cash
+    refunds they paid out), plus the cheques and DDs they collected. Then a different person counts it
+    (any difference is recorded with a note), and the counted cash is paid into the bank (Deposit).
+    """
+
+    class Status(models.TextChoices):
+        SUBMITTED = "submitted", _("Handed over, waiting to be counted")
+        COUNTED = "counted", _("Counted, not yet in the bank")
+        DEPOSITED = "deposited", _("Paid into the bank")
+
+    handed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    submitted_at = models.DateTimeField(default=timezone.now)
+    expected = models.DecimalField(_("cash expected"), **MONEY)
+    handed_over = models.DecimalField(_("cash handed over"), **MONEY)
+    note = models.TextField(_("note"), blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.SUBMITTED)
+    counted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    counted_at = models.DateTimeField(null=True, blank=True)
+    counted = models.DecimalField(_("cash counted"), null=True, blank=True, **MONEY)
+    difference = models.DecimalField(_("difference"), null=True, blank=True, **MONEY,
+                                     help_text=_("Counted less expected: below 0 means cash is short."))
+    count_note = models.TextField(_("note about the count"), blank=True)
+    deposit = models.ForeignKey(Deposit, on_delete=models.PROTECT, null=True, blank=True, related_name="closes")
+
+    class Meta:
+        ordering = ["-submitted_at"]
+        constraints = [
+            models.CheckConstraint(condition=Q(expected__gte=0) & Q(handed_over__gte=0), name="finance_close_not_negative"),
+            # A difference is never recorded without a note.
+            models.CheckConstraint(condition=Q(difference__isnull=True) | Q(difference=0) | ~Q(count_note=""),
+                                   name="finance_close_difference_note"),
+        ]
+
+    def delete(self, *args, **kwargs):
+        raise PermissionError("Cash closes are never deleted.")

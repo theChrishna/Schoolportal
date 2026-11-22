@@ -1,0 +1,18 @@
+{% load i18n display %}
+{% if items %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{% translate "Receipt number" %}</th><th>{% translate "Date" %}</th><th>{% translate "Student" %}</th>{% if cheques %}<th>{% translate "Number and bank" %}</th>{% endif %}<th>{% translate "Amount" %}</th></tr></thead>
+      <tbody>
+        {% for p in items %}
+          <tr><td>{{ p.receipt.display_number }}</td><td class="nowrap">{{ p.received_on|date:"d-m-Y" }}</td>
+            <td>{{ p.student.full_name }}<br><span class="muted">{{ p.student.admission_number }}</span></td>
+            {% if cheques %}<td>{{ p.get_kind_display }} {{ p.cheque_number }}, {{ p.bank_name }}{% if p.status != "waiting" %}<br><span class="muted">{{ p.get_status_display }}</span>{% endif %}</td>{% endif %}
+            <td class="money">{{ p.amount|inr }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="muted">{% translate "None." %}</p>
+{% endif %}

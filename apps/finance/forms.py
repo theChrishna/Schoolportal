@@ -106,3 +106,31 @@ class RefundPayForm(forms.Form):
 
 class NoteForm(forms.Form):
     note = forms.CharField(label=_("Note"), widget=forms.Textarea(attrs={"rows": 2}), max_length=1000, required=False)
+
+
+class HandOverForm(forms.Form):
+    handed_over = forms.DecimalField(label=_("Cash you are handing over (₹)"), max_digits=12, decimal_places=2,
+                                     min_value=Decimal("0"),
+                                     widget=forms.TextInput(attrs={"inputmode": "decimal", "class": "big-input",
+                                                                   "autocomplete": "off", "autofocus": True}),
+                                     help_text=_("Count the cash in your hand and write the total."))
+    note = forms.CharField(label=_("Note"), widget=forms.Textarea(attrs={"rows": 2}), max_length=1000, required=False,
+                           help_text=_("Needed if the cash is different from what is expected."))
+
+
+class CountForm(forms.Form):
+    counted = forms.DecimalField(label=_("Cash you counted (₹)"), max_digits=12, decimal_places=2, min_value=Decimal("0"),
+                                 widget=forms.TextInput(attrs={"inputmode": "decimal", "class": "big-input",
+                                                               "autocomplete": "off", "autofocus": True}))
+    note = forms.CharField(label=_("Note"), widget=forms.Textarea(attrs={"rows": 2}), max_length=1000, required=False,
+                           help_text=_("Needed if the counted cash is different from what is expected."))
+
+
+class DepositForm(forms.Form):
+    account = forms.ModelChoiceField(label=_("Bank account"), queryset=MoneyAccount.unscoped.none(), empty_label=_("Choose…"))
+    day = DateDMYField(label=_("Date paid into the bank"))
+    slip_number = forms.CharField(label=_("Deposit slip number"), max_length=50)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["account"].queryset = bank_accounts()

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Pay into the bank" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'finance:cash_closes' %}">← {% translate "Count cash and pay it into the bank" %}</a></p>
+  <section class="card form-card">
+    <h1>{% translate "Pay counted cash into the bank" %}</h1>
+    {% for e in form.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
+    {% if closes %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <p>{% translate "Tick the counted cash that goes in this deposit." %}</p>
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>{% translate "In this deposit" %}</th><th>{% translate "Handed over by" %}</th><th>{% translate "Counted on" %}</th><th>{% translate "Cash counted" %}</th></tr></thead>
+          <tbody>{% for c in closes %}<tr><td><input type="checkbox" name="close" value="{{ c.pk }}" id="c{{ c.pk }}" {% if c.pk|stringformat:"s" in chosen %}checked{% endif %}></td>
+            <td><label for="c{{ c.pk }}">{{ c.handed_by.email }}</label></td><td class="nowrap">{{ c.counted_at|date:"d-m-Y" }}</td><td class="money">{{ c.counted|inr }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+        {% for field in form %}{% include "finance/_field.html" %}{% endfor %}
+        <button type="submit" name="step" value="check" class="button button-inline">{% translate "Check" %}</button>
+      </form>
+    {% else %}
+      <p class="muted">{% translate "There is no counted cash waiting to go to the bank." %}</p>
+    {% endif %}
+  </section>
+{% endblock %}

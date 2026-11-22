@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Cash handover slip" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <div class="button-row no-print">
+    {% include "_print_button.html" %}
+    {% if can_count %}<a class="button button-inline" href="{% url 'finance:cash_count' close.pk %}">{% translate "Count this cash" %}</a>{% endif %}
+    <a class="button-link" href="{% url 'home' %}">{% translate "Home" %}</a>
+  </div>
+  <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong></div>
+  <h1>{% translate "Cash handover slip" %}</h1>
+  <dl class="details money-summary">
+    <dt>{% translate "Handed over by" %}</dt><dd>{{ close.handed_by.email }}</dd>
+    <dt>{% translate "When" %}</dt><dd>{{ close.submitted_at|date:"d-m-Y H:i" }}</dd>
+    <dt>{% translate "Cash expected" %}</dt><dd class="money">{{ close.expected|inr }}</dd>
+    <dt>{% translate "Cash handed over" %}</dt><dd class="money"><strong>{{ close.handed_over|inr }}</strong></dd>
+    {% if close.note %}<dt>{% translate "Note" %}</dt><dd>{{ close.note }}</dd>{% endif %}
+    <dt>{% translate "Status" %}</dt><dd>{{ close.get_status_display }}</dd>
+    {% if close.counted is not None %}
+      <dt>{% translate "Counted by" %}</dt><dd>{{ close.counted_by.email }}, {{ close.counted_at|date:"d-m-Y H:i" }}</dd>
+      <dt>{% translate "Cash counted" %}</dt><dd class="money"><strong>{{ close.counted|inr }}</strong></dd>
+      <dt>{% translate "Difference" %}</dt><dd>{{ difference }}{% if close.count_note %} — {{ close.count_note }}{% endif %}</dd>
+    {% endif %}
+    {% if close.deposit %}<dt>{% translate "Paid into the bank" %}</dt><dd>{{ close.deposit.account }}, {{ close.deposit.deposited_on|date:"d-m-Y" }}, {% translate "slip" %} {{ close.deposit.slip_number }}</dd>{% endif %}
+  </dl>
+  <h2>{% translate "Cash receipts" %}</h2>
+  {% include "finance/_payment_rows.html" with items=cash_payments %}
+  {% if refunds %}<h2>{% translate "Cash refunds paid out" %}</h2>
+    <ul>{% for r in refunds %}<li>{{ r.number }}: {{ r.student.full_name }}, {{ r.amount|inr }}</li>{% endfor %}</ul>{% endif %}
+  {% if cheques %}<h2>{% translate "Cheques and DDs" %}</h2>{% include "finance/_payment_rows.html" with items=cheques cheques=True %}{% endif %}
+  <div class="receipt-foot print-only">
+    <span class="signature">{% translate "Handed over by" %}</span>
+    <span class="signature">{% translate "Received and counted by" %}</span>
+  </div>
+{% endblock %}

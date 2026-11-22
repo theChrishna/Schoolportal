@@ -26,6 +26,9 @@
         {% if "fees.collect" in request.tenant.perms %}
           <a href="{% url 'finance:collect_search' %}"><strong>{% translate "Collect fees" %}</strong></a>
         {% endif %}
+        {% if "finance.cash_close_submit" in request.tenant.perms and "finance.cash_close_verify" not in request.tenant.perms %}
+          <a href="{% url 'finance:hand_over' %}">{% translate "Hand over my cash" %}</a>
+        {% endif %}
         {% if "students.view" in request.tenant.perms %}
           <a href="{% url 'students:list' %}">{% translate "Students" %}</a>
         {% endif %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Hand over my cash" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <h1>{% translate "Hand over my cash" %}</h1>
+  <p>{% translate "This lists everything you collected and have not handed over yet. Count the cash in your hand, write the total, and give it to the accountant with the cheques and DDs." %}</p>
+  <div class="big-figures">
+    <div class="big-figure"><span>{% translate "Cash expected" %}</span><strong>{{ held.expected|inr }}</strong></div>
+    {% if held.cheques %}<div class="big-figure"><span>{% blocktranslate count n=held.cheques|length %}{{ n }} cheque or DD{% plural %}{{ n }} cheques and DDs{% endblocktranslate %}</span><strong>{{ held.cheque_total|inr }}</strong></div>{% endif %}
+  </div>
+  {% if held.cash or held.cheques or held.refunds %}
+    <section class="card form-card">
+      {% for e in form.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}{% include "finance/_field.html" %}{% endfor %}
+        <button type="submit" name="step" value="check" class="button button-inline big-button">{% translate "Check" %}</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>{% translate "Cash receipts" %}</h2>
+      {% include "finance/_payment_rows.html" with items=held.cash %}
+      {% if held.refunds %}
+        <h2>{% translate "Cash refunds you paid out" %}</h2>
+        <ul>{% for r in held.refunds %}<li>{{ r.number }}: {{ r.student.full_name }}, {{ r.amount|inr }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if held.cheques %}
+        <h2>{% translate "Cheques and DDs to hand over" %}</h2>
+        {% include "finance/_payment_rows.html" with items=held.cheques cheques=True %}
+      {% endif %}
+    </section>
+  {% else %}
+    <p class="muted">{% translate "You have nothing to hand over: all your collections are already handed over." %}</p>
+  {% endif %}
+{% endblock %}

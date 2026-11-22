@@ -14,6 +14,15 @@
         <li><a class="tile" href="{% url 'finance:collect_search' %}"><strong>{% translate "Collect fees" %}</strong><span>{% translate "Take a payment and print the receipt." %}</span></a></li>
         <li><a class="tile" href="{% url 'finance:collections' %}"><strong>{% if "finance.collections_all" in request.tenant.perms %}{% translate "Collections of the day" %}{% else %}{% translate "My collections today" %}{% endif %}</strong><span>{% translate "Receipts and totals, ready to print." %}</span></a></li>
       {% endif %}
+      {% if "finance.cash_close_submit" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'finance:hand_over' %}"><strong>{% translate "Hand over my cash" %}</strong><span>{% translate "At the end of the day: the cash and cheques you collected." %}</span></a></li>
+      {% endif %}
+      {% if "finance.cash_close_verify" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'finance:cash_closes' %}"><strong>{% translate "Count cash and pay it into the bank" %}</strong><span>{% translate "Cash handed over by the cashier and others." %}</span></a></li>
+      {% endif %}
+      {% if "finance.today" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'finance:today' %}"><strong>{% translate "Today's money" %}</strong><span>{% translate "Collections, cash not yet handed over, cheques waiting, and account balances." %}</span></a></li>
+      {% endif %}
       {% if "finance.cheques" in request.tenant.perms %}
         <li><a class="tile" href="{% url 'finance:cheques' %}"><strong>{% translate "Cheques and DDs waiting to clear" %}</strong><span>{% translate "Mark them as cleared or bounced." %}</span></a></li>
       {% endif %}

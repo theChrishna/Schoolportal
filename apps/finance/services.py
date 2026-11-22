@@ -282,13 +282,16 @@ def cancel_refusal(receipt):
     if payment.allocations.filter(refund__isnull=False).exists():
         return _("Part of this payment was refunded. The receipt cannot be cancelled.")
     if handed_over(payment):
-        return _("This cash was already handed over in a cash close. Give it back with a refund instead.")
+        close = payment.cash_close
+        return _("This cash was handed over on %(d)s by %(who)s, so the receipt can no longer be cancelled. "
+                 "To give the money back, use a refund on the student's Fees tab.") % {
+            "d": timezone.localtime(close.submitted_at).strftime("%d-%m-%Y"), "who": close.handed_by.email}
     return None
 
 
 def handed_over(payment):
-    """Cash already handed over in a cash close (step 8c)."""
-    return bool(getattr(payment, "cash_close_id", None))
+    """A cash receipt already handed over in a cash close (step 8c)."""
+    return payment.kind == Payment.Kind.CASH and payment.cash_close_id is not None
 
 
 @transaction.atomic

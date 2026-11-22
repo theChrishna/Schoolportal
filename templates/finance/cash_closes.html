@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Count cash and pay it into the bank" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <div class="page-header"><h1>{% translate "Count cash and pay it into the bank" %}</h1>{% include "_print_button.html" %}</div>
+  <section class="card">
+    <h2>1. {% translate "Handed over, waiting to be counted" %}</h2>
+    <p class="muted">{% translate "Cash must be counted by someone other than the person who handed it over." %}</p>
+    {% if submitted %}
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% translate "Handed over by" %}</th><th>{% translate "When" %}</th><th>{% translate "Cash expected" %}</th><th>{% translate "Cash handed over" %}</th><th class="no-print"></th></tr></thead>
+        <tbody>{% for c in submitted %}<tr><td>{{ c.handed_by.email }}</td><td class="nowrap">{{ c.submitted_at|date:"d-m-Y H:i" }}</td>
+          <td class="money">{{ c.expected|inr }}</td><td class="money">{{ c.handed_over|inr }}</td>
+          <td class="row-actions no-print"><a href="{% url 'finance:cash_close' c.pk %}">{% translate "See the slip" %}</a>
+            {% if c.handed_by_id != user.pk %}<a href="{% url 'finance:cash_count' c.pk %}">{% translate "Count this cash" %}</a>{% else %}<span class="muted">{% translate "Someone else counts this" %}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="muted">{% translate "Nothing waiting." %}</p>{% endif %}
+  </section>
+  <section class="card">
+    <div class="page-header">
+      <h2>2. {% translate "Counted, not yet in the bank" %}</h2>
+      {% if counted %}<a class="button button-inline no-print" href="{% url 'finance:deposit' %}">{% translate "Pay into the bank" %}</a>{% endif %}
+    </div>
+    {% if counted %}
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% translate "Handed over by" %}</th><th>{% translate "Counted by" %}</th><th>{% translate "Cash counted" %}</th><th>{% translate "Difference" %}</th></tr></thead>
+        <tbody>{% for c in counted %}<tr><td><a href="{% url 'finance:cash_close' c.pk %}">{{ c.handed_by.email }}</a></td><td>{{ c.counted_by.email }}<br><span class="muted">{{ c.counted_at|date:"d-m-Y" }}</span></td>
+          <td class="money">{{ c.counted|inr }}</td><td class="money">{% if c.difference %}{{ c.difference|inr }}<br><span class="muted">{{ c.count_note }}</span>{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="muted">{% translate "Nothing waiting." %}</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>3. {% translate "Paid into the bank" %}</h2>
+    {% if deposits %}
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Bank account" %}</th><th>{% translate "Deposit slip number" %}</th><th>{% translate "Amount" %}</th><th>{% translate "By" %}</th></tr></thead>
+        <tbody>{% for d in deposits %}<tr><td class="nowrap">{{ d.deposited_on|date:"d-m-Y" }}</td><td>{{ d.account }}</td><td>{{ d.slip_number }}</td><td class="money">{{ d.total|inr }}</td><td>{{ d.made_by.email }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="muted">{% translate "None yet." %}</p>{% endif %}
+  </section>
+{% endblock %}

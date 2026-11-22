@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_8b
+from . import views, views_8b, views_8c
 
 app_name = "finance"
 
@@ -24,4 +24,10 @@ urlpatterns = [
     path("refunds/<int:pk>/decide/", views_8b.RefundDecideView.as_view(), name="refund_decide"),
     path("refunds/<int:pk>/pay/", views_8b.RefundPayView.as_view(), name="refund_pay"),
     path("refunds/<int:pk>/note/", views_8b.RefundNoteView.as_view(), name="refund_note"),
+    path("hand-over/", views_8c.HandOverView.as_view(), name="hand_over"),
+    path("cash-closes/", views_8c.CloseListView.as_view(), name="cash_closes"),
+    path("cash-closes/<int:pk>/", views_8c.CloseSlipView.as_view(), name="cash_close"),
+    path("cash-closes/<int:pk>/count/", views_8c.CountView.as_view(), name="cash_count"),
+    path("deposit/", views_8c.DepositView.as_view(), name="deposit"),
+    path("today/", views_8c.TodayView.as_view(), name="today"),
 ]

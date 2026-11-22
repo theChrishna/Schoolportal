@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Is this right?" %} · {% translate "Pay into the bank" %}{% endblock %}
+
+{% block content %}
+  <section class="card form-card">
+    <h1>{% translate "Is this right?" %}</h1>
+    <p class="big-line">{% blocktranslate with t=total|inr a=form.cleaned_data.account d=form.cleaned_data.day|date:"d-m-Y" s=form.cleaned_data.slip_number %}{{ t }} paid into {{ a }} on {{ d }}, deposit slip {{ s }}.{% endblocktranslate %}</p>
+    <ul class="confirm-lines">{% for c in closes %}<li>{{ c.handed_by.email }}: {{ c.counted|inr }}</li>{% endfor %}</ul>
+    <p>{% translate "The money book will show this amount going out of “Cash in hand” and into the bank account." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}{{ field.as_hidden }}{% endfor %}
+      {% for c in closes %}<input type="hidden" name="close" value="{{ c.pk }}">{% endfor %}
+      <div class="button-row">
+        <button type="submit" name="step" value="save" class="button button-inline">{% translate "Yes, the cash is in the bank" %}</button>
+        <button type="submit" name="step" value="edit" class="button-small">{% translate "No, change the details" %}</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

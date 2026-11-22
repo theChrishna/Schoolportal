@@ -1,6 +1,6 @@
 # Finance
 
-Design notes, still open to change. Step 8 builds the fee part (8a and 8b done; 8c, the daily cash close, to come).
+Design notes, still open to change. Step 8 (fees: payments, receipts, ledger, cash close) is built.
 
 ## Principle
 - One **append-only ledger** per institute, and every money source feeds into it.
@@ -69,6 +69,13 @@ The chairman also gets a combined, read-only view across all institutes in the g
   - "Use it for other instalments" (accountant, head, chairman): moves the paid money to the instalments still owed, oldest first. No new money, no new receipt; the history keeps both.
   - "Ask for a refund" (accountant): up to the extra amount. The chairman or head approves or refuses (refusing needs a note). The accountant then records it as paid out from cash or a bank account (bank needs a reference), which prints a numbered refund note (`ARTS/R/2026-27/00001`, its own sequence per financial year).
 - Every payment's allocations add up to its amount, less what was refunded from it; a cancelled or bounced payment adds up to 0. The tests check this.
+
+## Built in step 8c: the daily cash close
+1. **Hand over my cash** (cashier, accountant, head, chairman): shows everything the person collected and has not handed over: cash receipts, less cash refunds they paid out (the **cash expected**), and the cheques/DDs to hand over. They count the cash, write the total, and add a note if it is different from what is expected. A check page comes before saving, then a printable **cash handover slip** with signature lines. One person can hand over more than once a day; each handover takes everything not yet handed over.
+2. **Count** (accountant, head, chairman): someone other than the person who handed it over counts the cash. So the accountant's own handover is counted by the head, the chairman or another accountant. Any difference from the expected amount needs a note, and is written in the money book as "Cash short or over" on "Cash in hand", so its balance matches the real cash.
+3. **Pay into the bank**: tick one or more counted handovers, the bank account, the date and the deposit slip number, then a check page. The money book shows the total going out of "Cash in hand" and into the bank account.
+- A **cash receipt in a handed-over close can no longer be cancelled**. The message says so and points to a refund on the student's Fees tab. (A refund needs "Paid more than owed": for a receipt on the wrong student, first cancel the instalments it paid, then ask for the refund.)
+- **Today's money** (accountant, head, chairman), one institute and one day at a time: collected by how it was paid and by person, refunds paid out, cash not yet handed over (by person), handovers waiting to be counted, counted cash not yet in the bank, differences found that day, cheques waiting to clear, and the balance of each money account. The month view, fees still owed in all, and the chairman's view of all institutes are step 10.
 
 ## Open questions for the chairman and the CA
 - Are pre-printed paper receipt books used today? If so, how should the portal's numbers relate to them?

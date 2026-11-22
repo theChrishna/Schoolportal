@@ -116,6 +116,11 @@ Use these words on every screen, message and printout. Check new words with a st
 | Void (receipt) | Cancel the receipt |
 | Re-allocate a credit | Use it for other instalments |
 | Refund voucher | Refund note |
+| Cash close / cash submission | Hand over my cash; cash handover slip |
+| Cash verification | Count the cash |
+| Variance / discrepancy | Difference (cash short / cash over) |
+| Bank deposit | Pay into the bank; deposit slip number |
+| Cash dashboard | Today's money |
 | **General** | |
 | Log out | Sign out |
 | Select institute | Choose the institute you are working in |

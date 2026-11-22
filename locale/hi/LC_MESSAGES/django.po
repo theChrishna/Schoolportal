@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-22 21:33+0530\n"
+"POT-Creation-Date: 2026-11-22 21:47+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -44,9 +44,10 @@ msgstr ""
 
 #: apps/academics/forms.py:19 apps/documents/forms.py:29 apps/exams/forms.py:13
 #: apps/fees/forms.py:89 apps/finance/forms.py:30 apps/finance/forms.py:76
-#: apps/finance/forms.py:96 apps/scholarships/forms.py:54
-#: apps/scholarships/forms.py:56 apps/scholarships/forms.py:113
-#: apps/scholarships/forms.py:146 apps/students/forms.py:41
+#: apps/finance/forms.py:96 apps/finance/forms.py:130
+#: apps/scholarships/forms.py:54 apps/scholarships/forms.py:56
+#: apps/scholarships/forms.py:113 apps/scholarships/forms.py:146
+#: apps/students/forms.py:41
 msgid "Choose…"
 msgstr ""
 
@@ -265,8 +266,8 @@ msgstr ""
 #: apps/academics/services.py:79 apps/exams/services.py:122
 #: apps/fees/accounts.py:202 apps/fees/accounts.py:232
 #: apps/fees/accounts.py:283 apps/fees/services.py:240
-#: apps/finance/services.py:258 apps/finance/services.py:298
-#: apps/finance/services.py:397 apps/scholarships/conditions.py:88
+#: apps/finance/services.py:258 apps/finance/services.py:301
+#: apps/finance/services.py:400 apps/scholarships/conditions.py:88
 #: apps/scholarships/conditions.py:154 apps/scholarships/conditions.py:174
 #: apps/scholarships/conditions.py:204 apps/scholarships/conditions.py:255
 #: apps/scholarships/services.py:64 apps/scholarships/services.py:97
@@ -621,12 +622,12 @@ msgstr ""
 msgid "Studies"
 msgstr ""
 
-#: apps/core/roles.py:188 apps/students/views.py:133 templates/base.html:33
+#: apps/core/roles.py:188 apps/students/views.py:133 templates/base.html:36
 #: templates/fees/concessions.html:7 templates/fees/late_fines.html:7
 msgid "Fees"
 msgstr ""
 
-#: apps/core/roles.py:189 templates/base.html:36 templates/home.html:39
+#: apps/core/roles.py:189 templates/base.html:39 templates/home.html:48
 #: templates/scholarships/absent.html:4 templates/scholarships/absent.html:7
 #: templates/scholarships/detail.html:7 templates/scholarships/exams.html:4
 #: templates/scholarships/exams.html:7 templates/scholarships/list.html:4
@@ -770,7 +771,7 @@ msgstr ""
 
 #: apps/core/views.py:262 templates/core/access_grant.html:7
 #: templates/core/access_list.html:4 templates/core/access_list.html:8
-#: templates/home.html:55
+#: templates/home.html:64
 msgid "Who can use the portal"
 msgstr ""
 
@@ -1022,7 +1023,7 @@ msgstr ""
 #: apps/students/models.py:199 templates/fees/_tab.html:33
 #: templates/fees/_tab.html:60 templates/fees/_tab.html:92
 #: templates/fees/statement.html:21 templates/fees/statement.html:41
-#: templates/finance/collections.html:31
+#: templates/finance/collections.html:34
 msgid "Cancelled"
 msgstr ""
 
@@ -1494,7 +1495,7 @@ msgstr ""
 msgid "This concession has already been decided."
 msgstr ""
 
-#: apps/fees/accounts.py:187 apps/finance/services.py:416
+#: apps/fees/accounts.py:187 apps/finance/services.py:419
 msgid "Please write why it is refused."
 msgstr ""
 
@@ -1621,7 +1622,8 @@ msgstr ""
 msgid "Write a share (%) or an amount."
 msgstr ""
 
-#: apps/fees/forms.py:156 apps/finance/forms.py:108
+#: apps/fees/forms.py:156 apps/finance/forms.py:108 apps/finance/forms.py:117
+#: apps/finance/forms.py:125 templates/finance/cash_close.html:19
 msgid "Note"
 msgstr ""
 
@@ -1694,7 +1696,7 @@ msgstr ""
 msgid "RTE (Right to Education): whole fee waived"
 msgstr ""
 
-#: apps/fees/models.py:133 apps/finance/models.py:241
+#: apps/fees/models.py:133 apps/finance/models.py:242
 #: templates/fees/concessions.html:18 templates/finance/refunds.html:9
 msgid "Waiting for approval"
 msgstr ""
@@ -1703,7 +1705,7 @@ msgstr ""
 msgid "Approved"
 msgstr ""
 
-#: apps/fees/models.py:135 apps/finance/models.py:243
+#: apps/fees/models.py:135 apps/finance/models.py:244
 msgid "Refused"
 msgstr ""
 
@@ -1731,12 +1733,13 @@ msgstr ""
 msgid "amount taken off for the whole year"
 msgstr ""
 
-#: apps/fees/models.py:146 apps/fees/models.py:208 apps/finance/models.py:248
+#: apps/fees/models.py:146 apps/fees/models.py:208 apps/finance/models.py:249
 #: apps/scholarships/models.py:130 apps/scholarships/models.py:250
 msgid "why"
 msgstr ""
 
-#: apps/fees/models.py:153 apps/finance/models.py:254
+#: apps/fees/models.py:153 apps/finance/models.py:255
+#: apps/finance/models.py:314
 msgid "note"
 msgstr ""
 
@@ -1904,10 +1907,12 @@ msgstr ""
 #: apps/fees/student_views.py:137 apps/fees/views.py:276 apps/fees/views.py:315
 #: apps/finance/views_8b.py:62 apps/finance/views_8b.py:65
 #: apps/finance/views_8b.py:114 apps/finance/views_8b.py:179
-#: apps/finance/views_8b.py:254 templates/academics/convert.html:38
-#: templates/academics/promote.html:58 templates/fees/add_missed.html:29
-#: templates/fees/cancel.html:33 templates/fees/charge.html:19
-#: templates/fees/late_fines.html:34 templates/finance/collect.html:46
+#: apps/finance/views_8b.py:254 apps/finance/views_8c.py:109
+#: templates/academics/convert.html:38 templates/academics/promote.html:58
+#: templates/fees/add_missed.html:29 templates/fees/cancel.html:33
+#: templates/fees/charge.html:19 templates/fees/late_fines.html:34
+#: templates/finance/collect.html:46 templates/finance/deposit.html:21
+#: templates/finance/hand_over.html:19
 msgid "Check"
 msgstr ""
 
@@ -1931,6 +1936,7 @@ msgstr ""
 #: apps/fees/student_views.py:166 apps/fees/views.py:306 apps/fees/views.py:344
 #: apps/finance/views_8b.py:98 apps/finance/views_8b.py:145
 #: apps/finance/views_8b.py:203 apps/finance/views_8b.py:276
+#: apps/finance/views_8c.py:66 apps/finance/views_8c.py:146
 #: templates/academics/convert_check.html:8
 #: templates/academics/promote_check.html:8
 #: templates/fees/add_missed_check.html:4
@@ -1940,6 +1946,8 @@ msgstr ""
 #: templates/fees/late_fines_check.html:8
 #: templates/finance/collect_check.html:4
 #: templates/finance/collect_check.html:8
+#: templates/finance/deposit_check.html:4
+#: templates/finance/deposit_check.html:8
 msgid "Is this right?"
 msgstr ""
 
@@ -2242,7 +2250,93 @@ msgstr ""
 msgid "Nothing is charged to students until you use “Create the fee charges”."
 msgstr ""
 
+#: apps/finance/cash.py:48 templates/finance/hand_over.html:35
+msgid ""
+"You have nothing to hand over: all your collections are already handed over."
+msgstr ""
+
+#: apps/finance/cash.py:50
+msgid ""
+"You paid out more cash in refunds than you collected. Ask the accountant to "
+"count this with you."
+msgstr ""
+
+#: apps/finance/cash.py:52
+msgid "Write how much cash you are handing over (0 if none)."
+msgstr ""
+
+#: apps/finance/cash.py:54
+#, python-format
+msgid ""
+"You are handing over %(given)s but %(expected)s is expected. Write a note to "
+"say why."
+msgstr ""
+
+#: apps/finance/cash.py:82
+msgid "This cash has already been counted."
+msgstr ""
+
+#: apps/finance/cash.py:84
+msgid ""
+"You handed over this cash, so someone else must count it: the head, the "
+"chairman or another accountant."
+msgstr ""
+
+#: apps/finance/cash.py:95
+msgid "Write the cash you counted."
+msgstr ""
+
+#: apps/finance/cash.py:98 apps/finance/views_8c.py:132
+msgid ""
+"The counted cash is different from what was expected. Write a note to say "
+"why."
+msgstr ""
+
+#: apps/finance/cash.py:114
+msgid "No difference."
+msgstr ""
+
+#: apps/finance/cash.py:116
+#, python-format
+msgid "%(amount)s less than expected (cash short)."
+msgstr ""
+
+#: apps/finance/cash.py:117
+#, python-format
+msgid "%(amount)s more than expected (cash over)."
+msgstr ""
+
+#: apps/finance/cash.py:128 apps/finance/views_8c.py:166
+msgid "Tick at least one counted handover."
+msgstr ""
+
+#: apps/finance/cash.py:130
+msgid "Only counted cash can be paid into the bank."
+msgstr ""
+
+#: apps/finance/cash.py:132
+msgid "Choose the bank account."
+msgstr ""
+
+#: apps/finance/cash.py:134
+msgid "Write the date paid into the bank (not in the future)."
+msgstr ""
+
+#: apps/finance/cash.py:136
+msgid "Write the deposit slip number."
+msgstr ""
+
+#: apps/finance/cash.py:139
+msgid "There is no cash to pay into the bank in these handovers."
+msgstr ""
+
+#: apps/finance/cash.py:142
+#, python-format
+msgid "Deposit slip %(slip)s"
+msgstr ""
+
 #: apps/finance/forms.py:10 apps/finance/models.py:76
+#: templates/finance/today.html:34
 msgid "Cash"
 msgstr ""
 
@@ -2267,7 +2361,7 @@ msgid "Amount received (₹)"
 msgstr ""
 
 #: apps/finance/forms.py:22 templates/fees/_tab.html:87
-#: templates/fees/statement.html:39 templates/finance/collections.html:24
+#: templates/fees/statement.html:39 templates/finance/collections.html:27
 msgid "How it was paid"
 msgstr ""
 
@@ -2351,6 +2445,39 @@ msgstr ""
 msgid "Needed when paid from a bank account."
 msgstr ""
 
+#: apps/finance/forms.py:112
+msgid "Cash you are handing over (₹)"
+msgstr ""
+
+#: apps/finance/forms.py:116
+msgid "Count the cash in your hand and write the total."
+msgstr ""
+
+#: apps/finance/forms.py:118
+msgid "Needed if the cash is different from what is expected."
+msgstr ""
+
+#: apps/finance/forms.py:122
+msgid "Cash you counted (₹)"
+msgstr ""
+
+#: apps/finance/forms.py:126
+msgid "Needed if the counted cash is different from what is expected."
+msgstr ""
+
+#: apps/finance/forms.py:130 apps/finance/models.py:53
+#: templates/finance/cash_closes.html:38
+msgid "Bank account"
+msgstr ""
+
+#: apps/finance/forms.py:131
+msgid "Date paid into the bank"
+msgstr ""
+
+#: apps/finance/forms.py:132 templates/finance/cash_closes.html:38
+msgid "Deposit slip number"
+msgstr ""
+
 #: apps/finance/models.py:38
 msgid "legal name of the institute"
 msgstr ""
@@ -2383,12 +2510,8 @@ msgstr ""
 
 #: apps/finance/models.py:52 apps/finance/services.py:41
 #: templates/finance/cheques.html:4 templates/finance/cheques.html:8
-#: templates/home.html:18
+#: templates/finance/today.html:19 templates/home.html:27
 msgid "Cheques and DDs waiting to clear"
-msgstr ""
-
-#: apps/finance/models.py:53
-msgid "Bank account"
 msgstr ""
 
 #: apps/finance/models.py:56
@@ -2459,64 +2582,113 @@ msgstr ""
 msgid "why it bounced"
 msgstr ""
 
-#: apps/finance/models.py:149
+#: apps/finance/models.py:150
 msgid "Fee received"
 msgstr ""
 
-#: apps/finance/models.py:150
+#: apps/finance/models.py:151
 msgid "Receipt cancelled"
 msgstr ""
 
-#: apps/finance/models.py:151
+#: apps/finance/models.py:152
 msgid "Cheque or DD cleared"
 msgstr ""
 
-#: apps/finance/models.py:152
+#: apps/finance/models.py:153
 msgid "Cheque or DD bounced"
 msgstr ""
 
-#: apps/finance/models.py:153
+#: apps/finance/models.py:154
 msgid "Cash deposited in the bank"
 msgstr ""
 
-#: apps/finance/models.py:154
+#: apps/finance/models.py:155
 msgid "Cash short or over"
 msgstr ""
 
-#: apps/finance/models.py:155
+#: apps/finance/models.py:156
 msgid "Refund paid"
 msgstr ""
 
-#: apps/finance/models.py:190
+#: apps/finance/models.py:191
 msgid "receipt number"
 msgstr ""
 
-#: apps/finance/models.py:242 templates/finance/refunds.html:13
+#: apps/finance/models.py:243 templates/finance/refunds.html:13
 msgid "Approved, not paid yet"
 msgstr ""
 
-#: apps/finance/models.py:244
+#: apps/finance/models.py:245
 msgid "Paid out"
 msgstr ""
 
-#: apps/finance/models.py:247
+#: apps/finance/models.py:248
 msgid "amount to give back"
 msgstr ""
 
-#: apps/finance/models.py:255
+#: apps/finance/models.py:256
 msgid "paid from"
 msgstr ""
 
-#: apps/finance/models.py:257
+#: apps/finance/models.py:258
 msgid "date paid"
 msgstr ""
 
-#: apps/finance/models.py:258
+#: apps/finance/models.py:259
 msgid "cheque or transfer reference"
 msgstr ""
 
-#: apps/finance/models.py:260
+#: apps/finance/models.py:261
 msgid "refund note number"
+msgstr ""
+
+#: apps/finance/models.py:278
+msgid "bank account"
+msgstr ""
+
+#: apps/finance/models.py:279
+msgid "date paid into the bank"
+msgstr ""
+
+#: apps/finance/models.py:280
+msgid "deposit slip number"
+msgstr ""
+
+#: apps/finance/models.py:306 templates/finance/cash_closes.html:9
+msgid "Handed over, waiting to be counted"
+msgstr ""
+
+#: apps/finance/models.py:307 templates/finance/cash_closes.html:23
+msgid "Counted, not yet in the bank"
+msgstr ""
+
+#: apps/finance/models.py:308 templates/finance/cash_close.html:26
+#: templates/finance/cash_closes.html:35
+msgid "Paid into the bank"
+msgstr ""
+
+#: apps/finance/models.py:312
+msgid "cash expected"
+msgstr ""
+
+#: apps/finance/models.py:313
+msgid "cash handed over"
+msgstr ""
+
+#: apps/finance/models.py:318
+msgid "cash counted"
+msgstr ""
+
+#: apps/finance/models.py:319
+msgid "difference"
+msgstr ""
+
+#: apps/finance/models.py:320
+msgid "Counted less expected: below 0 means cash is short."
+msgstr ""
+
+#: apps/finance/models.py:321
+msgid "note about the count"
 msgstr ""
 
 #: apps/finance/services.py:111
@@ -2651,46 +2823,47 @@ msgstr ""
 msgid "Part of this payment was refunded. The receipt cannot be cancelled."
 msgstr ""
 
-#: apps/finance/services.py:285
+#: apps/finance/services.py:286
+#, python-format
 msgid ""
-"This cash was already handed over in a cash close. Give it back with a "
-"refund instead."
+"This cash was handed over on %(d)s by %(who)s, so the receipt can no longer "
+"be cancelled. To give the money back, use a refund on the student's Fees tab."
 msgstr ""
 
-#: apps/finance/services.py:364
+#: apps/finance/services.py:367
 msgid "There is no extra amount to use, or nothing left to pay."
 msgstr ""
 
-#: apps/finance/services.py:400
+#: apps/finance/services.py:403
 msgid "Write the amount to give back."
 msgstr ""
 
-#: apps/finance/services.py:402
+#: apps/finance/services.py:405
 #, python-format
 msgid "A refund can only be up to what was paid more than owed (%(room)s)."
 msgstr ""
 
-#: apps/finance/services.py:414 templates/finance/refund_decide.html:18
+#: apps/finance/services.py:417 templates/finance/refund_decide.html:18
 msgid "This refund has already been decided."
 msgstr ""
 
-#: apps/finance/services.py:432
+#: apps/finance/services.py:435
 msgid "Only an approved refund can be paid out."
 msgstr ""
 
-#: apps/finance/services.py:434
+#: apps/finance/services.py:437
 msgid "Choose the cash or bank account the money is paid from."
 msgstr ""
 
-#: apps/finance/services.py:436
+#: apps/finance/services.py:439
 msgid "Write the date paid (not in the future)."
 msgstr ""
 
-#: apps/finance/services.py:438
+#: apps/finance/services.py:441
 msgid "Write the cheque or transfer reference."
 msgstr ""
 
-#: apps/finance/services.py:440
+#: apps/finance/services.py:443
 #, python-format
 msgid ""
 "The student no longer has this much paid more than owed (%(extra)s). Refuse "
@@ -2882,6 +3055,86 @@ msgstr ""
 
 #: apps/finance/views_8b.py:280
 msgid "A numbered refund note will be ready to print."
+msgstr ""
+
+#: apps/finance/views_8c.py:55
+msgid ""
+"Handed over. Give the cash and the cheques to the accountant with this slip."
+msgstr ""
+
+#: apps/finance/views_8c.py:57
+#, python-format
+msgid "Cash expected: %(e)s (%(n)s receipts%(refunds)s)."
+msgstr ""
+
+#: apps/finance/views_8c.py:59
+#, python-format
+msgid ", less %(r)s cash refunds paid out"
+msgstr ""
+
+#: apps/finance/views_8c.py:60
+#, python-format
+msgid "Cash you are handing over: %(h)s."
+msgstr ""
+
+#: apps/finance/views_8c.py:62 apps/finance/views_8c.py:145
+#, python-format
+msgid "Note: %(n)s"
+msgstr ""
+
+#: apps/finance/views_8c.py:64
+#, python-format
+msgid "Also %(n)s cheques or DDs, %(t)s in all."
+msgstr ""
+
+#: apps/finance/views_8c.py:65
+msgid "After this, these cash receipts can no longer be cancelled."
+msgstr ""
+
+#: apps/finance/views_8c.py:67
+msgid "Yes, hand over the cash"
+msgstr ""
+
+#: apps/finance/views_8c.py:110
+#, python-format
+msgid "Count the cash from %(who)s"
+msgstr ""
+
+#: apps/finance/views_8c.py:111
+#, python-format
+msgid "Handed over on %(d)s."
+msgstr ""
+
+#: apps/finance/views_8c.py:112
+#, python-format
+msgid "Expected: %(e)s. They wrote that they hand over %(h)s."
+msgstr ""
+
+#: apps/finance/views_8c.py:113
+msgid "Count the cash yourself and write what you counted."
+msgstr ""
+
+#: apps/finance/views_8c.py:140
+#, python-format
+msgid "Counted. %(diff)s"
+msgstr ""
+
+#: apps/finance/views_8c.py:142
+#, python-format
+msgid "Expected: %(e)s. Counted: %(c)s."
+msgstr ""
+
+#: apps/finance/views_8c.py:145
+msgid "The difference is written in the money book as “Cash short or over”."
+msgstr ""
+
+#: apps/finance/views_8c.py:147
+msgid "Yes, the cash is counted"
+msgstr ""
+
+#: apps/finance/views_8c.py:177
+#, python-format
+msgid "%(t)s was paid into %(a)s."
 msgstr ""
 
 #: apps/scholarships/conditions.py:66
@@ -3445,8 +3698,9 @@ msgstr ""
 #: templates/documents/_tab.html:27 templates/documents/history.html:18
 #: templates/fees/_concession_table.html:5 templates/fees/_tab.html:87
 #: templates/fees/statement.html:39 templates/finance/_refund_table.html:5
-#: templates/finance/cheques.html:34 templates/finance/collections.html:24
-#: templates/scholarships/_tab.html:9 templates/scholarships/detail.html:15
+#: templates/finance/cash_close.html:20 templates/finance/cheques.html:34
+#: templates/finance/collections.html:27 templates/scholarships/_tab.html:9
+#: templates/scholarships/detail.html:15
 #: templates/scholarships/import_preview.html:37
 #: templates/scholarships/list.html:29 templates/scholarships/list.html:76
 #: templates/students/print.html:45
@@ -4198,7 +4452,7 @@ msgstr ""
 msgid "Documents"
 msgstr ""
 
-#: apps/students/views.py:180 templates/home.html:27
+#: apps/students/views.py:180 templates/home.html:36
 #: templates/students/list.html:10
 msgid "Add a student"
 msgstr ""
@@ -4352,7 +4606,7 @@ msgstr ""
 #: templates/academics/convert.html:4 templates/academics/convert_check.html:4
 #: templates/academics/promote.html:4 templates/academics/promote_check.html:4
 #: templates/academics/years.html:4 templates/accounts/change_password.html:4
-#: templates/base.html:7 templates/base.html:14 templates/base.html:70
+#: templates/base.html:7 templates/base.html:14 templates/base.html:73
 #: templates/confirm.html:4 templates/core/access_grant.html:4
 #: templates/core/access_list.html:4 templates/core/access_remove.html:4
 #: templates/core/data_tools.html:4 templates/core/select_institute.html:4
@@ -4363,10 +4617,13 @@ msgstr ""
 #: templates/fees/concessions.html:4 templates/fees/due.html:4
 #: templates/fees/late_fines.html:4 templates/fees/plan_edit.html:4
 #: templates/fees/setup.html:4 templates/finance/accounts.html:4
+#: templates/finance/cash_close.html:4 templates/finance/cash_closes.html:4
 #: templates/finance/cheques.html:4 templates/finance/collect_search.html:4
-#: templates/finance/collections.html:4 templates/finance/refunds.html:4
-#: templates/form_page.html:4 templates/home.html:4
-#: templates/registration/login.html:4 templates/scholarships/confirm.html:4
+#: templates/finance/collections.html:4 templates/finance/deposit.html:4
+#: templates/finance/hand_over.html:4 templates/finance/refunds.html:4
+#: templates/finance/today.html:4 templates/form_page.html:4
+#: templates/home.html:4 templates/registration/login.html:4
+#: templates/scholarships/confirm.html:4
 #: templates/scholarships/import_preview.html:4
 #: templates/scholarships/import_start.html:4
 #: templates/scholarships/list.html:4 templates/scholarships/schemes.html:4
@@ -4458,10 +4715,10 @@ msgstr ""
 
 #: templates/academics/classes.html:7 templates/academics/convert.html:7
 #: templates/academics/promote.html:7 templates/academics/years.html:7
-#: templates/base.html:42 templates/core/data_tools.html:4
+#: templates/base.html:45 templates/core/data_tools.html:4
 #: templates/core/data_tools.html:7 templates/documents/bulk_start.html:7
 #: templates/documents/types.html:7 templates/fees/setup.html:7
-#: templates/finance/accounts.html:7 templates/home.html:45
+#: templates/finance/accounts.html:7 templates/home.html:54
 #: templates/scholarships/import_start.html:7
 #: templates/students/import_start.html:7
 msgid "Data tools"
@@ -4536,7 +4793,7 @@ msgid "Typed class name"
 msgstr ""
 
 #: templates/academics/convert.html:24
-#: templates/academics/convert_check.html:16 templates/base.html:30
+#: templates/academics/convert_check.html:16 templates/base.html:33
 #: templates/students/detail.html:4 templates/students/detail.html:7
 #: templates/students/form.html:4 templates/students/list.html:4
 #: templates/students/list.html:8 templates/students/list.html:57
@@ -4733,7 +4990,7 @@ msgid "No academic years yet."
 msgstr ""
 
 #: templates/accounts/change_password.html:4
-#: templates/accounts/change_password.html:8 templates/base.html:45
+#: templates/accounts/change_password.html:8 templates/base.html:48
 msgid "Change my password"
 msgstr ""
 
@@ -4758,7 +5015,7 @@ msgstr ""
 msgid "You are working in:"
 msgstr ""
 
-#: templates/base.html:19 templates/home.html:48
+#: templates/base.html:19 templates/home.html:57
 msgid "Change institute"
 msgstr ""
 
@@ -4768,17 +5025,23 @@ msgstr ""
 msgid "Collect fees"
 msgstr ""
 
-#: templates/base.html:39 templates/exams/detail.html:4
+#: templates/base.html:30 templates/finance/collections.html:13
+#: templates/finance/hand_over.html:4 templates/finance/hand_over.html:7
+#: templates/home.html:18
+msgid "Hand over my cash"
+msgstr ""
+
+#: templates/base.html:42 templates/exams/detail.html:4
 #: templates/exams/detail.html:7 templates/exams/list.html:4
-#: templates/exams/list.html:8 templates/home.html:42
+#: templates/exams/list.html:8 templates/home.html:51
 msgid "Exams"
 msgstr ""
 
-#: templates/base.html:62
+#: templates/base.html:65
 msgid "Sign out"
 msgstr ""
 
-#: templates/base.html:71
+#: templates/base.html:74
 #, python-format
 msgid "Printed on %(when)s by %(who)s"
 msgstr ""
@@ -4826,8 +5089,8 @@ msgstr ""
 #: templates/core/access_list.html:41 templates/documents/missing.html:26
 #: templates/fees/_tab.html:14 templates/fees/concessions.html:13
 #: templates/fees/due.html:27 templates/fees/setup.html:15
-#: templates/finance/collections.html:15 templates/scholarships/list.html:58
-#: templates/students/list.html:43
+#: templates/finance/collections.html:18 templates/finance/today.html:14
+#: templates/scholarships/list.html:58 templates/students/list.html:43
 msgid "Show"
 msgstr ""
 
@@ -5078,8 +5341,9 @@ msgstr ""
 
 #: templates/documents/bulk_preview.html:50
 #: templates/fees/_concession_table.html:5
+#: templates/finance/_payment_rows.html:5
 #: templates/finance/_refund_table.html:5 templates/finance/cheques.html:15
-#: templates/finance/cheques.html:34 templates/finance/collections.html:24
+#: templates/finance/cheques.html:34 templates/finance/collections.html:27
 #: templates/finance/receipt.html:50 templates/finance/refund_note.html:21
 #: templates/scholarships/absent.html:15
 #: templates/scholarships/import_preview.html:37
@@ -5151,11 +5415,13 @@ msgid "Zip files added recently"
 msgstr ""
 
 #: templates/documents/bulk_start.html:39 templates/fees/_tab.html:134
+#: templates/finance/cash_closes.html:38
 #: templates/students/import_start.html:40
 msgid "By"
 msgstr ""
 
 #: templates/documents/bulk_start.html:39 templates/documents/history.html:43
+#: templates/finance/cash_close.html:16 templates/finance/cash_closes.html:13
 #: templates/students/import_start.html:40
 msgid "When"
 msgstr ""
@@ -5207,7 +5473,7 @@ msgid "Nobody has opened this document yet."
 msgstr ""
 
 #: templates/documents/missing.html:4 templates/documents/missing.html:8
-#: templates/documents/missing.html:29 templates/home.html:30
+#: templates/documents/missing.html:29 templates/home.html:39
 msgid "Students with missing documents"
 msgstr ""
 
@@ -5351,7 +5617,8 @@ msgid "Back to the exam"
 msgstr ""
 
 #: templates/exams/blank_sheet.html:12 templates/fees/_tab.html:87
-#: templates/fees/statement.html:39 templates/finance/cheques.html:34
+#: templates/fees/statement.html:39 templates/finance/_payment_rows.html:5
+#: templates/finance/cash_closes.html:38 templates/finance/cheques.html:34
 #: templates/finance/receipt.html:49 templates/scholarships/detail.html:47
 #: templates/scholarships/detail.html:94
 msgid "Date"
@@ -5518,6 +5785,7 @@ msgid "Approve or refuse"
 msgstr ""
 
 #: templates/fees/_concession_table.html:20
+#: templates/finance/_payment_rows.html:17
 #: templates/finance/_refund_table.html:21
 msgid "None."
 msgstr ""
@@ -5631,17 +5899,19 @@ msgid "Payments"
 msgstr ""
 
 #: templates/fees/_tab.html:87 templates/fees/statement.html:39
-#: templates/finance/cheques.html:15 templates/finance/collections.html:24
-#: templates/finance/receipt.html:48
+#: templates/finance/_payment_rows.html:5 templates/finance/cheques.html:15
+#: templates/finance/collections.html:27 templates/finance/receipt.html:48
 msgid "Receipt number"
 msgstr ""
 
 #: templates/fees/_tab.html:87 templates/fees/_tab.html:134
 #: templates/fees/add_missed.html:18 templates/fees/statement.html:39
-#: templates/finance/_refund_table.html:5 templates/finance/cheques.html:15
-#: templates/finance/cheques.html:34 templates/finance/collections.html:24
-#: templates/finance/receipt.html:55 templates/finance/refund_note.html:22
-#: templates/scholarships/detail.html:47 templates/scholarships/detail.html:94
+#: templates/finance/_payment_rows.html:5
+#: templates/finance/_refund_table.html:5 templates/finance/cash_closes.html:38
+#: templates/finance/cheques.html:15 templates/finance/cheques.html:34
+#: templates/finance/collections.html:27 templates/finance/receipt.html:55
+#: templates/finance/refund_note.html:22 templates/scholarships/detail.html:47
+#: templates/scholarships/detail.html:94
 msgid "Amount"
 msgstr ""
 
@@ -5652,7 +5922,7 @@ msgstr ""
 #: templates/fees/_tab.html:100 templates/finance/refund_decide.html:4
 #: templates/finance/refund_decide.html:7 templates/finance/refund_note.html:10
 #: templates/finance/refunds.html:4 templates/finance/refunds.html:7
-#: templates/home.html:21
+#: templates/home.html:30
 msgid "Refunds"
 msgstr ""
 
@@ -5746,6 +6016,7 @@ msgstr ""
 
 #: templates/fees/add_missed_check.html:19 templates/fees/cancel_check.html:20
 #: templates/finance/collect_check.html:30
+#: templates/finance/deposit_check.html:18
 #: templates/scholarships/confirm.html:19
 msgid "No, change the details"
 msgstr ""
@@ -5845,7 +6116,7 @@ msgstr ""
 msgid "%(n)s entries already exist and are not made again"
 msgstr ""
 
-#: templates/fees/charge_check.html:19 templates/finance/collections.html:19
+#: templates/fees/charge_check.html:19 templates/finance/collections.html:22
 #: templates/finance/receipt.html:58
 msgid "Total"
 msgstr ""
@@ -5899,7 +6170,7 @@ msgstr ""
 msgid "Decided"
 msgstr ""
 
-#: templates/fees/due.html:4 templates/fees/due.html:8 templates/home.html:33
+#: templates/fees/due.html:4 templates/fees/due.html:8 templates/home.html:42
 msgid "Fees due"
 msgstr ""
 
@@ -6225,6 +6496,10 @@ msgstr ""
 msgid "Paid more than owed: %(t)s"
 msgstr ""
 
+#: templates/finance/_payment_rows.html:5 templates/finance/cheques.html:15
+msgid "Number and bank"
+msgstr ""
+
 #: templates/finance/_refund_table.html:13
 msgid "Pay out"
 msgstr ""
@@ -6255,6 +6530,98 @@ msgstr ""
 msgid "Balance"
 msgstr ""
 
+#: templates/finance/cash_close.html:4 templates/finance/cash_close.html:13
+msgid "Cash handover slip"
+msgstr ""
+
+#: templates/finance/cash_close.html:9 templates/finance/cash_closes.html:17
+msgid "Count this cash"
+msgstr ""
+
+#: templates/finance/cash_close.html:10 templates/home.html:4
+msgid "Home"
+msgstr ""
+
+#: templates/finance/cash_close.html:15 templates/finance/cash_close.html:34
+#: templates/finance/cash_closes.html:13 templates/finance/cash_closes.html:28
+#: templates/finance/deposit.html:16
+msgid "Handed over by"
+msgstr ""
+
+#: templates/finance/cash_close.html:17 templates/finance/cash_closes.html:13
+#: templates/finance/hand_over.html:10
+msgid "Cash expected"
+msgstr ""
+
+#: templates/finance/cash_close.html:18 templates/finance/cash_closes.html:13
+msgid "Cash handed over"
+msgstr ""
+
+#: templates/finance/cash_close.html:22 templates/finance/cash_closes.html:28
+msgid "Counted by"
+msgstr ""
+
+#: templates/finance/cash_close.html:23 templates/finance/cash_closes.html:28
+#: templates/finance/deposit.html:16
+msgid "Cash counted"
+msgstr ""
+
+#: templates/finance/cash_close.html:24 templates/finance/cash_closes.html:28
+msgid "Difference"
+msgstr ""
+
+#: templates/finance/cash_close.html:26
+msgid "slip"
+msgstr ""
+
+#: templates/finance/cash_close.html:28 templates/finance/hand_over.html:23
+msgid "Cash receipts"
+msgstr ""
+
+#: templates/finance/cash_close.html:30
+msgid "Cash refunds paid out"
+msgstr ""
+
+#: templates/finance/cash_close.html:32
+msgid "Cheques and DDs"
+msgstr ""
+
+#: templates/finance/cash_close.html:35
+msgid "Received and counted by"
+msgstr ""
+
+#: templates/finance/cash_closes.html:4 templates/finance/cash_closes.html:7
+#: templates/finance/deposit.html:7 templates/finance/today.html:44
+#: templates/home.html:21
+msgid "Count cash and pay it into the bank"
+msgstr ""
+
+#: templates/finance/cash_closes.html:10
+msgid ""
+"Cash must be counted by someone other than the person who handed it over."
+msgstr ""
+
+#: templates/finance/cash_closes.html:16
+msgid "See the slip"
+msgstr ""
+
+#: templates/finance/cash_closes.html:17
+msgid "Someone else counts this"
+msgstr ""
+
+#: templates/finance/cash_closes.html:19 templates/finance/cash_closes.html:32
+msgid "Nothing waiting."
+msgstr ""
+
+#: templates/finance/cash_closes.html:24 templates/finance/deposit.html:4
+#: templates/finance/deposit_check.html:4
+msgid "Pay into the bank"
+msgstr ""
+
+#: templates/finance/cash_closes.html:41
+msgid "None yet."
+msgstr ""
+
 #: templates/finance/cheques.html:11
 #, python-format
 msgid "%(n)s cheque or DD, %(t)s in all."
@@ -6264,10 +6631,6 @@ msgstr[1] ""
 
 #: templates/finance/cheques.html:12
 msgid "When the bank statement shows it, mark it as cleared or bounced."
-msgstr ""
-
-#: templates/finance/cheques.html:15
-msgid "Number and bank"
 msgstr ""
 
 #: templates/finance/cheques.html:25
@@ -6375,7 +6738,7 @@ msgstr ""
 msgid "Yes, save and make the receipt"
 msgstr ""
 
-#: templates/finance/collect_search.html:9 templates/home.html:24
+#: templates/finance/collect_search.html:9 templates/home.html:33
 #: templates/scholarships/list.html:22 templates/students/list.html:16
 msgid "Find a student"
 msgstr ""
@@ -6418,20 +6781,77 @@ msgstr ""
 msgid "My collections on %(d)s"
 msgstr ""
 
-#: templates/finance/collections.html:14
+#: templates/finance/collections.html:17 templates/finance/today.html:13
 msgid "Day (DD-MM-YYYY)"
 msgstr ""
 
-#: templates/finance/collections.html:21
+#: templates/finance/collections.html:24
 msgid "Cancelled receipts are listed but not counted."
 msgstr ""
 
-#: templates/finance/collections.html:24
+#: templates/finance/collections.html:27
 msgid "Collected by"
 msgstr ""
 
-#: templates/finance/collections.html:33
+#: templates/finance/collections.html:36
 msgid "No collections on this day."
+msgstr ""
+
+#: templates/finance/deposit.html:9
+msgid "Pay counted cash into the bank"
+msgstr ""
+
+#: templates/finance/deposit.html:14
+msgid "Tick the counted cash that goes in this deposit."
+msgstr ""
+
+#: templates/finance/deposit.html:16
+msgid "In this deposit"
+msgstr ""
+
+#: templates/finance/deposit.html:16
+msgid "Counted on"
+msgstr ""
+
+#: templates/finance/deposit.html:24
+msgid "There is no counted cash waiting to go to the bank."
+msgstr ""
+
+#: templates/finance/deposit_check.html:9
+#, python-format
+msgid "%(t)s paid into %(a)s on %(d)s, deposit slip %(s)s."
+msgstr ""
+
+#: templates/finance/deposit_check.html:11
+msgid ""
+"The money book will show this amount going out of “Cash in hand” and into "
+"the bank account."
+msgstr ""
+
+#: templates/finance/deposit_check.html:17
+msgid "Yes, the cash is in the bank"
+msgstr ""
+
+#: templates/finance/hand_over.html:8
+msgid ""
+"This lists everything you collected and have not handed over yet. Count the "
+"cash in your hand, write the total, and give it to the accountant with the "
+"cheques and DDs."
+msgstr ""
+
+#: templates/finance/hand_over.html:11
+#, python-format
+msgid "%(n)s cheque or DD"
+msgid_plural "%(n)s cheques and DDs"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/finance/hand_over.html:26
+msgid "Cash refunds you paid out"
+msgstr ""
+
+#: templates/finance/hand_over.html:30
+msgid "Cheques and DDs to hand over"
 msgstr ""
 
 #: templates/finance/move_extra.html:4
@@ -6586,8 +7006,82 @@ msgstr ""
 msgid "Paid out or refused"
 msgstr ""
 
-#: templates/home.html:4
-msgid "Home"
+#: templates/finance/today.html:4 templates/home.html:24
+msgid "Today's money"
+msgstr ""
+
+#: templates/finance/today.html:9
+#, python-format
+msgid "Money on %(d)s"
+msgstr ""
+
+#: templates/finance/today.html:17
+msgid "Collected"
+msgstr ""
+
+#: templates/finance/today.html:18
+msgid "Cash not yet handed over"
+msgstr ""
+
+#: templates/finance/today.html:23
+msgid "Collected, by how it was paid"
+msgstr ""
+
+#: templates/finance/today.html:26
+msgid "By person"
+msgstr ""
+
+#: templates/finance/today.html:28
+msgid "Nothing collected on this day."
+msgstr ""
+
+#: templates/finance/today.html:29
+#, python-format
+msgid "Refunds paid out on this day: %(t)s"
+msgstr ""
+
+#: templates/finance/today.html:30
+msgid "See every receipt of the day"
+msgstr ""
+
+#: templates/finance/today.html:35
+msgid "Not yet handed over (now)"
+msgstr ""
+
+#: templates/finance/today.html:37
+msgid "Everyone has handed over their cash."
+msgstr ""
+
+#: templates/finance/today.html:38
+#, python-format
+msgid "%(n)s handover waiting to be counted (%(t)s)."
+msgid_plural "%(n)s handovers waiting to be counted (%(t)s)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/finance/today.html:39
+#, python-format
+msgid "%(n)s counted handover not yet in the bank (%(t)s)."
+msgid_plural "%(n)s counted handovers not yet in the bank (%(t)s)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/finance/today.html:41
+msgid "Differences found when counting on this day"
+msgstr ""
+
+#: templates/finance/today.html:48
+msgid "Money accounts now"
+msgstr ""
+
+#: templates/finance/today.html:49
+msgid "Worked out from the money book (ledger)."
+msgstr ""
+
+#: templates/finance/today.html:52
+msgid ""
+"The month view, fees still owed in all, and the chairman's view of all "
+"institutes come in a later step."
 msgstr ""
 
 #: templates/home.html:7
@@ -6625,77 +7119,90 @@ msgid "Receipts and totals, ready to print."
 msgstr ""
 
 #: templates/home.html:18
-msgid "Mark them as cleared or bounced."
+msgid "At the end of the day: the cash and cheques you collected."
 msgstr ""
 
 #: templates/home.html:21
-msgid "Asked, approved and paid out."
+msgid "Cash handed over by the cashier and others."
 msgstr ""
 
 #: templates/home.html:24
-msgid "Search by name, admission number or phone number."
+msgid ""
+"Collections, cash not yet handed over, cheques waiting, and account balances."
 msgstr ""
 
 #: templates/home.html:27
-msgid "Fill in a new student's details."
+msgid "Mark them as cleared or bounced."
 msgstr ""
 
 #: templates/home.html:30
-msgid "A list you can print, class by class."
+msgid "Asked, approved and paid out."
 msgstr ""
 
 #: templates/home.html:33
-msgid "Who owes fees, class by class. A list you can print."
+msgid "Search by name, admission number or phone number."
 msgstr ""
 
 #: templates/home.html:36
+msgid "Fill in a new student's details."
+msgstr ""
+
+#: templates/home.html:39
+msgid "A list you can print, class by class."
+msgstr ""
+
+#: templates/home.html:42
+msgid "Who owes fees, class by class. A list you can print."
+msgstr ""
+
+#: templates/home.html:45
 #, python-format
 msgid "%(n)s concession waiting for approval"
 msgid_plural "%(n)s concessions waiting for approval"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/home.html:36
+#: templates/home.html:45
 msgid "Approve or refuse."
 msgstr ""
 
-#: templates/home.html:39
+#: templates/home.html:48
 msgid "Applications, payment records and paying back."
 msgstr ""
 
-#: templates/home.html:42
+#: templates/home.html:51
 msgid "University exams and attendance."
 msgstr ""
 
-#: templates/home.html:45
+#: templates/home.html:54
 msgid ""
 "Add many students or documents at once, documents we collect, who can use "
 "the portal."
 msgstr ""
 
-#: templates/home.html:48
+#: templates/home.html:57
 msgid "Work in another institute of the group."
 msgstr ""
 
-#: templates/home.html:51
+#: templates/home.html:60
 msgid "Fee payments, staff and payroll will appear here as each part is built."
 msgstr ""
 
-#: templates/home.html:53
+#: templates/home.html:62
 msgid ""
 "You manage who can use the portal in every group. You don't see student, fee "
 "or salary information."
 msgstr ""
 
-#: templates/home.html:55
+#: templates/home.html:64
 msgid "Give or remove access."
 msgstr ""
 
-#: templates/home.html:59
+#: templates/home.html:68
 msgid "No institute yet"
 msgstr ""
 
-#: templates/home.html:60
+#: templates/home.html:69
 msgid ""
 "You haven't been given a role at any institute yet. Ask the system "
 "administrator to give you access."
