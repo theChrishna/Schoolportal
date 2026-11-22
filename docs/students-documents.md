@@ -4,7 +4,10 @@
 - Profile: full name (one field, as in official records), date of birth, class and section, admission number, status.
 - Status: active, left, alumni, or "entered in error" (for duplicates or mistakes; hidden from lists, kept with its history). Changes only follow allowed paths (`apps/students/status.py`), need a reason, and are kept as history. Students are never deleted.
 - Admission number is unique within an institute, ignoring students marked "entered in error" (so the number can be reused).
-- Class and section are plain text for now. A Class table and per-year enrolment come before fees (see `docs/TODO.md`).
+- Class and section come from the student's class for the current academic year (Enrolment). Each year has its own row, and a change by hand (with a reason) ends the old row and adds a new one, so the profile shows the full class history.
+- New students (by hand or from a file) are put in a class of the current year. There must be a current year with its first and last day filled in.
+- Once a year the chairman or head moves students to the next year, one class at a time: Move up (default), Repeat this class, Completed the course (default for the last class), Left the institute. A check page comes before saving. The registrar cannot do this.
+- Students added before classes existed keep their typed class name until "Check class names" (Data tools) turns the names into classes. Different spellings of one class are joined there first.
 - Bulk import from Excel/CSV creates new students only, with a preview and error check before saving. The checked rows are kept for 24 hours at most.
 - Guardians linked to the student (a guardian can have several children). Guardians are stored as records on the student profile and do not log in.
 - Clicking a student opens their profile with tabs: Details, Documents, Fees, Scholarship, Attendance.

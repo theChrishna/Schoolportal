@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Academic years" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
+  <div class="page-header">
+    <h1>{% translate "Academic years" %}</h1>
+    <a class="button button-inline" href="{% url 'academics:year_create' %}">{% translate "Add an academic year" %}</a>
+  </div>
+  <p class="muted">{% translate "Each institute sets the first and last day of its own years. Class and section on every screen come from the current year." %}</p>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{% translate "Year" %}</th><th>{% translate "First day" %}</th><th>{% translate "Last day" %}</th><th>{% translate "Status" %}</th><th></th></tr></thead>
+      <tbody>
+        {% for y in years %}
+          <tr>
+            <td><strong>{{ y.name }}</strong></td>
+            <td>{{ y.start_date|date:"d-m-Y"|default:"—" }}</td>
+            <td>{{ y.end_date|date:"d-m-Y"|default:"—" }}</td>
+            <td>{% if y.is_current %}<span class="status status-active">{% translate "Current year" %}</span>{% elif y.is_closed %}{% translate "Closed" %}{% else %}—{% endif %}
+              {% if not y.dates_set %}<br><span class="warning-badge">{% translate "Dates not filled in yet" %}</span>{% endif %}</td>
+            <td class="row-actions">
+              <a href="{% url 'academics:year_edit' y.pk %}">{% translate "Change" %}</a>
+              {% if not y.is_current and not y.is_closed %}<a href="{% url 'academics:year_current' y.pk %}">{% translate "Make it the current year" %}</a>
+                <a class="danger-link" href="{% url 'academics:year_close' y.pk %}">{% translate "Close the year" %}</a>{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="muted">{% translate "No academic years yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

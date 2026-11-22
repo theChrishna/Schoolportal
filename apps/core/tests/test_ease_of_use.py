@@ -10,6 +10,7 @@ from apps.core.tenancy import tenant_scope
 from apps.students.models import Guardian, Student, StudentGuardian
 
 from .helpers import World, grant, make_user
+from apps.core.tests.helpers import make_student
 
 
 class FormatTests(TestCase):
@@ -27,7 +28,7 @@ class EaseOfUseTests(TestCase):
         cls.registrar = make_user("registrar.a@example.test")
         grant(cls.registrar, Role.REGISTRAR, institute=cls.w.a)
         with tenant_scope(cls.w.a):
-            cls.student = Student.objects.create(admission_number="A-1", full_name="Fake Student", class_name="BA",
+            cls.student = make_student(admission_number="A-1", full_name="Fake Student", class_name="BA",
                                                  date_of_birth=datetime.date(2007, 8, 5))
             cls.guardian = Guardian.objects.create(full_name="Fake Parent", phone="9000000001")
             cls.link = StudentGuardian.objects.create(student=cls.student, guardian=cls.guardian, relation="father")

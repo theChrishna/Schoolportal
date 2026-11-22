@@ -19,6 +19,7 @@ from apps.documents import services as document_services
 from apps.documents.models import StudentDocument
 from apps.students.forms import ImportUploadForm
 from apps.students.importer import ImportFileError
+from apps.academics.models import AcademicYear
 from apps.exams.models import Exam
 
 from . import importer, services
@@ -74,12 +75,12 @@ def filtered_applications(request):
     if scheme.isdigit():
         apps = apps.filter(scheme_id=int(scheme))
     if year:
-        apps = apps.filter(academic_year=year)
+        apps = apps.filter(academic_year__name=year)
     if request.GET.get("undertaking") == "missing":
         apps = apps.filter(Q(undertaking__isnull=True) | Q(undertaking__current_version__status="rejected"))
     if q:
         apps = apps.filter(Q(student__full_name__icontains=q) | Q(student__admission_number__icontains=q))
-    return with_net_paid(apps).order_by("student__class_name", "student__full_name"), {
+    return with_net_paid(apps).order_by("student__full_name"), {
         "q": q, "status": status, "scheme": scheme, "year": year,
         "undertaking": request.GET.get("undertaking", ""),
     }
@@ -106,7 +107,7 @@ def add_exam_columns(rows):
 def export_xlsx(rows):
     headers = [_("Admission number"), _("Name"), _("Class"), _("Scheme"), _("Academic year"), _("Status"),
                _("Amount sanctioned"), _("Money paid"), _("Exam"), _("Still to pay back")]
-    data = [[a.student.admission_number, a.student.full_name, a.student.class_section, a.scheme.name, a.academic_year,
+    data = [[a.student.admission_number, a.student.full_name, a.student.class_section, a.scheme.name, a.academic_year.name,
              a.get_status_display(), a.amount_sanctioned or "", a.net, a.exam_status, a.still_to_pay_back] for a in rows]
     response = HttpResponse(to_xlsx([str(h) for h in headers], data, sheet_title="Scholarships"),
                             content_type=XLSX_CONTENT_TYPE)
@@ -133,7 +134,7 @@ class ScholarshipListView(ViewScholarships, View):
         return page(request, "scholarships/list.html",
                     page=paginated, rows=rows, total=total, print_mode=print_mode,
                     statuses=ApplicationStatus.choices, exam_statuses=ConditionStatus.choices, schemes=Scheme.objects.all(),
-                    years=Application.objects.order_by("-academic_year").values_list("academic_year", flat=True).distinct(),
+                    years=AcademicYear.objects.values_list("name", flat=True),
                     querystring=params.urlencode(), can_edit=request.tenant.can(Perm.SCHOLARSHIPS_EDIT),
                     **filters)
 
@@ -479,7 +480,7 @@ class SchemeEditView(EditScholarships, View):
 
 def tab_context(request, student):
     return {"scholarship_applications": with_net_paid(
-        Application.objects.filter(student=student).select_related("scheme")).order_by("-academic_year")}
+        Application.objects.filter(student=student).select_related("scheme", "academic_year")).order_by("-academic_year__name")}
 
 
 
@@ -563,7 +564,7 @@ def _conditions():
 class AbsentListView(ViewScholarships, View):
     def get(self, request):
         absent = list(_conditions().filter(status=ConditionStatus.ABSENT).order_by(
-            "exam__start_date", "application__student__class_name", "application__student__full_name"))
+            "exam__start_date", "application__student__full_name"))
         for c in absent:
             c.net_paid = c.application.net_paid
         no_attendance = _conditions().filter(status=ConditionStatus.EXAM_PENDING, exam__start_date__lt=timezone.localdate())
@@ -662,7 +663,7 @@ class PayBackListView(ViewScholarships, View):
         show_paid = request.GET.get("show") == "repaid"
         statuses = [ConditionStatus.REPAID] if show_paid else [ConditionStatus.REPAYMENT_DUE]
         rows = list(_conditions().filter(status__in=statuses).order_by(
-            "application__student__class_name", "application__student__full_name"))
+            "application__student__full_name"))
         total_due = sum((c.balance for c in rows), start=0)
         return page(request, "scholarships/pay_back.html", rows=rows, show_paid=show_paid, total_due=total_due,
                     can_record=request.tenant.can(Perm.SCHOLARSHIPS_MARK_REPAID))

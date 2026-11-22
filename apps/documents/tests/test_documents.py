@@ -6,7 +6,7 @@ from django.urls import reverse
 from apps.core.models import AuditEvent
 from apps.core.roles import Role
 from apps.core.tenancy import tenant_scope
-from apps.core.tests.helpers import World, grant, make_user
+from apps.core.tests.helpers import World, grant, make_user, make_student
 from apps.documents import services
 from apps.documents.fake import fake_pdf, fake_png
 from apps.documents.models import DocumentType, DocumentVersion, StudentDocument, VersionStatus
@@ -54,10 +54,10 @@ class DocumentTestBase(TestCase):
             with tenant_scope(inst):
                 services.add_standard_types()
         with tenant_scope(cls.w.a):
-            cls.student = Student.objects.create(admission_number="A-1", full_name="Fake Student", class_name="BA")
+            cls.student = make_student(admission_number="A-1", full_name="Fake Student", class_name="BA")
             cls.types = {t.code: t for t in DocumentType.objects.all()}
         with tenant_scope(cls.w.b):
-            cls.student_b = Student.objects.create(admission_number="B-1", full_name="Other Fake", class_name="BA")
+            cls.student_b = make_student(admission_number="B-1", full_name="Other Fake", class_name="BA")
 
     def login(self, user, institute=None):
         self.client.force_login(user)

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Check class names" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h1>{% translate "Is this right?" %}</h1>
+    {% if errors %}
+      <div class="alert" role="alert">{% for e in errors %}<p>{{ e }}</p>{% endfor %}</div>
+    {% else %}
+      <p>{% blocktranslate count total=total with year=year.name|default:"—" %}{{ total }} student will be put in these classes for {{ year }}:{% plural %}{{ total }} students will be put in these classes for {{ year }}:{% endblocktranslate %}</p>
+    {% endif %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>{% translate "Class" %}</th><th>{% translate "From the typed names" %}</th><th>{% translate "Sections" %}</th><th>{% translate "Students" %}</th></tr></thead>
+        <tbody>
+          {% for g in groups %}
+            <tr>
+              <td><strong>{{ g.name }}</strong><br>
+                {% if g.exists %}<span class="muted">{% translate "Class already exists" %}</span>{% else %}<span class="badge">{% translate "New class" %}</span>{% endif %}
+                {% if g.merged %}<span class="warning-badge">{% translate "Names joined" %}</span>{% endif %}</td>
+              <td>{% for text, count in g.texts %}“{{ text }}” ({{ count }}){% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+              <td>{{ g.sections|join:", "|default:"—" }}</td>
+              <td>{{ g.count }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">{% translate "After saving, check “Moves up to” for each class on Classes and sections." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      {% for i, row in rows %}<input type="hidden" name="name_{{ i }}" value="{% for k, v in mapping.items %}{% if k == row.text %}{{ v }}{% endif %}{% endfor %}">{% endfor %}
+      <div class="button-row">
+        {% if not errors %}<button type="submit" name="step" value="save" class="button button-inline">{% translate "Yes, put the students in these classes" %}</button>{% endif %}
+        <button type="submit" name="step" value="edit" class="button-small">{% translate "No, change the names" %}</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

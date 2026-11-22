@@ -10,7 +10,7 @@ from openpyxl import load_workbook
 from apps.core.models import AuditEvent
 from apps.core.roles import Role
 from apps.core.tenancy import tenant_scope
-from apps.core.tests.helpers import World, grant, make_user
+from apps.core.tests.helpers import World, grant, make_user, make_student
 from apps.students.models import Guardian, Student, StudentImport
 from apps.students import importer
 
@@ -28,7 +28,7 @@ class ImportTests(TestCase):
         cls.registrar = make_user("registrar.a@example.test")
         grant(cls.registrar, Role.REGISTRAR, institute=cls.w.a)
         with tenant_scope(cls.w.a):
-            Student.objects.create(admission_number="OLD-1", full_name="Existing Fake", class_name="BA Year 1")
+            make_student(admission_number="OLD-1", full_name="Existing Fake", class_name="BA Year 1")
 
     def setUp(self):
         self.client.force_login(self.w.head_a)  # imports are a Data tool: chairman and head only

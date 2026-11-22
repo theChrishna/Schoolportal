@@ -10,7 +10,7 @@ from openpyxl import load_workbook
 from apps.core.models import AuditEvent
 from apps.core.roles import Role
 from apps.core.tenancy import tenant_scope
-from apps.core.tests.helpers import World, grant, make_user
+from apps.core.tests.helpers import World, grant, make_user, make_exam, make_student, school_year
 from apps.documents.fake import fake_pdf
 from apps.exams.models import Exam, ExamAttendance
 from apps.scholarships import conditions as cond
@@ -27,24 +27,22 @@ class ExamFlowBase(TestCase):
         cls.registrar = make_user("registrar.a@example.test")
         grant(cls.registrar, Role.REGISTRAR, institute=cls.w.a)
         with tenant_scope(cls.w.a):
-            cls.s1 = Student.objects.create(admission_number="A-1", full_name="Asha Fakename", class_name="BA Year 1")
-            cls.s2 = Student.objects.create(admission_number="A-2", full_name="Bina Fakename", class_name="BA Year 1")
-            cls.s3 = Student.objects.create(admission_number="A-3", full_name="Chitra Fakename", class_name="BA Year 1")
+            cls.s1 = make_student(admission_number="A-1", full_name="Asha Fakename", class_name="BA Year 1")
+            cls.s2 = make_student(admission_number="A-2", full_name="Bina Fakename", class_name="BA Year 1")
+            cls.s3 = make_student(admission_number="A-3", full_name="Chitra Fakename", class_name="BA Year 1")
             cls.scheme = Scheme.objects.create(name="Fake Post-matric", code="POSTMATRIC")
             request = RequestFactory().post("/")
             request.user = cls.w.head_a
             cls.apps = []
             for student in (cls.s1, cls.s2):
-                app = services.create_application(request=request, student=student, scheme=cls.scheme, academic_year="2026-27")
+                app = services.create_application(request=request, student=student, scheme=cls.scheme, academic_year=school_year())
                 services.change_status(request=request, application=app, to_status="under_review")
                 services.change_status(request=request, application=app, to_status="approved")
                 services.record_payment(request=request, application=app, amount=Decimal("12000"),
                                         paid_on=datetime.date(2026, 9, 15), reference="FAKE")
                 cls.apps.append(app)
-            cls.exam = Exam.objects.create(name="Fake BA Part I", academic_year="2026-27",
-                                           start_date=datetime.date(2027, 3, 10), class_names=["BA Year 1"])
-            cls.old_exam = Exam.objects.create(name="Fake earlier exam", academic_year="2026-27",
-                                               start_date=datetime.date(2026, 9, 1), class_names=["BA Year 1"])
+            cls.exam = make_exam("Fake BA Part I", datetime.date(2027, 3, 10))
+            cls.old_exam = make_exam("Fake earlier exam", datetime.date(2026, 9, 1))
 
     def login(self, user, institute=None):
         self.client.force_login(user)

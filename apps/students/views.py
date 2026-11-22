@@ -22,6 +22,10 @@ from . import importer, services
 from .forms import AddGuardianForm, GuardianForm, ImportUploadForm, NewStudentForm, StatusChangeForm, StudentForm
 from .models import Guardian, Student, StudentGuardian, StudentImport
 from .status import StudentStatus, allowed_next
+from apps.academics.models import SchoolClass, Section
+from apps.academics.services import NotAllowed as AcademicsNotAllowed
+from apps.academics.forms import ChangeClassForm
+from apps.academics.services import change_class, choice_value, current_year
 
 PAGE_SIZE = 50
 PRINT_LIMIT = 3000  # rows on one printable list
@@ -40,10 +44,7 @@ class ImportStudents(InstitutePermissionRequiredMixin):
 
 
 def _class_options():
-    values = Student.objects.exclude(status=StudentStatus.ENTERED_IN_ERROR)
-    classes = values.order_by("class_name").values_list("class_name", flat=True).distinct()
-    sections = values.exclude(section="").order_by("section").values_list("section", flat=True).distinct()
-    return list(classes), list(sections)
+    return list(SchoolClass.objects.filter(is_active=True)), list(Section.objects.select_related("school_class"))
 
 
 # --- List and profile ---------------------------------------------------------
@@ -78,10 +79,11 @@ class StudentListView(ViewStudents, View):
         else:
             status = "active"
             students = students.filter(status=status)
-        if class_name:
-            students = students.filter(class_name=class_name)
-        if section:
-            students = students.filter(section=section)
+        if class_name.isdigit():
+            students = students.in_classes([int(class_name)])
+        if section.isdigit():
+            students = students.filter(enrolments__section_id=int(section), enrolments__year=current_year(),
+                                       enrolments__ended_at__isnull=True)
         if q:
             match = Q(full_name__icontains=q) | Q(admission_number__icontains=q)
             digits = re.sub(r"\D", "", q)
@@ -91,7 +93,8 @@ class StudentListView(ViewStudents, View):
 
         print_mode = request.GET.get("print") == "1"
         # A printed list is grouped by class and section; the screen list is by name.
-        order = ("class_name", "section", "full_name") if print_mode else ("full_name", "admission_number")
+        order = ("cur_position", "cur_class", "cur_section", "full_name") if print_mode else ("full_name", "admission_number")
+        students = students.with_class()
         ordered = students.order_by(*order)
         if print_mode:
             page = None
@@ -146,6 +149,8 @@ class StudentDetailView(ViewStudents, View):
             "tab": tab,
             "links": student.guardian_links.select_related("guardian"),
             "history": student.status_changes.select_related("changed_by"),
+            "class_history": student.enrolments.select_related("year", "school_class", "section", "created_by")
+                                               .order_by("-year__name", "-created_at"),
             "can_edit": request.tenant.can(Perm.STUDENTS_EDIT),
             "can_change_status": bool(allowed_next(student.status)),
         })
@@ -166,7 +171,7 @@ def _form_page(request, form, title, back_url, submit=None, extra=None):
 class StudentCreateView(EditStudents, View):
     """Add a student. "Save and add the next student" keeps class, section and admission date."""
 
-    KEEP = ("class_name", "section", "admission_date")
+    KEEP = ("class_choice", "admission_date")
 
     def _page(self, request, form):
         return _form_page(request, form, _("Add a student"), "students:list", _("Save student"),
@@ -180,10 +185,16 @@ class StudentCreateView(EditStudents, View):
         form = NewStudentForm(request.POST)
         if form.is_valid():
             data = {f: form.cleaned_data[f] for f in StudentForm.Meta.fields + ["status"]}
-            student = services.create_student(request=request, data=data, guardian=form.guardian_data())
+            school_class, section = form.cleaned_data["class_choice"]
+            try:
+                student = services.create_student(request=request, data=data, guardian=form.guardian_data(),
+                                                  school_class=school_class, section=section)
+            except AcademicsNotAllowed as exc:
+                form.add_error(None, str(exc))
+                return self._page(request, form)
             if request.POST.get("then") == "next":
                 messages.success(request, _("%(name)s was added. Now add the next student.") % {"name": student.full_name})
-                keep = {"class_name": student.class_name, "section": student.section}
+                keep = {"class_choice": request.POST.get("class_choice", "")}
                 if student.admission_date:
                     keep["admission_date"] = student.admission_date.strftime("%d-%m-%Y")
                 return redirect(f"{reverse('students:create')}?{urlencode({k: v for k, v in keep.items() if v})}")
@@ -206,6 +217,39 @@ class StudentUpdateView(EditStudents, View):
             messages.success(request, _("The changes were saved."))
             return redirect("students:detail", pk=student.pk)
         return _form_page(request, form, _("Change details: %(name)s") % {"name": student.full_name}, student, _("Save changes"))
+
+
+class StudentClassView(EditStudents, View):
+    """Change class or section in the current year (a new class record; the old one stays in the history)."""
+
+    def _page(self, request, form, student):
+        year = current_year()
+        return render(request, "form_page.html", {
+            "form": form, "back_url": reverse("students:detail", args=[student.pk]), "submit": _("Save the new class"),
+            "title": _("Change class or section: %(name)s") % {"name": student.full_name},
+            "intro": [_("Now: %(cls)s in %(year)s.") % {"cls": student.class_section, "year": year.name if year else "—"},
+                      _("Use this when a student changes section, or the class was entered wrongly. "
+                        "Moving everyone up at the end of the year is done on Data tools.")],
+        })
+
+    def get(self, request, pk):
+        student = get_object_or_404(Student, pk=pk)
+        return self._page(request, ChangeClassForm(initial={"class_choice": choice_value(student.current_enrolment)}), student)
+
+    def post(self, request, pk):
+        student = get_object_or_404(Student, pk=pk)
+        form = ChangeClassForm(request.POST)
+        if form.is_valid():
+            school_class, section = form.cleaned_data["class_choice"]
+            try:
+                change_class(request=request, student=student, school_class=school_class, section=section,
+                             reason=form.cleaned_data["reason"])
+            except AcademicsNotAllowed as exc:
+                form.add_error(None, str(exc))
+            else:
+                messages.success(request, _("The class is now: %(cls)s.") % {"cls": student.class_section})
+                return redirect("students:detail", pk=student.pk)
+        return self._page(request, form, student)
 
 
 class StudentStatusView(EditStudents, View):
@@ -419,5 +463,7 @@ class StudentPrintView(ViewStudents, View):
             "student": student,
             "links": student.guardian_links.select_related("guardian"),
             "history": student.status_changes.select_related("changed_by"),
+            "class_history": student.enrolments.select_related("year", "school_class", "section", "created_by")
+                                               .order_by("-year__name", "-created_at"),
             "checklist": checklist_rows(request, student) if request.tenant.can(Perm.DOCUMENTS_VIEW) else None,
         })

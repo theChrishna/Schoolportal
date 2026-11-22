@@ -19,6 +19,7 @@ from apps.core import audit
 from apps.documents import services as document_services
 from apps.documents.models import DocumentType
 from apps.exams.models import ExamAttendance, Mark
+from apps.students.models import Student
 
 from .models import ExamCondition, Repayment, StatusEntry
 from .services import NotAllowed
@@ -46,8 +47,9 @@ def candidates(exam):
     """(must track, too old) for an exam: paid scholarships of that year and those classes, not yet tracked."""
     from .models import Application
 
+    students = Student.objects.in_classes(exam.classes.all(), year=exam.academic_year)
     apps = (Application.objects.filter(status=ApplicationStatus.PAID, academic_year=exam.academic_year,
-                                       scheme__requires_exam=True, student__class_name__in=exam.class_names)
+                                       scheme__requires_exam=True, student__in=students)
             .exclude(conditions__exam=exam).select_related("student", "scheme"))
     track, older = [], []
     for app in apps:

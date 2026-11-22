@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Check class names" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
+  <section class="card">
+    <h1>{% translate "Check class names" %}</h1>
+    {% if not year %}
+      <p class="alert">{% translate "There is no current academic year yet. Add one with its first and last day, and make it the current year, first." %}
+        <a href="{% url 'academics:years' %}">{% translate "Academic years" %}</a></p>
+    {% elif not year.dates_set %}
+      <p class="alert">{% blocktranslate with year=year.name %}Fill in the first and last day of {{ year }} first.{% endblocktranslate %}
+        <a href="{% url 'academics:year_edit' year.pk %}">{% translate "Change the year" %}</a></p>
+    {% endif %}
+    {% if rows %}
+      <p>{% blocktranslate with year=year.name|default:"—" %}These students were added with a typed class name. Write the class each name should become. They will be put in that class for {{ year }}.{% endblocktranslate %}</p>
+      <p>{% translate "If two spellings mean the same class (for example “BA Year 1” and “B.A. Year 1”), write the same class name for both. They will be joined into one class." %}</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>{% translate "Typed class name" %}</th><th>{% translate "Students" %}</th><th>{% translate "Sections typed" %}</th><th>{% translate "Class it becomes" %}</th></tr></thead>
+            <tbody>
+              {% for row in rows %}
+                <tr>
+                  <td>“{{ row.text }}”</td>
+                  <td>{{ row.count }}</td>
+                  <td>{{ row.sections|join:", "|default:"—" }}</td>
+                  <td><input type="text" name="name_{{ forloop.counter0 }}" value="{{ row.suggested }}" maxlength="50" aria-label="{% translate 'Class it becomes' %}"></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="button-row">
+          <button type="submit" name="step" value="check" class="button button-inline">{% translate "Check" %}</button>
+        </div>
+      </form>
+    {% else %}
+      <p class="muted">{% translate "Every student already has a class. Nothing to check." %}</p>
+    {% endif %}
+  </section>
+{% endblock %}

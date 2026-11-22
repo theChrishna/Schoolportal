@@ -9,6 +9,7 @@ from django.test import RequestFactory
 
 from apps.core.models import Institute
 from apps.core.tenancy import tenant_scope
+from apps.academics.models import AcademicYear, SchoolClass
 from apps.exams.models import Exam
 from apps.scholarships import services
 from apps.scholarships.conditions import track_exam
@@ -42,7 +43,7 @@ class Command(BaseCommand):
                 students = list(Student.objects.filter(status="active").order_by("admission_number")[:10])
                 for i, student in enumerate(students):
                     app = services.create_application(request=request, student=student, scheme=scheme,
-                                                      academic_year="2026-27", applied_on=datetime.date(2026, 7, 1))
+                                                      academic_year=AcademicYear.objects.get(name="2026-27"), applied_on=datetime.date(2026, 7, 1))
                     if i >= 2:
                         services.change_status(request=request, application=app, to_status="under_review")
                     if i >= 4:
@@ -60,10 +61,9 @@ class Command(BaseCommand):
             return
         head = get_user_model().objects.filter(memberships__institute=institute, memberships__role="institute_head",
                                                memberships__ended_at=None).first()
-        classes = sorted(set(Student.objects.filter(status="active").values_list("class_name", flat=True)))
-        exam = Exam.objects.create(name="Fake University Exam (Part I) 2027", academic_year="2026-27",
-                                   start_date=datetime.date(2027, 3, 10), end_date=datetime.date(2027, 3, 25),
-                                   class_names=classes, created_by=head)
+        exam = Exam.objects.create(name="Fake University Exam (Part I) 2027", academic_year=AcademicYear.objects.get(name="2026-27"),
+                                   start_date=datetime.date(2027, 3, 10), end_date=datetime.date(2027, 3, 25), created_by=head)
+        exam.classes.set(SchoolClass.objects.all())
         request = RequestFactory().post("/")
         request.user = head
         count, _older = track_exam(request=request, exam=exam)

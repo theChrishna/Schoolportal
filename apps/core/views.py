@@ -229,6 +229,20 @@ def data_tools_for(request):
         if tenant.can(Perm.SCHOLARSHIPS_IMPORT):
             tools.append(("scholarships:import", _("Add the scholarship list from a file"),
                           _("Applicants and recipients from an Excel or CSV file, checked before saving.")))
+        if tenant.can(Perm.ACADEMICS_SETUP):
+            tools.append(("academics:years", _("Academic years"),
+                          _("Add a year with its first and last day, and choose the current year.")))
+            tools.append(("academics:classes", _("Classes and sections"),
+                          _("The classes, their sections, and which class each one moves up to.")))
+            from apps.academics.conversion import waiting_students
+
+            waiting = waiting_students().count()
+            if waiting:
+                tools.append(("academics:convert", _("Check class names"),
+                              _("%(count)s students still have only a typed class name. Turn the names into classes.") % {"count": waiting}))
+        if tenant.can(Perm.STUDENTS_PROMOTE):
+            tools.append(("academics:promote", _("Move students to the next year"),
+                          _("Once a year, class by class: move up, repeat, completed the course, or left.")))
         if tenant.can(Perm.DOCUMENTS_TYPES):
             tools.append(("documents:types", _("Documents we collect"),
                           _("Choose which documents every student must give.")))

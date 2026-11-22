@@ -31,13 +31,13 @@
       <label>{% translate "Class" %}
         <select name="class">
           <option value="">{% translate "All classes" %}</option>
-          {% for c in classes %}<option {% if c == class_name %}selected{% endif %}>{{ c }}</option>{% endfor %}
+          {% for c in classes %}<option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == class_name %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
         </select>
       </label>
       <label>{% translate "Section" %}
         <select name="section">
           <option value="">{% translate "All sections" %}</option>
-          {% for s in sections %}<option {% if s == section %}selected{% endif %}>{{ s }}</option>{% endfor %}
+          {% for s in sections %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == section %}selected{% endif %}>{{ s }}</option>{% endfor %}
         </select>
       </label>
       <button type="submit" class="button-small">{% translate "Show" %}</button>
@@ -54,7 +54,7 @@
       <a class="button-small no-print" href="?{{ querystring }}{% if querystring %}&{% endif %}print=1">{% translate "Print this list" %}</a>
     {% endif %}
   </div>
-  <h2 class="print-only">{% translate "Students" %}{% if class_name %} · {{ class_name }}{% endif %}{% if section %} – {{ section }}{% endif %}</h2>
+  <h2 class="print-only">{% translate "Students" %}{% for c in classes %}{% if c.pk|stringformat:"s" == class_name %} · {{ c.name }}{% endif %}{% endfor %}{% for s in sections %}{% if s.pk|stringformat:"s" == section %} · {{ s }}{% endif %}{% endfor %}</h2>
 
   <div class="table-wrap">
     <table class="table">

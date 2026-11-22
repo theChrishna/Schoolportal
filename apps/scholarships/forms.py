@@ -4,6 +4,7 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.fields import DateDMYField
+from apps.academics.models import AcademicYear
 from apps.documents.models import StudentDocument
 from apps.documents.validation import FileRejected, read_upload
 from apps.exams.models import Exam
@@ -25,20 +26,6 @@ def money_field(label, required=True, help_text=""):
             "max_decimal_places": _("Use at most 2 digits after the point (paise)."),
         },
     )
-
-
-class YearField(forms.CharField):
-    def __init__(self, **kwargs):
-        kwargs.setdefault("label", _("Academic year"))
-        kwargs.setdefault("help_text", _("For example: 2026-27"))
-        kwargs.setdefault("max_length", 9)
-        super().__init__(**kwargs)
-
-    def clean(self, value):
-        value = clean_text(super().clean(value))
-        if value and not (len(value) == 7 and value[:4].isdigit() and value[4] == "-" and value[5:].isdigit()):
-            raise forms.ValidationError(_("Write the academic year like this: 2026-27"))
-        return value
 
 
 class SchemeForm(forms.ModelForm):
@@ -65,7 +52,8 @@ class ApplicationForm(forms.Form):
     admission_number = forms.CharField(label=_("Admission number of the student"), max_length=50)
     scheme = forms.ModelChoiceField(label=_("Scholarship scheme"), queryset=Scheme.unscoped.none(),
                                     empty_label=_("Choose…"))
-    academic_year = YearField()
+    academic_year = forms.ModelChoiceField(label=_("Academic year"), queryset=AcademicYear.unscoped.none(),
+                                           empty_label=_("Choose…"))
     applied_on = DateDMYField(label=_("Date of application"), required=False)
     amount_sanctioned = money_field(_("Amount sanctioned"), required=False,
                                     help_text=_("Can be filled in later, when the scholarship is approved."))
@@ -74,6 +62,7 @@ class ApplicationForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["scheme"].queryset = Scheme.objects.filter(is_active=True)
+        self.fields["academic_year"].queryset = AcademicYear.objects.filter(is_closed=False)
 
     def clean_admission_number(self):
         number = clean_text(self.cleaned_data["admission_number"])

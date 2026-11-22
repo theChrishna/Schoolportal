@@ -76,6 +76,18 @@ Use these words on every screen, message and printout. Check new words with a st
 | Whole group | All institutes in the group |
 | Whole platform | The whole system |
 | Removed (history) | Past access |
+| **Academic year and classes** | |
+| Academic year (setup page) | Academic years |
+| Start / end date | First day / Last day |
+| Active year | Current year |
+| Enrolment | Class (for a year); history: Class history |
+| Promote / Promotion | Move students to the next year; Move up |
+| Detain / Retain | Repeat this class |
+| Next class | Moves up to |
+| Terminal class | Last class of the course |
+| Class mapping / migration | Check class names; Class it becomes |
+| Merge | Join (names joined) |
+| Not enrolled | No class yet |
 | **General** | |
 | Log out | Sign out |
 | Select institute | Choose the institute you are working in |

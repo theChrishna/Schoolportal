@@ -4,6 +4,7 @@ from django.urls import reverse
 
 from apps.core.models import AuditEvent
 from apps.core.tenancy import tenant_scope
+from apps.core.tests.helpers import make_exam
 from apps.exams.models import AttendanceChange, AttendanceEntry, Exam, ExamAttendance
 from apps.scholarships.models import ExamCondition, StatusEntry
 from apps.scholarships.status import ConditionStatus
@@ -18,8 +19,7 @@ class MarkAbsentByHandTests(ExamFlowBase):
     def setUp(self):
         with tenant_scope(self.w.a):
             # An exam that has already started (after the payment date of 15-09-2026).
-            self.past_exam = Exam.objects.create(name="Fake October exam", academic_year="2026-27",
-                                                 start_date=datetime.date(2026, 10, 1), class_names=["BA Year 1"])
+            self.past_exam = make_exam("Fake October exam", datetime.date(2026, 10, 1))
         self.login(self.w.head_a)
         self.client.post(reverse("students:status", args=[self.s1.pk]),
                          {"to_status": "left", "effective_date": "20-09-2026", "reason": "Took transfer certificate"})

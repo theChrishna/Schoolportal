@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Move students to the next year" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
+  <section class="card">
+    <h1>{% translate "Move students to the next year" %}</h1>
+    {% if not from_year %}
+      <p class="alert">{% translate "There is no current academic year yet." %} <a href="{% url 'academics:years' %}">{% translate "Academic years" %}</a></p>
+    {% elif not years %}
+      <p class="alert">{% translate "Add next year first, with its first and last day." %} <a href="{% url 'academics:year_create' %}">{% translate "Add an academic year" %}</a></p>
+    {% else %}
+      <p>{% blocktranslate with year=from_year.name %}Do this once a year, one class at a time. Students are moved from {{ year }}. Choose only for students who do not move up.{% endblocktranslate %}</p>
+      <form method="get" class="filters no-print">
+        <label>{% translate "Move to the year" %}
+          <select name="to_year">{% for y in years %}<option value="{{ y.pk }}" {% if y == to_year %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select>
+        </label>
+        <label>{% translate "Class" %}
+          <select name="school_class"><option value="">{% translate "Choose a class" %}</option>
+            {% for c in classes %}<option value="{{ c.pk }}" {% if c == school_class %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+        </label>
+        <button type="submit" class="button-small">{% translate "Show the students" %}</button>
+      </form>
+    {% endif %}
+  </section>
+
+  {% if school_class and to_year and from_year %}
+    <section class="card">
+      <h2>{% blocktranslate with c=school_class.name from=from_year.name to=to_year.name %}{{ c }}: from {{ from }} to {{ to }}{% endblocktranslate %}</h2>
+      {% if students %}
+        <p>{% if school_class.is_last %}{% translate "This is the last class of the course. Everyone is marked “Completed the course” unless you choose otherwise." %}
+           {% elif school_class.next_class %}{% blocktranslate with nxt=school_class.next_class.name %}Everyone moves up to {{ nxt }} unless you choose otherwise.{% endblocktranslate %}
+           {% else %}<span class="alert">{% translate "This class has no class to move up to. Set “Moves up to” on Classes and sections first." %}</span>{% endif %}</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="to_year" value="{{ to_year.pk }}">
+          <input type="hidden" name="school_class" value="{{ school_class.pk }}">
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Section" %}</th><th>{% translate "What happens" %}</th></tr></thead>
+              <tbody>
+                {% for s in students %}
+                  <tr>
+                    <td>{{ s.full_name }}</td>
+                    <td>{{ s.admission_number }}</td>
+                    <td>{{ s.cur_section|default:"—" }}</td>
+                    <td><select name="choice_{{ s.pk }}" aria-label="{% translate 'What happens' %}">
+                      {% for key, label in choices %}<option value="{{ key }}" {% if key == s.choice %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="button-row">
+            <button type="submit" name="step" value="check" class="button button-inline">{% translate "Check" %}</button>
+          </div>
+        </form>
+      {% else %}
+        <p class="muted">{% blocktranslate with to=to_year.name %}No studying students left in this class. Everyone already has a class in {{ to }} or has another study status.{% endblocktranslate %}</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

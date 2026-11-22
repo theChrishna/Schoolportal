@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     # Project apps (one per module, see CLAUDE.md)
     "apps.accounts",
     "apps.core",
+    "apps.academics",
     "apps.students",
     "apps.documents",
     "apps.exams",

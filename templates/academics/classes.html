@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Classes and sections" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
+  <div class="page-header">
+    <h1>{% translate "Classes and sections" %}</h1>
+    <a class="button button-inline" href="{% url 'academics:class_create' %}">{% translate "Add a class" %}</a>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Sections" %}</th><th>{% translate "Moves up to" %}</th><th>{% blocktranslate with year=year.name|default:"—" %}Students in {{ year }}{% endblocktranslate %}</th><th>{% translate "In use" %}</th><th></th></tr></thead>
+      <tbody>
+        {% for c in classes %}
+          <tr>
+            <td><strong>{{ c.name }}</strong></td>
+            <td>{% for k, names in sections.items %}{% if k == c.pk %}{{ names|join:", " }}{% endif %}{% endfor %}</td>
+            <td>{% if c.is_last %}{% translate "Last class: completes the course" %}{% else %}{{ c.next_class.name|default:"—" }}{% endif %}</td>
+            <td>{{ c.students }}</td>
+            <td>{% if c.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</td>
+            <td><a href="{% url 'academics:class_edit' c.pk %}">{% translate "Change" %}</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted">{% translate "No classes yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

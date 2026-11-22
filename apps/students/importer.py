@@ -18,6 +18,9 @@ from openpyxl import load_workbook
 from apps.core import audit
 from apps.core.exports import to_csv, to_xlsx
 
+from apps.academics.models import SchoolClass, Section
+from apps.academics.services import current_year, enrol, require_current_year
+
 from .models import Gender, Relation, Student, StudentImport
 from .services import clean_text, find_or_create_guardian, link_guardian, normalize_phone
 from .status import INITIAL_STATUSES, StudentStatus
@@ -226,9 +229,24 @@ def check_rows(rows):
         results.append({"row": i, "raw": raw, "clean": clean, "errors": errors, "warnings": warnings})
 
     existing = _existing_numbers(seen.keys())
+    classes = {c.name.lower(): c for c in SchoolClass.objects.filter(is_active=True)}
+    sections = {(s.school_class_id, s.name.lower()) for s in Section.objects.all()}
+    new_sections = set()
     for r in results:
-        if r["clean"]["admission_number"] in existing:
-            r["errors"].append(_("admission number %(number)s already belongs to a student of this institute") % {"number": r["clean"]["admission_number"]})
+        c = r["clean"]
+        if c["admission_number"] in existing:
+            r["errors"].append(_("admission number %(number)s already belongs to a student of this institute") % {"number": c["admission_number"]})
+        school_class = classes.get(c["class_name"].lower())
+        if c["class_name"] and school_class is None:
+            r["errors"].append(_("there is no class named “%(name)s”. Add it on Data tools → Classes and sections, "
+                                 "or use the exact name of an existing class.") % {"name": c["class_name"]})
+        elif school_class is not None:
+            c["class_name"] = school_class.name
+            key = (school_class.pk, c["section"].lower())
+            if c["section"] and key not in sections and key not in new_sections:
+                new_sections.add(key)
+                r["warnings"].append(_("section %(section)s will be added to class %(class)s") % {
+                    "section": c["section"], "class": school_class.name})
     return results
 
 
@@ -246,6 +264,9 @@ def _existing_numbers(numbers):
 
 def create_preview(*, uploaded, user):
     """Read and check a file, and store the result for preview. Raises ImportFileError."""
+    if current_year() is None:
+        raise ImportFileError(_("There is no current academic year yet. The chairman or head sets it on "
+                                "Data tools → Academic years."))
     headers, rows = read_file(uploaded)
     results = check_rows(rows)
     return StudentImport.objects.create(
@@ -311,12 +332,17 @@ def create_students(clean_rows):
     """Create students and their guardians from checked rows (in the current institute)."""
     guardians = {}  # (name lower, phone) -> Guardian, so siblings share one record
     created = 0
+    year = require_current_year()
+    classes = {c.name.lower(): c for c in SchoolClass.objects.all()}
     for c in clean_rows:
+        school_class = classes[c["class_name"].lower()]
+        section = None
+        if c["section"]:
+            section = Section.objects.filter(school_class=school_class, name__iexact=c["section"]).first() or \
+                Section.objects.create(school_class=school_class, name=c["section"])
         student = Student.objects.create(
             admission_number=c["admission_number"],
             full_name=c["full_name"],
-            class_name=c["class_name"],
-            section=c["section"],
             date_of_birth=c["date_of_birth"],
             admission_date=c["admission_date"],
             gender=c["gender"],
@@ -329,6 +355,7 @@ def create_students(clean_rows):
             if key not in guardians:
                 guardians[key], _created = find_or_create_guardian(full_name=g["full_name"], phone=g["phone"])
             link_guardian(student, guardians[key], g["relation"])
+        enrol(student=student, year=year, school_class=school_class, section=section)
         created += 1
     return created, len(guardians)
 

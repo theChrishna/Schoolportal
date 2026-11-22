@@ -139,11 +139,13 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
   border-radius: 8px;
 }
 .field input[type="file"] { padding: 0.5rem; }
-.field input:focus, .field select:focus, .field textarea:focus, .filters input:focus, .filters select:focus {
+.field input:focus, .field select:focus, .field textarea:focus, .filters input:focus, .filters select:focus,
+.table input:focus, .table select:focus {
   outline: 3px solid var(--accent);
   outline-offset: 1px;
 }
-.field-checkbox { display: flex; align-items: center; gap: 0.75rem; }
+.field-checkbox { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.field-checkbox .help, .field-checkbox .field-error { order: 3; flex-basis: 100%; margin: 0; }
 .field-checkbox label { margin: 0; order: 2; font-weight: 600; }
 .field-checkbox input { width: 1.5rem; height: 1.5rem; min-height: 0; }
 .required { color: var(--muted); font-weight: 400; }
@@ -255,7 +257,7 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
 
 .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin-bottom: 1.25rem; }
 .filters label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 600; }
-.filters select, .filters input {
+.filters select, .filters input, .table input[type="text"], .table select {
   min-height: var(--target);
   padding: 0.4rem 0.6rem;
   font: inherit;
@@ -361,3 +363,5 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
 .cond-absent, .cond-repayment_due { background: var(--danger-bg); color: var(--danger-text); border-color: #efb4b4; }
 .cond-exam_pending, .cond-excused { background: #e8effb; color: #173f80; border-color: #b7c9ec; }
 .exam-condition + .exam-condition { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+
+.table input[type="text"] { width: 100%; min-width: 10rem; }

@@ -8,13 +8,15 @@ from apps.core.models import AuditEvent
 from apps.core.roles import Role
 from apps.core.tenancy import tenant_scope
 from apps.core.tests.helpers import World, grant, make_user
+from apps.core.tests.helpers import make_student as fake_student
+from apps.academics.models import SchoolClass
 from apps.students.models import Guardian, Student, StudentStatusChange
 from apps.students.status import StudentStatus
 
 
 def make_student(institute, number="A-001", name="Test Student", **extra):
     with tenant_scope(institute):
-        return Student.objects.create(admission_number=number, full_name=name, class_name="BA Year 1", **extra)
+        return fake_student(admission_number=number, full_name=name, class_name="BA Year 1", **extra)
 
 
 class StudentTestBase(TestCase):
@@ -25,11 +27,13 @@ class StudentTestBase(TestCase):
         grant(cls.registrar, Role.REGISTRAR, institute=cls.w.a)
         cls.student_a = make_student(cls.w.a, "A-001", "Asha Fakename")
         cls.student_b = make_student(cls.w.b, "B-001", "Bina Fakename")
+        with tenant_scope(cls.w.a):
+            cls.ba1 = SchoolClass.objects.get(name="BA Year 1")
 
     def new_student_post(self, **overrides):
         data = {
             "admission_number": "A-100", "full_name": "New Fake Student", "date_of_birth": "2007-05-01",
-            "class_name": "BA Year 1", "status": "active",
+            "class_choice": f"c:{self.ba1.pk}", "status": "active",
             "guardian_name": "Ramesh Fakename", "guardian_relation": "father", "guardian_phone": "+91 90000 11111",
         }
         data.update(overrides)
@@ -129,7 +133,7 @@ class StatusTests(StudentTestBase):
         })
         with tenant_scope(self.w.a):
             self.student_a.refresh_from_db()
-            self.assertEqual(self.student_a.class_name, "BA Year 2")
+            self.assertEqual(self.student_a.class_name, "BA Year 1")  # class changes on its own page
             self.assertEqual(self.student_a.status, StudentStatus.ACTIVE)
 
     def test_entered_in_error_hidden_from_default_list(self):

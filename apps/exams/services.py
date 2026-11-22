@@ -32,6 +32,19 @@ def classes_entered(exam):
     return done
 
 
+def students_in(exam, class_names):
+    """Students whose class in the exam's academic year is one of `class_names` (any study status)."""
+    return Student.objects.filter(
+        enrolments__year=exam.academic_year, enrolments__ended_at__isnull=True,
+        enrolments__school_class__name__in=class_names,
+    ).distinct()
+
+
+def class_in_year(student, exam):
+    enrolment = student.enrolments.filter(year=exam.academic_year, ended_at__isnull=True).select_related("school_class").first()
+    return enrolment.school_class.name if enrolment else ""
+
+
 def classes_left(exam):
     done = classes_entered(exam)
     return [c for c in exam.class_names if c not in done]
@@ -66,16 +79,15 @@ def check_absent(exam, class_names, text):
         student = Student.objects.exclude(status=StudentStatus.ENTERED_IN_ERROR).filter(admission_number=number).first()
         if student is None:
             result.errors.append(_("No student has the admission number %(number)s. Check it on the sheet.") % {"number": number})
-        elif student.class_name not in class_names:
+        elif class_in_year(student, exam) not in class_names:
             result.errors.append(_("%(number)s is %(name)s of class %(class)s, which is not one of the classes on this sheet.") % {
-                "number": number, "name": student.full_name, "class": student.class_name})
+                "number": number, "name": student.full_name, "class": class_in_year(student, exam) or _("(no class)")})
         else:
             result.absent.append(student)
             result.numbers.append(number)
     absent_ids = {s.pk for s in result.absent}
-    result.appeared_count = (Student.objects.filter(status=StudentStatus.ACTIVE, class_name__in=class_names)
-                             .exclude(pk__in=absent_ids).count())
-    already = ExamAttendance.objects.filter(exam=exam, student__class_name__in=class_names).exists()
+    result.appeared_count = students_in(exam, class_names).filter(status=StudentStatus.ACTIVE).exclude(pk__in=absent_ids).count()
+    already = bool(set(class_names) & classes_entered(exam))
     if already:
         result.errors.append(_("Attendance for one of these classes was already entered. To change one student, use “Correct a mark”."))
     return result
@@ -88,7 +100,7 @@ def save_entry(*, request, exam, class_names, absent_text, sheet=None):
     if not check.ok:
         raise NotAllowed(check.errors[0])
     absent_ids = {s.pk for s in check.absent}
-    appeared = Student.objects.filter(status=StudentStatus.ACTIVE, class_name__in=class_names).exclude(pk__in=absent_ids)
+    appeared = students_in(exam, class_names).filter(status=StudentStatus.ACTIVE).exclude(pk__in=absent_ids)
     entry = AttendanceEntry.objects.create(
         exam=exam, class_names=list(class_names), sheet=sheet, entered_by=request.user,
         absent_count=len(absent_ids), appeared_count=appeared.count(),
@@ -176,9 +188,9 @@ def check_more_absent(exam, class_names, text):
         if student is None:
             result.errors.append(_("No student has the admission number %(number)s. Check it on the sheet.") % {"number": number})
             continue
-        if student.class_name not in class_names:
+        if class_in_year(student, exam) not in class_names:
             result.errors.append(_("%(number)s is %(name)s of class %(class)s, which is not one of the classes on this sheet.") % {
-                "number": number, "name": student.full_name, "class": student.class_name})
+                "number": number, "name": student.full_name, "class": class_in_year(student, exam) or _("(no class)")})
             continue
         mark = ExamAttendance.objects.filter(exam=exam, student=student).first()
         if mark and mark.status == Mark.ABSENT:

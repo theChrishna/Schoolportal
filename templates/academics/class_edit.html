@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Class" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'academics:classes' %}">← {% translate "Classes and sections" %}</a></p>
+  <section class="card form-card">
+    <h1>{% if school_class.pk %}{% blocktranslate with name=school_class.name %}Change the class {{ name }}{% endblocktranslate %}{% else %}{% translate "Add a class" %}{% endif %}</h1>
+    {% if form.non_field_errors %}<div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field{% if field.field.widget.input_type == 'checkbox' %} field-checkbox{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+          {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="button button-inline">{% translate "Save the class" %}</button>
+    </form>
+  </section>
+  {% if school_class.pk %}
+    <section class="card form-card">
+      <h2>{% translate "Sections" %}</h2>
+      <p>{% for s in sections %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="muted">{% translate "No sections yet." %}</span>{% endfor %}</p>
+      <form method="post" novalidate class="filters">
+        {% csrf_token %}
+        <label>{{ section_form.name.label }}<input type="text" name="section_name" maxlength="20"></label>
+        <button type="submit" class="button-small">{% translate "Add the section" %}</button>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

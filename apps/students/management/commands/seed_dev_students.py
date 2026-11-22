@@ -1,3 +1,5 @@
+import datetime
+
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -5,7 +7,8 @@ from django.db import transaction
 from apps.core import audit
 from apps.core.models import Institute
 from apps.core.tenancy import tenant_scope
-from apps.students.fake import fake_students
+from apps.academics.models import AcademicYear, SchoolClass, Section
+from apps.students.fake import CLASSES, SECTIONS, fake_students
 from apps.students.importer import check_rows, create_students
 from apps.students.models import Student
 
@@ -25,6 +28,7 @@ class Command(BaseCommand):
                 if Student.objects.exists():
                     self.stdout.write(f"  {institute.name}: already has students, skipped")
                     continue
+                self._year_and_classes()
                 results = check_rows(list(fake_students(per_institute, institute.code, seed=seed)))
                 bad = [r for r in results if r["errors"]]
                 if bad:
@@ -33,3 +37,29 @@ class Command(BaseCommand):
                 audit.record("students_imported", actor_email="system: seed_dev_students",
                              changes={"students": created, "guardians_used": guardians})
                 self.stdout.write(f"  {institute.name}: {created} fake students, {guardians} guardians")
+
+    def _year_and_classes(self):
+        """FAKE academic year (dates chosen for the demo only) and the demo classes."""
+        year, _new = AcademicYear.objects.get_or_create(
+            name="2026-27", defaults={"start_date": datetime.date(2026, 6, 1), "end_date": datetime.date(2027, 5, 31)})
+        if not year.dates_set:
+            year.start_date, year.end_date = datetime.date(2026, 6, 1), datetime.date(2027, 5, 31)
+            year.save()
+        if not AcademicYear.objects.filter(is_current=True).exists():
+            year.is_current = True
+            year.save()
+        def next_name(name):
+            stem, _sep, n = name.rpartition(" ")
+            return f"{stem} {int(n) + 1}" if n.isdigit() else None
+
+        for position, name in enumerate(CLASSES, start=1):
+            SchoolClass.objects.get_or_create(name=name, defaults={
+                "position": position * 10, "is_last": next_name(name) not in CLASSES})
+        for name in CLASSES:
+            c = SchoolClass.objects.get(name=name)
+            nxt = SchoolClass.objects.filter(name=next_name(name)).first()
+            if nxt and not c.next_class_id:
+                c.next_class = nxt
+                c.save()
+            for section in SECTIONS:
+                Section.objects.get_or_create(school_class=c, name=section)

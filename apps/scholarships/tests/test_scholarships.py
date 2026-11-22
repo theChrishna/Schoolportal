@@ -8,7 +8,7 @@ from django.urls import reverse
 from apps.core.models import AuditEvent
 from apps.core.roles import Role
 from apps.core.tenancy import tenant_scope
-from apps.core.tests.helpers import World, grant, make_user
+from apps.core.tests.helpers import World, grant, make_user, make_exam, make_student, school_year
 from apps.scholarships import services
 from apps.scholarships.models import Application, Payment, Scheme, StatusEntry
 from apps.scholarships.status import ApplicationStatus
@@ -22,12 +22,12 @@ class ScholarshipBase(TestCase):
         cls.registrar = make_user("registrar.a@example.test")
         grant(cls.registrar, Role.REGISTRAR, institute=cls.w.a)
         with tenant_scope(cls.w.a):
-            cls.student = Student.objects.create(admission_number="A-1", full_name="Asha Fakename", class_name="BA Year 1")
+            cls.student = make_student(admission_number="A-1", full_name="Asha Fakename", class_name="BA Year 1")
             cls.scheme = Scheme.objects.create(name="Fake Post-matric", code="POSTMATRIC")
             request = RequestFactory().post("/")
             request.user = cls.w.head_a
             cls.application = services.create_application(request=request, student=cls.student, scheme=cls.scheme,
-                                                          academic_year="2026-27")
+                                                          academic_year=school_year())
 
     def as_user(self, user, institute=None):
         self.client.force_login(user)

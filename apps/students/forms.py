@@ -4,6 +4,7 @@ from django import forms
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.academics.forms import ClassSectionField
 from apps.core.fields import DateDMYField
 
 from .models import Guardian, Relation, Student
@@ -29,14 +30,10 @@ class StudentForm(forms.ModelForm):
         model = Student
         fields = [
             "admission_number", "full_name", "date_of_birth", "gender",
-            "class_name", "section", "admission_date", "phone", "address",
+            "admission_date", "phone", "address",
         ]
         field_classes = {"date_of_birth": DateDMYField, "admission_date": DateDMYField}
-        widgets = {
-            "address": forms.Textarea(attrs={"rows": 2}),
-            "class_name": forms.TextInput(attrs={"list": "class-options"}),
-            "section": forms.TextInput(attrs={"list": "section-options"}),
-        }
+        widgets = {"address": forms.Textarea(attrs={"rows": 2})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -57,12 +54,6 @@ class StudentForm(forms.ModelForm):
     def clean_full_name(self):
         return clean_text(self.cleaned_data["full_name"])
 
-    def clean_class_name(self):
-        return clean_text(self.cleaned_data["class_name"])
-
-    def clean_section(self):
-        return clean_text(self.cleaned_data["section"])
-
     def clean_phone(self):
         return _phone(self.cleaned_data["phone"])
 
@@ -73,8 +64,9 @@ class StudentForm(forms.ModelForm):
 
 
 class NewStudentForm(StudentForm):
-    """Add a student, optionally with a first guardian."""
+    """Add a student (with their class for the current year), optionally with a first guardian."""
 
+    class_choice = ClassSectionField()
     status = forms.ChoiceField(
         label=_("Study status"),
         choices=[(s.value, s.label) for s in INITIAL_STATUSES], initial=StudentStatus.ACTIVE
@@ -87,6 +79,13 @@ class NewStudentForm(StudentForm):
 
     class Meta(StudentForm.Meta):
         fields = StudentForm.Meta.fields + ["status"]
+
+    field_order = ["admission_number", "full_name", "date_of_birth", "gender", "class_choice", "admission_date",
+                   "phone", "address", "status"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["class_choice"].refresh()
 
     def clean(self):
         cleaned = super().clean()

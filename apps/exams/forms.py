@@ -3,36 +3,30 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.core.fields import DateDMYField
 from apps.documents.validation import FileRejected, read_upload
-from apps.students.models import Student
-from apps.students.status import StudentStatus
+from apps.academics.models import AcademicYear, SchoolClass
 
 from .models import Exam, Mark
 
 
-def class_choices():
-    names = (Student.objects.exclude(status=StudentStatus.ENTERED_IN_ERROR)
-             .order_by("class_name").values_list("class_name", flat=True).distinct())
-    return [(n, n) for n in names]
-
-
 class ExamForm(forms.ModelForm):
+    academic_year = forms.ModelChoiceField(label=_("Academic year"), queryset=AcademicYear.unscoped.none(),
+                                           empty_label=_("Choose…"))
     start_date = DateDMYField(label=_("First day of the exam"))
     end_date = DateDMYField(label=_("Last day of the exam"), required=False)
-    class_names = forms.MultipleChoiceField(
+    classes = forms.ModelMultipleChoiceField(
         label=_("Classes that sit this exam"), widget=forms.CheckboxSelectMultiple,
-        error_messages={"required": _("Tick at least one class.")},
+        queryset=SchoolClass.unscoped.none(), error_messages={"required": _("Tick at least one class.")},
     )
 
     class Meta:
         model = Exam
-        fields = ["name", "academic_year", "start_date", "end_date", "class_names", "notes"]
+        fields = ["name", "academic_year", "start_date", "end_date", "classes", "notes"]
         widgets = {"notes": forms.Textarea(attrs={"rows": 2})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        choices = class_choices()
-        current = [(c, c) for c in (self.instance.class_names or []) if (c, c) not in choices]
-        self.fields["class_names"].choices = choices + current
+        self.fields["academic_year"].queryset = AcademicYear.objects.filter(is_closed=False)
+        self.fields["classes"].queryset = SchoolClass.objects.filter(is_active=True)
 
     def clean(self):
         cleaned = super().clean()

@@ -10,6 +10,7 @@ from apps.documents.models import DocumentType
 from apps.students.models import Student
 
 from .helpers import World, grant, make_user
+from apps.core.tests.helpers import make_student, school_class
 
 
 class DataToolsTests(TestCase):
@@ -47,7 +48,8 @@ class SaveAndAddNextTests(TestCase):
         grant(cls.registrar, Role.REGISTRAR, institute=cls.w.a)
         with tenant_scope(cls.w.a):
             document_services.add_standard_types()
-            cls.student = Student.objects.create(admission_number="A-1", full_name="Fake Student", class_name="BA")
+            cls.student = make_student(admission_number="A-1", full_name="Fake Student", class_name="BA")
+            cls.choice = f"s:{school_class('BA Year 1', 'B')[1].pk}"
 
     def setUp(self):
         self.client.force_login(self.registrar)
@@ -55,12 +57,12 @@ class SaveAndAddNextTests(TestCase):
     def test_next_student_keeps_class_and_section(self):
         response = self.client.post(reverse("students:create"), {
             "admission_number": "A-2", "full_name": "Second Fake", "date_of_birth": "01-01-2007",
-            "class_name": "BA Year 1", "section": "B", "status": "active", "then": "next",
+            "class_choice": self.choice, "status": "active", "then": "next",
         })
         self.assertEqual(response.status_code, 302)
         self.assertIn("/students/new/?", response["Location"])
         form = self.client.get(response["Location"]).context["form"]
-        self.assertEqual((form.initial["class_name"], form.initial["section"]), ("BA Year 1", "B"))
+        self.assertEqual(form.initial["class_choice"], self.choice)
 
     def test_another_guardian(self):
         response = self.client.post(reverse("students:guardian_add", args=[self.student.pk]), {
@@ -87,7 +89,7 @@ class PrintableListTests(TestCase):
         with tenant_scope(cls.w.a):
             document_services.add_standard_types()
             for i in range(60):  # more than one screen page (50)
-                Student.objects.create(admission_number=f"A-{i:03d}", full_name=f"Fake {i:03d}", class_name="BA")
+                make_student(admission_number=f"A-{i:03d}", full_name=f"Fake {i:03d}", class_name="BA")
 
     def setUp(self):
         self.client.force_login(self.registrar)

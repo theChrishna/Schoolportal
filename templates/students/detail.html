@@ -18,6 +18,7 @@
       <a class="button-small" href="{% url 'students:print' student.pk %}">{% translate "Print a summary" %}</a>
     {% if can_edit %}
         {% if can_change_status %}<a class="button-small" href="{% url 'students:status' student.pk %}">{% translate "Update study status" %}</a>{% endif %}
+        {% if student.status == "active" %}<a class="button-small" href="{% url 'students:class' student.pk %}">{% translate "Change class or section" %}</a>{% endif %}
         <a class="button-small" href="{% url 'students:edit' student.pk %}">{% translate "Change details" %}</a>
     {% endif %}
     </div>
@@ -90,6 +91,22 @@
         </ul>
       {% else %}
         <p class="muted">{% translate "The study status has not changed since the student was added." %}</p>
+      {% endif %}
+    </section>
+    <section class="card">
+      <h2>{% translate "Class history" %}</h2>
+      {% if class_history %}
+        <ul class="history">
+          {% for e in class_history %}
+            <li>
+              <strong>{{ e.year.name }}: {{ e.label }}</strong> · {{ e.get_how_display }}{% if e.ended_at %} <span class="muted">({% translate "replaced" %})</span>{% endif %}
+              <span class="muted">· {% blocktranslate with who=e.created_by.email|default:_("the system") when=e.created_at|date:"d-m-Y" %}by {{ who }} on {{ when }}{% endblocktranslate %}</span>
+              {% if e.reason %}<br>{{ e.reason }}{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">{% translate "No class yet." %}</p>
       {% endif %}
     </section>
   {% elif tab == "documents" %}

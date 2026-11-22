@@ -11,9 +11,10 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
 
 - [ ] 6b. Later: upload the absent list of an exam from Excel/CSV on the Data tools page, with a check-before-saving step (today it is typed from the paper sheet).
 
-> **Before step 7:** Add academic year and a per-year enrolment (student, year, class) before building fees, because class changes every year and fees, scholarships and results depend on it.
-
-- [ ] 7. Fee structure: per institute, class and year; fee heads, concessions, instalments, late fines
+- [ ] 7. Academic year, classes and fee structure, in three commits:
+  - [x] 7a. Academic years (dates set by each institute), classes and sections, a class per student per year (with history), "Check class names" to turn the old typed names into classes, "Move students to the next year" (chairman and head)
+  - [ ] 7b. Fee heads, instalment plans, fee rates per class and year, creating the fee charges
+  - [ ] 7c. Concessions (RTE included), late fines (confirmed by a person), the Fees tab, the fees due list and printing
 - [ ] 8. Finance ledger: append-only ledger, cash receipts (numbered per institute and financial year), cheque/DD entries, the Cashier role, daily cash close (see `docs/finance.md`)
 - [ ] 9. Gateway payments and reconciliation: online payments via webhook, gateway settlements, bank statement upload and matching
 - [ ] 10. Dashboards and reports: per-institute collection and cash dashboard, chairman's combined read-only view

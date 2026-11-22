@@ -9,6 +9,8 @@ from apps.core.mixins import InstitutePermissionRequiredMixin, deny
 from apps.core.roles import Perm
 from apps.students.models import Student
 from apps.students.status import StudentStatus
+from apps.academics.models import SchoolClass, Section
+from apps.academics.services import current_year
 
 from . import bulk, services
 from .forms import BulkZipForm, DocumentTypeForm, RejectForm, ReplaceForm, UploadForm
@@ -318,20 +320,20 @@ class MissingDocumentsView(InstitutePermissionRequiredMixin, View):
         class_name = request.GET.get("class", "")
         section = request.GET.get("section", "")
         students = Student.objects.filter(status=StudentStatus.ACTIVE)
-        if class_name:
-            students = students.filter(class_name=class_name)
-        if section:
-            students = students.filter(section=section)
-        students = list(students.order_by("class_name", "section", "full_name")[:5000])
+        if class_name.isdigit():
+            students = students.in_classes([int(class_name)])
+        if section.isdigit():
+            students = students.filter(enrolments__section_id=int(section), enrolments__year=current_year(),
+                                       enrolments__ended_at__isnull=True)
+        students = list(students.with_class().order_by("cur_position", "cur_class", "cur_section", "full_name")[:5000])
         missing = services.missing_by_student(request, students)
         rows = [(s, missing[s.pk]) for s in students if missing[s.pk]]
-        values = Student.objects.filter(status=StudentStatus.ACTIVE)
         return render(request, "documents/missing.html", {
             "rows": rows,
             "checked_count": len(students),
             "class_name": class_name,
             "section": section,
-            "classes": values.order_by("class_name").values_list("class_name", flat=True).distinct(),
-            "sections": values.exclude(section="").order_by("section").values_list("section", flat=True).distinct(),
+            "classes": SchoolClass.objects.filter(is_active=True),
+            "sections": Section.objects.select_related("school_class"),
             "can_upload": request.tenant.can(Perm.DOCUMENTS_UPLOAD),
         })

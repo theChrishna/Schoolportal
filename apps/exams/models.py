@@ -11,11 +11,14 @@ class Exam(TenantModel):
 
     name = models.CharField(_("name of the exam"), max_length=200,
                             help_text=_("For example: BA Part I University Exam 2027"))
-    academic_year = models.CharField(_("academic year"), max_length=9, help_text=_("For example: 2026-27"))
+    academic_year = models.ForeignKey("academics.AcademicYear", verbose_name=_("academic year"),
+                                      on_delete=models.PROTECT, related_name="exams")
     start_date = models.DateField(_("first day of the exam"))
     end_date = models.DateField(_("last day of the exam"), null=True, blank=True)
-    # Plain class names, as on the student records (a Class table comes later, see docs/TODO.md).
-    class_names = models.JSONField(_("classes that sit this exam"), default=list)
+    classes = models.ManyToManyField("academics.SchoolClass", verbose_name=_("classes that sit this exam"),
+                                     related_name="exams", blank=True)
+    # Class names typed before classes existed; linked to classes on "Check class names".
+    old_class_names = models.JSONField(default=list, blank=True, editable=False)
     notes = models.TextField(_("notes"), blank=True)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
 
@@ -27,6 +30,11 @@ class Exam(TenantModel):
 
     def get_absolute_url(self):
         return reverse("exams:detail", args=[self.pk])
+
+    @property
+    def class_names(self):
+        """Names of the classes that sit this exam (used by attendance and on screens)."""
+        return [c.name for c in self.classes.all()]
 
 
 class AttendanceSheet(TenantModel):
@@ -89,7 +97,7 @@ class ExamAttendance(TenantModel):
     entry = models.ForeignKey(AttendanceEntry, on_delete=models.PROTECT, related_name="marks")
 
     class Meta:
-        ordering = ["student__class_name", "student__full_name"]
+        ordering = ["student__full_name"]
         constraints = [
             models.UniqueConstraint(fields=["exam", "student"], name="exams_one_mark_per_student"),
         ]

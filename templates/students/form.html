@@ -27,8 +27,6 @@
           {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
         </div>
       {% endfor %}
-      <datalist id="class-options">{% for c in classes %}<option value="{{ c }}">{% endfor %}</datalist>
-      <datalist id="section-options">{% for s in sections %}<option value="{{ s }}">{% endfor %}</datalist>
       <div class="button-row">
         <button type="submit" class="button button-inline">{{ submit }}</button>
         {% if next_label %}<button type="submit" name="then" value="next" class="button-small">{{ next_label }}</button>{% endif %}

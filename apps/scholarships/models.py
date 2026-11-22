@@ -55,7 +55,8 @@ class Scheme(TenantModel):
 class Application(TenantModel):
     student = models.ForeignKey("students.Student", on_delete=models.PROTECT, related_name="scholarship_applications")
     scheme = models.ForeignKey(Scheme, on_delete=models.PROTECT, related_name="applications")
-    academic_year = models.CharField(_("academic year"), max_length=9, help_text=_("For example: 2026-27"))
+    academic_year = models.ForeignKey("academics.AcademicYear", verbose_name=_("academic year"),
+                                      on_delete=models.PROTECT, related_name="scholarship_applications")
     status = models.CharField(max_length=20, choices=ApplicationStatus.choices, default=ApplicationStatus.APPLIED)
     status_changed_at = models.DateTimeField(default=timezone.now)
     applied_on = models.DateField(_("date of application"), null=True, blank=True)
@@ -65,7 +66,7 @@ class Application(TenantModel):
                                     on_delete=models.PROTECT, null=True, blank=True, related_name="+")
 
     class Meta:
-        ordering = ["-academic_year", "student__full_name"]
+        ordering = ["-academic_year__name", "student__full_name"]
         constraints = [
             models.UniqueConstraint(
                 fields=["student", "scheme", "academic_year"],

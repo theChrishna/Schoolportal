@@ -14,19 +14,19 @@
     <label>{% translate "Class" %}
       <select name="class">
         <option value="">{% translate "All classes" %}</option>
-        {% for c in classes %}<option {% if c == class_name %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        {% for c in classes %}<option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == class_name %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
       </select>
     </label>
     <label>{% translate "Section" %}
       <select name="section">
         <option value="">{% translate "All sections" %}</option>
-        {% for s in sections %}<option {% if s == section %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        {% for s in sections %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == section %}selected{% endif %}>{{ s }}</option>{% endfor %}
       </select>
     </label>
     <button type="submit" class="button-small">{% translate "Show" %}</button>
   </form>
 
-  <h2 class="print-only">{% translate "Students with missing documents" %}{% if class_name %} · {{ class_name }}{% endif %}{% if section %} – {{ section }}{% endif %}</h2>
+  <h2 class="print-only">{% translate "Students with missing documents" %}{% for c in classes %}{% if c.pk|stringformat:"s" == class_name %} · {{ c.name }}{% endif %}{% endfor %}</h2>
   <p>{% blocktranslate count counter=rows|length with checked=checked_count %}{{ counter }} of {{ checked }} students still miss documents.{% plural %}{{ counter }} of {{ checked }} students still miss documents.{% endblocktranslate %}</p>
 
   <div class="table-wrap">

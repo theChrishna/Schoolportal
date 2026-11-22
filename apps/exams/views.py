@@ -8,7 +8,6 @@ from django.views import View
 from apps.core import audit
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
-from apps.students.models import Student
 
 from . import services
 from .forms import AttendanceEntryForm, CorrectMarkForm, ExamForm, MoreAbsentForm, SheetUploadForm
@@ -45,8 +44,10 @@ def exam_detail_extra(request, exam):
     """Attendance part of the exam page."""
     done = services.classes_entered(exam)
     counts = {}
-    for row in exam.attendance.values("student__class_name", "status"):
-        c = counts.setdefault(row["student__class_name"], {"appeared": 0, "absent": 0})
+    rows = exam.attendance.filter(student__enrolments__year=exam.academic_year, student__enrolments__ended_at__isnull=True
+                                  ).values("student__enrolments__school_class__name", "status")
+    for row in rows:
+        c = counts.setdefault(row["student__enrolments__school_class__name"], {"appeared": 0, "absent": 0})
         c[row["status"]] += 1
     classes = [(name, name in done, counts.get(name, {"appeared": 0, "absent": 0})) for name in exam.class_names]
     return {
@@ -233,5 +234,6 @@ class BlankSheetView(ViewExams, View):
         class_name = request.GET.get("class", "")
         if class_name not in exam.class_names:
             class_name = exam.class_names[0] if exam.class_names else ""
-        students = Student.objects.filter(status="active", class_name=class_name).order_by("section", "full_name")
+        students = (services.students_in(exam, [class_name]).filter(status="active")
+                    .with_class(exam.academic_year).order_by("cur_section", "full_name"))
         return render(request, "exams/blank_sheet.html", {"exam": exam, "class_name": class_name, "students": students})

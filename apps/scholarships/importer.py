@@ -14,6 +14,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.academics.models import AcademicYear
 from apps.core import audit
 from apps.core.exports import to_csv, to_xlsx
 from apps.students.importer import ImportFileError, _parse_date, read_file
@@ -77,6 +78,7 @@ def _date(value, column, errors):
 def check_rows(rows):
     students = {s.admission_number: s for s in Student.objects.exclude(status=StudentStatus.ENTERED_IN_ERROR)}
     schemes = {s.code.upper(): s for s in Scheme.objects.filter(is_active=True)}
+    years = {y.name: y for y in AcademicYear.objects.all()}
     results, seen = [], {}
     for line, raw in enumerate(rows, start=2):
         errors, warnings, clean = [], [], {}
@@ -92,8 +94,9 @@ def check_rows(rows):
         if code and scheme is None:
             errors.append(_("No scheme in use has the short code %(code)s") % {"code": code})
         year = clean_text(raw.get("academic_year"))
-        if year and not (len(year) == 7 and year[4] == "-" and year[:4].isdigit() and year[5:].isdigit()):
-            errors.append(_("academic_year '%(value)s' must look like 2026-27") % {"value": year})
+        year_obj = years.get(year)
+        if year and year_obj is None:
+            errors.append(_("there is no academic year “%(value)s”. Add it on Data tools → Academic years.") % {"value": year})
         word = clean_text(raw.get("status")).lower()
         status = STATUS_WORDS.get(word)
         if word and status is None:
@@ -101,7 +104,7 @@ def check_rows(rows):
         clean.update({
             "student_id": student.pk if student else None, "student_name": student.full_name if student else "",
             "admission_number": number, "scheme_id": scheme.pk if scheme else None, "scheme_name": scheme.name if scheme else code,
-            "academic_year": year, "status": status or "",
+            "academic_year": year, "year_id": year_obj.pk if year_obj else None, "status": status or "",
             "applied_on": _date(raw.get("applied_on"), "applied_on", errors),
             "amount_sanctioned": _money(raw.get("amount_sanctioned"), "amount_sanctioned", errors),
             "sanction_reference": clean_text(raw.get("sanction_reference"))[:100],
@@ -112,12 +115,12 @@ def check_rows(rows):
         })
         if status == ApplicationStatus.PAID and not (clean["payment_amount"] and clean["payment_date"]):
             errors.append(_("“money paid” needs payment_amount and payment_date"))
-        key = (clean["student_id"], clean["scheme_id"], year)
+        key = (clean["student_id"], clean["scheme_id"], clean["year_id"])
         if all(key):
             if key in seen:
                 errors.append(_("the same student, scheme and year is also on line %(line)s") % {"line": seen[key]})
             seen[key] = line
-            existing = Application.objects.filter(student_id=key[0], scheme_id=key[1], academic_year=year).exclude(
+            existing = Application.objects.filter(student_id=key[0], scheme_id=key[1], academic_year_id=key[2]).exclude(
                 status=ApplicationStatus.CANCELLED).first()
             if existing and status:
                 clean["application_id"] = existing.pk
@@ -172,7 +175,7 @@ def _save(request, batch):
         if app is None:
             app = services.create_application(
                 request=request, student=Student.objects.get(pk=c["student_id"]), scheme=Scheme.objects.get(pk=c["scheme_id"]),
-                academic_year=c["academic_year"], applied_on=date.fromisoformat(c["applied_on"]) if c["applied_on"] else None,
+                academic_year=AcademicYear.objects.get(pk=c["year_id"]), applied_on=date.fromisoformat(c["applied_on"]) if c["applied_on"] else None,
                 amount_sanctioned=Decimal(c["amount_sanctioned"]) if c["amount_sanctioned"] else None,
                 sanction_reference=c["sanction_reference"])
         target = c["status"]
