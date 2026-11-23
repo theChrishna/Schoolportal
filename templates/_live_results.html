@@ -1,4 +1,7 @@
-{# What a live request gets: the new "N found" line and heading (swapped in place), then the results part. #}
+{% load i18n %}
+{# What a live request gets: the tab title, the new "N found" line and heading (swapped in place), then the results part. #}
+{# HTMX sets the browser tab title from a <title> at the top of the answer; full pages use the same text in their title block. #}
+{% if heading %}<title>{{ heading }} · {% translate "Institute Platform" %}</title>{% endif %}
 {% if found is not None %}<span id="result-count" hx-swap-oob="innerHTML">{{ found }}</span>{% endif %}
 {% if heading %}<span id="list-heading" hx-swap-oob="innerHTML">{{ heading }}</span>{% endif %}
 {% include results_template %}

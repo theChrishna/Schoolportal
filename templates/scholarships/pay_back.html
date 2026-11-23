@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n display %}
 
-{% block title %}{% translate "Must pay back" %} · {% translate "Scholarships" %}{% endblock %}
+{% block title %}{% if heading %}{{ heading }}{% else %}{% translate "Must pay back" %}{% endif %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
   <p class="no-print"><a href="{% url 'scholarships:list' %}">← {% translate "Scholarships" %}</a></p>

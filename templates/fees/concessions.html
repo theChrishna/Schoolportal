@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{% translate "Concessions" %} · {% translate "Institute Platform" %}{% endblock %}
+{% block title %}{% if heading %}{{ heading }}{% else %}{% translate "Concessions" %}{% endif %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
   <p class="no-print"><a href="{% url 'fees:due' %}">← {% translate "Fees" %}</a></p>

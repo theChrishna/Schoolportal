@@ -37,7 +37,7 @@ The people using this portal are mostly older office staff, the chairman and ins
 ## Live search and live filters
 - Every list with a search box or filters updates **without pressing Search**: typing updates the list after a short pause (about 0.3 seconds, older requests are cancelled); a dropdown, tab or tick box updates it straight away. The Search button stays, and every page works without JavaScript (filter-only pages keep a "Show" button for that case).
 - **Dates and amounts** update the list only when the value is complete and valid (a full DD-MM-YYYY date, a whole amount), never on every keystroke.
-- The typed text, the cursor and the focus never move: only the results below the form change. The "12 students found" line updates and is read out by screen readers (`aria-live`); "Searching…" shows while the list loads. When the heading depends on the filters ("Fees due by 15-01-2027"), it changes too.
+- The typed text, the cursor and the focus never move: only the results below the form change. The "12 students found" line updates and is read out by screen readers (`aria-live`); "Searching…" shows while the list loads. When the heading depends on the filters ("Fees due by 15-01-2027"), it changes too, and so does the browser tab title (the live answer starts with a `<title>`; the full page uses the same text).
 - The page address follows the search and filters, so Print, Back and bookmarks keep the same results. A change starts again at page 1; changing page keeps the search.
 - **Dashboards** refresh when the period, month or year changes, once for several quick changes (`data-live-wait`). They only read.
 - The **monthly attendance sheet** keeps its sideways scroll position when the month or department changes.

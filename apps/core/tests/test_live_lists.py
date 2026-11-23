@@ -96,6 +96,7 @@ class LiveListsTests(LiveCase):
         url = reverse("staff:attendance_month")
         response = self.check(self.w.hr_a, url, "Ourinst Staff", month="2026-10")
         self.assertContains(response, 'data-keep-scroll')  # the sheet keeps its sideways scroll position
+        self.assertContains(response, "<title>Monthly attendance sheet: October 2026 · Institute Platform</title>")
         self.assertRefused(self.cashier, url, month="2026-10")
 
     def test_holidays(self):
@@ -240,6 +241,10 @@ class LiveMoneyListsTests(CollectBase, LiveCase):
         self.assertResultsOnly(own)
         self.assertContains(own, "Asha Fakename")
         self.assertContains(own, 'hx-swap-oob="innerHTML">Fees due by 20-01-2027')
+        # The browser tab title follows too (HTMX takes it from the <title> of the answer), same text as the full page.
+        self.assertContains(own, "<title>Fees due by 20-01-2027 · Institute Platform</title>")
+        full = self.client.get(url, {"by": "20-01-2027"})
+        self.assertContains(full, "<title>Fees due by 20-01-2027 · Institute Platform</title>")
         self.assertNotContains(self.live(self.head_b, url, by="20-01-2027"), "Asha Fakename")
         self.assertRefused(self.cashier, url, by="20-01-2027")
 
