@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Add many staff from a file" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
+  <h1>{% translate "Add many staff from a file" %}</h1>
+
+  <section class="card">
+    <h2>{% translate "1. Get the empty file" %}</h2>
+    <p>{% blocktranslate %}Download the empty file, fill in one line per staff member, and keep the first line (the column names) as it is. These columns must be filled: <strong>staff_number</strong>, <strong>full_name</strong>, <strong>kind_of_job</strong> (permanent, probation, contract, part_time or visiting), <strong>joining_date</strong>. Write dates as DD-MM-YYYY. Departments and designations that are not on the list yet are added. Do not add Aadhaar or bank details.{% endblocktranslate %}</p>
+    <p class="button-row">
+      <a class="button-small" href="{% url 'staff:import_template' 'xlsx' %}">{% translate "Download the empty file (Excel)" %}</a>
+      <a class="button-small" href="{% url 'staff:import_template' 'csv' %}">{% translate "Download the empty file (CSV)" %}</a>
+    </p>
+    <p class="muted">{% blocktranslate with name=request.tenant.institute.name %}This adds new staff only. They are added to <strong>{{ name }}</strong>.{% endblocktranslate %}</p>
+  </section>
+
+  <section class="card form-card">
+    <h2>{% translate "2. Upload the file and check it" %}</h2>
+    <p class="muted">{% translate "Nothing is saved yet. First you see what will be added and any problems." %}</p>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
+        {{ form.file }}
+        <p class="help">{{ form.file.help_text }}</p>
+        {% for e in form.file.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      <button type="submit" class="button">{% translate "Upload and check" %}</button>
+    </form>
+  </section>
+
+  {% if recent %}
+    <section class="card">
+      <h2>{% translate "Files added recently" %}</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "File" %}</th><th>{% translate "By" %}</th><th>{% translate "When" %}</th><th>{% translate "Lines" %}</th><th>{% translate "Result" %}</th></tr></thead>
+          <tbody>
+            {% for b in recent %}
+              <tr>
+                <td>{% if b.state == "preview" %}<a href="{% url 'staff:import_preview' b.pk %}">{{ b.file_name }}</a>{% else %}{{ b.file_name }}{% endif %}</td>
+                <td>{{ b.uploaded_by.email|default:"—" }}</td>
+                <td>{{ b.created_at|date:"d-m-Y H:i" }}</td>
+                <td>{{ b.row_count }}</td>
+                <td>{{ b.get_state_display }}{% if b.state == "imported" %} ({{ b.imported_count }}){% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

@@ -425,3 +425,6 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
 }
 .glance { margin-bottom: 1.5rem; }
 .total-row td { border-top: 2px solid var(--text); }
+.two-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+.plain-list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.35rem; }
+.inline-form { display: inline; margin-left: 0.5rem; }

@@ -102,7 +102,13 @@ class Perm:
 
     # Staff and payroll
     STAFF_VIEW = "staff.view"
-    STAFF_EDIT = "staff.edit"
+    STAFF_EDIT = "staff.edit"  # add or change staff, job changes, left / joined again
+    STAFF_ATTENDANCE = "staff.attendance"  # mark and change staff attendance
+    STAFF_LEAVE_ENTER = "staff.leave_enter"  # add and cancel leave
+    STAFF_LEAVE_APPROVE = "staff.leave_approve"
+    STAFF_LISTS = "staff.lists"  # Data tools: departments, designations, holidays (HR too)
+    STAFF_SETUP = "staff.setup"  # Data tools: working days, kinds of leave, leave year, opening balances
+    STAFF_IMPORT = "staff.import"  # Data tools: add many staff from a file
     PAYROLL_VIEW = "payroll.view"
     PAYROLL_RUN = "payroll.run"
     PAYROLL_APPROVE = "payroll.approve"
@@ -119,6 +125,7 @@ _INSTITUTE_DATA = ALL_PERMISSIONS - {Perm.ACCESS_VIEW, Perm.ACCESS_MANAGE, Perm.
 DATA_TOOL_PERMISSIONS = frozenset({
     Perm.STUDENTS_IMPORT, Perm.DOCUMENTS_BULK_UPLOAD, Perm.SCHOLARSHIPS_IMPORT,
     Perm.STUDENTS_PROMOTE, Perm.ACADEMICS_SETUP, Perm.FEES_SETUP, Perm.FINANCE_SETUP,
+    Perm.STAFF_SETUP, Perm.STAFF_IMPORT,
 })
 
 ROLE_PERMISSIONS = {
@@ -159,6 +166,9 @@ ROLE_PERMISSIONS = {
         Perm.INSTITUTE_VIEW,
         Perm.STAFF_VIEW,
         Perm.STAFF_EDIT,
+        Perm.STAFF_ATTENDANCE,
+        Perm.STAFF_LEAVE_ENTER,
+        Perm.STAFF_LISTS,
         Perm.PAYROLL_VIEW,
         Perm.PAYROLL_RUN,
     }),

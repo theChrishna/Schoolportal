@@ -15,6 +15,11 @@ class Command(BaseCommand):
 
             count = clear_expired_bulk_uploads()
             self.stdout.write(self.style.SUCCESS(f"Cleared {count} expired bulk document upload(s)."))
+        if apps.is_installed("apps.staff"):
+            from apps.staff.importer import clear_expired as clear_staff
+
+            count = clear_staff()
+            self.stdout.write(self.style.SUCCESS(f"Cleared {count} expired staff import preview(s)."))
         if apps.is_installed("apps.scholarships"):
             from apps.scholarships.importer import clear_expired
 

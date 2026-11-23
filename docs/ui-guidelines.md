@@ -124,6 +124,12 @@ Use these words on every screen, message and printout. Check new words with a st
 | KPI / metrics / widgets | At a glance; big numbers |
 | As at / timestamp | Figures as of <date and time> |
 | Outstanding (dashboard) | Still to pay; Overdue (last day to pay has passed) |
+| **Staff** | |
+| Employee / employee ID | Staff member / staff number |
+| Employment type | Kind of job |
+| Relieved / terminated / resigned | Left the institute |
+| Rejoined | Joined again |
+| Weekly off | Weekly day off |
 | **General** | |
 | Log out | Sign out |
 | Select institute | Choose the institute you are working in |

@@ -1,0 +1,19 @@
+{% load i18n %}
+<section class="card">
+  <h2>{{ title }}</h2>
+  <ul class="plain-list">
+    {% for d in items %}
+      <li>{% if d.is_active %}{{ d.name }}{% else %}<span class="muted">{{ d.name }} ({% translate "not in use" %})</span>{% endif %}
+        <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="what" value="{{ what }}"><input type="hidden" name="toggle" value="{{ d.pk }}">
+          <button type="submit" class="button-link">{% if d.is_active %}{% translate "Stop using" %}{% else %}{% translate "Use again" %}{% endif %}</button></form></li>
+    {% empty %}
+      <li class="muted">{% translate "None yet." %}</li>
+    {% endfor %}
+  </ul>
+  <form method="post" class="filters">
+    {% csrf_token %}
+    <input type="hidden" name="what" value="{{ what }}">
+    <label>{% translate "Name" %}<input type="text" name="name" maxlength="100" required></label>
+    <button type="submit" class="button-small">{% translate "Add" %}</button>
+  </form>
+</section>

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{{ s.full_name }} · {% translate "Staff" %}{% endblock %}
+
+{% block content %}
+  <p class="no-print"><a href="{% url 'staff:list' %}">← {% translate "Staff" %}</a></p>
+  <div class="page-header">
+    <div>
+      <h1>{{ s.full_name }}</h1>
+      <p class="muted">{% translate "Staff number" %} {{ s.staff_number }} · {{ s.designation|default:_("no designation") }} · {{ s.department|default:_("no department") }} ·
+        <strong>{{ s.get_status_display }}</strong></p>
+    </div>
+    {% if can_edit %}
+      <div class="button-row no-print">
+        <a class="button-small" href="{% url 'staff:edit' s.pk %}">{% translate "Change details" %}</a>
+        {% if s.is_working %}
+          <a class="button-small" href="{% url 'staff:job' s.pk %}">{% translate "Change job" %}</a>
+          <a class="button-small" href="{% url 'staff:left' s.pk %}">{% translate "Left the institute" %}</a>
+        {% else %}
+          <a class="button-small" href="{% url 'staff:rejoin' s.pk %}">{% translate "Joined again" %}</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+  <nav class="tabs no-print">{% for key, label in tabs %}<a href="?tab={{ key }}" {% if key == tab %}class="active"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+
+  {% if tab == "details" %}
+    <section class="card">
+      <dl class="details">
+        <dt>{% translate "Kind of job" %}</dt><dd>{{ s.get_job_kind_display }}</dd>
+        <dt>{% translate "Joining date" %}</dt><dd>{{ s.joining_date|date:"d-m-Y" }}</dd>
+        {% if s.left_on %}<dt>{% translate "Date left" %}</dt><dd>{{ s.left_on|date:"d-m-Y" }} — {{ s.left_reason }}</dd>{% endif %}
+        <dt>{% translate "Gender" %}</dt><dd>{{ s.get_gender_display|default:"—" }}</dd>
+        <dt>{% translate "Date of birth" %}</dt><dd>{{ s.date_of_birth|date:"d-m-Y"|default:"—" }}</dd>
+        <dt>{% translate "Phone number" %}</dt><dd>{{ s.phone|default:"—" }}</dd>
+        <dt>{% translate "Email" %}</dt><dd>{{ s.email|default:"—" }}</dd>
+        <dt>{% translate "Address" %}</dt><dd>{{ s.address|default:"—"|linebreaksbr }}</dd>
+        <dt>{% translate "Emergency contact" %}</dt><dd>{% if s.emergency_name %}{{ s.emergency_name }} · {{ s.emergency_phone|default:"—" }}{% else %}—{% endif %}</dd>
+        <dt>{% translate "Portal login" %}</dt><dd>{% if s.user %}{{ s.user.email }}{% else %}{% translate "Not linked (this person does not use the portal)" %}{% endif %}</dd>
+      </dl>
+    </section>
+  {% elif tab == "history" %}
+    <section class="card">
+      <h2>{% translate "History" %}</h2>
+      <ul class="history">
+        {% for h in history %}
+          <li><strong>{{ h.get_kind_display }}</strong> {% blocktranslate with d=h.effective_date|date:"d-m-Y" %}from {{ d }}{% endblocktranslate %}
+            {% for field, values in h.details.items %}{% if values.0 or values.1 %}<br>{{ field }}: {{ values.0 }} → {{ values.1 }}{% endif %}{% endfor %}
+            {% if h.reason %}<br>{{ h.reason }}{% endif %}
+            <span class="muted">· {% blocktranslate with who=h.changed_by.email|default:_("the system") when=h.changed_at|date:"d-m-Y" %}by {{ who }} on {{ when }}{% endblocktranslate %}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

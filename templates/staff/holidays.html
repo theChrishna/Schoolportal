@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Holidays" %} {{ year }} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p class="no-print"><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
+  <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong></div>
+  <div class="page-header">
+    <h1>{% blocktranslate %}Holidays {{ year }}{% endblocktranslate %}</h1>
+    <div class="button-row no-print">
+      <form method="get" class="filters"><label>{% translate "Year" %}<select name="year" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
+        <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript></form>
+      {% include "_print_button.html" %}
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Day" %}</th><th>{% translate "Holiday" %}</th><th class="no-print"></th></tr></thead>
+      <tbody>
+        {% for h in holidays %}<tr><td class="nowrap">{{ h.day|date:"d-m-Y" }}</td><td>{{ h.day|date:"l" }}</td><td>{{ h.name }}</td>
+          <td class="no-print"><a class="danger-link" href="{% url 'staff:holiday_remove' h.pk %}">{% translate "Remove" %}</a></td></tr>
+        {% empty %}<tr><td colspan="4" class="muted">{% translate "No holidays for this year yet." %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <section class="card form-card no-print">
+    <h2>{% translate "Add a holiday" %}</h2>
+    {% for e in form.non_field_errors %}<p class="alert">{{ e }}</p>{% endfor %}
+    <form method="post" novalidate>
+      {% csrf_token %}<input type="hidden" name="year" value="{{ year }}">
+      {% for field in form %}{% include "finance/_field.html" %}{% endfor %}
+      <button type="submit" class="button button-inline">{% translate "Add the holiday" %}</button>
+    </form>
+    {% if not holidays and last_year_count %}
+      <form method="post" action="{% url 'staff:holiday_copy' %}">
+        {% csrf_token %}<input type="hidden" name="year" value="{{ year }}">
+        <p>{% blocktranslate count n=last_year_count %}Last year had {{ n }} holiday.{% plural %}Last year had {{ n }} holidays.{% endblocktranslate %}
+          <button type="submit" class="button-small">{% translate "Copy last year's holidays" %}</button></p>
+        <p class="muted">{% translate "Festival dates move every year: check each date after copying." %}</p>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

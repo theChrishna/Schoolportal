@@ -36,6 +36,7 @@ Rules:
 - SMS in India needs DLT registration.
 
 ## Staff
+See `docs/staff.md` for what is built (step 12) and the open questions for the chairman and the CA (working days, leave year, kinds of leave, maternity leave).
 - Staff profile, contract, department, designation.
 - Attendance (biometric or mobile check-in) and leave types (casual, earned, maternity).
 - A person working at two institutes has two separate employment records.

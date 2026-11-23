@@ -31,7 +31,7 @@ class TenantContext:
     def has_data_tools(self):
         if self.can_view_access_page:
             return True
-        return bool(self.perms & (DATA_TOOL_PERMISSIONS | {Perm.DOCUMENTS_TYPES}))
+        return bool(self.perms & (DATA_TOOL_PERMISSIONS | {Perm.DOCUMENTS_TYPES, Perm.STAFF_LISTS}))
 
     @property
     def needs_selection(self):

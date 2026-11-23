@@ -41,6 +41,9 @@
         {% if "fees.due_list" in request.tenant.perms %}
           <a href="{% url 'fees:due' %}">{% translate "Fees" %}</a>
         {% endif %}
+        {% if "staff.view" in request.tenant.perms %}
+          <a href="{% url 'staff:list' %}">{% translate "Staff" %}</a>
+        {% endif %}
         {% if "scholarships.view" in request.tenant.perms %}
           <a href="{% url 'scholarships:list' %}">{% translate "Scholarships" %}</a>
         {% endif %}

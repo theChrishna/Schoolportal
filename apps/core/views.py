@@ -258,6 +258,16 @@ def data_tools_for(request):
             if waiting:
                 tools.append(("academics:convert", _("Check class names"),
                               _("%(count)s students still have only a typed class name. Turn the names into classes.") % {"count": waiting}))
+        if tenant.can(Perm.STAFF_IMPORT):
+            tools.append(("staff:import", _("Add many staff from a file"),
+                          _("For starting out: add the existing staff from an Excel or CSV file.")))
+        if tenant.can(Perm.STAFF_LISTS):
+            tools.append(("staff:departments", _("Departments and designations"),
+                          _("The lists used on staff records.")))
+            tools.append(("staff:holidays", _("Holidays"), _("The holiday list of each year. Printable.")))
+        if tenant.can(Perm.STAFF_SETUP):
+            tools.append(("staff:working_days", _("Working days of the week"),
+                          _("Which days are working days, and the Saturday rule.")))
         if tenant.can(Perm.FINANCE_SETUP):
             tools.append(("finance:receipt_details", _("Details printed on receipts"),
                           _("The institute's legal name, address and phone number at the top of each receipt.")))

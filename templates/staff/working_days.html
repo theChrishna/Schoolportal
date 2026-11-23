@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Working days of the week" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
+  <h1>{% translate "Working days of the week" %}</h1>
+  <section class="card">
+    <p class="big-line">{% blocktranslate %}Now: {{ now }}.{% endblocktranslate %}</p>
+    {% if default %}<p class="muted">{% translate "This is the starting rule (Monday to Saturday, Sunday off). It is an open question for the chairman." %}</p>{% endif %}
+    {% if rules %}
+      <h2>{% translate "Rules saved" %}</h2>
+      <ul>{% for r, words in rules %}<li>{% blocktranslate with d=r.effective_from|date:"d-m-Y" %}From {{ d }}{% endblocktranslate %}: {{ words }}</li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+  <section class="card form-card">
+    <h2>{% translate "Change the working days" %}</h2>
+    <p>{% translate "A change starts from a date you choose. Earlier days keep the old rule, so past attendance does not change." %}</p>
+    {% for e in form.non_field_errors %}<p class="alert">{{ e }}</p>{% endfor %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}{% include "finance/_field.html" %}{% endfor %}
+      <button type="submit" name="step" value="check" class="button button-inline">{% translate "Check" %}</button>
+    </form>
+  </section>
+{% endblock %}

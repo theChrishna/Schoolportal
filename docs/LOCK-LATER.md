@@ -22,6 +22,10 @@ We are in the building phase and the design is still changing, so some safeguard
 - [ ] Finance: a report of receipt number gaps and cancelled receipts for the auditor.
 - [ ] Finance: a generated PDF receipt with a verification QR code.
 - [ ] Finance: move the cash limit and back-dating days from settings into a settings table with effective dates (design rule 4), after the CA confirms the current law.
+- [ ] Staff: the head's and the chairman's staff records must be linked to their portal logins before real use, so the portal can stop anyone approving their own leave.
+- [ ] Staff (DPDP): how long records of staff who left are kept, and deleting them afterwards; staff can see their own data and ask for corrections; logging each time a staff record is opened.
+- [ ] Staff: lock a month's attendance and leave once payroll has run for it.
+- [ ] Staff: staff documents (certificates, ID copies) as private files with logged opening; PAN and bank details only with payroll, stored encrypted.
 - [ ] Fees: require a different person to approve a concession than the one who asked for it.
 - [ ] Documents: require a different person to verify than the one who uploaded.
 - [ ] Documents: a "withdrawn" action for the chairman and head. It stops the file from opening, deletes it from storage, and keeps a record of who withdrew it and why. For files uploaded to the wrong student, and for erasure requests.
