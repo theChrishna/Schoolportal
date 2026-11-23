@@ -1,0 +1,40 @@
+{% load i18n display %}
+{# The results part of the scholarship list. The full page includes it; live search gets only this. #}
+<h2 class="print-only">{% translate "Scholarships" %}</h2>
+<div class="page-header">
+  <p class="muted">{% if print_mode %}{{ found }}{% endif %}</p>
+  <div class="button-row no-print">
+    {% if print_mode %}{% include "_print_button.html" %}<a class="button-link" href="?{{ querystring }}">{% translate "Back to the normal list" %}</a>
+    {% elif total %}<a class="button-small" href="?{{ querystring }}{% if querystring %}&{% endif %}print=1">{% translate "Print this list" %}</a>
+      <a class="button-link" href="?{{ querystring }}{% if querystring %}&{% endif %}export=xlsx">{% translate "Download as Excel" %}</a>{% endif %}
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr>
+      <th>{% translate "Student" %}</th><th>{% translate "Class" %}</th><th>{% translate "Scheme and year" %}</th>
+      <th>{% translate "Status" %}</th><th>{% translate "Sanctioned" %}</th><th>{% translate "Money paid" %}</th>
+      <th>{% translate "Exam" %}</th><th>{% translate "Still to pay back" %}</th>
+    </tr></thead>
+    <tbody>
+      {% for a in rows %}
+        <tr>
+          <td><a href="{% url 'scholarships:detail' a.pk %}">{{ a.student.full_name }}</a><br><span class="muted">{{ a.student.admission_number }}</span></td>
+          <td>{{ a.student.class_section }}</td>
+          <td>{{ a.scheme.name }}<br><span class="muted">{{ a.academic_year }}</span></td>
+          <td><span class="status app-{{ a.status }}">{{ a.get_status_display }}</span>
+            {% if not a.undertaking_ok and a.status != "rejected" and a.status != "cancelled" %}<br><span class="warning-badge">{% translate "Undertaking missing" %}</span>{% endif %}</td>
+          <td class="money">{{ a.amount_sanctioned|inr }}</td>
+          <td class="money">{{ a.net|inr }}</td>
+          <td>{{ a.exam_status|default:"—" }}</td>
+          <td class="money">{% if a.still_to_pay_back %}{{ a.still_to_pay_back|inr }}{% else %}—{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" class="muted">{% translate "No scholarships match." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% include "_live_pages.html" %}

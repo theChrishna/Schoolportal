@@ -29,6 +29,13 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
   - [x] 12b. Daily staff attendance and the monthly attendance sheet
   - [ ] 12c. Leave: kinds of leave, leave year, balances (with opening balances), adding and approving leave
 - [ ] 13. Payroll, posting salaries to the ledger as expense entries
+
+- [ ] Later: filters for the cheques, refunds and hand-overs lists, once those lists get long. Reuse the shared live-list piece (`apps/core/live.py`, `templates/_live_*.html`; see `docs/ui-guidelines.md`).
+- [ ] Screens still to build that will have a search or filters. Each reuses the shared live-list piece (`live_list()`, `_live_form.html`, `_live_list.html`) and gets a test in `apps/core/tests/test_live_lists.py` that another institute or a role without access sees nothing through the live results:
+  - [ ] Leave lists (with step 12c)
+  - [ ] Audit log screen (today only in Django admin)
+  - [ ] Receipts list (search by receipt number, student, date range)
+  - [ ] Payments list (by date, how it was paid, status)
 - [ ] 14. DPDP: notices, consent, retention, breach process
 
 ## Prompt for step 1 (paste into Claude Code)

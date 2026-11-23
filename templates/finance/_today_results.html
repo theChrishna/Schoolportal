@@ -1,0 +1,39 @@
+{% load i18n display %}
+{# The results part of Today's money (viewing only). The full page includes it; a date change gets only this. #}
+<div class="big-figures">
+  <div class="big-figure"><span>{% translate "Collected" %}</span><strong>{{ total|inr }}</strong></div>
+  <div class="big-figure"><span>{% translate "Cash not yet handed over" %}</span><strong>{{ holding_total|inr }}</strong></div>
+  <div class="big-figure"><span>{% translate "Cheques and DDs waiting to clear" %}</span><strong>{{ cheques_total|inr }}</strong></div>
+</div>
+
+<section class="card">
+  <h2>{% translate "Collected, by how it was paid" %}</h2>
+  {% if by_kind %}
+    <dl class="details money-summary">{% for label, n, t in by_kind %}<dt>{{ label }} ({{ n }})</dt><dd class="money">{{ t|inr }}</dd>{% endfor %}</dl>
+    <h3>{% translate "By person" %}</h3>
+    <dl class="details money-summary">{% for r in by_person %}<dt>{{ r.collected_by__email }}</dt><dd class="money">{{ r.t|inr }}</dd>{% endfor %}</dl>
+  {% else %}<p class="muted">{% translate "Nothing collected on this day." %}</p>{% endif %}
+  {% if refunds_total %}<p>{% blocktranslate with t=refunds_total|inr %}Refunds paid out on this day: {{ t }}{% endblocktranslate %}</p>{% endif %}
+  <p><a class="no-print" href="{% url 'finance:collections' %}?day={{ day|date:'d-m-Y' }}">{% translate "See every receipt of the day" %}</a></p>
+</section>
+
+<section class="card">
+  <h2>{% translate "Cash" %}</h2>
+  <h3>{% translate "Not yet handed over (now)" %}</h3>
+  {% if holding %}<dl class="details money-summary">{% for who, t in holding %}<dt>{{ who }}</dt><dd class="money">{{ t|inr }}</dd>{% endfor %}</dl>
+  {% else %}<p class="muted">{% translate "Everyone has handed over their cash." %}</p>{% endif %}
+  <p>{% blocktranslate count n=submitted_n with t=submitted_total|inr %}{{ n }} handover waiting to be counted ({{ t }}).{% plural %}{{ n }} handovers waiting to be counted ({{ t }}).{% endblocktranslate %}</p>
+  <p>{% blocktranslate count n=counted_n with t=counted_total|inr %}{{ n }} counted handover not yet in the bank ({{ t }}).{% plural %}{{ n }} counted handovers not yet in the bank ({{ t }}).{% endblocktranslate %}</p>
+  {% if differences %}
+    <h3>{% translate "Differences found when counting on this day" %}</h3>
+    <ul>{% for c in differences %}<li>{{ c.handed_by.email }}: {{ c.difference|inr }} — {{ c.count_note }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if "finance.cash_close_verify" in request.tenant.perms %}<p class="no-print"><a href="{% url 'finance:cash_closes' %}">{% translate "Count cash and pay it into the bank" %}</a></p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>{% translate "Money accounts now" %}</h2>
+  <p class="muted">{% translate "Worked out from the money book (ledger)." %}</p>
+  <dl class="details money-summary">{% for a in accounts %}<dt>{{ a }}</dt><dd class="money">{{ a.balance|inr }}</dd>{% endfor %}</dl>
+</section>
+<p class="muted">{% translate "The month view, fees still owed in all, and the chairman's view of all institutes come in a later step." %}</p>

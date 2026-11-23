@@ -1,0 +1,4 @@
+{# What a live request gets: the new "N found" line and heading (swapped in place), then the results part. #}
+{% if found is not None %}<span id="result-count" hx-swap-oob="innerHTML">{{ found }}</span>{% endif %}
+{% if heading %}<span id="list-heading" hx-swap-oob="innerHTML">{{ heading }}</span>{% endif %}
+{% include results_template %}

@@ -34,14 +34,25 @@ The people using this portal are mostly older office staff, the chairman and ins
 - Printed pages and receipts are not affected.
 - Checked at 1366, 1920 and 2560 pixels wide (and 900): no page scrolls sideways and the text stays at 18px. Very wide tables (the monthly attendance sheet with 31 days) scroll inside their own box on smaller screens; the page itself never does.
 
-## Live search
-- Lists with a search box update **as the person types** (after a short pause of about 0.3 seconds) and **as soon as a filter changes**. Nobody has to press Search, but the Search button stays, and the page works without it (or without JavaScript).
-- The typed text and the cursor are never touched: only the results below the box change. A line such as "12 students found" updates and is read out by screen readers; "Searching…" shows while the list loads.
-- The page address follows the search and the filters, so Print, Back and bookmarks keep the same results. A new search starts at page 1; changing page keeps the search.
+## Live search and live filters
+- Every list with a search box or filters updates **without pressing Search**: typing updates the list after a short pause (about 0.3 seconds, older requests are cancelled); a dropdown, tab or tick box updates it straight away. The Search button stays, and every page works without JavaScript (filter-only pages keep a "Show" button for that case).
+- **Dates and amounts** update the list only when the value is complete and valid (a full DD-MM-YYYY date, a whole amount), never on every keystroke.
+- The typed text, the cursor and the focus never move: only the results below the form change. The "12 students found" line updates and is read out by screen readers (`aria-live`); "Searching…" shows while the list loads. When the heading depends on the filters ("Fees due by 15-01-2027"), it changes too.
+- The page address follows the search and filters, so Print, Back and bookmarks keep the same results. A change starts again at page 1; changing page keeps the search.
+- **Dashboards** refresh when the period, month or year changes, once for several quick changes (`data-live-wait`). They only read.
+- The **monthly attendance sheet** keeps its sideways scroll position when the month or department changes.
+- **Money screens only show.** A live refresh never changes a record: Collections and Today's money answer GET only.
+- **One shared piece**, reused by every list (never copy it into a list):
+  - `apps/core/live.py`: `live_list(request, page_template, results_template, context, found=..., heading=...)` renders the whole page, or for a live request only the results part. The live request goes to the **same view**, so the permission check and the institute filter are always the same code.
+  - `templates/_live_form.html` (attributes of the filter form), `templates/_live_list.html` (status lines and results box), `templates/_live_pages.html` (page links), `templates/_live_results.html` (what a live request gets).
+  - `static/js/live.js`: when to send; date and amount checks (`data-live-value="date"` / `"amount"`); tabs that belong to a list (`data-live-tab`); keeping sideways scroll (`data-keep-scroll`); single-dropdown pages (`data-auto-submit`); suggestions.
+  - To add a list: split the page into the full template and a `_results.html`, put `{% include "_live_form.html" %}` in the filter form and `{% include "_live_list.html" %}` where the results go, and return `live_list(...)` from the view. Add a test that someone from another institute, or without the role, sees nothing through the live results (`apps/core/tests/test_live_lists.py`).
+- **Single-dropdown pages** (fees setup, a student's Fees tab, a staff member's monthly tab) reload the whole page when the choice changes. There is no button to press.
+- **Suggestions only suggest.** On **Collect fees**, an exact admission number plus Enter still goes straight to the student. While typing, matching students are suggested under the box with admission number, name, class and father's name; a student opens only after a click, or Enter on a highlighted suggestion. A **student picker inside a form** (Add a scholarship application) works the same way, but picking only fills in the admission number: it never sends the form or picks a person by itself. Suggestion requests never follow a redirect.
 - Built with HTMX 2.0.11, self-hosted in `static/vendor/htmx-2.0.11/` (licence 0BSD, from the official npm package; checksum checked against the registry). No outside CDN.
-- A live request goes to the **same view** as the full page (`apps/core/live.py`), so the permission check and the institute filter are always the same. It gets only the results part.
 - HTMX keeps no copy of pages in the browser (`historyCacheSize: 0`): Back reloads the page from the server, so student details are never stored in the browser. Only the current page address is kept in the tab's session storage, which is cleared when the tab closes.
-- First on the student list. Collect fees will need separate care: the exact admission number plus Enter must still go straight to the student, and live results there may only suggest names, never pick a student by themselves.
+- Lists that refresh live: students, staff, scholarships, must pay back / paid back, fees due, concessions, collections, today's money, students with missing documents, who can use the portal, monthly attendance sheet, holidays, the Money / Students / Scholarships dashboards. Suggestions: Collect fees, Add a scholarship application.
+- Not live: cheques, refunds and hand-overs have no filters yet (see `docs/TODO.md`); "Move students to the next year" keeps its choose → check → save steps; the exam "find a mark to correct" box opens one record; daily staff attendance is a form; the chairman's "All institutes" view has no filters.
 
 ## Formats
 - Dates are shown and typed as **DD-MM-YYYY** (e.g. 05-08-2007). Date fields accept 05-08-2007 and 05/08/2007; never rely on the browser's date picker format.

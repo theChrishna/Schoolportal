@@ -1,0 +1,28 @@
+{% load i18n display %}
+{# The results part of the fees due list. The full page includes it; a filter change gets only this. #}
+{% if not year %}
+<p class="alert">{% translate "There is no current academic year yet." %}</p>
+{% else %}
+<div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong><br>
+  {% blocktranslate with y=year.name d=by|date:"d-m-Y" %}Fees due by {{ d }} ({{ y }}){% endblocktranslate %}{% if class_label %} · {{ class_label.name }}{% endif %}</div>
+<p class="print-only">{{ found }}</p>
+<div class="button-row no-print">
+  {% include "_print_button.html" %}
+  <a class="button-small" href="{{ download_url }}">{% translate "Download for Excel" %}</a>
+</div>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Phone number" %}</th><th>{% translate "Owed by this date" %}</th><th>{% translate "Still to pay for the year" %}</th><th>{% translate "Paid this year" %}</th></tr></thead>
+    <tbody>
+      {% for s in rows %}
+        <tr><td>{{ s.cur_class|default:"—" }}{% if s.cur_section %} – {{ s.cur_section }}{% endif %}</td>
+          <td><a href="{% url 'students:detail' s.pk %}?tab=fees&year={{ year.pk }}">{{ s.full_name }}</a></td>
+          <td>{{ s.admission_number }}</td><td>{{ s.phone|default:"—" }}</td>
+          <td class="money"><strong>{{ s.due|inr }}</strong></td><td class="money">{{ s.year_total|inr }}</td><td class="money">{{ s.paid_total|inr }}</td></tr>
+      {% empty %}
+        <tr><td colspan="7" class="muted">{% translate "Nobody owes anything by this date." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}

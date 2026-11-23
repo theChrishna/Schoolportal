@@ -1,0 +1,10 @@
+{% load i18n %}
+{# The "N found" and "Searching…" lines and the results box of a live list. Live requests get only the results (_live_results.html). #}
+<p class="live-status no-print">
+  <span id="result-count" role="status" aria-live="polite">{{ found|default_if_none:"" }}</span>
+  <span id="searching" class="htmx-indicator">{% translate "Searching…" %}</span>
+  <span id="live-error" class="field-error" hidden>{% if has_search %}{% translate "The list could not be updated. Press Search to try again." %}{% else %}{% translate "The list could not be updated. Reload the page to try again." %}{% endif %}</span>
+</p>
+<div id="results" class="live-results">
+  {% include results_template %}
+</div>

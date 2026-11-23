@@ -45,8 +45,8 @@
       <div class="page-header">
         <h2>{% blocktranslate with m=first|date:"F Y" %}Attendance in {{ m }}{% endblocktranslate %}</h2>
         <form method="get" class="filters no-print"><input type="hidden" name="tab" value="attendance">
-          <label>{% translate "Month" %}<select name="month">{% for m in months %}<option value="{{ m|date:'Y-m' }}" {% if m|date:'Y-m' == first|date:'Y-m' %}selected{% endif %}>{{ m|date:"F Y" }}</option>{% endfor %}</select></label>
-          <button type="submit" class="button-small">{% translate "Show" %}</button></form>
+          <label>{% translate "Month" %}<select name="month" data-auto-submit>{% for m in months %}<option value="{{ m|date:'Y-m' }}" {% if m|date:'Y-m' == first|date:'Y-m' %}selected{% endif %}>{{ m|date:"F Y" }}</option>{% endfor %}</select></label>
+          <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript></form>
       </div>
       {% for r in sheet.rows %}
         <div class="table-wrap"><table class="table month-sheet">

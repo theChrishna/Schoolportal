@@ -11,6 +11,7 @@ from django.views import View
 
 from apps.academics.models import AcademicYear
 from apps.core import access
+from apps.core.live import live_list
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm, Role
 from apps.core.templatetags.display import inr
@@ -30,8 +31,16 @@ def pages_for(request):
 
 def _context(request, current, period=None, **extra):
     years = AcademicYear.objects.order_by("-name")
+    # live_wait: several quick changes of the period, month or year run the figures once (static/js/live.js).
     return {"pages": pages_for(request), "current": current, "period": period, "years": years,
-            "months": figures.months_of(period.year) if period else [], "as_of": timezone.localtime(), **extra}
+            "months": figures.months_of(period.year) if period else [], "as_of": timezone.localtime(),
+            "live_wait": 600, **extra}
+
+
+def _page(request, template, body, ctx):
+    """A dashboard page, or for a live request (period, month or year changed) only its figures. Read-only."""
+    found = _("Figures as of %(t)s") % {"t": timezone.localtime(ctx["as_of"]).strftime("%d-%m-%Y %H:%M")}
+    return live_list(request, template, body, ctx, found=found)
 
 
 class DashboardHomeView(InstitutePermissionRequiredMixin, View):
@@ -58,8 +67,8 @@ class MoneyView(InstitutePermissionRequiredMixin, View):
         collections_url = f"{reverse('finance:collections')}?" + (
             urlencode({"day": period.start.strftime("%d-%m-%Y")}) if period.kind == "today"
             else urlencode({"from": period.start.strftime("%d-%m-%Y"), "to": period.end.strftime("%d-%m-%Y")}))
-        return render(request, "dashboards/money.html", _context(
-            request, "dashboards:money", period, m=data, collections_url=collections_url,
+        return _page(request, "dashboards/money.html", "dashboards/_money_body.html", _context(
+            request, "dashboards:money", period, title=_("Money"), m=data, collections_url=collections_url,
             balances=figures.balances(), can_due_list=request.tenant.can(Perm.FEES_DUE_LIST),
             yesterday_text=data["yesterday"].strftime("%d-%m-%Y"),
             year_end_query=("&by=" + period.year.end_date.strftime("%d-%m-%Y")) if period.year and period.year.dates_set else ""))
@@ -70,8 +79,8 @@ class StudentsView(InstitutePermissionRequiredMixin, View):
 
     def get(self, request):
         period = figures.period_from({**request.GET.dict(), "period": "year"})
-        return render(request, "dashboards/students.html", _context(
-            request, "dashboards:students", period, s=figures.students(period.year, request), year_only=True))
+        return _page(request, "dashboards/students.html", "dashboards/_students_body.html", _context(
+            request, "dashboards:students", period, title=_("Students"), s=figures.students(period.year, request), year_only=True))
 
 
 class ScholarshipsView(InstitutePermissionRequiredMixin, View):
@@ -80,8 +89,8 @@ class ScholarshipsView(InstitutePermissionRequiredMixin, View):
     def get(self, request):
         period = figures.period_from({**request.GET.dict(), "period": "year"})
         full = request.tenant.can(Perm.SCHOLARSHIPS_EDIT)  # the accountant sees only "must pay back" and "paid back"
-        return render(request, "dashboards/scholarships.html", _context(
-            request, "dashboards:scholarships", period, sc=figures.scholarships(period.year, full=full), full=full,
+        return _page(request, "dashboards/scholarships.html", "dashboards/_scholarships_body.html", _context(
+            request, "dashboards:scholarships", period, title=_("Scholarships"), sc=figures.scholarships(period.year, full=full), full=full,
             year_only=True))
 
 

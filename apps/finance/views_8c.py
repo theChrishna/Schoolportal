@@ -11,6 +11,7 @@ from django.utils.translation import gettext as _
 from django.views import View
 
 from apps.core.fields import DateDMYField
+from apps.core.live import live_list
 from apps.core.mixins import InstitutePermissionRequiredMixin, deny
 from apps.core.roles import Perm
 from apps.core.templatetags.display import inr
@@ -186,10 +187,15 @@ class DepositView(Verify, View):
 
 class TodayView(InstitutePermissionRequiredMixin, View):
     permission_required = Perm.FINANCE_TODAY
+    http_method_names = ["get", "head", "options"]  # viewing only
 
     def get(self, request):
         try:
             day = DateDMYField(required=False).clean(request.GET.get("day", "")) or timezone.localdate()
         except ValidationError:
             day = timezone.localdate()
-        return render(request, "finance/today.html", {"day": day, **cash.today_summary(day)})
+        summary = cash.today_summary(day)
+        # Live refresh only shows: this view only reads (GET), and changes nothing.
+        return live_list(request, "finance/today.html", "finance/_today_results.html", {"day": day, **summary},
+                         found=_("Collected on %(d)s: %(t)s") % {"d": day.strftime("%d-%m-%Y"), "t": inr(summary["total"])},
+                         heading=_("Money on %(d)s") % {"d": day.strftime("%d-%m-%Y")})

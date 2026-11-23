@@ -11,10 +11,7 @@
     {% endif %}
   </div>
 
-  <form method="get" action="{% url 'students:list' %}" id="student-filters" class="no-print"
-        hx-get="{% url 'students:list' %}" hx-target="#results" hx-swap="innerHTML"
-        hx-trigger="input changed delay:300ms from:#student-search, change from:#student-filters select, submit"
-        hx-sync="this:replace" hx-push-url="true" hx-indicator="#searching, #results">
+  <form method="get" action="{% url 'students:list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">
       <label for="student-search">{% translate "Find a student" %}</label>
       <div class="search-row">
@@ -49,12 +46,5 @@
     </div>
   </form>
 
-  <p class="live-status no-print">
-    <span id="result-count" role="status" aria-live="polite">{% include "students/_count.html" %}</span>
-    <span id="searching" class="htmx-indicator">{% translate "Searching…" %}</span>
-    <span id="live-error" class="field-error" hidden>{% translate "The list could not be updated. Press Search to try again." %}</span>
-  </p>
-  <div id="results" class="live-results">
-    {% include "students/_results.html" %}
-  </div>
+  {% include "_live_list.html" with has_search=True %}
 {% endblock %}

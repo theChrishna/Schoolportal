@@ -1,0 +1,69 @@
+{% load i18n display %}
+{# The figures of this dashboard. The full page includes them; a period, month or year change gets only these. #}
+{% if live and not year_only %}<select id="dash-month" hx-swap-oob="innerHTML">{% include "dashboards/_month_options.html" %}</select>{% endif %}
+{% if period.kind == "today" %}{% blocktranslate asvar period_words with d=period.label %}Today, {{ d }}{% endblocktranslate %}
+{% elif period.kind == "month" %}{% blocktranslate asvar period_words with d=period.start|date:"F Y" %}Month: {{ d }}{% endblocktranslate %}
+{% else %}{% blocktranslate asvar period_words with y=period.label %}Academic year {{ y }}{% endblocktranslate %}{% endif %}
+{% include "dashboards/_figures_head.html" %}
+<h2 class="period-title">{{ period_words }}</h2>
+
+<section class="card">
+  <h2>{% translate "Collected" %}</h2>
+  <div class="big-figures">
+    {% translate "Received" as l %}{% include "dashboards/_big.html" with label=l value=m.collected.received url=collections_url money=True %}
+    {% translate "Net, after bounced cheques and refunds" as l %}{% include "dashboards/_big.html" with label=l value=m.collected.net money=True %}
+  </div>
+  {% if m.collected.by_kind %}
+    <dl class="details money-summary">
+      {% for label, n, t in m.collected.by_kind %}<dt>{{ label }} ({{ n }})</dt><dd class="money">{{ t|inr }}</dd>{% endfor %}
+      {% if m.collected.bounced %}<dt>{% translate "Cheques and DDs bounced (taken back)" %}</dt><dd class="money">− {{ m.collected.bounced|inr }}</dd>{% endif %}
+      {% if m.collected.refunds %}<dt>{% translate "Refunds paid out" %}</dt><dd class="money">− {{ m.collected.refunds|inr }}</dd>{% endif %}
+    </dl>
+    <h3>{% translate "Received, by class" %}</h3>
+    {% include "dashboards/_bars.html" with items=m.collected_by_class money=True %}
+  {% else %}
+    <p class="muted">{% translate "Nothing received in this period." %}</p>
+  {% endif %}
+</section>
+
+{% if m.owed %}
+  <section class="card">
+    <h2>{% blocktranslate with y=period.year.name %}Fees still to pay ({{ y }}){% endblocktranslate %}</h2>
+    <div class="big-figures">
+      {% translate "Still to pay" as l %}{% include "dashboards/_big.html" with label=l value=m.owed.owed money=True %}
+      {% translate "Due by today" as l %}{% if can_due_list %}{% url 'fees:due' as due_url %}{% endif %}{% include "dashboards/_big.html" with label=l value=m.owed.due_now url=due_url money=True %}
+      {% translate "Overdue (last day to pay has passed)" as l %}{% include "dashboards/_big.html" with label=l value=m.owed.overdue money=True %}
+      {% translate "Students with fees overdue" as l %}{% if can_due_list %}{% with u=due_url|add:"?by="|add:yesterday_text %}{% include "dashboards/_big.html" with label=l value=m.owed.overdue_students url=u %}{% endwith %}{% else %}{% include "dashboards/_big.html" with label=l value=m.owed.overdue_students %}{% endif %}
+    </div>
+    <p>{% blocktranslate with t=m.owed.not_yet_due|inr %}Not due yet: {{ t }}.{% endblocktranslate %}
+      {% if m.owed.extra %}{% blocktranslate with t=m.owed.extra|inr %}Paid more than owed: {{ t }}.{% endblocktranslate %}{% endif %}</p>
+    <h3>{% translate "Still to pay, by class" %}</h3>
+    {% if can_due_list %}{% url 'fees:due' as due_link %}{% endif %}
+    {% include "dashboards/_bars.html" with items=m.owed_by_class money=True link_base=due_link link_extra=year_end_query %}
+  </section>
+{% endif %}
+
+<section class="card">
+  <h2>{% translate "Cash and cheques now" %}</h2>
+  <div class="big-figures">
+    {% url 'finance:cash_closes' as closes_url %}{% url 'finance:cheques' as cheques_url %}
+    {% translate "Cash not yet handed over" as l %}{% include "dashboards/_big.html" with label=l value=m.cash.holding_total url=closes_url money=True %}
+    {% translate "Handed over, waiting to be counted" as l %}{% include "dashboards/_big.html" with label=l value=m.cash.submitted_total url=closes_url money=True %}
+    {% translate "Counted, not yet in the bank" as l %}{% include "dashboards/_big.html" with label=l value=m.cash.counted_total url=closes_url money=True %}
+    {% translate "Cheques and DDs waiting to clear" as l %}{% include "dashboards/_big.html" with label=l value=m.cash.cheques_total url=cheques_url money=True %}
+  </div>
+  <h3>{% translate "Money accounts" %}</h3>
+  <dl class="details money-summary">{% for a, b in balances %}<dt>{{ a }}</dt><dd class="money">{{ b|inr }}</dd>{% endfor %}</dl>
+  <p class="no-print"><a href="{% url 'finance:today' %}">{% translate "Today's money: every detail of the day" %}</a></p>
+</section>
+
+<section class="card">
+  <h2>{% translate "Waiting for approval" %}</h2>
+  <p><a href="{% url 'fees:concessions' %}">{% blocktranslate count n=m.concessions_waiting %}{{ n }} concession{% plural %}{{ n }} concessions{% endblocktranslate %}</a> ·
+     <a href="{% url 'finance:refunds' %}">{% blocktranslate count n=m.refunds_waiting %}{{ n }} refund{% plural %}{{ n }} refunds{% endblocktranslate %}</a></p>
+</section>
+
+<section class="card">
+  <h2>{% translate "Income against expenses" %}</h2>
+  <p class="muted">{% translate "Comes with the expenses step (step 11)." %}</p>
+</section>

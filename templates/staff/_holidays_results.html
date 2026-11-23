@@ -1,0 +1,23 @@
+{% load i18n %}
+{# The results part of the holidays page. A year change gets only this; the "Add a holiday" form below is not touched. #}
+{% if live %}<input type="hidden" name="year" id="holiday-form-year" value="{{ year }}" hx-swap-oob="true">{% endif %}
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Day" %}</th><th>{% translate "Holiday" %}</th><th class="no-print"></th></tr></thead>
+    <tbody>
+      {% for h in holidays %}<tr><td class="nowrap">{{ h.day|date:"d-m-Y" }}</td><td>{{ h.day|date:"l" }}</td><td>{{ h.name }}</td>
+        <td class="no-print"><a class="danger-link" href="{% url 'staff:holiday_remove' h.pk %}">{% translate "Remove" %}</a></td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">{% translate "No holidays for this year yet." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if not holidays and last_year_count %}
+  <section class="card no-print">
+    <form method="post" action="{% url 'staff:holiday_copy' %}">
+      {% csrf_token %}<input type="hidden" name="year" value="{{ year }}">
+      <p>{% blocktranslate count n=last_year_count %}Last year had {{ n }} holiday.{% plural %}Last year had {{ n }} holidays.{% endblocktranslate %}
+        <button type="submit" class="button-small">{% translate "Copy last year's holidays" %}</button></p>
+      <p class="muted">{% translate "Festival dates move every year: check each date after copying." %}</p>
+    </form>
+  </section>
+{% endif %}

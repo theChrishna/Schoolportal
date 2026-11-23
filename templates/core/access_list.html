@@ -15,13 +15,13 @@
     <p class="muted">{% translate "You can see who has access. Only the system administrator can change it." %}</p>
   {% endif %}
 
-  <nav class="tabs">
-    <a href="?" {% if not show_ended %}class="active"{% endif %}>{% translate "Current access" %}</a>
-    <a href="?show=ended" {% if show_ended %}class="active"{% endif %}>{% translate "Past access" %}</a>
+  <nav class="tabs no-print">
+    <a href="?" data-live-tab="show" data-value="" {% if not show_ended %}class="active" aria-current="page"{% endif %}>{% translate "Current access" %}</a>
+    <a href="?show=ended" data-live-tab="show" data-value="ended" {% if show_ended %}class="active" aria-current="page"{% endif %}>{% translate "Past access" %}</a>
   </nav>
 
-  <form class="filters" method="get">
-    {% if show_ended %}<input type="hidden" name="show" value="ended">{% endif %}
+  <form method="get" action="{% url 'core:access_list' %}" class="filters no-print" {% include "_live_form.html" %}>
+    <input type="hidden" name="show" value="{% if show_ended %}ended{% endif %}">
     <label>{% translate "Role" %}
       <select name="role">
         <option value="">{% translate "All roles" %}</option>
@@ -38,44 +38,8 @@
         {% endfor %}
       </select>
     </label>
-    <button type="submit" class="button-small">{% translate "Show" %}</button>
+    <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
   </form>
 
-  <div class="table-wrap">
-    <table class="table">
-      <thead>
-        <tr>
-          <th>{% translate "Person" %}</th>
-          <th>{% translate "Role" %}</th>
-          <th>{% translate "Works at" %}</th>
-          <th>{% translate "Given by" %}</th>
-          <th>{% translate "Given on" %}</th>
-          {% if show_ended %}<th>{% translate "Removed by" %}</th><th>{% translate "Removed on" %}</th>{% endif %}
-          {% if can_manage and not show_ended %}<th></th>{% endif %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for m in memberships %}
-          <tr>
-            <td>{{ m.user.email }}{% if not m.user.is_active %} <span class="badge">{% translate "sign-in switched off" %}</span>{% endif %}</td>
-            <td>{{ m.get_role_display }}</td>
-            <td>{{ m.scope_label }}</td>
-            <td>{{ m.granted_by.email|default:_("the system") }}</td>
-            <td>{{ m.granted_at|date:"d-m-Y" }}</td>
-            {% if show_ended %}
-              <td>{{ m.ended_by.email|default:_("the system") }}</td>
-              <td>{{ m.ended_at|date:"d-m-Y" }}</td>
-            {% endif %}
-            {% if can_manage and not show_ended %}
-              <td class="actions">
-                {% if m.role != "platform_admin" %}<a href="{% url 'core:access_remove' m.pk %}">{% translate "Remove access" %}</a>{% endif %}
-              </td>
-            {% endif %}
-          </tr>
-        {% empty %}
-          <tr><td colspan="7" class="muted">{% translate "Nobody matches." %}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  {% include "_live_list.html" %}
 {% endblock %}

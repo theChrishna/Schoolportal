@@ -6,14 +6,13 @@ from django.db.models import Prefetch, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render, resolve_url
 from django.urls import reverse
-from django.utils.cache import patch_vary_headers
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, ngettext
 from django.views import View
 
 from apps.core.exports import XLSX_CONTENT_TYPE
-from apps.core.live import is_live_request
+from apps.core.live import live_list
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
 from apps.documents.services import checklist_rows
@@ -107,14 +106,8 @@ class StudentListView(ViewStudents, View):
             page = Paginator(ordered, PAGE_SIZE).get_page(request.GET.get("page"))
             rows, total = page.object_list, page.paginator.count
         classes, sections = _class_options()
-        params = request.GET.copy()
-        params.pop("page", None)
-        params.pop("print", None)
-        # Live search (HTMX) asks this same view, so the permission check and the institute filter are the same;
-        # it gets only the results part. Going Back reloads the whole page (see templates/base.html).
-        live = is_live_request(request) and not print_mode
-        response = render(request, "students/_results.html" if live else "students/list.html", {
-            "live": live,
+        # Live search asks this same view (same permission check and institute filter) and gets only the results.
+        return live_list(request, "students/list.html", "students/_results.html", {
             "page": page,
             "rows": rows,
             "total": total,
@@ -127,11 +120,8 @@ class StudentListView(ViewStudents, View):
             "section": section,
             "classes": classes,
             "sections": sections,
-            "querystring": params.urlencode(),
             "can_edit": request.tenant.can(Perm.STUDENTS_EDIT),
-        })
-        patch_vary_headers(response, ["HX-Request"])  # the full page and the results part are cached apart
-        return response
+        }, found=ngettext("%(n)s student found", "%(n)s students found", total) % {"n": total}, allow_live=not print_mode)
 
 
 class StudentDetailView(ViewStudents, View):

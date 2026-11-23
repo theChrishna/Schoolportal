@@ -1,0 +1,25 @@
+{% load i18n display %}
+{# The results part of Collections (viewing only). The full page includes it; a date change gets only this. #}
+<div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong><br>
+  {% if everyone %}{% blocktranslate with d=day|date:"d-m-Y" %}Collections of {{ d }}{% endblocktranslate %}{% else %}{% blocktranslate with d=day|date:"d-m-Y" who=user.email %}Collections of {{ d }} by {{ who }}{% endblocktranslate %}{% endif %}</div>
+<dl class="details money-summary">
+  {% for label, n, t in by_kind %}<dt>{{ label }} ({{ n }})</dt><dd class="money">{{ t|inr }}</dd>{% endfor %}
+  <dt><strong>{% translate "Total" %}</strong></dt><dd class="money"><strong>{{ total|inr }}</strong></dd>
+</dl>
+<p class="muted">{% translate "Cancelled receipts are listed but not counted." %}</p>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>{% translate "Receipt number" %}</th>{% if end %}<th>{% translate "Date" %}</th>{% endif %}<th>{% translate "Student" %}</th><th>{% translate "How it was paid" %}</th><th>{% translate "Amount" %}</th>{% if everyone %}<th>{% translate "Collected by" %}</th>{% endif %}<th>{% translate "Status" %}</th></tr></thead>
+    <tbody>
+      {% for r in receipts %}
+        <tr><td><a href="{% url 'finance:receipt' r.pk %}">{{ r.display_number }}</a></td>{% if end %}<td class="nowrap">{{ r.payment.received_on|date:"d-m-Y" }}</td>{% endif %}
+          <td>{{ r.payment.student.full_name }}<br><span class="muted">{{ r.payment.student.admission_number }}</span></td>
+          <td>{{ r.payment.get_kind_display }}</td><td class="money">{{ r.payment.amount|inr }}</td>
+          {% if everyone %}<td>{{ r.payment.collected_by.email }}</td>{% endif %}
+          <td>{% if r.is_cancelled %}{% translate "Cancelled" %}{% else %}{{ r.payment.get_status_display }}{% endif %}</td></tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted">{% translate "No collections on this day." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

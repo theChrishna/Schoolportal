@@ -1,0 +1,3 @@
+{# Attributes for the filter form of a live list: <form method="get" {% include "_live_form.html" %}>. #}
+{# static/js/live.js sends the "live" event: after a pause in typing, straight away for a filter, only for complete dates. #}
+id="live-filters" data-live {% if live_wait %}data-live-wait="{{ live_wait }}"{% endif %} hx-get="{{ request.path }}" hx-target="#results" hx-swap="innerHTML" hx-trigger="live, submit" hx-sync="this:replace" hx-push-url="true" hx-indicator="#searching, #results"

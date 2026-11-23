@@ -1,0 +1,38 @@
+{% load i18n %}
+{# The figures of this dashboard. The full page includes them; a period, month or year change gets only these. #}
+{% blocktranslate asvar period_words with y=period.year.name|default:"—" %}Academic year {{ y }}{% endblocktranslate %}
+{% include "dashboards/_figures_head.html" %}
+{% if not s %}
+  <p class="alert">{% translate "There is no current academic year yet." %}</p>
+{% else %}
+  <h2 class="period-title">{{ period_words }}</h2>
+  <section class="card">
+    <div class="big-figures">
+      {% url 'students:list' as students_url %}
+      {% translate "Studying" as l %}{% include "dashboards/_big.html" with label=l value=s.studying url=students_url %}
+      {% translate "New admissions this year" as l %}{% include "dashboards/_big.html" with label=l value=s.admitted %}
+      {% translate "Left the institute this year" as l %}{% include "dashboards/_big.html" with label=l value=s.left %}
+      {% translate "Completed the course this year" as l %}{% include "dashboards/_big.html" with label=l value=s.completed %}
+    </div>
+    {% if s.no_class %}<p class="alert">{% blocktranslate count n=s.no_class %}{{ n }} studying student has no class for this year yet.{% plural %}{{ n }} studying students have no class for this year yet.{% endblocktranslate %}</p>{% endif %}
+    <h3>{% translate "Studying, by class" %}</h3>
+    {% include "dashboards/_bars.html" with items=s.by_class link_base=students_url %}
+    <h3>{% translate "By section" %}</h3>
+    <table class="table">
+      <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Sections" %}</th></tr></thead>
+      <tbody>{% for cid, c in s.sections.items %}<tr><td>{{ c.name }}</td><td>{% for name, n in c.sections %}{{ name }}: {{ n }}{% if not forloop.last %} · {% endif %}{% endfor %}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+  {% if s.documents %}
+    <section class="card">
+      <h2>{% translate "Documents" %}</h2>
+      <div class="big-figures">
+        {% url 'documents:missing' as missing_url %}
+        {% translate "Students with must-have documents missing" as l %}{% include "dashboards/_big.html" with label=l value=s.documents.students_missing url=missing_url %}
+        {% translate "Documents waiting to be checked" as l %}{% include "dashboards/_big.html" with label=l value=s.documents.waiting %}
+      </div>
+      <h3>{% translate "Students missing each kind of document" %}</h3>
+      {% include "dashboards/_bars.html" with items=s.documents.by_type %}
+    </section>
+  {% endif %}
+{% endif %}

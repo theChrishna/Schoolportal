@@ -7,11 +7,12 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, ngettext
 from django.views import View
 
 from apps.core import audit
 from apps.core.exports import XLSX_CONTENT_TYPE
+from apps.core.live import live_list
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
 
@@ -49,10 +50,13 @@ class StaffListView(ViewStaff, View):
         printing = request.GET.get("print") == "1"
         if printing:
             audit.record("staff_list_printed", request=request, changes={"rows": staff.count()})
-        return render(request, "staff/list.html", {
+        staff = list(staff)
+        return live_list(request, "staff/list.html", "staff/_results.html", {
             "staff": staff, "q": q, "status": status, "department": department, "printing": printing,
             "departments": Department.objects.all(), "statuses": StaffStatus.choices,
-            "can_edit": request.tenant.can(Perm.STAFF_EDIT)})
+            "can_edit": request.tenant.can(Perm.STAFF_EDIT)},
+            found=ngettext("%(n)s staff member found", "%(n)s staff members found", len(staff)) % {"n": len(staff)},
+            allow_live=not printing)
 
 
 class StaffDetailView(ViewStaff, View):
@@ -263,10 +267,14 @@ class HolidaysView(Lists, View):
         return int(value) if value.isdigit() and 2000 <= int(value) <= 2100 else timezone.localdate().year
 
     def _page(self, request, form, year):
-        return render(request, "staff/holidays.html", {
-            "year": year, "form": form, "holidays": Holiday.objects.filter(day__year=year),
+        holidays = list(Holiday.objects.filter(day__year=year))
+        # A year change asks this same view (GET) and gets only the list; adding a holiday is a normal form (POST).
+        return live_list(request, "staff/holidays.html", "staff/_holidays_results.html", {
+            "year": year, "form": form, "holidays": holidays,
             "years": range(timezone.localdate().year - 1, timezone.localdate().year + 2),
-            "last_year_count": Holiday.objects.filter(day__year=year - 1).count()})
+            "last_year_count": Holiday.objects.filter(day__year=year - 1).count()},
+            found=ngettext("%(n)s holiday in %(y)s", "%(n)s holidays in %(y)s", len(holidays)) % {"n": len(holidays), "y": year},
+            heading=_("Holidays %(year)s") % {"year": year}, allow_live=request.method == "GET")
 
     def get(self, request):
         return self._page(request, HolidayForm(), self._year(request))

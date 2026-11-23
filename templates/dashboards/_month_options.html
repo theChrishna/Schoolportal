@@ -1,0 +1,1 @@
+{% for m in months %}<option value="{{ m|date:'Y-m' }}" {% if period.kind == "month" %}{% if m|date:'Y-m' == period.start|date:'Y-m' %}selected{% endif %}{% elif m|date:'Y-m' == as_of|date:'Y-m' %}selected{% endif %}>{{ m|date:"F Y" }}</option>{% endfor %}

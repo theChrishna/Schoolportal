@@ -5,37 +5,16 @@
 {% block extra_head %}<style>@page { size: A4 landscape; margin: 8mm; }</style>{% endblock %}
 
 {% block content %}
-  <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong> — {% translate "Monthly attendance sheet" %} {{ first|date:"F Y" }}{% if department %} · {{ department }}{% endif %}<br>
-    {% blocktranslate with t=as_of|date:"d-m-Y H:i" who=user.email %}Printed on {{ t }} by {{ who }}{% endblocktranslate %}</div>
   <div class="page-header no-print">
-    <h1>{% blocktranslate with m=first|date:"F Y" %}Monthly attendance sheet: {{ m }}{% endblocktranslate %}</h1>
+    <h1 id="list-heading">{{ heading }}</h1>
     <div class="button-row">{% include "_print_button.html" %}
       {% if "staff.attendance" in request.tenant.perms %}<a class="button-small" href="{% url 'staff:attendance' %}">{% translate "Daily attendance" %}</a>{% endif %}</div>
   </div>
-  <form method="get" class="filters no-print">
+  <form method="get" action="{% url 'staff:attendance_month' %}" class="filters no-print" {% include "_live_form.html" %}>
     <label>{% translate "Month" %}<select name="month">{% for m in months %}<option value="{{ m|date:'Y-m' }}" {% if m|date:'Y-m' == first|date:'Y-m' %}selected{% endif %}>{{ m|date:"F Y" }}</option>{% endfor %}</select></label>
     <label>{% translate "Department" %}<select name="department"><option value="">{% translate "All departments" %}</option>
       {% for d in departments %}<option value="{{ d.pk }}" {% if d == department %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></label>
-    <button type="submit" class="button-small">{% translate "Show" %}</button>
+    <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
   </form>
-  <div class="table-wrap">
-    <table class="table month-sheet">
-      <thead>
-        <tr><th>{% translate "Name" %}</th>
-          {% for day, kind, words in sheet.days %}<th class="day {{ kind }}" title="{{ words }}">{{ day|date:"j" }}<br><span class="muted">{{ day|date:"D"|slice:":2" }}</span></th>{% endfor %}
-          <th>{% translate "Present" %}</th><th>{% translate "Absent" %}</th><th>{% translate "Half days" %}</th><th>{% translate "Late" %}</th><th>{% translate "Leave" %}</th><th>{% translate "Not marked" %}</th></tr>
-      </thead>
-      <tbody>
-        {% for r in sheet.rows %}
-          <tr><th scope="row"><a href="{{ r.staff.get_absolute_url }}">{{ r.staff.full_name }}</a><br><span class="muted">{{ r.staff.department|default:"" }}</span></th>
-            {% for c in r.cells %}<td class="cell{% if c == 'A' %} cell-absent{% elif c == '?' %} cell-missing{% endif %}">{{ c }}</td>{% endfor %}
-            <td><strong>{{ r.totals.present|floatformat:"-1" }}</strong></td><td>{{ r.totals.absent }}</td><td>{{ r.totals.half }}</td>
-            <td>{{ r.totals.late }}</td><td>{{ r.totals.leave|floatformat:"-1" }}</td><td>{{ r.totals.not_marked }}</td></tr>
-        {% empty %}
-          <tr><td colspan="40" class="muted">{% translate "No staff on the roll in this month." %}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  <p class="legend">{% translate "P = present · A = absent · ½ = half day · LT = late (counts as present) · L = on leave · H = holiday · – = weekly day off · ? = not marked · empty = not working here on that day, or a day still to come" %}</p>
+  {% include "_live_list.html" %}
 {% endblock %}

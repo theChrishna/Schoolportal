@@ -5,22 +5,25 @@
 
 {% block content %}
   <h1>{% translate "Collect fees" %}</h1>
-  <form method="get" class="search-row">
+  <form method="get" action="{% url 'finance:collect_search' %}" class="search-row">
     <label for="q" class="visually-hidden">{% translate "Find a student" %}</label>
     <input type="search" id="q" name="q" value="{{ q }}" autofocus autocomplete="off" class="big-input"
-           placeholder="{% translate 'Admission number, name or phone number' %}">
+           placeholder="{% translate 'Admission number, name or phone number' %}"
+           data-suggest="{% url 'finance:collect_search' %}" data-suggest-pick="go" aria-describedby="collect-help">
     <button type="submit" class="button button-inline">{% translate "Find" %}</button>
   </form>
-  <p class="muted">{% translate "Type the admission number and press Enter to go straight to the student." %}</p>
+  <p class="muted" id="collect-help">{% translate "Type the admission number and press Enter to go straight to the student." %}
+    {% translate "Matching students are shown below the box as you type: click one, or choose one with the arrow keys and press Enter." %}</p>
   {% if q %}
     {% if students %}
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Class" %}</th><th></th></tr></thead>
+          <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Class" %}</th><th>{% translate "Father" %}</th><th></th></tr></thead>
           <tbody>
             {% for s in students %}
               <tr><td><strong>{{ s.full_name }}</strong></td><td>{{ s.admission_number }}</td>
                 <td>{{ s.cur_class|default:"—" }}{% if s.cur_section %} – {{ s.cur_section }}{% endif %}</td>
+                <td>{% for link in s.father_links %}{{ link.guardian.full_name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
                 <td><a class="button-small" href="{% url 'finance:collect' s.pk %}" {% if forloop.first %}autofocus{% endif %}>{% translate "Collect" %}</a></td></tr>
             {% endfor %}
           </tbody>

@@ -10,7 +10,7 @@
     {% if year %}
       <form method="get" class="filters no-print">
         <label>{% translate "Academic year" %}
-          <select name="year" onchange="this.form.submit()">{% for y in years %}<option value="{{ y.pk }}" {% if y == year %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select>
+          <select name="year" data-auto-submit>{% for y in years %}<option value="{{ y.pk }}" {% if y == year %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select>
         </label>
         <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
       </form>

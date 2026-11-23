@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django import forms
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.fields import DateDMYField
@@ -63,6 +64,13 @@ class ApplicationForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["scheme"].queryset = Scheme.objects.filter(is_active=True)
         self.fields["academic_year"].queryset = AcademicYear.objects.filter(is_closed=False)
+        # Student picker: matching students are suggested below the box (static/js/live.js). Choosing one only
+        # fills in the number; the person still presses "Save the application".
+        number = self.fields["admission_number"]
+        number.help_text = _("Type the admission number, or part of the name, then choose the student from the list "
+                             "below the box (click, or use the arrow keys and press Enter).")
+        number.widget.attrs.update({"data-suggest": reverse("scholarships:create"), "data-suggest-pick": "fill",
+                                    "autocomplete": "off"})
 
     def clean_admission_number(self):
         number = clean_text(self.cleaned_data["admission_number"])

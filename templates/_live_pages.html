@@ -1,0 +1,11 @@
+{% load i18n %}
+{# Page links of a live list. They keep the search and filters, and load only the results when JavaScript works. #}
+{% if page and page.has_other_pages %}
+  <nav class="pagination no-print" aria-label="{% translate 'Pages' %}">
+    {% if page.has_previous %}<a href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page.previous_page_number }}" hx-get="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page.previous_page_number }}"
+       hx-target="#results" hx-push-url="true" hx-sync="#live-filters:replace" hx-swap="innerHTML show:#results:top">← {% translate "Previous page" %}</a>{% endif %}
+    <span>{% blocktranslate with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
+    {% if page.has_next %}<a href="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page.next_page_number }}" hx-get="?{{ querystring }}{% if querystring %}&{% endif %}page={{ page.next_page_number }}"
+       hx-target="#results" hx-push-url="true" hx-sync="#live-filters:replace" hx-swap="innerHTML show:#results:top">{% translate "Next page" %} →</a>{% endif %}
+  </nav>
+{% endif %}

@@ -5,6 +5,8 @@
 
 {% block content %}
   {% include "dashboards/_top.html" %}
+  {% include "dashboards/_figures_head.html" %}
+  <p class="as-of no-print">{% blocktranslate with t=as_of|date:"d-m-Y H:i" %}Figures as of {{ t }}{% endblocktranslate %}</p>
   <p>{% translate "Read only. To see the lists behind a figure, or to do anything, open one institute." %}
      {% if c.groups|length == 1 %}{% blocktranslate with g=c.groups.0 %}Group: {{ g }}.{% endblocktranslate %}{% endif %}</p>
   {% if not c.rows %}

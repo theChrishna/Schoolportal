@@ -9,13 +9,14 @@
     <h1>{% translate "Staff" %}</h1>
     {% if can_edit %}<a class="button button-inline" href="{% url 'staff:create' %}">{% translate "Add a staff member" %}</a>{% endif %}
   </div>
-  <form method="get" class="no-print">
+  <form method="get" action="{% url 'staff:list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">
       <label for="staff-search">{% translate "Find a staff member" %}</label>
       <div class="search-row">
-        <input type="search" id="staff-search" name="q" value="{{ q }}" autofocus placeholder="{% translate 'Name, staff number or phone number' %}">
+        <input type="search" id="staff-search" name="q" value="{{ q }}" autofocus autocomplete="off" placeholder="{% translate 'Name, staff number or phone number' %}">
         <button type="submit" class="button">{% translate "Search" %}</button>
       </div>
+      <p class="help">{% translate "The list changes as you type. You can also press Search." %}</p>
     </div>
     <div class="filters">
       <label>{% translate "Status" %}
@@ -24,26 +25,9 @@
       <label>{% translate "Department" %}
         <select name="department"><option value="">{% translate "All departments" %}</option>
           {% for d in departments %}<option value="{{ d.pk }}" {% if d.pk|stringformat:"s" == department %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></label>
-      <button type="submit" class="button-small">{% translate "Show" %}</button>
+      <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
+      <a class="button-link" href="{% url 'staff:list' %}">{% translate "Clear the search" %}</a>
     </div>
   </form>
-  <div class="page-header">
-    <p class="muted">{% blocktranslate count n=staff|length %}{{ n }} staff member{% plural %}{{ n }} staff members{% endblocktranslate %}</p>
-    {% if printing %}<div class="button-row no-print">{% include "_print_button.html" %}<a class="button-link" href="?q={{ q|urlencode }}&status={{ status }}&department={{ department }}">{% translate "Back to the normal list" %}</a></div>
-    {% elif staff %}<a class="button-small no-print" href="?q={{ q|urlencode }}&status={{ status }}&department={{ department }}&print=1">{% translate "Print this list" %}</a>{% endif %}
-  </div>
-  <div class="table-wrap">
-    <table class="table">
-      <thead><tr><th>{% translate "Staff number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Designation" %}</th><th>{% translate "Department" %}</th><th>{% translate "Kind of job" %}</th><th>{% translate "Phone number" %}</th><th>{% translate "Status" %}</th></tr></thead>
-      <tbody>
-        {% for s in staff %}
-          <tr><td>{{ s.staff_number }}</td><td><a href="{{ s.get_absolute_url }}">{{ s.full_name }}</a></td>
-            <td>{{ s.designation|default:"—" }}</td><td>{{ s.department|default:"—" }}</td><td>{{ s.get_job_kind_display }}</td>
-            <td>{{ s.phone|default:"—" }}</td><td>{{ s.get_status_display }}</td></tr>
-        {% empty %}
-          <tr><td colspan="7" class="muted">{% translate "No staff match your search." %}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  {% include "_live_list.html" with has_search=True %}
 {% endblock %}

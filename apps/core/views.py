@@ -5,11 +5,13 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views import View
 from django.views.generic import TemplateView
 
 from . import access, audit
 from .forms import GrantAccessForm
+from .live import live_list
 from .middleware import SESSION_KEY
 from .mixins import deny
 from .models import Group, Institute, Membership
@@ -129,10 +131,11 @@ class AccessListView(LoginRequiredMixin, View):
                     role=Role.CHAIRMAN, group_id=chosen.group_id, ended_at__isnull=not show_ended
                 )
 
-        memberships = memberships.order_by("group__name", "institute__name", "role", "user__email")
-        return render(
+        memberships = list(memberships.order_by("group__name", "institute__name", "role", "user__email"))
+        return live_list(
             request,
             self.template_name,
+            "core/_access_results.html",
             {
                 "memberships": memberships,
                 "can_manage": can_manage,
@@ -142,6 +145,7 @@ class AccessListView(LoginRequiredMixin, View):
                 "selected_role": role,
                 "selected_institute": institute_id,
             },
+            found=ngettext("%(n)s role found", "%(n)s roles found", len(memberships)) % {"n": len(memberships)},
         )
 
 

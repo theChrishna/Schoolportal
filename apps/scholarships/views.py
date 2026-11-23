@@ -9,9 +9,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views import View
 
 from apps.core.exports import XLSX_CONTENT_TYPE, to_xlsx
+from apps.core.live import is_live_request, live_list, suggestions
 from apps.core.mixins import InstitutePermissionRequiredMixin, deny
 from apps.core.roles import Perm
 from apps.core.templatetags.display import inr
@@ -19,6 +21,7 @@ from apps.documents import services as document_services
 from apps.documents.models import StudentDocument
 from apps.students.forms import ImportUploadForm
 from apps.students.importer import ImportFileError
+from apps.students.search import find_students
 from apps.academics.models import AcademicYear
 from apps.exams.models import Exam
 
@@ -128,15 +131,13 @@ class ScholarshipListView(ViewScholarships, View):
         else:
             paginated = Paginator(apps, PAGE_SIZE).get_page(request.GET.get("page"))
             rows, total = add_exam_columns(list(paginated.object_list)), paginated.paginator.count
-        params = request.GET.copy()
-        for key in ("page", "print", "export"):
-            params.pop(key, None)
-        return page(request, "scholarships/list.html",
-                    page=paginated, rows=rows, total=total, print_mode=print_mode,
-                    statuses=ApplicationStatus.choices, exam_statuses=ConditionStatus.choices, schemes=Scheme.objects.all(),
-                    years=AcademicYear.objects.values_list("name", flat=True),
-                    querystring=params.urlencode(), can_edit=request.tenant.can(Perm.SCHOLARSHIPS_EDIT),
-                    **filters)
+        return live_list(request, "scholarships/list.html", "scholarships/_results.html", dict(
+            page=paginated, rows=rows, total=total, print_mode=print_mode,
+            statuses=ApplicationStatus.choices, exam_statuses=ConditionStatus.choices, schemes=Scheme.objects.all(),
+            years=AcademicYear.objects.values_list("name", flat=True),
+            can_edit=request.tenant.can(Perm.SCHOLARSHIPS_EDIT), **filters),
+            found=ngettext("%(n)s scholarship found", "%(n)s scholarships found", total) % {"n": total},
+            allow_live=not print_mode)
 
 
 # --- One application -------------------------------------------------------------------
@@ -196,6 +197,11 @@ class ApplicationCreateView(EditScholarships, View):
         })
 
     def get(self, request):
+        if is_live_request(request):
+            # The student picker: suggestions only (same view, so the same permission and institute checks).
+            # Picking one only fills in the admission number; it never sends the form.
+            q = " ".join(request.GET.get("q", "").split())[:100]
+            return suggestions(request, find_students(q, limit=8) if len(q) >= 2 else [], pick="fill")
         initial = {"admission_number": request.GET.get("student", "")}
         return self._page(request, ApplicationForm(initial=initial))
 
@@ -665,8 +671,10 @@ class PayBackListView(ViewScholarships, View):
         rows = list(_conditions().filter(status__in=statuses).order_by(
             "application__student__full_name"))
         total_due = sum((c.balance for c in rows), start=0)
-        return page(request, "scholarships/pay_back.html", rows=rows, show_paid=show_paid, total_due=total_due,
-                    can_record=request.tenant.can(Perm.SCHOLARSHIPS_MARK_REPAID))
+        heading = _("Scholarships paid back") if show_paid else _("Scholarship students who must pay back")
+        return live_list(request, "scholarships/pay_back.html", "scholarships/_pay_back_results.html", dict(
+            rows=rows, show_paid=show_paid, total_due=total_due, can_record=request.tenant.can(Perm.SCHOLARSHIPS_MARK_REPAID)),
+            found=ngettext("%(n)s student", "%(n)s students", len(rows)) % {"n": len(rows)}, heading=heading)
 
 
 class RepaymentView(InstitutePermissionRequiredMixin, View):

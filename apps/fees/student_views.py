@@ -10,12 +10,14 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views import View
 
 from apps.academics.models import AcademicYear, SchoolClass, Section
 from apps.academics.services import current_year
 from apps.core.exports import XLSX_CONTENT_TYPE, to_xlsx
 from apps.core.fields import DateDMYField
+from apps.core.live import live_list
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
 from apps.core.templatetags.display import inr
@@ -179,10 +181,13 @@ class ConcessionListView(InstitutePermissionRequiredMixin, View):
         qs = Concession.objects.select_related("student", "head", "asked_by", "decided_by")
         if year:
             qs = qs.filter(year=year)
-        return render(request, "fees/concessions.html", {
-            "waiting": qs.filter(status=Concession.Status.ASKED).order_by("asked_at"),
-            "others": qs.exclude(status=Concession.Status.ASKED)[:500], "year": year,
-            "years": AcademicYear.objects.all(), "can_approve": request.tenant.can(Perm.FEES_APPROVE)})
+        waiting = list(qs.filter(status=Concession.Status.ASKED).order_by("asked_at"))
+        return live_list(request, "fees/concessions.html", "fees/_concessions_results.html", {
+            "waiting": waiting, "others": qs.exclude(status=Concession.Status.ASKED)[:500], "year": year,
+            "years": AcademicYear.objects.all(), "can_approve": request.tenant.can(Perm.FEES_APPROVE)},
+            found=ngettext("%(n)s concession waiting for approval", "%(n)s concessions waiting for approval", len(waiting))
+            % {"n": len(waiting)},
+            heading=_("Concessions %(year)s") % {"year": year.name} if year else _("Concessions"))
 
 
 class ConcessionDecideView(InstitutePermissionRequiredMixin, View):
@@ -393,7 +398,7 @@ class DueListView(InstitutePermissionRequiredMixin, View):
     def get(self, request):
         year = _year_for(request)
         if year is None:
-            return render(request, "fees/due.html", {"year": None})
+            return live_list(request, "fees/due.html", "fees/_due_results.html", {"year": None})
         by = _date(request.GET.get("by", "")) or timezone.localdate()
         class_id, section_id = request.GET.get("class", ""), request.GET.get("section", "")
 
@@ -427,10 +432,13 @@ class DueListView(InstitutePermissionRequiredMixin, View):
             return response
         query = request.GET.copy()
         query["download"] = "xlsx"
-        return render(request, "fees/due.html", {
+        by_text = by.strftime("%d-%m-%Y")
+        return live_list(request, "fees/due.html", "fees/_due_results.html", {
             "year": year, "years": AcademicYear.objects.all(), "rows": rows, "total": total, "by": by,
             "classes": SchoolClass.objects.filter(is_active=True),
             "sections": Section.objects.select_related("school_class"), "class_id": class_id, "section_id": section_id,
             "printing": request.GET.get("print") == "1", "download_url": f"?{query.urlencode()}",
             "class_label": SchoolClass.objects.filter(pk=class_id).first() if class_id.isdigit() else None,
-        })
+        }, found=ngettext("%(n)s student owes %(t)s in all.", "%(n)s students owe %(t)s in all.", len(rows))
+            % {"n": len(rows), "t": inr(total)},
+            heading=_("Fees due by %(d)s") % {"d": by_text})

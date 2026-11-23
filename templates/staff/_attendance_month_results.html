@@ -1,0 +1,24 @@
+{% load i18n %}
+{# The results part of the monthly attendance sheet. A month or department change gets only this; the sheet keeps its sideways scroll (static/js/live.js). #}
+<div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong> — {% translate "Monthly attendance sheet" %} {{ first|date:"F Y" }}{% if department %} · {{ department }}{% endif %}<br>
+  {% blocktranslate with t=as_of|date:"d-m-Y H:i" who=user.email %}Printed on {{ t }} by {{ who }}{% endblocktranslate %}</div>
+<div class="table-wrap" id="month-sheet-box" data-keep-scroll>
+  <table class="table month-sheet">
+    <thead>
+      <tr><th>{% translate "Name" %}</th>
+        {% for day, kind, words in sheet.days %}<th class="day {{ kind }}" title="{{ words }}">{{ day|date:"j" }}<br><span class="muted">{{ day|date:"D"|slice:":2" }}</span></th>{% endfor %}
+        <th>{% translate "Present" %}</th><th>{% translate "Absent" %}</th><th>{% translate "Half days" %}</th><th>{% translate "Late" %}</th><th>{% translate "Leave" %}</th><th>{% translate "Not marked" %}</th></tr>
+    </thead>
+    <tbody>
+      {% for r in sheet.rows %}
+        <tr><th scope="row"><a href="{{ r.staff.get_absolute_url }}">{{ r.staff.full_name }}</a><br><span class="muted">{{ r.staff.department|default:"" }}</span></th>
+          {% for c in r.cells %}<td class="cell{% if c == 'A' %} cell-absent{% elif c == '?' %} cell-missing{% endif %}">{{ c }}</td>{% endfor %}
+          <td><strong>{{ r.totals.present|floatformat:"-1" }}</strong></td><td>{{ r.totals.absent }}</td><td>{{ r.totals.half }}</td>
+          <td>{{ r.totals.late }}</td><td>{{ r.totals.leave|floatformat:"-1" }}</td><td>{{ r.totals.not_marked }}</td></tr>
+      {% empty %}
+        <tr><td colspan="40" class="muted">{% translate "No staff on the roll in this month." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="legend">{% translate "P = present · A = absent · ½ = half day · LT = late (counts as present) · L = on leave · H = holiday · – = weekly day off · ? = not marked · empty = not working here on that day, or a day still to come" %}</p>

@@ -7,11 +7,14 @@ from django.core.exceptions import ValidationError
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views import View
 
 from apps.core.fields import DateDMYField
+from apps.core.live import live_list
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
 
@@ -112,6 +115,9 @@ class MonthSheetView(InstitutePermissionRequiredMixin, View):
         sheet = attendance.month_sheet(year, month, department=department)
         first = datetime.date(year, month, 1)
         months = attendance.recent_months()
-        return render(request, "staff/attendance_month.html", {
+        n = len(sheet["rows"])
+        return live_list(request, "staff/attendance_month.html", "staff/_attendance_month_results.html", {
             "sheet": sheet, "first": first, "department": department, "departments": Department.objects.all(),
-            "months": months, "as_of": timezone.localtime()})
+            "months": months, "as_of": timezone.localtime()},
+            found=ngettext("%(n)s staff member on the sheet", "%(n)s staff members on the sheet", n) % {"n": n},
+            heading=_("Monthly attendance sheet: %(m)s") % {"m": date_format(first, "F Y")})

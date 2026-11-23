@@ -16,14 +16,14 @@
   </div>
   <p class="muted">{% translate "Records only: the portal does not collect, hold or send money." %}</p>
 
-  <h2 class="print-only">{% translate "Scholarships" %}</h2>
-  <form method="get">
+  <form method="get" action="{% url 'scholarships:list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">
       <label for="scholarship-search">{% translate "Find a student" %}</label>
       <div class="search-row">
-        <input type="search" id="scholarship-search" name="q" value="{{ q }}" placeholder="{% translate 'Name or admission number' %}">
+        <input type="search" id="scholarship-search" name="q" value="{{ q }}" autocomplete="off" placeholder="{% translate 'Name or admission number' %}">
         <button type="submit" class="button">{% translate "Search" %}</button>
       </div>
+      <p class="help">{% translate "The list changes as you type. You can also press Search." %}</p>
     </div>
     <div class="filters">
       <label>{% translate "Status" %}
@@ -55,52 +55,9 @@
           <option value="missing" {% if undertaking == "missing" %}selected{% endif %}>{% translate "Missing" %}</option>
         </select>
       </label>
-      <button type="submit" class="button-small">{% translate "Show" %}</button>
-      <a class="button-link" href="?">{% translate "Clear the search" %}</a>
+      <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
+      <a class="button-link" href="{% url 'scholarships:list' %}">{% translate "Clear the search" %}</a>
     </div>
   </form>
-
-  <div class="page-header">
-    <p class="muted">{% blocktranslate count counter=total %}{{ counter }} scholarship{% plural %}{{ counter }} scholarships{% endblocktranslate %}</p>
-    <div class="button-row no-print">
-      {% if print_mode %}{% include "_print_button.html" %}<a class="button-link" href="?{{ querystring }}">{% translate "Back to the normal list" %}</a>
-      {% elif total %}<a class="button-small" href="?{{ querystring }}{% if querystring %}&{% endif %}print=1">{% translate "Print this list" %}</a>
-        <a class="button-link" href="?{{ querystring }}{% if querystring %}&{% endif %}export=xlsx">{% translate "Download as Excel" %}</a>{% endif %}
-    </div>
-  </div>
-
-  <div class="table-wrap">
-    <table class="table">
-      <thead><tr>
-        <th>{% translate "Student" %}</th><th>{% translate "Class" %}</th><th>{% translate "Scheme and year" %}</th>
-        <th>{% translate "Status" %}</th><th>{% translate "Sanctioned" %}</th><th>{% translate "Money paid" %}</th>
-        <th>{% translate "Exam" %}</th><th>{% translate "Still to pay back" %}</th>
-      </tr></thead>
-      <tbody>
-        {% for a in rows %}
-          <tr>
-            <td><a href="{% url 'scholarships:detail' a.pk %}">{{ a.student.full_name }}</a><br><span class="muted">{{ a.student.admission_number }}</span></td>
-            <td>{{ a.student.class_section }}</td>
-            <td>{{ a.scheme.name }}<br><span class="muted">{{ a.academic_year }}</span></td>
-            <td><span class="status app-{{ a.status }}">{{ a.get_status_display }}</span>
-              {% if not a.undertaking_ok and a.status != "rejected" and a.status != "cancelled" %}<br><span class="warning-badge">{% translate "Undertaking missing" %}</span>{% endif %}</td>
-            <td class="money">{{ a.amount_sanctioned|inr }}</td>
-            <td class="money">{{ a.net|inr }}</td>
-            <td>{{ a.exam_status|default:"—" }}</td>
-            <td class="money">{% if a.still_to_pay_back %}{{ a.still_to_pay_back|inr }}{% else %}—{% endif %}</td>
-          </tr>
-        {% empty %}
-          <tr><td colspan="8" class="muted">{% translate "No scholarships match." %}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-
-  {% if page and page.has_other_pages %}
-    <nav class="pagination">
-      {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">← {% translate "Previous page" %}</a>{% endif %}
-      <span>{% blocktranslate with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
-      {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">{% translate "Next page" %} →</a>{% endif %}
-    </nav>
-  {% endif %}
+  {% include "_live_list.html" with has_search=True %}
 {% endblock %}

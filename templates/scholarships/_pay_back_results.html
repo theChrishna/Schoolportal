@@ -1,0 +1,23 @@
+{% load i18n display %}
+{# The results part of "Must pay back" / "Paid back". The full page includes it; a tab change gets only this. #}
+{% if not show_paid %}<p class="checklist-line">{% translate "Still to be paid back in total" %}: <strong class="money">{{ total_due|inr }}</strong></p>{% endif %}
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>{% translate "Student" %}</th><th>{% translate "Class" %}</th><th>{% translate "Scheme and exam" %}</th><th>{% translate "Amount to pay back" %}</th><th>{% translate "Paid back" %}</th><th>{% translate "Still to pay back" %}</th>{% if can_record and not show_paid %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+      {% for c in rows %}
+        <tr>
+          <td><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a><br><span class="muted">{{ c.application.student.admission_number }}{% if c.application.student.status != "active" %} · {{ c.application.student.get_status_display }}{% endif %}</span></td>
+          <td>{{ c.application.student.class_section }}</td>
+          <td>{{ c.application.scheme.name }} {{ c.application.academic_year }}<br><span class="muted">{{ c.exam.name }}</span></td>
+          <td class="money">{{ c.amount_due|inr }}</td>
+          <td class="money">{{ c.paid_back|inr }}</td>
+          <td class="money"><strong>{{ c.balance|inr }}</strong></td>
+          {% if can_record and not show_paid %}<td class="row-actions"><a class="button-small" href="{% url 'scholarships:repayment' c.pk %}">{% translate "Record paying back" %}</a></td>{% endif %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="muted">{% translate "Nobody here." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

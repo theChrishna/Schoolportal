@@ -1,8 +1,7 @@
 {% load i18n %}
 {# The results part of the student list. The full page includes it; live search gets only this. #}
-{% if live %}<span id="result-count" hx-swap-oob="innerHTML">{% include "students/_count.html" %}</span>{% endif %}
 <div class="page-header">
-  <p class="muted">{% if print_mode %}{% include "students/_count.html" %}{% if total > print_limit %} {% blocktranslate with n=print_limit %}(the first {{ n }} are shown){% endblocktranslate %}{% endif %}{% endif %}</p>
+  <p class="muted">{% if print_mode %}{{ found }}{% if total > print_limit %} {% blocktranslate with n=print_limit %}(the first {{ n }} are shown){% endblocktranslate %}{% endif %}{% endif %}</p>
   {% if print_mode %}
     <div class="button-row no-print">{% include "_print_button.html" %}<a class="button-link" href="?{{ querystring }}">{% translate "Back to the normal list" %}</a></div>
   {% elif total %}
@@ -32,12 +31,4 @@
   </table>
 </div>
 
-{% if page and page.has_other_pages %}
-  <nav class="pagination" aria-label="{% translate 'Pages' %}">
-    {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}" hx-get="?{{ querystring }}&page={{ page.previous_page_number }}"
-       hx-target="#results" hx-push-url="true" hx-sync="#student-filters:replace" hx-swap="innerHTML show:#results:top">← {% translate "Previous page" %}</a>{% endif %}
-    <span>{% blocktranslate with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
-    {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}" hx-get="?{{ querystring }}&page={{ page.next_page_number }}"
-       hx-target="#results" hx-push-url="true" hx-sync="#student-filters:replace" hx-swap="innerHTML show:#results:top">{% translate "Next page" %} →</a>{% endif %}
-  </nav>
-{% endif %}
+{% include "_live_pages.html" %}

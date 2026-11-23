@@ -1,0 +1,10 @@
+{% load i18n %}
+{# The results part of the concessions page. The full page includes it; a year change gets only this. #}
+<section class="card">
+  <h2>{% translate "Waiting for approval" %}</h2>
+  {% include "fees/_concession_table.html" with items=waiting show_decide=can_approve %}
+</section>
+<section class="card">
+  <h2>{% translate "Decided" %}</h2>
+  {% include "fees/_concession_table.html" with items=others %}
+</section>

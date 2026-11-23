@@ -1,19 +1,23 @@
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views import View
 
 from apps.core import audit
 from apps.core.fields import DateDMYField
+from apps.core.live import is_live_request, live_list, suggestions
 from apps.core.mixins import InstitutePermissionRequiredMixin, deny
 from apps.core.roles import Perm
+from apps.core.templatetags.display import inr
 from apps.students.models import Student
+from apps.students.search import find_students
 from apps.students.status import StudentStatus
 
 from . import services
@@ -38,15 +42,16 @@ class CollectSearchView(Collect, View):
 
     def get(self, request):
         q = " ".join(request.GET.get("q", "").split())[:100]
+        if is_live_request(request):
+            # Suggestions while typing (same view, so the same permission and institute checks). They only
+            # suggest: never a redirect, never a student opened by itself. Reading only, nothing is changed.
+            return suggestions(request, find_students(q, limit=8) if len(q) >= 2 else [], pick="go")
         students = []
         if q:
             exact = Student.objects.exclude(status=StudentStatus.ENTERED_IN_ERROR).filter(admission_number__iexact=q)
             if exact.count() == 1:
                 return redirect("finance:collect", pk=exact.get().pk)
-            students = list(Student.objects.exclude(status=StudentStatus.ENTERED_IN_ERROR)
-                            .filter(Q(full_name__icontains=q) | Q(admission_number__icontains=q) | Q(phone__icontains=q)
-                                    | Q(guardian_links__guardian__phone__icontains=q))
-                            .distinct().with_class().order_by("full_name")[:30])
+            students = find_students(q, limit=30)
         return render(request, "finance/collect_search.html", {"q": q, "students": students})
 
 
@@ -172,6 +177,7 @@ class CollectionsView(InstitutePermissionRequiredMixin, View):
     """My collections (cashier), or everyone's (accountant, head), for one day."""
 
     permission_required = Perm.FEES_COLLECT
+    http_method_names = ["get", "head", "options"]  # viewing only
 
     def get(self, request):
         def read(name):
@@ -192,10 +198,22 @@ class CollectionsView(InstitutePermissionRequiredMixin, View):
         valid = Payment.objects.filter(receipt__in=receipts, receipt__cancelled_at__isnull=True)
         by_kind = valid.values("kind").annotate(t=Sum("amount"), n=Count("id")).order_by("kind")
         kinds = dict(Payment.Kind.choices)
-        return render(request, "finance/collections.html", {
+        receipts = list(receipts)
+        total = valid.aggregate(t=Sum("amount"))["t"] or Decimal(0)
+        d, e = start.strftime("%d-%m-%Y"), end.strftime("%d-%m-%Y")
+        if end != start:
+            heading = _("Collections from %(d)s to %(e)s") % {"d": d, "e": e}
+        elif everyone:
+            heading = _("Collections of %(d)s") % {"d": d}
+        else:
+            heading = _("My collections on %(d)s") % {"d": d}
+        # Live refresh only shows: this view only reads (GET), and changes nothing.
+        return live_list(request, "finance/collections.html", "finance/_collections_results.html", {
             "day": start, "end": end if end != start else None, "receipts": receipts, "everyone": everyone,
-            "by_kind": [(kinds[r["kind"]], r["n"], r["t"]) for r in by_kind],
-            "total": valid.aggregate(t=Sum("amount"))["t"] or Decimal(0)})
+            "by_kind": [(kinds[r["kind"]], r["n"], r["t"]) for r in by_kind], "total": total},
+            found=ngettext("%(n)s receipt, %(t)s in all", "%(n)s receipts, %(t)s in all", len(receipts))
+            % {"n": len(receipts), "t": inr(total)},
+            heading=heading)
 
 
 # --- Data tools: receipt details and money accounts -----------------------------------------------------------------

@@ -3,8 +3,10 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 from django.views import View
 
+from apps.core.live import live_list
 from apps.core.mixins import InstitutePermissionRequiredMixin, deny
 from apps.core.roles import Perm
 from apps.students.models import Student
@@ -328,7 +330,9 @@ class MissingDocumentsView(InstitutePermissionRequiredMixin, View):
         students = list(students.with_class().order_by("cur_position", "cur_class", "cur_section", "full_name")[:5000])
         missing = services.missing_by_student(request, students)
         rows = [(s, missing[s.pk]) for s in students if missing[s.pk]]
-        return render(request, "documents/missing.html", {
+        found = ngettext("%(n)s of %(checked)s students still miss documents.",
+                         "%(n)s of %(checked)s students still miss documents.", len(rows)) % {"n": len(rows), "checked": len(students)}
+        return live_list(request, "documents/missing.html", "documents/_missing_results.html", {
             "rows": rows,
             "checked_count": len(students),
             "class_name": class_name,
@@ -336,4 +340,4 @@ class MissingDocumentsView(InstitutePermissionRequiredMixin, View):
             "classes": SchoolClass.objects.filter(is_active=True),
             "sections": Section.objects.select_related("school_class"),
             "can_upload": request.tenant.can(Perm.DOCUMENTS_UPLOAD),
-        })
+        }, found=found)

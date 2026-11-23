@@ -4,38 +4,16 @@
 {% block title %}{% translate "Collections" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong><br>
-    {% if everyone %}{% blocktranslate with d=day|date:"d-m-Y" %}Collections of {{ d }}{% endblocktranslate %}{% else %}{% blocktranslate with d=day|date:"d-m-Y" who=user.email %}Collections of {{ d }} by {{ who }}{% endblocktranslate %}{% endif %}</div>
   <div class="page-header no-print">
-    <h1>{% if end %}{% blocktranslate with d=day|date:"d-m-Y" e=end|date:"d-m-Y" %}Collections from {{ d }} to {{ e }}{% endblocktranslate %}{% elif everyone %}{% blocktranslate with d=day|date:"d-m-Y" %}Collections of {{ d }}{% endblocktranslate %}{% else %}{% blocktranslate with d=day|date:"d-m-Y" %}My collections on {{ d }}{% endblocktranslate %}{% endif %}</h1>
+    <h1 id="list-heading">{{ heading }}</h1>
     <div class="button-row">
       {% include "_print_button.html" %}
       {% if "finance.cash_close_submit" in request.tenant.perms %}<a class="button-small" href="{% url 'finance:hand_over' %}">{% translate "Hand over my cash" %}</a>{% endif %}
     </div>
   </div>
-  <form method="get" class="filters no-print">
-    <label>{% translate "Day (DD-MM-YYYY)" %}<input type="text" name="day" value="{{ day|date:'d-m-Y' }}" size="10"></label>
+  <form method="get" action="{% url 'finance:collections' %}" class="filters no-print" {% include "_live_form.html" %}>
+    <label>{% translate "Day (DD-MM-YYYY)" %}<input type="text" name="day" value="{{ day|date:'d-m-Y' }}" size="10" inputmode="numeric" autocomplete="off" data-live-value="date"></label>
     <button type="submit" class="button-small">{% translate "Show" %}</button>
   </form>
-  <dl class="details money-summary">
-    {% for label, n, t in by_kind %}<dt>{{ label }} ({{ n }})</dt><dd class="money">{{ t|inr }}</dd>{% endfor %}
-    <dt><strong>{% translate "Total" %}</strong></dt><dd class="money"><strong>{{ total|inr }}</strong></dd>
-  </dl>
-  <p class="muted">{% translate "Cancelled receipts are listed but not counted." %}</p>
-  <div class="table-wrap">
-    <table class="table">
-      <thead><tr><th>{% translate "Receipt number" %}</th>{% if end %}<th>{% translate "Date" %}</th>{% endif %}<th>{% translate "Student" %}</th><th>{% translate "How it was paid" %}</th><th>{% translate "Amount" %}</th>{% if everyone %}<th>{% translate "Collected by" %}</th>{% endif %}<th>{% translate "Status" %}</th></tr></thead>
-      <tbody>
-        {% for r in receipts %}
-          <tr><td><a href="{% url 'finance:receipt' r.pk %}">{{ r.display_number }}</a></td>{% if end %}<td class="nowrap">{{ r.payment.received_on|date:"d-m-Y" }}</td>{% endif %}
-            <td>{{ r.payment.student.full_name }}<br><span class="muted">{{ r.payment.student.admission_number }}</span></td>
-            <td>{{ r.payment.get_kind_display }}</td><td class="money">{{ r.payment.amount|inr }}</td>
-            {% if everyone %}<td>{{ r.payment.collected_by.email }}</td>{% endif %}
-            <td>{% if r.is_cancelled %}{% translate "Cancelled" %}{% else %}{{ r.payment.get_status_display }}{% endif %}</td></tr>
-        {% empty %}
-          <tr><td colspan="6" class="muted">{% translate "No collections on this day." %}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  {% include "_live_list.html" %}
 {% endblock %}

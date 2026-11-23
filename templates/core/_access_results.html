@@ -1,0 +1,39 @@
+{% load i18n %}
+{# The results part of "Who can use the portal". The full page includes it; a filter or tab change gets only this. #}
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{% translate "Person" %}</th>
+        <th>{% translate "Role" %}</th>
+        <th>{% translate "Works at" %}</th>
+        <th>{% translate "Given by" %}</th>
+        <th>{% translate "Given on" %}</th>
+        {% if show_ended %}<th>{% translate "Removed by" %}</th><th>{% translate "Removed on" %}</th>{% endif %}
+        {% if can_manage and not show_ended %}<th></th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in memberships %}
+        <tr>
+          <td>{{ m.user.email }}{% if not m.user.is_active %} <span class="badge">{% translate "sign-in switched off" %}</span>{% endif %}</td>
+          <td>{{ m.get_role_display }}</td>
+          <td>{{ m.scope_label }}</td>
+          <td>{{ m.granted_by.email|default:_("the system") }}</td>
+          <td>{{ m.granted_at|date:"d-m-Y" }}</td>
+          {% if show_ended %}
+            <td>{{ m.ended_by.email|default:_("the system") }}</td>
+            <td>{{ m.ended_at|date:"d-m-Y" }}</td>
+          {% endif %}
+          {% if can_manage and not show_ended %}
+            <td class="actions">
+              {% if m.role != "platform_admin" %}<a href="{% url 'core:access_remove' m.pk %}">{% translate "Remove access" %}</a>{% endif %}
+            </td>
+          {% endif %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="muted">{% translate "Nobody matches." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,5 @@
+{% load i18n %}
+{# Printed at the top of every dashboard: institute, page, period, "Figures as of". #}
+<div class="print-only print-header"><strong>{% if all_institutes %}{% translate "All institutes" %}{% else %}{{ request.tenant.institute.name }}{% endif %}</strong> — {{ title }}<br>
+  {% if period %}{{ period_words }}<br>{% endif %}
+  {% blocktranslate with t=as_of|date:"d-m-Y H:i" %}Figures as of {{ t }}{% endblocktranslate %} · {% blocktranslate with who=user.email %}Printed by {{ who }}{% endblocktranslate %}</div>
