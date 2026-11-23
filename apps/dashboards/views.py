@@ -85,6 +85,16 @@ class ScholarshipsView(InstitutePermissionRequiredMixin, View):
             year_only=True))
 
 
+def staff_today(today):
+    """Counts for today's staff attendance (present includes late and half day)."""
+    from apps.staff import attendance
+
+    sheet = attendance.day_sheet(today)
+    c = sheet["counts"]
+    return {"total": sheet["total"], "not_marked": sheet["not_marked"] if sheet["kind"] == "working" else 0,
+            "present": c["present"] + c["late"] + c["half_day"], "absent": c["absent"], "on_leave": c["on_leave"]}
+
+
 # --- "At a glance" on the home page -------------------------------------------------------------------------------
 
 
@@ -116,6 +126,10 @@ def glance(request):
         waiting = (Concession.objects.filter(status=Concession.Status.ASKED).count()
                    + Refund.objects.filter(status=Refund.Status.ASKED).count())
         tiles.append(_tile(_("Concessions and refunds waiting for approval"), waiting, reverse("fees:concessions"), money=False))
+        staff = staff_today(today)
+        if staff["total"]:
+            tiles.append(_tile(_("Staff present today"), _("%(n)s of %(total)s") % {"n": staff["present"], "total": staff["total"]},
+                               reverse("staff:attendance"), money=False))
         return tiles
     if Role.ACCOUNTANT in roles:
         day = figures.period_from({"period": "today"})
@@ -131,6 +145,20 @@ def glance(request):
         return [_tile(_("My collections today"), mine["today"]["received"], reverse("finance:collections")),
                 _tile(_("My collections this month"), mine["month"]["received"]),
                 _tile(_("My cash not yet handed over"), mine["not_handed_over"], reverse("finance:hand_over"))]
+    if Role.HR in roles:
+        from django.db.models import Q
+
+        from apps.staff.models import StaffMember, StaffStatus
+
+        staff = staff_today(today)
+        first = today.replace(day=1)
+        moved = StaffMember.objects.filter(Q(joining_date__gte=first) | Q(left_on__gte=first)).count()
+        return [_tile(_("Working staff"), StaffMember.objects.filter(status=StaffStatus.WORKING).count(),
+                      reverse("staff:list"), money=False),
+                _tile(_("Attendance today: not marked yet"), staff["not_marked"], reverse("staff:attendance"), money=False),
+                _tile(_("Present today"), staff["present"], reverse("staff:attendance"), money=False),
+                _tile(_("Absent or on leave today"), staff["absent"] + staff["on_leave"], reverse("staff:attendance"), money=False),
+                _tile(_("Staff who joined or left this month"), moved, reverse("staff:list") + "?status=all", money=False)]
     if Role.REGISTRAR in roles:
         year = figures.period_from({"period": "year"}).year
         s = figures.students(year, request)

@@ -428,3 +428,12 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
 .two-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
 .plain-list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.35rem; }
 .inline-form { display: inline; margin-left: 0.5rem; }
+/* Monthly attendance sheet */
+.month-sheet th, .month-sheet td { padding: 0.25rem 0.3rem; text-align: center; font-size: 1rem; }
+.month-sheet th[scope="row"], .month-sheet thead th:first-child { text-align: left; white-space: nowrap; }
+.month-sheet .day.holiday, .month-sheet .day.off { background: #eef1f5; }
+.month-sheet .cell-absent { font-weight: 700; }
+.month-sheet .cell-missing { font-weight: 700; color: var(--warn-text); }
+.legend { margin-top: 0.75rem; }
+@media print { .month-sheet th, .month-sheet td { font-size: 8pt; padding: 1pt 2pt; } }
+form > .big-button { margin-bottom: 1rem; }

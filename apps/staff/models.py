@@ -179,3 +179,59 @@ class StaffImport(TenantModel):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class AttendanceStatus(models.TextChoices):
+    PRESENT = "present", _("Present")
+    ABSENT = "absent", _("Absent")
+    HALF_DAY = "half_day", _("Half day")
+    LATE = "late", _("Late")
+    ON_LEAVE = "on_leave", _("On leave")
+
+
+class StaffAttendance(TenantModel):
+    """One mark per staff member per day. A change on an earlier day is kept in AttendanceChange."""
+
+    class Source(models.TextChoices):
+        BY_HAND = "by_hand", _("Marked by hand")
+        LEAVE = "leave", _("From an approved leave")
+        DEVICE = "device", _("From the attendance machine")
+        FILE = "file", _("From a file")
+
+    staff = models.ForeignKey(StaffMember, on_delete=models.PROTECT, related_name="attendance")
+    day = models.DateField()
+    status = models.CharField(max_length=10, choices=AttendanceStatus.choices)
+    note = models.CharField(_("note"), max_length=200, blank=True)
+    source = models.CharField(max_length=10, choices=Source.choices, default=Source.BY_HAND)
+    in_time = models.TimeField(null=True, blank=True)  # for an attendance machine later
+    out_time = models.TimeField(null=True, blank=True)
+    marked_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    marked_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["day"]
+        indexes = [models.Index(fields=["institute", "day"], name="staff_attendance_day")]
+        constraints = [models.UniqueConstraint(fields=["staff", "day"], name="staff_attendance_one_per_day")]
+
+
+class AttendanceChange(TenantModel):
+    """A mark changed after its day: what it was, what it became, why. Only ever added."""
+
+    staff = models.ForeignKey(StaffMember, on_delete=models.PROTECT, related_name="attendance_changes")
+    day = models.DateField()
+    from_status = models.CharField(max_length=10, choices=AttendanceStatus.choices)
+    to_status = models.CharField(max_length=10, choices=AttendanceStatus.choices)
+    reason = models.TextField()
+    changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    changed_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-changed_at"]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise PermissionError("Attendance changes are never changed.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise PermissionError("Attendance changes are never deleted.")

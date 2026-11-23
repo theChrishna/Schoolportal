@@ -9,8 +9,9 @@
     {% for line in lines %}<p>{{ line }}</p>{% endfor %}
     <form method="post">
       {% csrf_token %}
+      {% for name, value in extra_hidden.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
       <div class="button-row">
-        <button type="submit" class="button button-inline{% if danger %} button-danger{% endif %}">{{ yes_label }}</button>
+        <button type="submit" class="button button-inline{% if danger %} button-danger{% endif %}" autofocus>{{ yes_label }}</button>
         <a class="button-small" href="{{ back_url }}">{% translate "No, go back" %}</a>
       </div>
     </form>

@@ -26,7 +26,7 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
 - [ ] 11. Expenses: categories, bills attached, approval for large amounts
 - [ ] 12. Staff, attendance, leave (see `docs/staff.md`), in three commits:
   - [x] 12a. Staff records, departments and designations, holidays, working days, add many staff from a file
-  - [ ] 12b. Daily staff attendance and the monthly attendance sheet
+  - [x] 12b. Daily staff attendance and the monthly attendance sheet
   - [ ] 12c. Leave: kinds of leave, leave year, balances (with opening balances), adding and approving leave
 - [ ] 13. Payroll, posting salaries to the ledger as expense entries
 - [ ] 14. DPDP: notices, consent, retention, breach process

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Staff attendance" %} {{ day|date:"d-m-Y" }}{% endblock %}
+
+{% block content %}
+  <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong></div>
+  <div class="page-header">
+    <h1>{% blocktranslate with d=day|date:"l, d-m-Y" %}Staff attendance: {{ d }}{% endblocktranslate %}</h1>
+    <div class="button-row no-print">
+      <a class="button-small" href="?day={{ previous|date:'d-m-Y' }}">← {% translate "Day before" %}</a>
+      {% if day < today %}<a class="button-small" href="?day={{ next|date:'d-m-Y' }}">{% translate "Day after" %} →</a>
+        <a class="button-small" href="?">{% translate "Today" %}</a>{% endif %}
+      <a class="button-small" href="{% url 'staff:attendance_month' %}?month={{ day|date:'Y-m' }}">{% translate "Monthly sheet" %}</a>
+      {% include "_print_button.html" %}
+    </div>
+  </div>
+  {% for e in errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
+  {% if refusal %}<p class="alert">{{ refusal }}</p>{% endif %}
+
+  {% if sheet.kind != "working" %}
+    <section class="card">
+      <p class="big-line">{% if sheet.kind == "holiday" %}{% blocktranslate with name=sheet.words %}Holiday: {{ name }}. No attendance is needed.{% endblocktranslate %}{% else %}{% blocktranslate with name=sheet.words %}Weekly day off ({{ name }}). No attendance is needed.{% endblocktranslate %}{% endif %}</p>
+      {% if not on_duty and not refusal %}<p class="no-print"><a class="button-small" href="?day={{ day|date:'d-m-Y' }}&on_duty=1">{% translate "Mark staff on duty anyway" %}</a></p>{% endif %}
+    </section>
+  {% endif %}
+
+  <div class="big-figures">
+    <div class="big-figure"><span>{% translate "Not marked" %}</span><strong>{{ sheet.not_marked }}</strong></div>
+    {% for status, n in sheet.counts.items %}{% if n %}<div class="big-figure"><span>{% if status == "present" %}{% translate "Present" %}{% elif status == "absent" %}{% translate "Absent" %}{% elif status == "half_day" %}{% translate "Half day" %}{% elif status == "late" %}{% translate "Late" %}{% else %}{% translate "On leave" %}{% endif %}</span><strong>{{ n }}</strong></div>{% endif %}{% endfor %}
+    <div class="big-figure"><span>{% translate "Staff in all" %}</span><strong>{{ sheet.total }}</strong></div>
+  </div>
+
+  {% if show_marking %}
+    {% if sheet.not_marked and not refusal %}
+      <form method="post" class="no-print">
+        {% csrf_token %}
+        <input type="hidden" name="day" value="{{ day|date:'d-m-Y' }}">{% if on_duty %}<input type="hidden" name="on_duty" value="1">{% endif %}
+        <button type="submit" name="step" value="everyone_check" class="button button-inline big-button">{% blocktranslate count n=sheet.not_marked %}Mark everyone present ({{ n }} person not marked yet){% plural %}Mark everyone present ({{ n }} people not marked yet){% endblocktranslate %}</button>
+      </form>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="day" value="{{ day|date:'d-m-Y' }}">{% if on_duty %}<input type="hidden" name="on_duty" value="1">{% endif %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Department" %}</th><th>{% translate "Attendance" %}</th><th>{% translate "Note" %}</th></tr></thead>
+          <tbody>
+            {% for line in sheet.lines %}
+              <tr>
+                <td><strong>{{ line.staff.full_name }}</strong><br><span class="muted">{{ line.staff.designation|default:"" }}</span></td>
+                <td>{{ line.staff.department|default:"—" }}</td>
+                <td>
+                  {% if line.mark.status == "on_leave" %}<strong>{% translate "On leave" %}</strong>
+                  {% elif refusal %}{{ line.mark.get_status_display|default:_("Not marked") }}
+                  {% else %}
+                    <select name="status_{{ line.staff.pk }}" aria-label="{% blocktranslate with n=line.staff.full_name %}Attendance of {{ n }}{% endblocktranslate %}">
+                      <option value="" {% if not line.value %}selected{% endif %}>{% translate "Not marked" %}</option>
+                      {% for value, label in choices %}<option value="{{ value }}" {% if value == line.value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                  {% endif %}
+                </td>
+                <td>{% if refusal or line.mark.status == "on_leave" %}{{ line.note|default:"" }}{% else %}<input type="text" name="note_{{ line.staff.pk }}" value="{{ line.note }}" maxlength="200" aria-label="{% translate 'Note' %}">{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="muted">{% translate "No staff on the roll for this day." %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if not refusal and sheet.lines %}
+        <p class="muted no-print">{% translate "“On leave” comes from an approved leave: add a leave on the staff member's page." %}</p>
+        <button type="submit" name="step" value="check" class="button button-inline no-print">{% translate "Save the changes" %}</button>
+      {% endif %}
+    </form>
+  {% endif %}
+{% endblock %}

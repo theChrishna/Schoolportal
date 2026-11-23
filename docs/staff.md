@@ -16,6 +16,19 @@ Payroll (salary, PF, ESI, tax) is a later step. It will have its own tables that
 - **Holidays** (Data tools, HR, head and chairman): a list per year with date and name, printable; "Copy last year's holidays" (then check each date: festival dates move).
 - **Working days of the week** (Data tools, head and chairman): which weekdays are working days and the Saturday rule (every Saturday / 2nd and 4th off / no Saturdays). A change starts from a chosen date; earlier days keep the old rule.
 
+## Daily attendance and the monthly sheet (12b, built)
+- `StaffAttendance` (one mark per staff member per day: present, absent, half day, late, on leave; with a note, the source and room for in/out times from an attendance machine later) and `AttendanceChange` (only added to). Rules in `apps/staff/attendance.py`.
+- **Staff attendance** page (HR, head, chairman: `staff.attendance`), one day at a time:
+  - Only staff on the roll that day (joined on or before it, not left before it).
+  - Everyone starts as **Not marked**. **Mark everyone present** (with a check page) marks only those not marked yet; staff already marked, including "On leave", are not changed.
+  - Then only the exceptions: a drop-down per person (present, absent, half day, late) and a note, **Save the changes**, a check page listing only the changed lines, then save.
+  - "On leave" is never set by hand: it comes from an approved leave (12c).
+  - Today can be changed freely. An earlier day of this month or last month needs a reason when a mark changes, and every such change is kept (who, when, from, to, why) and shown on the staff page. Older days and future days cannot be changed.
+  - On a holiday or weekly day off the page says no attendance is needed, with "Mark staff on duty anyway".
+- **Monthly attendance sheet** (`staff.view`), printable on A4 landscape: one line per staff member, one column per day, with P (present), A (absent), ½ (half day), LT (late, counts as present), L (on leave), H (holiday), – (weekly day off), ? (not marked), and empty (not working here that day, or still to come). Totals per person: present (half day counts ½), absent, half days, late, leave, not marked. Filter by department. A legend in words.
+- The staff page has an **Attendance** tab (one month, with the changes to earlier days).
+- Home page: HR sees working staff, today's attendance not marked yet, present today, absent or on leave today, and staff who joined or left this month. The head sees "Staff present today: n of m".
+
 ## Open questions for the chairman (and the CA)
 Every one of these is a setting with a default. Please confirm or change them.
 1. **Working days:** Monday to Saturday, Sunday off, every Saturday a working day.

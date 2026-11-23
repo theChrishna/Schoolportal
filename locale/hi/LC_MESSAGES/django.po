@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 12:45+0530\n"
+"POT-Creation-Date: 2026-11-23 12:54+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -464,6 +464,7 @@ msgid "Write it as DD-MM-YYYY, for example 05-08-2007."
 msgstr ""
 
 #: apps/core/fields.py:37 apps/students/forms.py:22
+#: templates/staff/attendance_check.html:22
 msgid "Please fill this in."
 msgstr ""
 
@@ -634,7 +635,7 @@ msgstr ""
 
 #: apps/core/roles.py:203 apps/dashboards/views.py:23 templates/base.html:48
 #: templates/dashboards/scholarships.html:4
-#: templates/dashboards/scholarships.html:7 templates/home.html:70
+#: templates/dashboards/scholarships.html:7 templates/home.html:74
 #: templates/scholarships/absent.html:4 templates/scholarships/absent.html:7
 #: templates/scholarships/detail.html:7 templates/scholarships/exams.html:4
 #: templates/scholarships/exams.html:7 templates/scholarships/list.html:4
@@ -813,7 +814,7 @@ msgstr ""
 
 #: apps/core/views.py:286 templates/core/access_grant.html:7
 #: templates/core/access_list.html:4 templates/core/access_list.html:8
-#: templates/home.html:86
+#: templates/home.html:90
 msgid "Who can use the portal"
 msgstr ""
 
@@ -844,68 +845,97 @@ msgstr ""
 msgid "Students"
 msgstr ""
 
-#: apps/dashboards/views.py:106 apps/dashboards/views.py:125
+#: apps/dashboards/views.py:116 apps/dashboards/views.py:139
 #: templates/dashboards/_combined_money.html:4
 msgid "Collected today"
 msgstr ""
 
-#: apps/dashboards/views.py:110
+#: apps/dashboards/views.py:120
 msgid "Still to pay this year"
 msgstr ""
 
-#: apps/dashboards/views.py:111 templates/dashboards/money.html:40
+#: apps/dashboards/views.py:121 templates/dashboards/money.html:40
 msgid "Students with fees overdue"
 msgstr ""
 
-#: apps/dashboards/views.py:118
+#: apps/dashboards/views.py:128
 msgid "Concessions and refunds waiting for approval"
 msgstr ""
 
-#: apps/dashboards/views.py:126 templates/dashboards/money.html:54
+#: apps/dashboards/views.py:131
+msgid "Staff present today"
+msgstr ""
+
+#: apps/dashboards/views.py:131
+#, python-format
+msgid "%(n)s of %(total)s"
+msgstr ""
+
+#: apps/dashboards/views.py:140 templates/dashboards/money.html:54
 #: templates/finance/today.html:18
 msgid "Cash not yet handed over"
 msgstr ""
 
-#: apps/dashboards/views.py:127 apps/finance/models.py:52
+#: apps/dashboards/views.py:141 apps/finance/models.py:52
 #: apps/finance/services.py:41 templates/dashboards/money.html:57
 #: templates/finance/cheques.html:4 templates/finance/cheques.html:8
 #: templates/finance/today.html:19 templates/home.html:46
 msgid "Cheques and DDs waiting to clear"
 msgstr ""
 
-#: apps/dashboards/views.py:128
+#: apps/dashboards/views.py:142
 msgid "Cash handovers to count"
 msgstr ""
 
-#: apps/dashboards/views.py:131 templates/home.html:34
+#: apps/dashboards/views.py:145 templates/home.html:34
 msgid "My collections today"
 msgstr ""
 
-#: apps/dashboards/views.py:132
+#: apps/dashboards/views.py:146
 msgid "My collections this month"
 msgstr ""
 
-#: apps/dashboards/views.py:133
+#: apps/dashboards/views.py:147
 msgid "My cash not yet handed over"
 msgstr ""
 
-#: apps/dashboards/views.py:139
+#: apps/dashboards/views.py:156
+msgid "Working staff"
+msgstr ""
+
+#: apps/dashboards/views.py:158
+msgid "Attendance today: not marked yet"
+msgstr ""
+
+#: apps/dashboards/views.py:159
+msgid "Present today"
+msgstr ""
+
+#: apps/dashboards/views.py:160
+msgid "Absent or on leave today"
+msgstr ""
+
+#: apps/dashboards/views.py:161
+msgid "Staff who joined or left this month"
+msgstr ""
+
+#: apps/dashboards/views.py:167
 msgid "Studying students"
 msgstr ""
 
-#: apps/dashboards/views.py:140 templates/dashboards/students.html:18
+#: apps/dashboards/views.py:168 templates/dashboards/students.html:18
 msgid "New admissions this year"
 msgstr ""
 
-#: apps/dashboards/views.py:142
+#: apps/dashboards/views.py:170
 msgid "Students with documents missing"
 msgstr ""
 
-#: apps/dashboards/views.py:144 templates/dashboards/students.html:37
+#: apps/dashboards/views.py:172 templates/dashboards/students.html:37
 msgid "Documents waiting to be checked"
 msgstr ""
 
-#: apps/dashboards/views.py:180 templates/base.html:33
+#: apps/dashboards/views.py:208 templates/base.html:33
 #: templates/dashboards/_combined_money.html:20
 #: templates/dashboards/_top.html:3 templates/dashboards/combined.html:4
 #: templates/dashboards/combined.html:25 templates/home.html:13
@@ -1757,6 +1787,8 @@ msgstr ""
 
 #: apps/fees/forms.py:156 apps/finance/forms.py:108 apps/finance/forms.py:117
 #: apps/finance/forms.py:125 templates/finance/cash_close.html:19
+#: templates/staff/attendance_day.html:47
+#: templates/staff/attendance_day.html:63
 msgid "Note"
 msgstr ""
 
@@ -1873,7 +1905,7 @@ msgid "why"
 msgstr ""
 
 #: apps/fees/models.py:153 apps/finance/models.py:255
-#: apps/finance/models.py:314
+#: apps/finance/models.py:314 apps/staff/models.py:204
 msgid "note"
 msgstr ""
 
@@ -2043,7 +2075,7 @@ msgstr ""
 #: apps/finance/views_8b.py:62 apps/finance/views_8b.py:65
 #: apps/finance/views_8b.py:114 apps/finance/views_8b.py:179
 #: apps/finance/views_8b.py:254 apps/finance/views_8c.py:109
-#: apps/staff/views.py:133 apps/staff/views.py:179
+#: apps/staff/views.py:142 apps/staff/views.py:188
 #: templates/academics/convert.html:38 templates/academics/promote.html:58
 #: templates/fees/add_missed.html:29 templates/fees/cancel.html:33
 #: templates/fees/charge.html:19 templates/fees/late_fines.html:34
@@ -2073,7 +2105,7 @@ msgstr ""
 #: apps/finance/views_8b.py:98 apps/finance/views_8b.py:145
 #: apps/finance/views_8b.py:203 apps/finance/views_8b.py:276
 #: apps/finance/views_8c.py:66 apps/finance/views_8c.py:146
-#: apps/staff/views.py:157 apps/staff/views.py:211 apps/staff/views.py:344
+#: apps/staff/views.py:166 apps/staff/views.py:220 apps/staff/views.py:353
 #: templates/academics/convert_check.html:8
 #: templates/academics/promote_check.html:8
 #: templates/fees/add_missed_check.html:4
@@ -2085,6 +2117,8 @@ msgstr ""
 #: templates/finance/collect_check.html:8
 #: templates/finance/deposit_check.html:4
 #: templates/finance/deposit_check.html:8
+#: templates/staff/attendance_check.html:4
+#: templates/staff/attendance_check.html:8
 msgid "Is this right?"
 msgstr ""
 
@@ -2227,6 +2261,8 @@ msgstr ""
 #: templates/fees/due.html:37 templates/fees/late_fines.html:23
 #: templates/fees/optional.html:16 templates/fees/plan_edit.html:21
 #: templates/finance/collect_search.html:19 templates/staff/_name_list.html:16
+#: templates/staff/attendance_day.html:47
+#: templates/staff/attendance_month.html:24
 #: templates/staff/import_preview.html:53 templates/staff/list.html:37
 #: templates/students/detail.html:55 templates/students/import_preview.html:53
 #: templates/students/list.html:62 templates/students/print.html:31
@@ -3126,7 +3162,7 @@ msgid "Cancel receipt %(n)s: %(amount)s from %(name)s."
 msgstr ""
 
 #: apps/finance/views_8b.py:149 apps/finance/views_8b.py:206
-#: apps/staff/views.py:161 apps/staff/views.py:210
+#: apps/staff/views.py:170 apps/staff/views.py:219
 #, python-format
 msgid "Why: %(r)s"
 msgstr ""
@@ -4272,7 +4308,7 @@ msgstr ""
 msgid "%(count)s scholarships from %(file)s were saved."
 msgstr ""
 
-#: apps/scholarships/views.py:863 apps/staff/views.py:419
+#: apps/scholarships/views.py:863 apps/staff/views.py:428
 #: apps/students/views.py:462
 msgid "Cancelled. Nothing was saved."
 msgstr ""
@@ -4329,6 +4365,26 @@ msgstr ""
 msgid "Yes, mark as absent from exam"
 msgstr ""
 
+#: apps/staff/attendance.py:55
+msgid "Attendance cannot be marked for a day in the future."
+msgstr ""
+
+#: apps/staff/attendance.py:57
+#, python-format
+msgid "Attendance from before %(d)s can no longer be changed."
+msgstr ""
+
+#: apps/staff/attendance.py:109 templates/staff/attendance_day.html:29
+#: templates/staff/attendance_day.html:55
+#: templates/staff/attendance_day.html:58
+#: templates/staff/attendance_month.html:26
+msgid "Not marked"
+msgstr ""
+
+#: apps/staff/attendance.py:125
+msgid "This is an earlier day, so please write why the marks are changed."
+msgstr ""
+
 #: apps/staff/calendar.py:16
 msgid "Monday"
 msgstr ""
@@ -4378,12 +4434,14 @@ msgstr ""
 msgid "Date of birth"
 msgstr ""
 
-#: apps/staff/forms.py:26 apps/staff/views.py:183
+#: apps/staff/forms.py:26 apps/staff/views.py:192
 #: templates/staff/detail.html:32
 msgid "Joining date"
 msgstr ""
 
 #: apps/staff/forms.py:27 apps/staff/forms.py:90
+#: templates/staff/attendance_day.html:47
+#: templates/staff/attendance_month.html:17
 #: templates/staff/import_preview.html:53 templates/staff/list.html:24
 #: templates/staff/list.html:37
 msgid "Department"
@@ -4686,11 +4744,54 @@ msgstr ""
 msgid "working days"
 msgstr ""
 
+#: apps/staff/models.py:185 templates/exams/blank_sheet.html:15
+#: templates/staff/attendance_day.html:30
+#: templates/staff/attendance_month.html:26
+msgid "Present"
+msgstr ""
+
+#: apps/staff/models.py:186 templates/exams/blank_sheet.html:15
+#: templates/staff/attendance_day.html:30
+#: templates/staff/attendance_month.html:26
+msgid "Absent"
+msgstr ""
+
+#: apps/staff/models.py:187 templates/staff/attendance_day.html:30
+msgid "Half day"
+msgstr ""
+
+#: apps/staff/models.py:188 templates/fees/_tab.html:60
+#: templates/finance/collect.html:66 templates/staff/attendance_day.html:30
+#: templates/staff/attendance_month.html:26
+msgid "Late"
+msgstr ""
+
+#: apps/staff/models.py:189 templates/staff/attendance_day.html:30
+#: templates/staff/attendance_day.html:54
+msgid "On leave"
+msgstr ""
+
+#: apps/staff/models.py:196
+msgid "Marked by hand"
+msgstr ""
+
+#: apps/staff/models.py:197
+msgid "From an approved leave"
+msgstr ""
+
+#: apps/staff/models.py:198
+msgid "From the attendance machine"
+msgstr ""
+
+#: apps/staff/models.py:199
+msgid "From a file"
+msgstr ""
+
 #: apps/staff/services.py:36
 msgid "This person has left the institute."
 msgstr ""
 
-#: apps/staff/services.py:44
+#: apps/staff/services.py:44 apps/staff/views_attendance.py:86
 msgid "Nothing was changed."
 msgstr ""
 
@@ -4717,194 +4818,232 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
+#: apps/staff/views.py:59 templates/exams/detail.html:26
+#: templates/staff/attendance_day.html:47
+msgid "Attendance"
+msgstr ""
+
 #: apps/staff/views.py:59 templates/scholarships/detail.html:119
-#: templates/staff/detail.html:45
+#: templates/staff/detail.html:69
 msgid "History"
 msgstr ""
 
-#: apps/staff/views.py:79 templates/staff/list.html:10
+#: apps/staff/views.py:88 templates/staff/list.html:10
 msgid "Add a staff member"
 msgstr ""
 
-#: apps/staff/views.py:79
+#: apps/staff/views.py:88
 msgid "Save the staff member"
 msgstr ""
 
-#: apps/staff/views.py:80
+#: apps/staff/views.py:89
 msgid "Save and add the next staff member"
 msgstr ""
 
-#: apps/staff/views.py:81
+#: apps/staff/views.py:90
 msgid "Only what is needed. No Aadhaar number and no bank details."
 msgstr ""
 
-#: apps/staff/views.py:92 apps/students/views.py:204 apps/students/views.py:327
+#: apps/staff/views.py:101 apps/students/views.py:204
+#: apps/students/views.py:327
 #, python-format
 msgid "%(name)s was added."
 msgstr ""
 
-#: apps/staff/views.py:101 apps/students/views.py:212
+#: apps/staff/views.py:110 apps/students/views.py:212
 #: apps/students/views.py:222 apps/students/views.py:343
 #: apps/students/views.py:355
 #, python-format
 msgid "Change details: %(name)s"
 msgstr ""
 
-#: apps/staff/views.py:102 apps/students/views.py:212
+#: apps/staff/views.py:111 apps/students/views.py:212
 #: apps/students/views.py:222
 msgid "Save changes"
 msgstr ""
 
-#: apps/staff/views.py:103
+#: apps/staff/views.py:112
 msgid "Department, designation and kind of job are changed with “Change job”."
 msgstr ""
 
-#: apps/staff/views.py:121 apps/students/views.py:220
+#: apps/staff/views.py:130 apps/students/views.py:220
 #: apps/students/views.py:353
 msgid "The changes were saved."
 msgstr ""
 
-#: apps/staff/views.py:132
+#: apps/staff/views.py:141
 #, python-format
 msgid "Change job: %(name)s"
 msgstr ""
 
-#: apps/staff/views.py:133
+#: apps/staff/views.py:142
 #, python-format
 msgid "Now: %(job)s"
 msgstr ""
 
-#: apps/staff/views.py:154
+#: apps/staff/views.py:163
 msgid "The job was changed."
 msgstr ""
 
-#: apps/staff/views.py:157
+#: apps/staff/views.py:166
 msgid "Yes, change the job"
 msgstr ""
 
-#: apps/staff/views.py:158
+#: apps/staff/views.py:167
 #, python-format
 msgid "From: %(job)s"
 msgstr ""
 
-#: apps/staff/views.py:159
+#: apps/staff/views.py:168
 #, python-format
 msgid "To: %(job)s, from %(d)s"
 msgstr ""
 
-#: apps/staff/views.py:165 templates/staff/detail.html:11
+#: apps/staff/views.py:174 templates/staff/detail.html:11
 msgid "no designation"
 msgstr ""
 
-#: apps/staff/views.py:165 templates/staff/detail.html:11
+#: apps/staff/views.py:174 templates/staff/detail.html:11
 msgid "no department"
 msgstr ""
 
-#: apps/staff/views.py:178
+#: apps/staff/views.py:187
 #, python-format
 msgid "Joined again: %(name)s"
 msgstr ""
 
-#: apps/staff/views.py:178
+#: apps/staff/views.py:187
 #, python-format
 msgid "Left the institute: %(name)s"
 msgstr ""
 
-#: apps/staff/views.py:183 templates/staff/detail.html:33
+#: apps/staff/views.py:192 templates/staff/detail.html:33
 msgid "Date left"
 msgstr ""
 
-#: apps/staff/views.py:202
+#: apps/staff/views.py:211
 msgid "Saved."
 msgstr ""
 
-#: apps/staff/views.py:205
+#: apps/staff/views.py:214
 #, python-format
 msgid "%(name)s joins again on %(d)s."
 msgstr ""
 
-#: apps/staff/views.py:205 templates/academics/promote_check.html:30
+#: apps/staff/views.py:214 templates/academics/promote_check.html:30
+#: templates/staff/attendance_check.html:26
 msgid "Yes, save"
 msgstr ""
 
-#: apps/staff/views.py:207
+#: apps/staff/views.py:216
 #, python-format
 msgid "%(name)s left the institute on %(d)s."
 msgstr ""
 
-#: apps/staff/views.py:208
+#: apps/staff/views.py:217
 msgid "They will no longer be on the attendance list after that day."
 msgstr ""
 
-#: apps/staff/views.py:209
+#: apps/staff/views.py:218
 msgid "Yes, they left"
 msgstr ""
 
-#: apps/staff/views.py:243
+#: apps/staff/views.py:252
 #, python-format
 msgid "“%(name)s” is already on the list."
 msgstr ""
 
-#: apps/staff/views.py:247
+#: apps/staff/views.py:256
 #, python-format
 msgid "“%(name)s” was added."
 msgstr ""
 
-#: apps/staff/views.py:271
+#: apps/staff/views.py:280
 #, python-format
 msgid "%(name)s on %(d)s was added."
 msgstr ""
 
-#: apps/staff/views.py:280
+#: apps/staff/views.py:289
 #, python-format
 msgid "Remove the holiday %(name)s on %(d)s?"
 msgstr ""
 
-#: apps/staff/views.py:281
+#: apps/staff/views.py:290
 msgid ""
 "That day becomes a normal working day again (unless it is a weekly day off)."
 msgstr ""
 
-#: apps/staff/views.py:282
+#: apps/staff/views.py:291
 msgid "Yes, remove the holiday"
 msgstr ""
 
-#: apps/staff/views.py:290
+#: apps/staff/views.py:299
 msgid "The holiday was removed."
 msgstr ""
 
-#: apps/staff/views.py:309
+#: apps/staff/views.py:318
 #, python-format
 msgid ""
 "%(n)s holidays were copied. Festival dates move every year: check each date "
 "now."
 msgstr ""
 
-#: apps/staff/views.py:342
+#: apps/staff/views.py:351
 msgid "The working days were saved."
 msgstr ""
 
-#: apps/staff/views.py:344
+#: apps/staff/views.py:353
 msgid "Yes, save the working days"
 msgstr ""
 
-#: apps/staff/views.py:345
+#: apps/staff/views.py:354
 #, python-format
 msgid "Working days from %(d)s: %(days)s."
 msgstr ""
 
-#: apps/staff/views.py:347
+#: apps/staff/views.py:356
 #, python-format
 msgid "Days before %(d)s keep the old rule."
 msgstr ""
 
-#: apps/staff/views.py:412
+#: apps/staff/views.py:421
 #, python-format
 msgid "%(count)s staff from %(file)s were saved."
 msgstr ""
 
-#: apps/staff/views.py:427 apps/students/views.py:470
+#: apps/staff/views.py:436 apps/students/views.py:470
 msgid "This file's lines are no longer kept."
+msgstr ""
+
+#: apps/staff/views_attendance.py:64
+#, python-format
+msgid "Mark %(n)s staff present for %(d)s?"
+msgstr ""
+
+#: apps/staff/views_attendance.py:65
+#, python-format
+msgid ""
+"%(n)s staff already marked (%(leave)s of them on leave) are not changed."
+msgstr ""
+
+#: apps/staff/views_attendance.py:67
+msgid ""
+"Afterwards, change only the staff who are absent, late or here for half a "
+"day."
+msgstr ""
+
+#: apps/staff/views_attendance.py:68
+msgid "Yes, mark them present"
+msgstr ""
+
+#: apps/staff/views_attendance.py:76
+#, python-format
+msgid "%(n)s staff were marked present."
+msgstr ""
+
+#: apps/staff/views_attendance.py:98
+#, python-format
+msgid "%(n)s changes were saved."
 msgstr ""
 
 #: apps/students/forms.py:51
@@ -5383,7 +5522,7 @@ msgstr ""
 #: templates/base.html:54 templates/core/data_tools.html:4
 #: templates/core/data_tools.html:7 templates/documents/bulk_start.html:7
 #: templates/documents/types.html:7 templates/fees/setup.html:7
-#: templates/finance/accounts.html:7 templates/home.html:76
+#: templates/finance/accounts.html:7 templates/home.html:80
 #: templates/scholarships/import_start.html:7
 #: templates/staff/departments.html:7 templates/staff/holidays.html:7
 #: templates/staff/import_start.html:7 templates/staff/working_days.html:7
@@ -5659,7 +5798,7 @@ msgstr ""
 #: templates/accounts/change_password.html:19 templates/documents/form.html:20
 #: templates/fees/add_missed.html:27 templates/fees/cancel.html:31
 #: templates/form_page.html:23 templates/scholarships/repayment_form.html:19
-#: templates/students/form.html:24
+#: templates/staff/attendance_check.html:19 templates/students/form.html:24
 msgid "required"
 msgstr ""
 
@@ -5671,7 +5810,7 @@ msgstr ""
 msgid "You are working in:"
 msgstr ""
 
-#: templates/base.html:19 templates/home.html:79
+#: templates/base.html:19 templates/home.html:83
 msgid "Change institute"
 msgstr ""
 
@@ -5693,7 +5832,7 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
-#: templates/base.html:45 templates/home.html:67 templates/staff/detail.html:4
+#: templates/base.html:45 templates/home.html:71 templates/staff/detail.html:4
 #: templates/staff/detail.html:7 templates/staff/list.html:4
 #: templates/staff/list.html:7 templates/staff/list.html:9
 msgid "Staff"
@@ -5701,7 +5840,7 @@ msgstr ""
 
 #: templates/base.html:51 templates/exams/detail.html:4
 #: templates/exams/detail.html:7 templates/exams/list.html:4
-#: templates/exams/list.html:8 templates/home.html:73
+#: templates/exams/list.html:8 templates/home.html:77
 msgid "Exams"
 msgstr ""
 
@@ -5714,7 +5853,7 @@ msgstr ""
 msgid "Printed on %(when)s by %(who)s"
 msgstr ""
 
-#: templates/confirm.html:14 templates/core/access_remove.html:15
+#: templates/confirm.html:15 templates/core/access_remove.html:15
 #: templates/fees/charge_check.html:35 templates/finance/move_extra.html:18
 msgid "No, go back"
 msgstr ""
@@ -5761,7 +5900,8 @@ msgstr ""
 #: templates/fees/_tab.html:14 templates/fees/concessions.html:13
 #: templates/fees/due.html:27 templates/fees/setup.html:15
 #: templates/finance/collections.html:18 templates/finance/today.html:14
-#: templates/scholarships/list.html:58 templates/staff/holidays.html:13
+#: templates/scholarships/list.html:58 templates/staff/attendance_month.html:19
+#: templates/staff/detail.html:49 templates/staff/holidays.html:13
 #: templates/staff/list.html:27 templates/students/list.html:43
 msgid "Show"
 msgstr ""
@@ -5791,7 +5931,7 @@ msgid "sign-in switched off"
 msgstr ""
 
 #: templates/core/access_list.html:63 templates/core/access_list.html:66
-#: templates/scholarships/detail.html:126 templates/staff/detail.html:51
+#: templates/scholarships/detail.html:126 templates/staff/detail.html:75
 #: templates/students/detail.html:87 templates/students/detail.html:103
 msgid "the system"
 msgstr ""
@@ -5898,7 +6038,7 @@ msgstr ""
 msgid "Printed by %(who)s"
 msgstr ""
 
-#: templates/dashboards/_top.html:19
+#: templates/dashboards/_top.html:19 templates/staff/attendance_day.html:13
 msgid "Today"
 msgstr ""
 
@@ -5910,7 +6050,8 @@ msgstr ""
 msgid "The academic year"
 msgstr ""
 
-#: templates/dashboards/_top.html:23
+#: templates/dashboards/_top.html:23 templates/staff/attendance_month.html:16
+#: templates/staff/detail.html:48
 msgid "Month"
 msgstr ""
 
@@ -6558,14 +6699,6 @@ msgid ""
 "students into the portal."
 msgstr ""
 
-#: templates/exams/blank_sheet.html:15
-msgid "Present"
-msgstr ""
-
-#: templates/exams/blank_sheet.html:15
-msgid "Absent"
-msgstr ""
-
 #: templates/exams/blank_sheet.html:15 templates/finance/receipt.html:71
 msgid "Signature"
 msgstr ""
@@ -6589,10 +6722,6 @@ msgstr ""
 
 #: templates/exams/detail.html:23
 msgid "Attendance by class"
-msgstr ""
-
-#: templates/exams/detail.html:26
-msgid "Attendance"
 msgstr ""
 
 #: templates/exams/detail.html:31
@@ -6797,10 +6926,6 @@ msgstr ""
 msgid "What for"
 msgstr ""
 
-#: templates/fees/_tab.html:60 templates/finance/collect.html:66
-msgid "Late"
-msgstr ""
-
 #: templates/fees/_tab.html:72 templates/fees/statement.html:25
 msgid "No fees charged for this year yet."
 msgstr ""
@@ -6937,6 +7062,7 @@ msgstr ""
 #: templates/finance/collect_check.html:30
 #: templates/finance/deposit_check.html:18
 #: templates/scholarships/confirm.html:19
+#: templates/staff/attendance_check.html:27
 msgid "No, change the details"
 msgstr ""
 
@@ -8082,47 +8208,65 @@ msgstr[1] ""
 msgid "Approve or refuse."
 msgstr ""
 
+#: templates/home.html:67 templates/staff/attendance_check.html:4
+#: templates/staff/attendance_day.html:4
+msgid "Staff attendance"
+msgstr ""
+
 #: templates/home.html:67
-msgid "Find a staff member, add or change a record."
+msgid "Mark today's attendance: everyone present, then only the exceptions."
+msgstr ""
+
+#: templates/home.html:70 templates/staff/attendance_month.html:4
+#: templates/staff/attendance_month.html:8
+msgid "Monthly attendance sheet"
 msgstr ""
 
 #: templates/home.html:70
+msgid "Every staff member, every day of the month. Printable."
+msgstr ""
+
+#: templates/home.html:71
+msgid "Find a staff member, add or change a record."
+msgstr ""
+
+#: templates/home.html:74
 msgid "Applications, payment records and paying back."
 msgstr ""
 
-#: templates/home.html:73
+#: templates/home.html:77
 msgid "University exams and attendance."
 msgstr ""
 
-#: templates/home.html:76
+#: templates/home.html:80
 msgid ""
 "Add many students or documents at once, documents we collect, who can use "
 "the portal."
 msgstr ""
 
-#: templates/home.html:79
+#: templates/home.html:83
 msgid "Work in another institute of the group."
 msgstr ""
 
-#: templates/home.html:82
+#: templates/home.html:86
 msgid "Fee payments, staff and payroll will appear here as each part is built."
 msgstr ""
 
-#: templates/home.html:84
+#: templates/home.html:88
 msgid ""
 "You manage who can use the portal in every group. You don't see student, fee "
 "or salary information."
 msgstr ""
 
-#: templates/home.html:86
+#: templates/home.html:90
 msgid "Give or remove access."
 msgstr ""
 
-#: templates/home.html:90
+#: templates/home.html:94
 msgid "No institute yet"
 msgstr ""
 
-#: templates/home.html:91
+#: templates/home.html:95
 msgid ""
 "You haven't been given a role at any institute yet. Ask the system "
 "administrator to give you access."
@@ -8560,6 +8704,120 @@ msgstr ""
 msgid "Use again"
 msgstr ""
 
+#: templates/staff/attendance_check.html:9
+#, python-format
+msgid "%(n)s change for %(d)s:"
+msgid_plural "%(n)s changes for %(d)s:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/staff/attendance_check.html:19
+msgid "Why are these marks changed?"
+msgstr ""
+
+#: templates/staff/attendance_check.html:21
+msgid ""
+"This is an earlier day, so the change and the reason are kept in the history."
+msgstr ""
+
+#: templates/staff/attendance_day.html:9
+#, python-format
+msgid "Staff attendance: %(d)s"
+msgstr ""
+
+#: templates/staff/attendance_day.html:11
+msgid "Day before"
+msgstr ""
+
+#: templates/staff/attendance_day.html:12
+msgid "Day after"
+msgstr ""
+
+#: templates/staff/attendance_day.html:14
+msgid "Monthly sheet"
+msgstr ""
+
+#: templates/staff/attendance_day.html:23
+#, python-format
+msgid "Holiday: %(name)s. No attendance is needed."
+msgstr ""
+
+#: templates/staff/attendance_day.html:23
+#, python-format
+msgid "Weekly day off (%(name)s). No attendance is needed."
+msgstr ""
+
+#: templates/staff/attendance_day.html:24
+msgid "Mark staff on duty anyway"
+msgstr ""
+
+#: templates/staff/attendance_day.html:31
+msgid "Staff in all"
+msgstr ""
+
+#: templates/staff/attendance_day.html:39
+#, python-format
+msgid "Mark everyone present (%(n)s person not marked yet)"
+msgid_plural "Mark everyone present (%(n)s people not marked yet)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/staff/attendance_day.html:57
+#, python-format
+msgid "Attendance of %(n)s"
+msgstr ""
+
+#: templates/staff/attendance_day.html:66
+msgid "No staff on the roll for this day."
+msgstr ""
+
+#: templates/staff/attendance_day.html:72
+msgid ""
+"“On leave” comes from an approved leave: add a leave on the staff member's "
+"page."
+msgstr ""
+
+#: templates/staff/attendance_day.html:73
+msgid "Save the changes"
+msgstr ""
+
+#: templates/staff/attendance_month.html:9
+#, python-format
+msgid "Printed on %(t)s by %(who)s"
+msgstr ""
+
+#: templates/staff/attendance_month.html:11
+#, python-format
+msgid "Monthly attendance sheet: %(m)s"
+msgstr ""
+
+#: templates/staff/attendance_month.html:13
+msgid "Daily attendance"
+msgstr ""
+
+#: templates/staff/attendance_month.html:17 templates/staff/list.html:25
+msgid "All departments"
+msgstr ""
+
+#: templates/staff/attendance_month.html:26
+msgid "Half days"
+msgstr ""
+
+#: templates/staff/attendance_month.html:26
+msgid "Leave"
+msgstr ""
+
+#: templates/staff/attendance_month.html:35
+msgid "No staff on the roll in this month."
+msgstr ""
+
+#: templates/staff/attendance_month.html:40
+msgid ""
+"P = present · A = absent · ½ = half day · LT = late (counts as present) · L "
+"= on leave · H = holiday · – = weekly day off · ? = not marked · empty = not "
+"working here on that day, or a day still to come"
+msgstr ""
+
 #: templates/staff/departments.html:10
 msgid "Departments"
 msgstr ""
@@ -8607,12 +8865,38 @@ msgstr ""
 msgid "Not linked (this person does not use the portal)"
 msgstr ""
 
-#: templates/staff/detail.html:48
+#: templates/staff/detail.html:46
+#, python-format
+msgid "Attendance in %(m)s"
+msgstr ""
+
+#: templates/staff/detail.html:56
+#, python-format
+msgid ""
+"Present %(p)s · absent %(a)s · half days %(h)s · late %(l)s · leave %(lv)s · "
+"not marked %(n)s"
+msgstr ""
+
+#: templates/staff/detail.html:58
+msgid "Not on the roll in this month."
+msgstr ""
+
+#: templates/staff/detail.html:60
+msgid ""
+"P = present · A = absent · ½ = half day · LT = late · L = on leave · H = "
+"holiday · – = weekly day off · ? = not marked"
+msgstr ""
+
+#: templates/staff/detail.html:62
+msgid "Changes to earlier days"
+msgstr ""
+
+#: templates/staff/detail.html:72
 #, python-format
 msgid "from %(d)s"
 msgstr ""
 
-#: templates/staff/detail.html:51 templates/students/detail.html:87
+#: templates/staff/detail.html:75 templates/students/detail.html:87
 #: templates/students/detail.html:103
 #, python-format
 msgid "by %(who)s on %(when)s"
@@ -8734,10 +9018,6 @@ msgstr ""
 
 #: templates/staff/list.html:23
 msgid "Everyone"
-msgstr ""
-
-#: templates/staff/list.html:25
-msgid "All departments"
 msgstr ""
 
 #: templates/staff/list.html:31

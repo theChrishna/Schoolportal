@@ -130,6 +130,9 @@ Use these words on every screen, message and printout. Check new words with a st
 | Relieved / terminated / resigned | Left the institute |
 | Rejoined | Joined again |
 | Weekly off | Weekly day off |
+| Unmarked / pending | Not marked |
+| Bulk mark present | Mark everyone present |
+| Muster roll / attendance register | Monthly attendance sheet |
 | **General** | |
 | Log out | Sign out |
 | Select institute | Choose the institute you are working in |

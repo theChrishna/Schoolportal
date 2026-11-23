@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Is this right?" %} · {% translate "Staff attendance" %}{% endblock %}
+
+{% block content %}
+  <section class="card form-card">
+    <h1>{% translate "Is this right?" %}</h1>
+    <p>{% blocktranslate with d=day|date:"d-m-Y" count n=changes|length %}{{ n }} change for {{ d }}:{% plural %}{{ n }} changes for {{ d }}:{% endblocktranslate %}</p>
+    <ul class="confirm-lines">
+      {% for c in changes %}<li><strong>{{ c.staff.full_name }}</strong>: {{ c.label_old }} → <strong>{{ c.label_new }}</strong>{% if c.note %} ({{ c.note }}){% endif %}</li>{% endfor %}
+    </ul>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="day" value="{{ day|date:'d-m-Y' }}">{% if on_duty %}<input type="hidden" name="on_duty" value="1">{% endif %}
+      {% for c in changes %}<input type="hidden" name="status_{{ c.staff.pk }}" value="{{ c.new }}"><input type="hidden" name="note_{{ c.staff.pk }}" value="{{ c.note }}">{% endfor %}
+      {% if needs_reason %}
+        <div class="field">
+          <label for="reason">{% translate "Why are these marks changed?" %} <span class="required">({% translate "required" %})</span></label>
+          <textarea id="reason" name="reason" rows="2" maxlength="1000">{{ reason }}</textarea>
+          <p class="help">{% translate "This is an earlier day, so the change and the reason are kept in the history." %}</p>
+          {% if reason_missing %}<p class="field-error">{% translate "Please fill this in." %}</p>{% endif %}
+        </div>
+      {% endif %}
+      <div class="button-row">
+        <button type="submit" name="step" value="save" class="button button-inline" autofocus>{% translate "Yes, save" %}</button>
+        <button type="submit" name="step" value="edit" class="button-small">{% translate "No, change the details" %}</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

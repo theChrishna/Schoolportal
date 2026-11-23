@@ -63,7 +63,11 @@
       {% if "fees.approve" in request.tenant.perms and concessions_waiting %}
         <li><a class="tile" href="{% url 'fees:concessions' %}"><strong>{% blocktranslate count n=concessions_waiting %}{{ n }} concession waiting for approval{% plural %}{{ n }} concessions waiting for approval{% endblocktranslate %}</strong><span>{% translate "Approve or refuse." %}</span></a></li>
       {% endif %}
+      {% if "staff.attendance" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'staff:attendance' %}"><strong>{% translate "Staff attendance" %}</strong><span>{% translate "Mark today's attendance: everyone present, then only the exceptions." %}</span></a></li>
+      {% endif %}
       {% if "staff.view" in request.tenant.perms %}
+        <li><a class="tile" href="{% url 'staff:attendance_month' %}"><strong>{% translate "Monthly attendance sheet" %}</strong><span>{% translate "Every staff member, every day of the month. Printable." %}</span></a></li>
         <li><a class="tile" href="{% url 'staff:list' %}"><strong>{% translate "Staff" %}</strong><span>{% translate "Find a staff member, add or change a record." %}</span></a></li>
       {% endif %}
       {% if "scholarships.view" in request.tenant.perms %}

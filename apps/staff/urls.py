@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import views, views_attendance
 
 app_name = "staff"
 
@@ -23,4 +23,6 @@ urlpatterns = [
     path("import/<int:pk>/confirm/", views.ImportConfirmView.as_view(), name="import_confirm"),
     path("import/<int:pk>/cancel/", views.ImportCancelView.as_view(), name="import_cancel"),
     path("import/<int:pk>/checked.xlsx", views.ImportReportView.as_view(), name="import_report"),
+    path("attendance/", views_attendance.AttendanceDayView.as_view(), name="attendance"),
+    path("attendance/month/", views_attendance.MonthSheetView.as_view(), name="attendance_month"),
 ]

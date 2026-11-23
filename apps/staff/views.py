@@ -56,14 +56,23 @@ class StaffListView(ViewStaff, View):
 
 
 class StaffDetailView(ViewStaff, View):
-    TABS = [("details", gettext_lazy("Details")), ("history", gettext_lazy("History"))]
+    TABS = [("details", gettext_lazy("Details")), ("attendance", gettext_lazy("Attendance")), ("history", gettext_lazy("History"))]
 
     def get(self, request, pk):
         staff = get_object_or_404(StaffMember.objects.select_related("department", "designation", "user"), pk=pk)
         tab = request.GET.get("tab", "details")
         if tab not in dict(self.TABS):
             tab = "details"
+        extra = {}
+        if tab == "attendance":
+            from . import attendance
+
+            year, month = attendance.month_bounds(request.GET.get("month"))
+            extra = {"sheet": attendance.month_sheet(year, month, staff=staff), "first": datetime.date(year, month, 1),
+                     "months": attendance.recent_months(),
+                     "changes": staff.attendance_changes.select_related("changed_by")[:20]}
         return render(request, "staff/detail.html", {
+            **extra,
             "s": staff, "tabs": self.TABS, "tab": tab, "history": staff.changes.select_related("changed_by"),
             "can_edit": request.tenant.can(Perm.STAFF_EDIT)})
 

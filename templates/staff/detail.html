@@ -40,6 +40,30 @@
         <dt>{% translate "Portal login" %}</dt><dd>{% if s.user %}{{ s.user.email }}{% else %}{% translate "Not linked (this person does not use the portal)" %}{% endif %}</dd>
       </dl>
     </section>
+  {% elif tab == "attendance" %}
+    <section class="card">
+      <div class="page-header">
+        <h2>{% blocktranslate with m=first|date:"F Y" %}Attendance in {{ m }}{% endblocktranslate %}</h2>
+        <form method="get" class="filters no-print"><input type="hidden" name="tab" value="attendance">
+          <label>{% translate "Month" %}<select name="month">{% for m in months %}<option value="{{ m|date:'Y-m' }}" {% if m|date:'Y-m' == first|date:'Y-m' %}selected{% endif %}>{{ m|date:"F Y" }}</option>{% endfor %}</select></label>
+          <button type="submit" class="button-small">{% translate "Show" %}</button></form>
+      </div>
+      {% for r in sheet.rows %}
+        <div class="table-wrap"><table class="table month-sheet">
+          <thead><tr>{% for day, kind, words in sheet.days %}<th class="day {{ kind }}" title="{{ words }}">{{ day|date:"j" }}</th>{% endfor %}</tr></thead>
+          <tbody><tr>{% for c in r.cells %}<td class="cell{% if c == 'A' %} cell-absent{% elif c == '?' %} cell-missing{% endif %}">{{ c }}</td>{% endfor %}</tr></tbody>
+        </table></div>
+        <p>{% blocktranslate with p=r.totals.present|floatformat:"-1" a=r.totals.absent h=r.totals.half l=r.totals.late lv=r.totals.leave|floatformat:"-1" n=r.totals.not_marked %}Present {{ p }} · absent {{ a }} · half days {{ h }} · late {{ l }} · leave {{ lv }} · not marked {{ n }}{% endblocktranslate %}</p>
+      {% empty %}
+        <p class="muted">{% translate "Not on the roll in this month." %}</p>
+      {% endfor %}
+      <p class="legend muted">{% translate "P = present · A = absent · ½ = half day · LT = late · L = on leave · H = holiday · – = weekly day off · ? = not marked" %}</p>
+      {% if changes %}
+        <h3>{% translate "Changes to earlier days" %}</h3>
+        <ul class="history">{% for c in changes %}<li>{{ c.day|date:"d-m-Y" }}: {{ c.get_from_status_display }} → {{ c.get_to_status_display }} — {{ c.reason }}
+          <span class="muted">· {{ c.changed_by.email|default:"—" }}, {{ c.changed_at|date:"d-m-Y" }}</span></li>{% endfor %}</ul>
+      {% endif %}
+    </section>
   {% elif tab == "history" %}
     <section class="card">
       <h2>{% translate "History" %}</h2>
