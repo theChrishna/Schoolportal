@@ -26,6 +26,23 @@ The people using this portal are mostly older office staff, the chairman and ins
 - **Menus and tabs show only what the user's role needs.** Tools used by one administrator (imports, bulk uploads, settings) live on a separate page, not on daily screens.
 - Where people enter many records in a row, offer **"Save and add next"**.
 
+## Page width
+- The whole portal (top bar, menu, page and footer) uses **80% of the screen width, centred**, so the same width lines up from top to bottom.
+- It is set in one place: `--page-width` at the top of `static/css/site.css`. Change that one line to change the width everywhere.
+- Screens narrower than about 1100 pixels use the full width with a small margin on each side.
+- Tables and lists use the whole page width. Forms, single fields, search boxes and running text keep a readable width (`--form-width`, `--text-width`), so a single box never stretches across a wide screen.
+- Printed pages and receipts are not affected.
+- Checked at 1366, 1920 and 2560 pixels wide (and 900): no page scrolls sideways and the text stays at 18px. Very wide tables (the monthly attendance sheet with 31 days) scroll inside their own box on smaller screens; the page itself never does.
+
+## Live search
+- Lists with a search box update **as the person types** (after a short pause of about 0.3 seconds) and **as soon as a filter changes**. Nobody has to press Search, but the Search button stays, and the page works without it (or without JavaScript).
+- The typed text and the cursor are never touched: only the results below the box change. A line such as "12 students found" updates and is read out by screen readers; "Searching…" shows while the list loads.
+- The page address follows the search and the filters, so Print, Back and bookmarks keep the same results. A new search starts at page 1; changing page keeps the search.
+- Built with HTMX 2.0.11, self-hosted in `static/vendor/htmx-2.0.11/` (licence 0BSD, from the official npm package; checksum checked against the registry). No outside CDN.
+- A live request goes to the **same view** as the full page (`apps/core/live.py`), so the permission check and the institute filter are always the same. It gets only the results part.
+- HTMX keeps no copy of pages in the browser (`historyCacheSize: 0`): Back reloads the page from the server, so student details are never stored in the browser. Only the current page address is kept in the tab's session storage, which is cleared when the tab closes.
+- First on the student list. Collect fees will need separate care: the exact admission number plus Enter must still go straight to the student, and live results there may only suggest names, never pick a student by themselves.
+
 ## Formats
 - Dates are shown and typed as **DD-MM-YYYY** (e.g. 05-08-2007). Date fields accept 05-08-2007 and 05/08/2007; never rely on the browser's date picker format.
 - Money is shown as **₹ with Indian digit grouping** (₹1,23,456.00).

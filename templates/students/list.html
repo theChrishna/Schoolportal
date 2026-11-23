@@ -11,14 +11,18 @@
     {% endif %}
   </div>
 
-  <form method="get">
+  <form method="get" action="{% url 'students:list' %}" id="student-filters" class="no-print"
+        hx-get="{% url 'students:list' %}" hx-target="#results" hx-swap="innerHTML"
+        hx-trigger="input changed delay:300ms from:#student-search, change from:#student-filters select, submit"
+        hx-sync="this:replace" hx-push-url="true" hx-indicator="#searching, #results">
     <div class="search-box">
       <label for="student-search">{% translate "Find a student" %}</label>
       <div class="search-row">
-        <input type="search" id="student-search" name="q" value="{{ q }}" autofocus
+        <input type="search" id="student-search" name="q" value="{{ q }}" autofocus autocomplete="off"
                placeholder="{% translate 'Name, admission number or phone number' %}">
         <button type="submit" class="button">{% translate "Search" %}</button>
       </div>
+      <p class="help">{% translate "The list changes as you type. You can also press Search." %}</p>
     </div>
     <div class="filters">
       <label>{% translate "Study status" %}
@@ -40,48 +44,17 @@
           {% for s in sections %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == section %}selected{% endif %}>{{ s }}</option>{% endfor %}
         </select>
       </label>
-      <button type="submit" class="button-small">{% translate "Show" %}</button>
-      {% if q or class_name or section or status != "active" %}<a class="button-link" href="?">{% translate "Clear the search" %}</a>{% endif %}
+      <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
+      <a class="button-link" href="{% url 'students:list' %}">{% translate "Clear the search" %}</a>
     </div>
   </form>
 
-  <div class="page-header">
-    <p class="muted">{% blocktranslate count counter=total %}{{ counter }} student{% plural %}{{ counter }} students{% endblocktranslate %}
-      {% if print_mode and total > print_limit %}{% blocktranslate with n=print_limit %}(the first {{ n }} are shown){% endblocktranslate %}{% endif %}</p>
-    {% if print_mode %}
-      <div class="button-row no-print">{% include "_print_button.html" %}<a class="button-link" href="?{{ querystring }}">{% translate "Back to the normal list" %}</a></div>
-    {% elif total %}
-      <a class="button-small no-print" href="?{{ querystring }}{% if querystring %}&{% endif %}print=1">{% translate "Print this list" %}</a>
-    {% endif %}
+  <p class="live-status no-print">
+    <span id="result-count" role="status" aria-live="polite">{% include "students/_count.html" %}</span>
+    <span id="searching" class="htmx-indicator">{% translate "Searching…" %}</span>
+    <span id="live-error" class="field-error" hidden>{% translate "The list could not be updated. Press Search to try again." %}</span>
+  </p>
+  <div id="results" class="live-results">
+    {% include "students/_results.html" %}
   </div>
-  <h2 class="print-only">{% translate "Students" %}{% for c in classes %}{% if c.pk|stringformat:"s" == class_name %} · {{ c.name }}{% endif %}{% endfor %}{% for s in sections %}{% if s.pk|stringformat:"s" == section %} · {{ s }}{% endif %}{% endfor %}</h2>
-
-  <div class="table-wrap">
-    <table class="table">
-      <thead>
-        <tr><th>{% translate "Admission number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Class" %}</th><th>{% translate "Study status" %}</th><th>{% translate "Main contact" %}</th></tr>
-      </thead>
-      <tbody>
-        {% for s in rows %}
-          <tr>
-            <td>{{ s.admission_number }}</td>
-            <td><a href="{% url 'students:detail' s.pk %}">{{ s.full_name }}</a></td>
-            <td>{{ s.class_section }}</td>
-            <td><span class="status status-{{ s.status }}">{{ s.get_status_display }}</span></td>
-            <td>{% for link in s.primary_links %}{{ link.guardian.full_name }} · {{ link.guardian.phone }}{% empty %}<span class="muted">—</span>{% endfor %}</td>
-          </tr>
-        {% empty %}
-          <tr><td colspan="5" class="muted">{% translate "No students match your search." %}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-
-  {% if page and page.has_other_pages %}
-    <nav class="pagination">
-      {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">← {% translate "Previous page" %}</a>{% endif %}
-      <span>{% blocktranslate with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
-      {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">{% translate "Next page" %} →</a>{% endif %}
-    </nav>
-  {% endif %}
 {% endblock %}

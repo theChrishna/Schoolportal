@@ -6,12 +6,14 @@ from django.db.models import Prefetch, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render, resolve_url
 from django.urls import reverse
+from django.utils.cache import patch_vary_headers
 from django.utils.http import urlencode
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views import View
 
 from apps.core.exports import XLSX_CONTENT_TYPE
+from apps.core.live import is_live_request
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
 from apps.documents.services import checklist_rows
@@ -108,7 +110,11 @@ class StudentListView(ViewStudents, View):
         params = request.GET.copy()
         params.pop("page", None)
         params.pop("print", None)
-        return render(request, "students/list.html", {
+        # Live search (HTMX) asks this same view, so the permission check and the institute filter are the same;
+        # it gets only the results part. Going Back reloads the whole page (see templates/base.html).
+        live = is_live_request(request) and not print_mode
+        response = render(request, "students/_results.html" if live else "students/list.html", {
+            "live": live,
             "page": page,
             "rows": rows,
             "total": total,
@@ -124,6 +130,8 @@ class StudentListView(ViewStudents, View):
             "querystring": params.urlencode(),
             "can_edit": request.tenant.can(Perm.STUDENTS_EDIT),
         })
+        patch_vary_headers(response, ["HX-Request"])  # the full page and the results part are cached apart
+        return response
 
 
 class StudentDetailView(ViewStudents, View):

@@ -1,0 +1,43 @@
+{% load i18n %}
+{# The results part of the student list. The full page includes it; live search gets only this. #}
+{% if live %}<span id="result-count" hx-swap-oob="innerHTML">{% include "students/_count.html" %}</span>{% endif %}
+<div class="page-header">
+  <p class="muted">{% if print_mode %}{% include "students/_count.html" %}{% if total > print_limit %} {% blocktranslate with n=print_limit %}(the first {{ n }} are shown){% endblocktranslate %}{% endif %}{% endif %}</p>
+  {% if print_mode %}
+    <div class="button-row no-print">{% include "_print_button.html" %}<a class="button-link" href="?{{ querystring }}">{% translate "Back to the normal list" %}</a></div>
+  {% elif total %}
+    <a class="button-small no-print" href="?{{ querystring }}{% if querystring %}&{% endif %}print=1">{% translate "Print this list" %}</a>
+  {% endif %}
+</div>
+<h2 class="print-only">{% translate "Students" %}{% for c in classes %}{% if c.pk|stringformat:"s" == class_name %} · {{ c.name }}{% endif %}{% endfor %}{% for s in sections %}{% if s.pk|stringformat:"s" == section %} · {{ s }}{% endif %}{% endfor %}</h2>
+
+<div class="table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>{% translate "Admission number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Class" %}</th><th>{% translate "Study status" %}</th><th>{% translate "Main contact" %}</th></tr>
+    </thead>
+    <tbody>
+      {% for s in rows %}
+        <tr>
+          <td>{{ s.admission_number }}</td>
+          <td><a href="{% url 'students:detail' s.pk %}">{{ s.full_name }}</a></td>
+          <td>{{ s.class_section }}</td>
+          <td><span class="status status-{{ s.status }}">{{ s.get_status_display }}</span></td>
+          <td>{% for link in s.primary_links %}{{ link.guardian.full_name }} · {{ link.guardian.phone }}{% empty %}<span class="muted">—</span>{% endfor %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="muted">{% translate "No students match your search." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page and page.has_other_pages %}
+  <nav class="pagination" aria-label="{% translate 'Pages' %}">
+    {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}" hx-get="?{{ querystring }}&page={{ page.previous_page_number }}"
+       hx-target="#results" hx-push-url="true" hx-sync="#student-filters:replace" hx-swap="innerHTML show:#results:top">← {% translate "Previous page" %}</a>{% endif %}
+    <span>{% blocktranslate with number=page.number total=page.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}</span>
+    {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}" hx-get="?{{ querystring }}&page={{ page.next_page_number }}"
+       hx-target="#results" hx-push-url="true" hx-sync="#student-filters:replace" hx-swap="innerHTML show:#results:top">{% translate "Next page" %} →</a>{% endif %}
+  </nav>
+{% endif %}

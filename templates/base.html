@@ -6,10 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Institute Platform" %}{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {# HTMX for live search, self-hosted (docs/ui-guidelines.md). No history cache: student details are never kept in the browser's storage; Back reloads the page from the server. #}
+  <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true, "allowEval": false, "selfRequestsOnly": true}'>
+  <script src="{% static 'vendor/htmx-2.0.11/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/live.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body>
   <header class="site-header">
+   <div class="site-header-inner page-width">
     <div class="header-left">
       <a class="brand" href="{% url 'home' %}">{% translate "Institute Platform" %}</a>
       {% if user.is_authenticated and request.tenant.institute %}
@@ -75,9 +80,10 @@
         </form>
       {% endif %}
     </nav>
+   </div>
   </header>
 
-  <main class="content">
+  <main class="content page-width">
     <div class="print-only print-header">
       <strong>{% if request.tenant.institute %}{{ request.tenant.institute.name }}{% else %}{% translate "Institute Platform" %}{% endif %}</strong><br>
       {% now "d-m-Y H:i" as printed_at %}{% blocktranslate with when=printed_at who=user.email %}Printed on {{ when }} by {{ who }}{% endblocktranslate %}
@@ -89,5 +95,8 @@
     {% endif %}
     {% block content %}{% endblock %}
   </main>
+  <footer class="site-footer no-print">
+    <div class="page-width">{% translate "Institute Platform" %}{% if request.tenant.institute %} · {{ request.tenant.institute.name }}{% endif %}</div>
+  </footer>
 </body>
 </html>

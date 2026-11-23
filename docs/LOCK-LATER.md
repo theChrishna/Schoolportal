@@ -34,5 +34,6 @@ We are in the building phase and the design is still changing, so some safeguard
 - [ ] Documents: encrypt ID-proof documents, and check that Aadhaar copies are masked.
 - [ ] Document storage: bucket versioning or object lock, encryption at rest, and separate app credentials that cannot delete or list the whole bucket.
 - [ ] **Password reset flow.** Today the sign-in page says "Ask your office administrator", and only the system administrator can set a new password (Django admin, or `manage.py changepassword`); the person must then choose their own at the next sign-in. Still needed: a self-service reset (a link by email or a one-time code), expiring and logged. ("Change my password" for signed-in staff is done.)
+- [ ] HTMX: watch for security updates of HTMX 2.x and update `static/vendor/htmx-<version>/` (new folder, one path in `templates/base.html`). Add a Content-Security-Policy header that allows only our own scripts (HTMX runs with `allowEval: false`, so no `unsafe-eval` is needed).
 - [ ] Static files with versioned names (e.g. `ManifestStaticFilesStorage`), so staff browsers load new styles after each update instead of an old cached copy.
 - [ ] Squash or reset migrations into a clean baseline.
