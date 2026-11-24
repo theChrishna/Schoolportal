@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
@@ -18,3 +19,9 @@ urlpatterns = [
     path("", include("apps.core.urls")),
     path("admin/", admin.site.urls),
 ]
+
+# Development only: never registered in production (DEBUG off). The view checks DEBUG again.
+if settings.DEBUG:
+    from apps.core.views_dev import TypeSampleView
+
+    urlpatterns += [path("dev/type-sample/", TypeSampleView.as_view(), name="dev_type_sample")]

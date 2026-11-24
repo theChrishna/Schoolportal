@@ -98,14 +98,18 @@
 
 html { font-size: 18px; }   /* base text size: 18px. Nothing on screen is smaller than 18px (print excepted). */
 /* Hindi pages: no tightened letter-spacing (it breaks the line that joins Hindi letters), and taller lines so the
-   marks above and below letters are never cut. The page's language comes from <html lang>. */
-html:lang(hi) {
+   marks above and below letters are never cut. Applies to a Hindi page (<html lang="hi">) and to any Hindi part of
+   an English page (lang="hi" on the element). */
+:lang(hi) {
   --tracking-body: 0;
   --tracking-title: 0;
   --leading-heading: 1.4;
   --leading-tight: 1.5;
   --leading-body: 1.65;
 }
+/* A Hindi part of an English page: body text spacing for Hindi. :where() gives this no weight, so headings, menu
+   items and other rules keep their own line heights. */
+:where([lang="hi"]) { letter-spacing: 0; line-height: var(--leading-body); }
 
 body {
   margin: 0;

@@ -86,13 +86,14 @@ class ScaleTests(SimpleTestCase):
         self.assertIn("h1 { font-size: var(--text-title); font-weight: var(--weight-semibold);", CSS)
 
     def test_hindi_pages_never_tighten_letters_and_get_taller_lines(self):
-        hindi = CSS[CSS.index("html:lang(hi) {"):]
+        hindi = CSS[CSS.index(":lang(hi) {"):]
         hindi = hindi[:hindi.index("}")]
         self.assertEqual(token("tracking-body", hindi), "0")
         self.assertEqual(token("tracking-title", hindi), "0")
         self.assertGreater(float(token("leading-heading", hindi)), float(token("leading-heading")))
         self.assertGreater(float(token("leading-tight", hindi)), float(token("leading-tight")))
         self.assertIn("letter-spacing: var(--tracking-body);", CSS)
+        self.assertIn(':where([lang="hi"]) { letter-spacing: 0; line-height: var(--leading-body); }', CSS)
 
 
 class MoneyTests(SimpleTestCase):
