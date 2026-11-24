@@ -1,15 +1,12 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Students" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <div class="page-header">
-    <h1>{% translate "Students" %}</h1>
-    {% if can_edit %}
-      <a class="button button-inline" href="{% url 'students:create' %}">{% translate "Add a student" %}</a>
-    {% endif %}
-  </div>
+  {% page_title _("Students") %}
+    {% actions %}{% if can_edit %}<a class="button button-inline" href="{% url 'students:create' %}">{% translate "Add a student" %}</a>{% endif %}
+  {% endpage_title %}
 
   <form method="get" action="{% url 'students:list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">

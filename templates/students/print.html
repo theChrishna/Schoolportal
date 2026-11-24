@@ -1,17 +1,15 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{{ student.full_name }} · {% translate "Summary" %}{% endblock %}
 
 {% block content %}
-  <div class="button-row no-print">
-    {% include "_print_button.html" %}
-    <a class="button-link" href="{% url 'students:detail' student.pk %}">{% translate "Back to the student" %}</a>
-  </div>
-
-  <h1>{{ student.full_name }}</h1>
-  <p>{% translate "Admission number" %} <strong>{{ student.admission_number }}</strong> · {{ student.class_section }} ·
-     {% translate "Study status" %}: <strong>{{ student.get_status_display }}</strong></p>
+  {% url 'students:detail' student.pk as back_url %}
+  {% page_title student.full_name back=back_url back_label=_("Back to the student") %}
+    {% lead %}{% translate "Admission number" %} <strong>{{ student.admission_number }}</strong> · {{ student.class_section }} ·
+      {% translate "Study status" %}: <strong>{{ student.get_status_display }}</strong>
+    {% actions %}{% include "_print_button.html" %}
+  {% endpage_title %}
 
   <section class="card">
     <h2>{% translate "Details" %}</h2>

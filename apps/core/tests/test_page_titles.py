@@ -20,10 +20,13 @@ from apps.core.tests.test_full_access import screens_without_arguments
 TEMPLATES = Path(settings.BASE_DIR) / "templates"
 
 # What has moved to {% page_title %} (folders or single files under templates/). Grows module by module.
-MOVED = ["form_page.html", "home.html", "accounts"]
+MOVED = ["form_page.html", "home.html", "accounts", "students"]
 
 # Focused panel pages: one card with the heading inside, no title area.
-PANELS = {"403.html", "404.html", "500.html", "registration/login.html", "confirm.html", "scholarships/confirm.html"}
+PANELS = {
+    "403.html", "404.html", "500.html", "registration/login.html", "confirm.html", "scholarships/confirm.html",
+    "students/admission_check.html",
+}
 
 
 def moved_templates():

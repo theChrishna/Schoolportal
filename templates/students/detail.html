@@ -1,28 +1,21 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{{ student.full_name }} · {% translate "Students" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'students:list' %}">← {% translate "Students" %}</a></p>
-
-  <div class="page-header">
-    <div>
-      <h1>{{ student.full_name }}</h1>
-      <p class="muted">
-        {% translate "Admission number" %} {{ student.admission_number }} · {{ student.class_section }} ·
-        <span class="status status-{{ student.status }}">{{ student.get_status_display }}</span>
-      </p>
-    </div>
-    <div class="button-row">
+  {% url 'students:list' as list_url %}
+  {% page_title student.full_name back=list_url back_label=_("Students") %}
+    {% lead %}{% translate "Admission number" %} {{ student.admission_number }} · {{ student.class_section }} ·
+      <span class="status status-{{ student.status }}">{{ student.get_status_display }}</span>
+    {% actions %}
       <a class="button-small" href="{% url 'students:print' student.pk %}">{% translate "Print a summary" %}</a>
-    {% if can_edit %}
+      {% if can_edit %}
         {% if can_change_status %}<a class="button-small" href="{% url 'students:status' student.pk %}">{% translate "Update study status" %}</a>{% endif %}
         {% if student.status == "active" %}<a class="button-small" href="{% url 'students:class' student.pk %}">{% translate "Change class or section" %}</a>{% endif %}
         <a class="button-small" href="{% url 'students:edit' student.pk %}">{% translate "Change details" %}</a>
-    {% endif %}
-    </div>
-  </div>
+      {% endif %}
+  {% endpage_title %}
 
   <nav class="tabs">
     {% for key, label in tabs %}

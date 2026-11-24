@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Add many students from a file" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
-  <h1>{% translate "Add many students from a file" %}</h1>
+  {% url 'core:data_tools' as back_url %}
+  {% page_title _("Add many students from a file") back=back_url back_label=_("Data tools") %}{% endpage_title %}
 
   <section class="card">
     <h2>{% translate "1. Get the empty file" %}</h2>
