@@ -1,10 +1,12 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "Count cash and pay it into the bank" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <div class="page-header"><h1>{% translate "Count cash and pay it into the bank" %}</h1>{% include "_print_button.html" %}</div>
+  {% page_title _("Count cash and pay it into the bank") %}
+    {% actions %}{% include "_print_button.html" %}
+  {% endpage_title %}
   <section class="card">
     <h2>1. {% translate "Handed over, waiting to be counted" %}</h2>
     <p class="muted">{% translate "Cash must be counted by someone other than the person who handed it over." %}</p>

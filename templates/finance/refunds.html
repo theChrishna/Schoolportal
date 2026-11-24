@@ -1,10 +1,12 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "Refunds" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <div class="page-header"><h1>{% translate "Refunds" %}</h1>{% include "_print_button.html" %}</div>
+  {% page_title _("Refunds") %}
+    {% actions %}{% include "_print_button.html" %}
+  {% endpage_title %}
   <section class="card">
     <h2>{% translate "Waiting for approval" %}</h2>
     {% include "finance/_refund_table.html" with items=asked action="decide" %}

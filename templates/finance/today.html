@@ -1,14 +1,13 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% if heading %}{{ heading }}{% else %}{% translate "Today's money" %}{% endif %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
   <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong></div>
-  <div class="page-header">
-    <h1 id="list-heading">{{ heading }}</h1>
-    {% include "_print_button.html" %}
-  </div>
+  {% page_title heading heading_id="list-heading" %}
+    {% actions %}{% include "_print_button.html" %}
+  {% endpage_title %}
   <form method="get" action="{% url 'finance:today' %}" class="filters no-print" {% include "_live_form.html" %}>
     <label>{% translate "Day (DD-MM-YYYY)" %}<input type="text" name="day" value="{{ day|date:'d-m-Y' }}" size="10" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="DD-MM-YYYY" data-format="date" data-live-value="date"></label>
     <button type="submit" class="button-small">{% translate "Show" %}</button>
