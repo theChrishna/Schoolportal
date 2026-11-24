@@ -1,23 +1,20 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Leave" %}: {{ item.staff.full_name }} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p class="no-print"><a href="{% url 'staff:leave_list' %}">← {% translate "Leave" %}</a></p>
-  <div class="page-header">
-    <div>
-      <h1>{{ item.leave_type.name }}: {{ item.staff.full_name }}</h1>
-      <p class="muted"><strong>{{ item.get_status_display }}</strong></p>
-    </div>
-    <div class="button-row no-print">
+  {% url 'staff:leave_list' as back_url %}
+  {% blocktranslate with k=item.leave_type.name n=item.staff.full_name asvar heading %}{{ k }}: {{ n }}{% endblocktranslate %}
+  {% page_title heading back=back_url back_label=_("Leave") %}
+    {% lead %}<strong>{{ item.get_status_display }}</strong>
+    {% actions %}
       {% if can_decide and not decide_refusal %}
         <a class="button button-inline" href="{% url 'staff:leave_approve' item.pk %}">{% translate "Approve" %}</a>
         <a class="button-small" href="{% url 'staff:leave_refuse' item.pk %}">{% translate "Refuse" %}</a>
       {% endif %}
       {% if can_cancel %}<a class="button-small" href="{% url 'staff:leave_cancel' item.pk %}">{% translate "Cancel the leave" %}</a>{% endif %}
-    </div>
-  </div>
+  {% endpage_title %}
   {% if can_decide and decide_refusal %}<p class="alert">{{ decide_refusal }}</p>{% endif %}
   <section class="card">
     <dl class="details">

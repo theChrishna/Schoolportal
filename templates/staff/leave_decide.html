@@ -1,12 +1,11 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Approve the leave" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{{ item.get_absolute_url }}">← {% translate "Back" %}</a></p>
+  {% page_title _("Approve the leave?") back=item.get_absolute_url %}{% endpage_title %}
   <section class="card form-card">
-    <h1>{% translate "Approve the leave?" %}</h1>
     <ul class="confirm-lines">
       <li><strong>{{ item.staff.full_name }}</strong> ({{ item.staff.staff_number }}): {{ item.leave_type.name }}</li>
       <li>{% translate "When" %}: {{ item.when }}</li>
