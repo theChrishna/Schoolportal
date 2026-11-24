@@ -9,6 +9,7 @@
   {# HTMX for live search, self-hosted (docs/ui-guidelines.md). No history cache: student details are never kept in the browser's storage; Back reloads the page from the server. #}
   <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true, "allowEval": false, "selfRequestsOnly": true}'>
   <script src="{% static 'vendor/htmx-2.0.11/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/inputs.js' %}" defer></script>
   <script src="{% static 'js/live.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
 </head>

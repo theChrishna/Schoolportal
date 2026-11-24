@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.academics.forms import ClassSectionField
-from apps.core.fields import DateDMYField
+from apps.core.fields import DateDMYField, PhoneInput
 
 from .models import Guardian, Relation, Student
 from .services import clean_text, normalize_phone
@@ -33,7 +33,7 @@ class StudentForm(forms.ModelForm):
             "admission_date", "phone", "address",
         ]
         field_classes = {"date_of_birth": DateDMYField, "admission_date": DateDMYField}
-        widgets = {"address": forms.Textarea(attrs={"rows": 2})}
+        widgets = {"address": forms.Textarea(attrs={"rows": 2}), "phone": PhoneInput}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -75,7 +75,8 @@ class NewStudentForm(StudentForm):
     guardian_relation = forms.ChoiceField(
         label=_("Relation to the student"), choices=Relation.choices, initial=Relation.FATHER, required=False
     )
-    guardian_phone = forms.CharField(label=_("Phone number of parent or guardian"), required=False, max_length=20)
+    guardian_phone = forms.CharField(label=_("Phone number of parent or guardian"), required=False, max_length=20,
+                                     widget=PhoneInput)
 
     class Meta(StudentForm.Meta):
         fields = StudentForm.Meta.fields + ["status"]
@@ -112,7 +113,7 @@ class GuardianForm(forms.ModelForm):
     class Meta:
         model = Guardian
         fields = ["full_name", "phone", "alt_phone", "email", "address"]
-        widgets = {"address": forms.Textarea(attrs={"rows": 2})}
+        widgets = {"address": forms.Textarea(attrs={"rows": 2}), "phone": PhoneInput, "alt_phone": PhoneInput}
 
     def clean_full_name(self):
         return clean_text(self.cleaned_data["full_name"])

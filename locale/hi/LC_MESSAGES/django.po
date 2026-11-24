@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 06:20+0530\n"
+"POT-Creation-Date: 2026-11-24 06:56+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -52,7 +52,7 @@ msgstr ""
 msgid "Choose…"
 msgstr ""
 
-#: apps/academics/forms.py:28 apps/core/fields.py:38 apps/core/fields.py:39
+#: apps/academics/forms.py:28 apps/core/fields.py:60 apps/core/fields.py:61
 msgid "Please choose one of the options in the list."
 msgstr ""
 
@@ -64,7 +64,7 @@ msgstr ""
 #: apps/fees/forms.py:135 apps/fees/forms.py:160 apps/finance/forms.py:71
 #: apps/finance/forms.py:92 apps/scholarships/forms.py:85
 #: apps/scholarships/forms.py:155 apps/staff/forms.py:96
-#: apps/staff/forms.py:106 apps/staff/forms.py:221 apps/students/forms.py:141
+#: apps/staff/forms.py:106 apps/staff/forms.py:221 apps/students/forms.py:142
 #: templates/fees/_concession_table.html:5
 #: templates/fees/add_missed_check.html:11 templates/fees/cancel_check.html:12
 #: templates/fees/concession_decide.html:13
@@ -456,36 +456,36 @@ msgid ""
 "Please sign in again."
 msgstr ""
 
-#: apps/core/fields.py:28 apps/core/fields.py:41
+#: apps/core/fields.py:33 apps/core/fields.py:63
 msgid "Write the date as DD-MM-YYYY, for example 05-08-2007."
 msgstr ""
 
-#: apps/core/fields.py:32
-msgid "Write it as DD-MM-YYYY, for example 05-08-2007."
+#: apps/core/fields.py:45
+msgid "Type the digits, for example 05082007. The hyphens are added for you."
 msgstr ""
 
-#: apps/core/fields.py:37 apps/students/forms.py:22
+#: apps/core/fields.py:59 apps/students/forms.py:22
 #: templates/staff/attendance_check.html:22
 msgid "Please fill this in."
 msgstr ""
 
-#: apps/core/fields.py:40
+#: apps/core/fields.py:62
 msgid "Write a full email address, for example name@example.com."
 msgstr ""
 
-#: apps/core/fields.py:42
+#: apps/core/fields.py:64
 msgid "Please choose a file."
 msgstr ""
 
-#: apps/core/fields.py:43
+#: apps/core/fields.py:65
 msgid "The chosen file is empty. Choose another file."
 msgstr ""
 
-#: apps/core/fields.py:44
+#: apps/core/fields.py:66
 msgid "No file was received. Please choose the file again."
 msgstr ""
 
-#: apps/core/fields.py:45
+#: apps/core/fields.py:67
 msgid "This is too long. Please shorten it."
 msgstr ""
 
@@ -629,13 +629,13 @@ msgstr ""
 msgid "Studies"
 msgstr ""
 
-#: apps/core/roles.py:202 apps/students/views.py:131 templates/base.html:47
+#: apps/core/roles.py:202 apps/students/views.py:131 templates/base.html:48
 #: templates/fees/concessions.html:7 templates/fees/late_fines.html:7
 msgid "Fees"
 msgstr ""
 
 #: apps/core/roles.py:203 apps/dashboards/views.py:24
-#: apps/dashboards/views.py:93 templates/base.html:53
+#: apps/dashboards/views.py:93 templates/base.html:54
 #: templates/dashboards/scholarships.html:4 templates/home.html:75
 #: templates/scholarships/_results.html:3 templates/scholarships/absent.html:4
 #: templates/scholarships/absent.html:7 templates/scholarships/detail.html:7
@@ -876,7 +876,7 @@ msgstr ""
 
 #: apps/dashboards/views.py:23 apps/dashboards/views.py:83
 #: templates/academics/convert.html:24
-#: templates/academics/convert_check.html:16 templates/base.html:44
+#: templates/academics/convert_check.html:16 templates/base.html:45
 #: templates/dashboards/students.html:4 templates/students/_results.html:11
 #: templates/students/detail.html:4 templates/students/detail.html:7
 #: templates/students/form.html:4 templates/students/list.html:4
@@ -981,7 +981,7 @@ msgstr ""
 msgid "Documents waiting to be checked"
 msgstr ""
 
-#: apps/dashboards/views.py:217 templates/base.html:38
+#: apps/dashboards/views.py:217 templates/base.html:39
 #: templates/dashboards/_combined_money.html:20
 #: templates/dashboards/_figures_head.html:3
 #: templates/dashboards/combined.html:4 templates/dashboards/combined.html:27
@@ -1085,7 +1085,7 @@ msgid ""
 msgstr ""
 
 #: apps/documents/forms.py:14 apps/staff/forms.py:148
-#: apps/students/forms.py:153 templates/documents/bulk_preview.html:50
+#: apps/students/forms.py:154 templates/documents/bulk_preview.html:50
 #: templates/documents/bulk_start.html:39 templates/documents/history.html:18
 #: templates/staff/import_start.html:40 templates/students/import_start.html:40
 msgid "File"
@@ -1403,7 +1403,7 @@ msgid "Add a kind of document"
 msgstr ""
 
 #: apps/documents/views.py:225 apps/documents/views.py:237
-#: apps/finance/views.py:229 apps/staff/views_leave.py:253
+#: apps/finance/views.py:229 apps/staff/views_leave.py:252
 #: apps/students/views.py:164 templates/fees/optional.html:30
 msgid "Save"
 msgstr ""
@@ -4735,7 +4735,8 @@ msgid "Last day of leave"
 msgstr ""
 
 #: apps/staff/forms.py:172
-msgid "Leave empty for a leave of one day. Write it as DD-MM-YYYY."
+msgid ""
+"Leave empty for a leave of one day. Type the digits, for example 05082007."
 msgstr ""
 
 #: apps/staff/forms.py:173
@@ -4768,7 +4769,8 @@ msgid "First day of the leave year"
 msgstr ""
 
 #: apps/staff/forms.py:217
-msgid "Usually 01-01 (January to December). Write it as DD-MM-YYYY."
+msgid ""
+"Usually 01-01 (January to December). Type the digits, for example 01012026."
 msgstr ""
 
 #: apps/staff/importer.py:56 apps/students/importer.py:161
@@ -5312,7 +5314,7 @@ msgid "Leave cancelled: days given back"
 msgstr ""
 
 #: apps/staff/services.py:47 apps/staff/views_attendance.py:89
-#: apps/staff/views_leave.py:355
+#: apps/staff/views_leave.py:354
 msgid "Nothing was changed."
 msgstr ""
 
@@ -5458,7 +5460,7 @@ msgstr ""
 msgid "Date left"
 msgstr ""
 
-#: apps/staff/views.py:220 apps/staff/views_leave.py:268
+#: apps/staff/views.py:220 apps/staff/views_leave.py:267
 msgid "Saved."
 msgstr ""
 
@@ -5689,83 +5691,83 @@ msgstr ""
 msgid "The leave was cancelled."
 msgstr ""
 
-#: apps/staff/views_leave.py:237
+#: apps/staff/views_leave.py:236
 msgid "Add the usual kinds of leave?"
 msgstr ""
 
-#: apps/staff/views_leave.py:238
+#: apps/staff/views_leave.py:237
 msgid ""
 "Casual leave 12 days, earned leave 15 days (permanent staff, at most 45 "
 "carried forward), medical leave 10 days (at most 30 carried forward), "
 "maternity leave (at most 182 days for one leave), leave without pay."
 msgstr ""
 
-#: apps/staff/views_leave.py:241
+#: apps/staff/views_leave.py:240
 msgid ""
 "You can change each one afterwards. Maternity leave: the CA or a lawyer must "
 "confirm the current rules."
 msgstr ""
 
-#: apps/staff/views_leave.py:242
+#: apps/staff/views_leave.py:241
 msgid "Yes, add them"
 msgstr ""
 
-#: apps/staff/views_leave.py:245
+#: apps/staff/views_leave.py:244
 #, python-format
 msgid "%(n)s kinds of leave were added."
 msgstr ""
 
-#: apps/staff/views_leave.py:252
+#: apps/staff/views_leave.py:251
 #, python-format
 msgid "Change: %(k)s"
 msgstr ""
 
-#: apps/staff/views_leave.py:252 templates/staff/leave_kinds.html:10
+#: apps/staff/views_leave.py:251 templates/staff/leave_kinds.html:10
 msgid "Add a kind of leave"
 msgstr ""
 
-#: apps/staff/views_leave.py:254
+#: apps/staff/views_leave.py:253
 msgid ""
 "A change to the days a year applies from the next leave year. Balances "
 "already given are not changed."
 msgstr ""
 
-#: apps/staff/views_leave.py:295
+#: apps/staff/views_leave.py:294
 msgid "The leave year was set up. Now type each person's opening balances."
 msgstr ""
 
-#: apps/staff/views_leave.py:298
+#: apps/staff/views_leave.py:297
 #, python-format
 msgid "Set up the leave year %(a)s to %(b)s?"
 msgstr ""
 
-#: apps/staff/views_leave.py:299
+#: apps/staff/views_leave.py:298
 msgid ""
 "No days are given now. Afterwards, type the days each person has left on "
 "“Opening leave balances”."
 msgstr ""
 
-#: apps/staff/views_leave.py:300
+#: apps/staff/views_leave.py:299
 msgid ""
 "Every later leave year starts on the same date, with “Start the new leave "
 "year”."
 msgstr ""
 
-#: apps/staff/views_leave.py:301
+#: apps/staff/views_leave.py:300
 msgid "Yes, set it up"
 msgstr ""
 
-#: apps/staff/views_leave.py:308
+#: apps/staff/views_leave.py:307
 #, python-format
 msgid "The leave year %(y)s was started."
 msgstr ""
 
-#: apps/staff/views_leave.py:347
+#: apps/staff/views_leave.py:346
 #, python-format
 msgid "%(name)s: write whole or half days, for example 12 or 7.5."
 msgstr ""
 
-#: apps/staff/views_leave.py:362
+#: apps/staff/views_leave.py:361
 #, python-format
 msgid "%(n)s balances were saved."
 msgstr ""
@@ -5785,7 +5787,7 @@ msgstr ""
 msgid "Name of parent or guardian"
 msgstr ""
 
-#: apps/students/forms.py:76 apps/students/forms.py:131
+#: apps/students/forms.py:76 apps/students/forms.py:132
 #: templates/students/detail.html:55 templates/students/print.html:31
 msgid "Relation to the student"
 msgstr ""
@@ -5794,39 +5796,39 @@ msgstr ""
 msgid "Phone number of parent or guardian"
 msgstr ""
 
-#: apps/students/forms.py:96
+#: apps/students/forms.py:97
 msgid "Write the name of the parent or guardian, or leave both boxes empty."
 msgstr ""
 
-#: apps/students/forms.py:132
+#: apps/students/forms.py:133
 msgid "Main contact for this student"
 msgstr ""
 
-#: apps/students/forms.py:139
+#: apps/students/forms.py:140
 msgid "New study status"
 msgstr ""
 
-#: apps/students/forms.py:140
+#: apps/students/forms.py:141
 msgid "From which date"
 msgstr ""
 
-#: apps/students/forms.py:142
+#: apps/students/forms.py:143
 msgid ""
 "For example: took transfer certificate, finished the course, or added twice "
 "by mistake."
 msgstr ""
 
-#: apps/students/forms.py:153
+#: apps/students/forms.py:154
 msgid "An Excel file (.xlsx) or a CSV file, up to 5 MB and 10,000 lines."
 msgstr ""
 
-#: apps/students/forms.py:159
+#: apps/students/forms.py:160
 msgid ""
 "This kind of file can't be used. Choose an Excel file (.xlsx) or a CSV file. "
 "An older Excel file (.xls) must first be saved as .xlsx."
 msgstr ""
 
-#: apps/students/forms.py:161
+#: apps/students/forms.py:162
 msgid "The file is larger than 5 MB. Split it into smaller files."
 msgstr ""
 
@@ -6139,8 +6141,8 @@ msgstr ""
 #: templates/academics/convert.html:4 templates/academics/convert_check.html:4
 #: templates/academics/promote.html:4 templates/academics/promote_check.html:4
 #: templates/academics/years.html:4 templates/accounts/change_password.html:4
-#: templates/base.html:7 templates/base.html:19 templates/base.html:88
-#: templates/base.html:99 templates/confirm.html:4
+#: templates/base.html:7 templates/base.html:20 templates/base.html:89
+#: templates/base.html:100 templates/confirm.html:4
 #: templates/core/access_grant.html:4 templates/core/access_list.html:4
 #: templates/core/access_remove.html:4 templates/core/data_tools.html:4
 #: templates/core/select_institute.html:4
@@ -6304,7 +6306,7 @@ msgstr ""
 
 #: templates/academics/classes.html:7 templates/academics/convert.html:7
 #: templates/academics/promote.html:7 templates/academics/years.html:7
-#: templates/base.html:59 templates/core/data_tools.html:4
+#: templates/base.html:60 templates/core/data_tools.html:4
 #: templates/core/data_tools.html:7 templates/documents/bulk_start.html:7
 #: templates/documents/types.html:7 templates/fees/setup.html:7
 #: templates/finance/accounts.html:7 templates/home.html:81
@@ -6573,7 +6575,7 @@ msgid "No academic years yet."
 msgstr ""
 
 #: templates/accounts/change_password.html:4
-#: templates/accounts/change_password.html:8 templates/base.html:62
+#: templates/accounts/change_password.html:8 templates/base.html:63
 msgid "Change my password"
 msgstr ""
 
@@ -6594,50 +6596,50 @@ msgstr ""
 msgid "Save my new password"
 msgstr ""
 
-#: templates/base.html:22
+#: templates/base.html:23
 msgid "You are working in:"
 msgstr ""
 
-#: templates/base.html:24 templates/home.html:84
+#: templates/base.html:25 templates/home.html:84
 msgid "Change institute"
 msgstr ""
 
-#: templates/base.html:32 templates/fees/_tab.html:17
+#: templates/base.html:33 templates/fees/_tab.html:17
 #: templates/finance/collect.html:4 templates/finance/collect_search.html:4
 #: templates/finance/collect_search.html:7 templates/home.html:33
 msgid "Collect fees"
 msgstr ""
 
-#: templates/base.html:35 templates/finance/collections.html:11
+#: templates/base.html:36 templates/finance/collections.html:11
 #: templates/finance/hand_over.html:4 templates/finance/hand_over.html:7
 #: templates/home.html:37
 msgid "Hand over my cash"
 msgstr ""
 
-#: templates/base.html:41 templates/dashboards/combined.html:4
+#: templates/base.html:42 templates/dashboards/combined.html:4
 #: templates/dashboards/money.html:4 templates/dashboards/scholarships.html:4
 #: templates/dashboards/students.html:4
 msgid "Dashboard"
 msgstr ""
 
-#: templates/base.html:50 templates/home.html:71 templates/staff/detail.html:4
+#: templates/base.html:51 templates/home.html:71 templates/staff/detail.html:4
 #: templates/staff/detail.html:7 templates/staff/leave_year.html:32
 #: templates/staff/list.html:4 templates/staff/list.html:7
 #: templates/staff/list.html:9
 msgid "Staff"
 msgstr ""
 
-#: templates/base.html:56 templates/exams/detail.html:4
+#: templates/base.html:57 templates/exams/detail.html:4
 #: templates/exams/detail.html:7 templates/exams/list.html:4
 #: templates/exams/list.html:8 templates/home.html:78
 msgid "Exams"
 msgstr ""
 
-#: templates/base.html:79
+#: templates/base.html:80
 msgid "Sign out"
 msgstr ""
 
-#: templates/base.html:89
+#: templates/base.html:90
 #, python-format
 msgid "Printed on %(when)s by %(who)s"
 msgstr ""

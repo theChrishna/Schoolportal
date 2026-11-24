@@ -10,7 +10,7 @@
     {% include "_print_button.html" %}
   </div>
   <form method="get" action="{% url 'finance:today' %}" class="filters no-print" {% include "_live_form.html" %}>
-    <label>{% translate "Day (DD-MM-YYYY)" %}<input type="text" name="day" value="{{ day|date:'d-m-Y' }}" size="10" inputmode="numeric" autocomplete="off" data-live-value="date"></label>
+    <label>{% translate "Day (DD-MM-YYYY)" %}<input type="text" name="day" value="{{ day|date:'d-m-Y' }}" size="10" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="DD-MM-YYYY" data-format="date" data-live-value="date"></label>
     <button type="submit" class="button-small">{% translate "Show" %}</button>
   </form>
   {% include "_live_list.html" %}

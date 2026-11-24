@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import access
-from apps.core.fields import DateDMYField
+from apps.core.fields import DateDMYField, PhoneInput
 from apps.students.services import clean_text, normalize_phone
 
 from .calendar import WEEKDAY_NAMES
@@ -35,7 +35,7 @@ class StaffForm(forms.ModelForm):
         model = StaffMember
         fields = ["staff_number", "full_name", "department", "designation", "job_kind", "joining_date", "gender",
                   "date_of_birth", "phone", "email", "address", "emergency_name", "emergency_phone"]
-        widgets = {"address": forms.Textarea(attrs={"rows": 2})}
+        widgets = {"address": forms.Textarea(attrs={"rows": 2}), "phone": PhoneInput, "emergency_phone": PhoneInput}
 
     def __init__(self, *args, institute=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -169,7 +169,7 @@ class LeaveForm(forms.Form):
     leave_type = forms.ModelChoiceField(label=_("Kind of leave"), queryset=LeaveType.unscoped.none(), empty_label=_("Choose…"))
     start = DateDMYField(label=_("First day of leave"))
     end = DateDMYField(label=_("Last day of leave"), required=False,
-                       help_text=_("Leave empty for a leave of one day. Write it as DD-MM-YYYY."))
+                       help_text=_("Leave empty for a leave of one day. Type the digits, for example 05082007."))
     half = forms.ChoiceField(label=_("Whole days or half a day"), choices=Leave.Half.choices, required=False)
     reason = forms.CharField(label=_("Reason"), max_length=300, required=False)
 
@@ -214,7 +214,7 @@ class LeaveTypeForm(forms.ModelForm):
 
 class LeaveYearForm(forms.Form):
     start = DateDMYField(label=_("First day of the leave year"),
-                         help_text=_("Usually 01-01 (January to December). Write it as DD-MM-YYYY."))
+                         help_text=_("Usually 01-01 (January to December). Type the digits, for example 01012026."))
 
 
 class ReasonForm(forms.Form):

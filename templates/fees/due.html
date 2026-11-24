@@ -21,7 +21,7 @@
         {% for c in classes %}<option value="{{ c.pk }}" {% if c.pk|stringformat:"s" == class_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
       <label>{% translate "Section" %}<select name="section"><option value="">{% translate "All sections" %}</option>
         {% for s in sections %}<option value="{{ s.pk }}" {% if s.pk|stringformat:"s" == section_id %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
-      <label>{% translate "Due by (DD-MM-YYYY)" %}<input type="text" name="by" value="{{ by|date:'d-m-Y' }}" size="10" inputmode="numeric" autocomplete="off" data-live-value="date"></label>
+      <label>{% translate "Due by (DD-MM-YYYY)" %}<input type="text" name="by" value="{{ by|date:'d-m-Y' }}" size="10" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="DD-MM-YYYY" data-format="date" data-live-value="date"></label>
       <button type="submit" class="button-small">{% translate "Show" %}</button>
     </form>
     {% include "_live_list.html" %}

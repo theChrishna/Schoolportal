@@ -55,7 +55,14 @@ The people using this portal are mostly older office staff, the chairman and ins
 - Not live: cheques, refunds and hand-overs have no filters yet (see `docs/TODO.md`); "Move students to the next year" keeps its choose → check → save steps; the exam "find a mark to correct" box opens one record; daily staff attendance is a form; the chairman's "All institutes" view has no filters.
 
 ## Formats
-- Dates are shown and typed as **DD-MM-YYYY** (e.g. 05-08-2007). Date fields accept 05-08-2007 and 05/08/2007; never rely on the browser's date picker format.
+- Dates are shown and typed as **DD-MM-YYYY** (e.g. 05-08-2007). Date fields accept 05-08-2007, 05/08/2007 and 05082007 (exactly 8 digits); never rely on the browser's date picker format.
+- **Fixed-format boxes** (`static/js/inputs.js`, marked with `data-format`): the person types only the digits and the box adds the hyphens.
+  - **Dates** (`data-format="date"`, set by `DateDMYInput`, so every `DateDMYField` has it; hand-written date boxes add it themselves): `12122005` becomes `12-12-2005`. A hyphen, slash or dot typed after a single digit pads it (`5-` becomes `05-`). A pasted `5/8/2007` or `2005-12-12` is tidied. Letters are dropped and the box holds 10 characters. While deleting nothing is padded, so a digit in the middle can be retyped. The cursor stays where the person is editing.
+  - **Phone numbers** (`data-format="phone"`, `PhoneInput`): digits only, at most 10, shown as plain digits (`9876543210`, no spaces). A pasted `+91` or leading `0` is dropped. Use `PhoneInput` for every mobile number box.
+  - **The script only helps the typing.** An impossible date (31-02-2007) is not fixed in the script: the server gives the normal plain-words error, and every value is checked again on the server (`DateDMYField`, `normalize_phone`). Pages work without JavaScript.
+  - It listens before `live.js`, so live date filters still refresh only when the date is complete and valid.
+  - Not fixed-format: admission numbers, staff numbers, cheque numbers and bank references (each institute has its own format), amounts, and the institute's own phone on receipts (it may be a landline).
+  - Formatting rules are tested with `node apps/core/tests/inputs.test.js`.
 - Money is shown as **₹ with Indian digit grouping** (₹1,23,456.00).
 - **Printable pages** where useful (lists, profiles, checklists, problem lists): a "Print" button and a clean print layout that also works with "Save as PDF".
 
