@@ -53,7 +53,7 @@ def summary(student, year, today=None):
     payable = total(qs)
     paid = sum((line["paid"] for line in all_lines), ZERO)
     return {
-        "payable": payable, "balance": payable - paid,
+        "payable": payable, "balance": payable - paid, "paid_more": max(paid - payable, ZERO),
         "fees": total(qs.filter(kind__in=FEE_KINDS)),
         "concessions": total(qs.filter(kind=Charge.Kind.CONCESSION)),
         "cancelled": total(qs.filter(kind=Charge.Kind.CANCELLED)),
@@ -134,7 +134,8 @@ def line_balances(year, student_ids=None):
 
 def student_balances(year, by=None, today=None, student_ids=None):
     """
-    {student id: {"owed", "due", "overdue", "extra", "paid"}} for the year, from line_balances():
+    {student id: {"payable", "paid", "balance", "owed", "due", "overdue", "extra"}} for the year, from line_balances():
+    payable = every charge of the year, balance = payable − paid (as summary()),
     owed = still to pay (lines with something left), due = owed on lines due by `by` (default today),
     overdue = owed on lines whose last day to pay has passed, extra = paid more than owed.
     Matches the Fees tab (summary()) for every student.
@@ -143,8 +144,11 @@ def student_balances(year, by=None, today=None, student_ids=None):
     by = by or today
     out = {}
     for line in line_balances(year, student_ids):
-        b = out.setdefault(line["student_id"], {"owed": ZERO, "due": ZERO, "overdue": ZERO, "extra": ZERO, "paid": ZERO})
+        b = out.setdefault(line["student_id"], {"owed": ZERO, "due": ZERO, "overdue": ZERO, "extra": ZERO, "paid": ZERO,
+                                                "payable": ZERO, "balance": ZERO})
         b["paid"] += line["paid"]
+        b["payable"] += line["charged"]
+        b["balance"] += line["owed"]
         if line["owed"] > 0:
             b["owed"] += line["owed"]
             if line["due_date"] <= by:

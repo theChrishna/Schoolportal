@@ -533,3 +533,43 @@ class ListTests(AgreedBase):
         self.client.post(reverse("fees:agreed_rule"), {"approve_up_to": "0", "higher_up_to": "500", "effective_from": "05-08-2026"})
         self.assertEqual(self.agreement(self.student()).limit, D("2500"))  # an earlier agreement keeps its limit
         self.assertContains(self.client.get(reverse("fees:agreed_rule")), "A higher total up to ₹500.00 more takes effect at once.")
+
+
+class ThreeFiguresTests(AgreedBase):
+    """Total payable, paid so far and balance agree on the Fees tab, the Collect fees header and Fees due."""
+
+    def test_the_three_figures_agree_everywhere(self):
+        self.limit("3000")
+        self.admit(step="save", **self.agreed("18000"))
+        student = self.student()
+        self.pay(student, "5000")
+        s = self.owed(student)
+        self.assertEqual((s["payable"], s["paid"], s["balance"]), (D("18000"), D("5000"), D("13000")))
+        self.login(self.w.head_a)
+        tab = self.client.get(reverse("students:detail", args=[student.pk]), {"tab": "fees"})
+        collect = self.client.get(reverse("finance:collect", args=[student.pk]))
+        for page in (tab, collect):
+            self.assertContains(page, "Total payable")
+            self.assertContains(page, "Paid so far")
+            self.assertContains(page, "<span>Balance</span><strong>₹13,000.00</strong>", html=False)
+        due = self.client.get(reverse("fees:due"), {"by": "31-03-2027"})
+        row = {r.full_name: r for r in due.context["rows"]}["Neha Fakename"]
+        self.assertEqual((row.payable, row.paid_total, row.balance), (D("18000"), D("5000"), D("13000")))
+        xlsx = self.client.get(reverse("fees:due"), {"by": "31-03-2027", "download": "xlsx"})
+        import io
+
+        from openpyxl import load_workbook
+
+        sheet = load_workbook(io.BytesIO(xlsx.content)).active
+        self.assertEqual([c.value for c in sheet[1]][5:8], ["Total payable", "Paid so far", "Balance"])
+        neha = next(r for r in sheet.iter_rows(values_only=True) if r[3] == "Neha Fakename")
+        self.assertEqual([float(v) for v in neha[5:8]], [18000.0, 5000.0, 13000.0])
+
+    def test_while_waiting_collect_fees_shows_the_balance_if_approved(self):
+        self.admit(step="save", **self.agreed("15000"))
+        student = self.student()
+        self.login(self.cashier)
+        page = self.client.get(reverse("finance:collect", args=[student.pk]))
+        self.assertContains(page, "<span>Balance</span><strong>₹20,000.00</strong>", html=False)  # the fee structure meanwhile
+        self.assertContains(page, "If it is approved, the balance becomes ₹15,000.00.")
+        self.assertContains(page, "take only what the family agreed to pay")

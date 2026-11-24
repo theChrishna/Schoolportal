@@ -39,9 +39,7 @@ def tab_context(request, student, year):
     if pending is not None:
         from .accounts import summary
 
-        # The balance once the waiting total takes effect: today's balance, moved by the change of the total.
-        before = in_force.total_agreed if in_force is not None and not in_force.at_structure else pending.total_standard
-        balance_if = summary(student, year)["balance"] + pending.total_agreed - before
+        balance_if = agreements.balance_if_approved(student, year, pending, summary(student, year)["balance"])
     return {
         "balance_if_approved": balance_if,
         "agreement_in_force": next((a for a in shown if a.status == FeeAgreement.Status.APPROVED), None),

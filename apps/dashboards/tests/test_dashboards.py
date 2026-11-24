@@ -74,7 +74,9 @@ class PaidExtraTests(DashboardBase):
         dashboard = self.money_page(period="year").context["m"]["owed"]["balances"][self.asha.pk]
         self.assertEqual(fees_tab["owed"], D("5000"))
         self.assertEqual(fees_tab["extra"], D("5000"))
-        self.assertEqual(due_list["Asha Fakename"].year_total, D("5000"))
+        # Balance = total payable − paid: the ₹5,000 paid ahead on one instalment nets against the ₹5,000 owed on another.
+        self.assertEqual((fees_tab["balance"], due_list["Asha Fakename"].balance), (D("0"), D("0")))
+        self.assertEqual(due_list["Asha Fakename"].payable, fees_tab["payable"])
         self.assertEqual(due_list["Asha Fakename"].due, D("5000"))
         self.assertEqual(dashboard["owed"], D("5000"))
         self.assertEqual(dashboard["extra"], D("5000"))

@@ -246,6 +246,13 @@ def waiting_count(year=None):
     return qs.filter(year=year).count() if year else qs.count()
 
 
+def balance_if_approved(student, year, agreement, balance):
+    """The balance once a waiting total takes effect: today's balance, moved by the change of the total."""
+    current = in_force(student, year)
+    before = current.total_agreed if current is not None and not current.at_structure else agreement.total_standard
+    return balance + agreement.total_agreed - before
+
+
 def own_agreement(user, agreement):
     """Different-person rule (apps/core/same_person.py AGREED_FEE): this person agreed the fee."""
     return agreement.agreed_by_id == user.pk
