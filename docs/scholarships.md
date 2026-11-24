@@ -47,6 +47,6 @@ Filters: Applied, Approved, Paid, Exam pending, Absent, Repayment due. Excel exp
 - **Absent list → Must pay back:** the chairman or head confirms each student; the amount is the money paid, changeable with a reason. **Paying back** (accountant, head, chairman) needs a receipt or reference number or a proof document (kept on the Documents tab, scholarships category); paying back in parts is allowed.
 - Signed undertaking: linked per scholarship; a missing one shows a warning; each scheme has a switch to block approval.
 - Print views: Scholarship list, absent list, "Must pay back" list, blank attendance sheet. Excel download of the list is an extra.
-- The scholarship list upload is on the Data tools page (`scholarships.import`, chairman and head).
+- The scholarship list upload is on the Setup page (`scholarships.import`, chairman and head).
 - **Student who left before the exam** (no attendance mark): after the exam has started, the chairman or head can "Mark as absent from exam" with a reason and a confirmation page (history and activity log entries). Sheets never overwrite such a mark; "Correct a mistake" undoes it. "Must pay back" can then be confirmed as usual.
 - **Another sheet for the same class** (e.g. another day or paper): "Add absent students from another sheet" — type its absent numbers, check the names (each shows its current mark and "Absent from exam"), then save. Only those students change; a student at "Took the exam" moves to "Absent from exam" with the sheet name as the reason in both the attendance and the scholarship history.

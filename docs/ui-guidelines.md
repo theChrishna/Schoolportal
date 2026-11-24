@@ -23,16 +23,26 @@ The people using this portal are mostly older office staff, the chairman and ins
 ## Layout
 - **One main action per screen**, with a clearly named button ("Save student", "Add guardian", "Mark as repaid"). Other actions are visibly secondary.
 - **List pages start with a big search box.** Filters come after it and are optional.
-- **Menus and tabs show only what the user's role needs.** Tools used by one administrator (imports, bulk uploads, settings) live on a separate page, not on daily screens.
+- **Menus and tabs show only what the user's role needs.** Tools used by one administrator (imports, bulk uploads, settings) live on **Setup**, not on daily screens.
 - Where people enter many records in a row, offer **"Save and add next"**.
 
-## Page width
-- The whole portal (top bar, menu, page and footer) uses **80% of the screen width, centred**, so the same width lines up from top to bottom.
-- It is set in one place: `--page-width` at the top of `static/css/site.css`. Change that one line to change the width everywhere.
-- Screens narrower than about 1100 pixels use the full width with a small margin on each side.
-- Tables and lists use the whole page width. Forms, single fields, search boxes and running text keep a readable width (`--form-width`, `--text-width`), so a single box never stretches across a wide screen.
-- Printed pages and receipts are not affected.
-- Checked at 1366, 1920 and 2560 pixels wide (and 900): no page scrolls sideways and the text stays at 18px. Very wide tables (the monthly attendance sheet with 31 days) scroll inside their own box on smaller screens; the page itself never does.
+## Page frame and width (decided 24-11-2026, `docs/design-reference.md`)
+- **Sidebar on the left edge** (`--sidebar-width`, about 300px), a **slim top bar** (where you are working, Change institute, language, Sign out), and the page in the rest of the screen. The 80% page width is gone.
+- The page fills the space beside the sidebar up to **`--content-max`** (about 1800px) on very large screens. Forms, single fields, search boxes and running text keep a readable width (`--form-width`, `--text-width`), so a single box never stretches across a wide screen. Tables and lists use the whole page width.
+- **The sidebar** (`apps/core/navigation.py`, the one list): every item is an **icon and its words**, never an icon alone; the current page has a tint, bold words and `aria-current`; a section (Collect fees, Staff and leave, Money and reports) shows its own pages only while you are in it, with no open/close toggles; Setup comes after a line; "Signed in as" and Change my password sit at its foot. Each person sees only what their role allows.
+- **Below 1100px** (small screens, or 200% zoom) the sidebar is behind a **Menu** button in the top bar; Escape closes it and returns to the button. Without scripts the sidebar simply shows above the page.
+- **"Skip to the page"** is the first thing the Tab key reaches on every page.
+- **Paper:** no sidebar, top bar, banner or buttons; the institute name and "Printed on … by …" at the top.
+- Checked at 1366 and 1920 pixels wide, at 200% zoom and at phone width: no page scrolls sideways and the text stays at 18px. Very wide tables (the monthly attendance sheet with 31 days) scroll inside their own box; the page itself never does.
+
+## Page title area
+- Every page starts with the same piece, `{% page_title %}` (`apps/core/templatetags/page.py`, `templates/_page_title.html`): a **back link in words** ("← Students"), the page's **only top heading**, **one quiet line** under it when it helps (`{% lead %}`), and the **actions** (`{% actions %}`), main action first. Actions are hidden on paper.
+- Exceptions: focused panels (sign-in, error pages, "Is this right?" confirmations) are one card with the heading inside; printed documents (receipt, refund note, cash handover slip, fee statement, blank attendance sheet) keep their own letterhead.
+
+## Colours, focus and icons
+- Colours are named settings at the top of `static/css/site.css` (accent: Peacock teal). Never type a colour in a rule; a test checks every text and edge pair for contrast (text 4.5:1, field edges and focus 3:1).
+- **One 3px focus ring** on every control (`:focus-visible`).
+- **Icons:** Lucide, self-hosted (`apps/core/icons.py`, `{% icon "name" %}`), always next to their words.
 
 ## Live search and live filters
 - Every list with a search box or filters updates **without pressing Search**: typing updates the list after a short pause (about 0.3 seconds, older requests are cancelled); a dropdown, tab or tick box updates it straight away. The Search button stays, and every page works without JavaScript (filter-only pages keep a "Show" button for that case).

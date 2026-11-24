@@ -9,7 +9,7 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
 - [x] 5. Documents tab: types, checklist, upload, verify, private download, access log
 - [x] 6. Scholarships and exams: schemes, applications, payouts, statuses, Scholarship list page, Excel upload; exams and exam attendance, absent list, repayment due and repaid records
 
-- [ ] 6b. Later: upload the absent list of an exam from Excel/CSV on the Data tools page, with a check-before-saving step (today it is typed from the paper sheet).
+- [ ] 6b. Later: upload the absent list of an exam from Excel/CSV on the Setup page, with a check-before-saving step (today it is typed from the paper sheet).
 
 - [x] 7. Academic year, classes and fee structure, in three commits:
   - [x] 7a. Academic years (dates set by each institute), classes and sections, a class per student per year (with history), "Check class names" to turn the old typed names into classes, "Move students to the next year" (chairman and head)
@@ -40,7 +40,7 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
 - [ ] 14. DPDP: notices, consent, retention, breach process
 
 ## Fees agreed at admission: questions for the chairman (draft settings in use)
-Built with these draft answers. Each can be changed later without new code (roles in `apps/core/roles.py`, the limit on Data tools → Rules for agreed fees).
+Built with these draft answers. Each can be changed later without new code (roles in `apps/core/roles.py`, the limit on Setup → Rules for agreed fees).
 - [ ] **Who may agree a lower fee:** draft = head, chairman and accountant (`fees.agree`). The registrar sees the standard fee only.
 - [ ] **The approval limit:** draft = ₹0 (every lower fee waits for approval). Above the limit a different person must approve (the head's own agreed fee goes to the chairman). The demo institute uses ₹3,000 for the demo only.
 - [ ] **First year only or every year:** draft = the year of admission only (an agreed fee belongs to one academic year). Carrying it over at "Move students to the next year" can be added if wanted.
@@ -58,11 +58,13 @@ Approved on 24-11-2026. Owner's decisions:
 - [x] Narrow screens (below 1100 px): a "Menu" button opens the sidebar.
 - [x] Icons in the sidebar (Lucide), always with the word.
 - [x] The field-border fix is merged into main first (done).
-- [ ] The layout build itself: plan waiting for approval (sidebar, slim top bar, page title area).
+- [x] The layout build (branch `new-layout`): 1 icons, 2 colours/focus/skip link/fresh static, 3 the menu list, 4 the page frame, 5 the page title area (module by module), 6 sections and Setup, 7 docs. Not merged into main yet.
+- [ ] One quiet line under the title ("what this page is for") was only moved from existing text; new lines for pages without one are an owner's choice of words.
+- [ ] Monthly attendance sheet at 1366px: it scrolls sideways inside its box for the last days of the month. Decide whether that page needs more room.
 
 Recommended answers, used as drafts until the owner reviews them:
 - [ ] **Dark mode:** not now. The portal is used on office desktops and printed; the colour tokens are named so a dark set can be added later.
-- [ ] **"Module" cards on setup pages** (name, one sentence, the control on the right, "How does this work?" help inside the card): yes, starting with Setup (today's Data tools) and the fee and leave setup pages.
+- [ ] **"Module" cards on setup pages** (name, one sentence, the control on the right, "How does this work?" help inside the card): yes, starting with Setup (today's Setup) and the fee and leave setup pages.
 - [ ] **Messages stay** at the top of the page until the next page; no toasts that disappear on their own.
 - [ ] **References:** the changelog link given first is not found; "Unified dashboard navigation" (12-10-2026), "Network Services navigation update" (15-01-2026) and the 2023 Zero Trust navigation post are used instead. Screenshots can be added to `docs/design-reference/` at any time; none are needed to start.
 

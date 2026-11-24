@@ -7,7 +7,7 @@
 - Class and section come from the student's class for the current academic year (Enrolment). Each year has its own row, and a change by hand (with a reason) ends the old row and adds a new one, so the profile shows the full class history.
 - New students (by hand or from a file) are put in a class of the current year. There must be a current year with its first and last day filled in.
 - Once a year the chairman or head moves students to the next year, one class at a time: Move up (default), Repeat this class, Completed the course (default for the last class), Left the institute. A check page comes before saving. The registrar cannot do this.
-- Students added before classes existed keep their typed class name until "Check class names" (Data tools) turns the names into classes. Different spellings of one class are joined there first.
+- Students added before classes existed keep their typed class name until "Check class names" (Setup) turns the names into classes. Different spellings of one class are joined there first.
 - Bulk import from Excel/CSV creates new students only, with a preview and error check before saving. The checked rows are kept for 24 hours at most.
 - Guardians linked to the student (a guardian can have several children). Guardians are stored as records on the student profile and do not log in.
 - Clicking a student opens their profile with tabs: Details, Documents, Fees, Scholarship, Attendance.

@@ -36,11 +36,11 @@ The owner decided on purpose that the platform admin needs full power while buil
 
 - **Settings:** `PLATFORM_ADMIN_FULL_ACCESS` (on or off) and `PLATFORM_ADMIN_FULL_ACCESS_GROUPS` (group short names, e.g. `demo`). Both are off or empty unless the environment sets them, so production has them only if its settings say so. An empty list covers nothing. The local `.env` and `.env.example` turn the mode on for the `demo` group. Tests always start with it off.
 - **What it gives:** in each named group, the platform admin holds the chairman role (`apps/core/access.py`). The chairman already has every institute permission with no document category limit, so this equals the chairman plus every institute role: every screen and action, including money, salary, staff, leave, scholarships and documents. Giving and removing access stays the platform admin's own job, as before.
-- **Demo groups only:** it works only in groups marked as demo (`Group.is_demo`). Only `seed_dev_data` sets it; it is read-only in the Django admin. A named group that is not marked as demo gets no full access, and the Data tools page shows a warning.
+- **Demo groups only:** it works only in groups marked as demo (`Group.is_demo`). Only `seed_dev_data` sets it; it is read-only in the Django admin. A named group that is not marked as demo gets no full access, and the Setup page shows a warning.
 - **Other groups:** never visible. Groups not named in the setting stay closed.
 - **Activity log:** everything the platform admin does in this mode is logged as usual, with `AuditEvent.full_access = True`. `full_access_started` is logged once per sign-in.
 - **Banner:** "Full access mode" shows at the top of every page for the platform admin while it is on.
-- **Warnings:** the Data tools page (for the platform admin and the chairman) warns when the mode is on and DEBUG is off, when no group is named, or when a named group is missing or not marked as demo. `manage.py check` (and so every start) warns when it is on and DEBUG is off (`core.W001`, `apps/core/full_access.py`).
+- **Warnings:** the Setup page (for the platform admin and the chairman) warns when the mode is on and DEBUG is off, when no group is named, or when a named group is missing or not marked as demo. `manage.py check` (and so every start) warns when it is on and DEBUG is off (`core.W001`, `apps/core/full_access.py`).
 - **Off:** the platform admin goes back to the old limited behaviour at once (access is checked again on every page).
 
 ### Rules that need a different person
