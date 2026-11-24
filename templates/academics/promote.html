@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page display %}
 
 {% block title %}{% translate "Move students to the next year" %} · {% translate "Institute Platform" %}{% endblock %}
 
@@ -44,7 +44,7 @@
                 {% for s in students %}
                   <tr>
                     <td>{{ s.full_name }}</td>
-                    <td>{{ s.admission_number }}</td>
+                    <td>{{ s.admission_number|id_number }}</td>
                     <td>{{ s.cur_section|default:"—" }}</td>
                     <td><select name="choice_{{ s.pk }}" aria-label="{% translate 'What happens' %}">
                       {% for key, label in choices %}<option value="{{ key }}" {% if key == s.choice %}selected{% endif %}>{{ label }}</option>{% endfor %}

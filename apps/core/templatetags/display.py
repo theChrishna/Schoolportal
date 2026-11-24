@@ -3,6 +3,7 @@
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django import template
+from django.utils.html import format_html
 
 register = template.Library()
 
@@ -63,3 +64,14 @@ def difference(value):
     if not value:
         return "—"
     return (gettext("%(amount)s less") if value < 0 else gettext("%(amount)s more")) % {"amount": inr(abs(value))}
+
+
+@register.filter
+def id_number(value):
+    """
+    An admission, staff, receipt or cheque number on one line: never broken at its hyphens, even in a narrow
+    table column (ARTS-00007, not "ARTS-" / "00007"). For text on screen and paper; not for addresses or form values.
+    """
+    if value in (None, ""):
+        return value
+    return format_html('<span class="id-number">{}</span>', value)

@@ -9,7 +9,7 @@
   {% page_title heading back=back_url back_label=_("Concessions") %}{% endpage_title %}
   <section class="card form-card">
     <ul class="confirm-lines">
-      <li>{{ c.student.admission_number }} · {{ c.year.name }}</li>
+      <li>{{ c.student.admission_number|id_number }} · {{ c.year.name }}</li>
       <li><strong>{{ c.get_kind_display }}</strong>: {{ c.what }}</li>
       <li>{% translate "Why" %}: {{ c.reason }}</li>
       <li>{% blocktranslate with who=c.asked_by.email|default:"—" when=c.asked_at|date:"d-m-Y" %}Asked by {{ who }} on {{ when }}{% endblocktranslate %}</li>

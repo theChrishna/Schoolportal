@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page display %}
 
 {% block title %}{{ document }} · {{ student.full_name }}{% endblock %}
 
 {% block content %}
   {% if document.title %}{% blocktranslate with t=document.document_type.name d=document.title asvar heading %}{{ t }} – {{ d }}{% endblocktranslate %}{% else %}{% firstof document.document_type.name as heading %}{% endif %}
   {% page_title heading back=back_url back_label=student.full_name %}
-    {% lead %}{{ student.full_name }} · {% translate "Admission number" %} {{ student.admission_number }}
+    {% lead %}{{ student.full_name }} · {% translate "Admission number" %} {{ student.admission_number|id_number }}
     {% actions %}{% include "_print_button.html" %}
   {% endpage_title %}
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page display %}
 
 {% block title %}{% translate "Check before saving" %} · {% translate "Institute Platform" %}{% endblock %}
 
@@ -56,7 +56,7 @@
           {% for r in shown %}
             <tr class="{% if r.errors %}row-error{% elif r.warnings %}row-warning{% endif %}">
               <td>{{ r.row }}</td>
-              <td>{{ r.clean.staff_number }}</td>
+              <td>{{ r.clean.staff_number|id_number }}</td>
               <td>{{ r.clean.full_name }}</td>
               <td>{{ r.clean.department|default:"—" }}</td>
               <td>{{ r.clean.designation|default:"—" }}</td>

@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n display %}
 {# The results part of "Students with missing documents". The full page includes it; a filter change gets only this. #}
 <h2 class="print-only">{% translate "Students with missing documents" %}{% for c in classes %}{% if c.pk|stringformat:"s" == class_name %} · {{ c.name }}{% endif %}{% endfor %}</h2>
 <p class="print-only">{{ found }}</p>
@@ -9,7 +9,7 @@
     <tbody>
       {% for student, types in rows %}
         <tr>
-          <td>{{ student.admission_number }}</td>
+          <td>{{ student.admission_number|id_number }}</td>
           <td><a href="{% url 'students:detail' student.pk %}?tab=documents">{{ student.full_name }}</a></td>
           <td>{{ student.class_section }}</td>
           <td>{% for t in types %}{% if can_upload %}<a class="no-print-link" href="{% url 'documents:upload' student.pk %}?type={{ t.pk }}">{{ t.name }}</a>{% else %}{{ t.name }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</td>

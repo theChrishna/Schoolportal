@@ -137,3 +137,34 @@ class MoneyTests(SimpleTestCase):
                 if head and re.search(r'<td[^>]*class="[^"]*\bmoney\b', table):
                     with self.subTest(template=str(path.relative_to(templates))):
                         self.assertRegex(table, r'<th[^>]*class="[^"]*\bmoney\b', "Mark the money column's <th>.")
+
+
+class IdNumberTests(SimpleTestCase):
+    FIELD = r"(?:admission_number|staff_number|display_number|cheque_number)"
+
+    def test_the_filter_keeps_a_number_on_one_line(self):
+        from apps.core.templatetags.display import id_number
+
+        self.assertEqual(id_number("ARTS-00007"), '<span class="id-number">ARTS-00007</span>')
+        self.assertEqual(id_number("<b>"), '<span class="id-number">&lt;b&gt;</span>')  # escaped
+        self.assertEqual(id_number(""), "")
+        self.assertIn(".id-number { white-space: nowrap; }", CSS)
+
+    def test_every_number_shown_as_text_uses_it(self):
+        out = re.compile(r"\{\{\s*([a-z_][\w.]*\.)?" + self.FIELD + r"((?:\|[^}|]+)*)\s*\}\}")
+        templates = Path(settings.BASE_DIR) / "templates"
+        for path in templates.rglob("*.html"):
+            text = path.read_text()
+            for m in out.finditer(text):
+                inside_a_tag = text.rfind("<", 0, m.start()) > text.rfind(">", 0, m.start())
+                if not inside_a_tag:  # addresses and form values stay plain
+                    with self.subTest(template=str(path.relative_to(templates)), use=m.group(0)):
+                        self.assertIn("id_number", m.group(0))
+
+
+class IdNumberPageTests(__import__("apps.fees.tests.test_student_fees", fromlist=["StudentFeesBase"]).StudentFeesBase):
+    def test_lists_show_admission_numbers_on_one_line(self):
+        from django.urls import reverse
+
+        page = self.client.get(reverse("students:list")).content.decode()
+        self.assertIn('<span class="id-number">A-1</span>', page)

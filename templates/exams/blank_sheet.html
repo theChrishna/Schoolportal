@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n display %}
 
 {% block title %}{% translate "Attendance sheet" %} · {{ exam.name }}{% endblock %}
 
@@ -17,7 +17,7 @@
     <thead><tr><th>#</th><th>{% translate "Admission number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Section" %}</th><th>{% translate "Present" %}</th><th>{% translate "Absent" %}</th><th>{% translate "Signature" %}</th></tr></thead>
     <tbody>
       {% for s in students %}
-        <tr><td>{{ forloop.counter }}</td><td>{{ s.admission_number }}</td><td>{{ s.full_name }}</td><td>{{ s.section }}</td><td>☐</td><td>☐</td><td></td></tr>
+        <tr><td>{{ forloop.counter }}</td><td>{{ s.admission_number|id_number }}</td><td>{{ s.full_name }}</td><td>{{ s.section }}</td><td>☐</td><td>☐</td><td></td></tr>
       {% empty %}
         <tr><td colspan="7">{% translate "No students are studying in this class." %}</td></tr>
       {% endfor %}

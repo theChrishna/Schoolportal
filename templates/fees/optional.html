@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page display %}
 
 {% block title %}{{ head.name }} · {% translate "Fee structure" %}{% endblock %}
 
@@ -22,7 +22,7 @@
                   <td><input type="checkbox" name="student" value="{{ s.pk }}" id="s{{ s.pk }}" class="big-checkbox" {% if s.takes %}checked{% endif %} {% if s.charged %}disabled{% endif %}>
                     {% if s.charged %}<input type="hidden" name="student" value="{{ s.pk }}">{% endif %}</td>
                   <td><label for="s{{ s.pk }}">{{ s.full_name }}</label>{% if s.charged %} <span class="badge">{% translate "Charged" %}</span>{% endif %}</td>
-                  <td>{{ s.admission_number }}</td>
+                  <td>{{ s.admission_number|id_number }}</td>
                   <td>{{ s.cur_section|default:"—" }}</td>
                 </tr>
               {% endfor %}

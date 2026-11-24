@@ -20,7 +20,7 @@
     <dl class="receipt-facts">
       <dt>{% translate "Number" %}</dt><dd><strong>{{ r.number }}</strong></dd>
       <dt>{% translate "Date paid" %}</dt><dd>{{ r.paid_on|date:"d-m-Y" }}</dd>
-      <dt>{% translate "Student" %}</dt><dd>{{ r.student.full_name }} ({{ r.student.admission_number }})</dd>
+      <dt>{% translate "Student" %}</dt><dd>{{ r.student.full_name }} ({{ r.student.admission_number|id_number }})</dd>
       <dt>{% translate "Amount" %}</dt><dd><strong>{{ r.amount|inr }}</strong></dd>
       <dt>{% translate "Paid from" %}</dt><dd>{{ r.account }}{% if r.reference %} — {{ r.reference }}{% endif %}</dd>
       <dt>{% translate "Why" %}</dt><dd>{{ r.reason }}</dd>

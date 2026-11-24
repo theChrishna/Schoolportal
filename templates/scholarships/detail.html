@@ -7,7 +7,7 @@
   {% url 'scholarships:list' as back_url %}
   {% blocktranslate with s=application.scheme.name y=application.academic_year asvar heading %}{{ s }} · {{ y }}{% endblocktranslate %}
   {% page_title heading back=back_url back_label=_("Scholarships") %}
-    {% lead %}<a href="{% url 'students:detail' student.pk %}?tab=scholarship">{{ student.full_name }}</a> · {% translate "Admission number" %} {{ student.admission_number }} · {{ student.class_section }}
+    {% lead %}<a href="{% url 'students:detail' student.pk %}?tab=scholarship">{{ student.full_name }}</a> · {% translate "Admission number" %} {{ student.admission_number|id_number }} · {{ student.class_section }}
       {% if student.status != "active" %}· <span class="status status-{{ student.status }}">{{ student.get_status_display }}</span>{% endif %}
   {% endpage_title %}
 

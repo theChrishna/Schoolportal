@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page display %}
 
 {% block title %}{% translate "Collect fees" %} · {% translate "Institute Platform" %}{% endblock %}
 
@@ -21,7 +21,7 @@
           <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Class" %}</th><th>{% translate "Father" %}</th><th></th></tr></thead>
           <tbody>
             {% for s in students %}
-              <tr><td><strong>{{ s.full_name }}</strong></td><td>{{ s.admission_number }}</td>
+              <tr><td><strong>{{ s.full_name }}</strong></td><td>{{ s.admission_number|id_number }}</td>
                 <td>{{ s.cur_class|default:"—" }}{% if s.cur_section %} – {{ s.cur_section }}{% endif %}</td>
                 <td>{% for link in s.father_links %}{{ link.guardian.full_name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
                 <td><a class="button-small" href="{% url 'finance:collect' s.pk %}" {% if forloop.first %}autofocus{% endif %}>{% translate "Collect" %}</a></td></tr>

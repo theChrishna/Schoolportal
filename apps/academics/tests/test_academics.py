@@ -123,7 +123,7 @@ class PromotionTests(AcademicsBase):
         page = self.post(self.y1, "check", repeat="repeat", left="left")
         self.assertContains(page, "1 student moves up to BA Year 2")
         self.assertContains(page, "1 student repeats this class")
-        self.assertContains(page, "Fake Left (A-3)")
+        self.assertContains(page, 'Fake Left (<span class="id-number">A-3</span>)')
         with tenant_scope(self.w.a):
             self.assertFalse(Enrolment.objects.filter(year=self.next_year).exists())
 

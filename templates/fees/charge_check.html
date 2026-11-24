@@ -24,7 +24,7 @@
     {% if summary.joiners %}
       <h2>{% translate "Joined during the year" %}</h2>
       <p class="muted">{% translate "These students are not charged for instalments due before their date of admission. The head can add one by hand on the student's Fees tab." %}</p>
-      <ul>{% for j in summary.joiners %}<li>{{ j.student.full_name }} ({{ j.student.admission_number }}): {% blocktranslate with d=j.joined|date:"d-m-Y" count n=j.count %}joined {{ d }}, {{ n }} instalment not charged{% plural %}joined {{ d }}, {{ n }} instalments not charged{% endblocktranslate %}</li>{% endfor %}</ul>
+      <ul>{% for j in summary.joiners %}<li>{{ j.student.full_name }} ({{ j.student.admission_number|id_number }}): {% blocktranslate with d=j.joined|date:"d-m-Y" count n=j.count %}joined {{ d }}, {{ n }} instalment not charged{% plural %}joined {{ d }}, {{ n }} instalments not charged{% endblocktranslate %}</li>{% endfor %}</ul>
     {% endif %}
     <form method="post">
       {% csrf_token %}

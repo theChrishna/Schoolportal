@@ -50,7 +50,7 @@
       <thead><tr>{% for english, hindi, money in headers %}<th{% if money %} class="money"{% endif %}>{{ hindi }}</th>{% endfor %}</tr></thead>
       <tbody>
         {% for number, name, class_name, owed, year, paid in rows %}
-          <tr><td>{{ number }}</td><td>{{ name }}</td><td>{{ class_name }}</td>
+          <tr><td>{{ number|id_number }}</td><td>{{ name }}</td><td>{{ class_name }}</td>
             <td class="money">{{ owed|inr }}</td><td class="money">{{ year|inr }}</td><td class="money">{{ paid|inr }}</td></tr>
         {% endfor %}
       </tbody>

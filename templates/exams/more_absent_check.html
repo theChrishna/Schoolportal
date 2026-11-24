@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n display %}
 
 {% block title %}{% translate "Check the names" %} · {{ exam.name }}{% endblock %}
 
@@ -17,7 +17,7 @@
           <thead><tr><th>{% translate "Admission number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Class" %}</th><th>{% translate "Now" %}</th><th>{% translate "Becomes" %}</th></tr></thead>
           <tbody>
             {% for s, current in check.changes %}
-              <tr><td>{{ s.admission_number }}</td><td><strong>{{ s.full_name }}</strong></td><td>{{ s.class_section }}</td>
+              <tr><td>{{ s.admission_number|id_number }}</td><td><strong>{{ s.full_name }}</strong></td><td>{{ s.class_section }}</td>
                 <td>{{ current|default:_("No mark yet") }}</td><td>{% translate "Absent from exam" %}</td></tr>
             {% endfor %}
           </tbody>

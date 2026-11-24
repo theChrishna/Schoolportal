@@ -15,7 +15,7 @@
       <tbody>
         {% for c in absent %}
           <tr>
-            <td><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a><br><span class="muted">{{ c.application.student.admission_number }}{% if c.application.student.status != "active" %} · {{ c.application.student.get_status_display }}{% endif %}</span></td>
+            <td><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a><br><span class="muted">{{ c.application.student.admission_number|id_number }}{% if c.application.student.status != "active" %} · {{ c.application.student.get_status_display }}{% endif %}</span></td>
             <td>{{ c.application.student.class_section }}</td>
             <td>{{ c.application.scheme.name }}<br><span class="muted">{{ c.application.academic_year }}</span>
               {% if not c.application.undertaking_ok %}<br><span class="warning-badge">{% translate "Undertaking missing" %}</span>{% endif %}</td>
@@ -36,7 +36,7 @@
       <p class="muted">{% translate "These scholarship students have no attendance mark. They may have left the institute, or the attendance is not entered yet. The chairman or head can mark a student who did not sit the exam as absent, with a reason." %}</p>
       <ul class="history">
         {% for c in no_attendance %}
-          <li><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a> ({{ c.application.student.admission_number }}, {{ c.application.student.get_status_display }}) · {{ c.exam.name }}
+          <li><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a> ({{ c.application.student.admission_number|id_number }}, {{ c.application.student.get_status_display }}) · {{ c.exam.name }}
             {% if can_confirm %}<a class="button-small no-print" href="{% url 'scholarships:mark_absent' c.pk %}">{% translate "Mark as absent from exam" %}</a>{% endif %}</li>
         {% endfor %}
       </ul>

@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n display %}
 {# The results part of the staff list. The full page includes it; live search gets only this. #}
 <div class="page-header">
   <p class="muted">{% if printing %}{{ found }}{% endif %}</p>
@@ -10,7 +10,7 @@
     <thead><tr><th>{% translate "Staff number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Designation" %}</th><th>{% translate "Department" %}</th><th>{% translate "Kind of job" %}</th><th>{% translate "Phone number" %}</th><th>{% translate "Status" %}</th></tr></thead>
     <tbody>
       {% for s in staff %}
-        <tr><td>{{ s.staff_number }}</td><td><a href="{{ s.get_absolute_url }}">{{ s.full_name }}</a></td>
+        <tr><td>{{ s.staff_number|id_number }}</td><td><a href="{{ s.get_absolute_url }}">{{ s.full_name }}</a></td>
           <td>{{ s.designation|default:"—" }}</td><td>{{ s.department|default:"—" }}</td><td>{{ s.get_job_kind_display }}</td>
           <td>{{ s.phone|default:"—" }}</td><td>{{ s.get_status_display }}</td></tr>
       {% empty %}

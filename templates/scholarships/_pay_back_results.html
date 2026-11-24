@@ -7,7 +7,7 @@
     <tbody>
       {% for c in rows %}
         <tr>
-          <td><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a><br><span class="muted">{{ c.application.student.admission_number }}{% if c.application.student.status != "active" %} · {{ c.application.student.get_status_display }}{% endif %}</span></td>
+          <td><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a><br><span class="muted">{{ c.application.student.admission_number|id_number }}{% if c.application.student.status != "active" %} · {{ c.application.student.get_status_display }}{% endif %}</span></td>
           <td>{{ c.application.student.class_section }}</td>
           <td>{{ c.application.scheme.name }} {{ c.application.academic_year }}<br><span class="muted">{{ c.exam.name }}</span></td>
           <td class="money">{{ c.amount_due|inr }}</td>

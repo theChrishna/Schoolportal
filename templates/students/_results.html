@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n display %}
 {# The results part of the student list. The full page includes it; live search gets only this. #}
 <div class="page-header">
   <p class="muted">{% if print_mode %}{{ found }}{% if total > print_limit %} {% blocktranslate with n=print_limit %}(the first {{ n }} are shown){% endblocktranslate %}{% endif %}{% endif %}</p>
@@ -18,7 +18,7 @@
     <tbody>
       {% for s in rows %}
         <tr>
-          <td>{{ s.admission_number }}</td>
+          <td>{{ s.admission_number|id_number }}</td>
           <td><a href="{% url 'students:detail' s.pk %}">{{ s.full_name }}</a></td>
           <td>{{ s.class_section }}</td>
           <td><span class="status status-{{ s.status }}">{{ s.get_status_display }}</span></td>

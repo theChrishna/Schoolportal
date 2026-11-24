@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page display %}
 
 {% block title %}{{ exam.name }} · {% translate "Exams" %}{% endblock %}
 
@@ -46,7 +46,7 @@
           <thead><tr><th>{% translate "Admission number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Class" %}</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
           <tbody>
             {% for m in absent_marks %}
-              <tr><td>{{ m.student.admission_number }}</td><td>{{ m.student.full_name }}</td><td>{{ m.student.class_section }}</td>
+              <tr><td>{{ m.student.admission_number|id_number }}</td><td>{{ m.student.full_name }}</td><td>{{ m.student.class_section }}</td>
                 {% if can_edit %}<td class="row-actions"><a href="{% url 'exams:correct' exam.pk m.pk %}">{% translate "Correct this mark" %}</a></td>{% endif %}</tr>
             {% endfor %}
           </tbody>

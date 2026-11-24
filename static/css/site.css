@@ -484,6 +484,8 @@ code { font-size: 1rem; background: var(--surface-muted); padding: 0.05rem 0.35r
 /* Money (|inr: ₹, Indian grouping, the real minus sign): never broken over two lines; money columns are
    right-aligned, header included (th.money and td.money), so rupees and paise line up. */
 .money { white-space: nowrap; }
+/* Admission, staff, receipt and cheque numbers (|id_number) are never broken at their hyphens. */
+.id-number { white-space: nowrap; }
 .table td.money, .table th.money { text-align: right; }
 .table th.money { white-space: normal; }  /* a header's words may wrap; only the amounts below stay on one line */
 .warning-badge { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 6px; font-size: 1rem; font-weight: 600; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-edge); }

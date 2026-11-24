@@ -5,7 +5,7 @@
       <thead><tr><th>{% translate "Student" %}</th><th class="money">{% translate "Amount" %}</th><th>{% translate "Why" %}</th><th>{% translate "Status" %}</th><th class="no-print"></th></tr></thead>
       <tbody>
         {% for r in items %}
-          <tr><td><a href="{% url 'students:detail' r.student.pk %}?tab=fees">{{ r.student.full_name }}</a><br><span class="muted">{{ r.student.admission_number }}</span></td>
+          <tr><td><a href="{% url 'students:detail' r.student.pk %}?tab=fees">{{ r.student.full_name }}</a><br><span class="muted">{{ r.student.admission_number|id_number }}</span></td>
             <td class="money">{{ r.amount|inr }}</td><td>{{ r.reason|truncatechars:120 }}</td>
             <td>{{ r.get_status_display }}{% if r.number %}<br>{{ r.number }}{% endif %}<br><span class="muted">{{ r.asked_at|date:"d-m-Y" }}</span></td>
             <td class="no-print">
