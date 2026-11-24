@@ -21,6 +21,9 @@ class User(AbstractUser):
     # True when someone else (an administrator) set the password. The person must then
     # choose their own password at the next sign-in (apps/accounts/password.py).
     must_change_password = models.BooleanField(_("must choose a new password"), default=False)
+    # The sidebar as a narrow strip of icons that opens on hover, Tab or a click (apps/accounts/menu.py).
+    # Off by default: the full menu with words stays until the person chooses otherwise.
+    narrow_menu = models.BooleanField(_("narrow menu"), default=False)
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"

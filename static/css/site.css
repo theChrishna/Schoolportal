@@ -83,6 +83,7 @@
   /* Page frame (docs/design-reference.md, decided 24-11-2026): sidebar on the left edge, the page fills the rest
      up to --content-max on very large screens. Forms and running text keep a readable width inside the page. */
   --sidebar-width: 16.5rem;    /* about 300px: room for Hindi labels */
+  --rail-width: 4.5rem;        /* the narrow menu: a strip of icons, about 80px (a person's choice) */
   --topbar-height: 3.5rem;     /* about 64px */
   --content-max: 100rem;       /* about 1800px */
   --gutter: 2rem;              /* space between the page and the screen edge */
@@ -192,6 +193,40 @@ code, kbd, pre { font-family: var(--font-mono); letter-spacing: 0; }
 .nav-sub { list-style: none; margin: 0.15rem 0 0.35rem; padding: 0 0 0 1.75rem; display: grid; gap: 0.15rem; }
 
 .site-footer { grid-area: foot; padding: 1rem var(--gutter) 1.5rem; border-top: 1px solid var(--border); color: var(--muted); }
+
+/* Buttons that look like menu items: "Show the menu" (narrow menu) and the menu width choice. */
+button.nav-link { width: 100%; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.menu-width-form { margin: 0; }
+.rail-toggle[hidden] { display: none; }
+
+/* The narrow menu (User.narrow_menu, off by default; static/js/menu.js). Wide screens with scripts only: without
+   scripts, or below 1100px, the full menu shows as usual. It opens OVER the page (the page does not move) on hover
+   after a short pause, on Tab, or with the "Show the menu" button; it closes when the pointer leaves, on Escape, or
+   with a click elsewhere. In the strip the words are hidden from sight but kept for screen readers. */
+@media (min-width: 1101px) {
+  .js .frame.has-sidebar.menu-narrow { grid-template-columns: var(--rail-width) minmax(0, 1fr); }
+  .js .menu-narrow .sidebar {
+    width: var(--rail-width); justify-self: start; z-index: 40; overflow-x: hidden;
+    transition: width 0.2s ease-out, box-shadow 0.2s ease-out;
+  }
+  .js .menu-narrow .sidebar.is-expanded { width: var(--sidebar-width); box-shadow: 0 10px 30px rgba(21, 25, 31, 0.2); }
+  .js .menu-narrow .sidebar:not(.is-expanded) .nav-link { justify-content: center; gap: 0; padding-left: 0; padding-right: 0; }
+  .js .menu-narrow .sidebar:not(.is-expanded) .nav-sub { padding-left: 0; }
+  .js .menu-narrow .sidebar:not(.is-expanded) :is(.nav-link > span, .brand, .user-email) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0;
+  }
+  /* The words fade in as the menu widens; they stay on one line until it is fully open, so nothing jumps. */
+  .js .menu-narrow .sidebar .nav-link > span { white-space: nowrap; transition: opacity 0.15s ease-out 0.1s; }
+  .js .menu-narrow .sidebar.is-settled .nav-link > span { white-space: normal; }
+  .js .menu-narrow .rail-toggle { display: flex; }
+}
+@media (max-width: 1100px) {
+  .menu-width-form, .rail-toggle { display: none; }  /* small screens use the Menu button */
+}
+/* "Reduce motion" on the computer: the narrow menu opens and closes at once. */
+@media (prefers-reduced-motion: reduce) {
+  .menu-narrow .sidebar, .menu-narrow .sidebar * { transition: none !important; }
+}
 
 /* Below 1100px: the sidebar is hidden behind the Menu button (static/js/menu.js) and opens under the top bar.
    Without scripts it simply shows above the page. */

@@ -42,6 +42,8 @@ ICONS = frozenset({
     "calendar-days",         # Monthly attendance sheet
     "wallet",                # Today's money
     "file-check",            # Cheques and DDs
+    "panel-left-close",      # Make the menu narrow
+    "panel-left-open",       # Make the menu wide / show the narrow menu
     # Top bar
     "menu", "arrow-left-right", "key-round", "languages", "log-out",
     # Actions

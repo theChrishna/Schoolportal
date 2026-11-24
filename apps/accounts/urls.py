@@ -3,6 +3,7 @@ from django.urls import path
 
 from .forms import EmailAuthenticationForm
 from .language import set_language
+from .menu import set_menu
 from .password import ChangeMyPasswordView
 
 app_name = "accounts"
@@ -19,5 +20,6 @@ urlpatterns = [
     # Django 5 only allows logout by POST (protects against CSRF logout links).
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("language/", set_language, name="language"),
+    path("menu/", set_menu, name="menu"),
     path("password/", ChangeMyPasswordView.as_view(), name="change_password"),
 ]

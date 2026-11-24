@@ -23,7 +23,7 @@
     <div class="full-access-banner" role="status"><strong>{% translate "Full access mode" %}</strong> · {% blocktranslate with groups=request.tenant.full_access_groups|join:", " %}You can see and change everything in {{ groups }}. Everything you do is written to the activity log.{% endblocktranslate %}</div>
   {% endif %}
   {# The page frame (docs/design-reference.md): sidebar on the left, a slim top bar, the page. Below 1100px the sidebar opens with the Menu button. #}
-  <div class="frame{% if nav_groups %} has-sidebar{% endif %}">
+  <div class="frame{% if nav_groups %} has-sidebar{% if user.narrow_menu %} menu-narrow{% endif %}{% endif %}">
     <header class="topbar">
       <div class="topbar-left">
         {% if nav_groups %}
@@ -64,6 +64,10 @@
 
     {% if nav_groups %}
       <div class="sidebar" id="sidebar">
+        {% if user.narrow_menu %}
+          {# The narrow menu (wide screens only): this button opens it over the page; hover and Tab open it too. #}
+          <button type="button" class="nav-link rail-toggle" aria-expanded="false" aria-controls="sidebar" hidden>{% icon "panel-left-open" %}<span>{% translate "Show the menu" %}</span></button>
+        {% endif %}
         <a class="brand" href="{% url 'home' %}">{% translate "Institute Platform" %}</a>
         {# The main menu: apps/core/navigation.py decides who sees what, in the order of daily use. #}
         <nav aria-label="{% translate 'Main menu' %}">
@@ -88,6 +92,16 @@
         <div class="sidebar-account">
           <p class="user-email">{% blocktranslate with email=user.email %}Signed in as {{ email }}{% endblocktranslate %}</p>
           <a class="nav-link" href="{% url 'accounts:change_password' %}">{% icon "key-round" %}<span>{% translate "Change my password" %}</span></a>
+          {# Each person chooses: the full menu (default) or a narrow strip of icons (apps/accounts/menu.py). #}
+          <form method="post" action="{% url 'accounts:menu' %}" class="menu-width-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% if user.narrow_menu %}
+              <button type="submit" name="narrow" value="0" class="nav-link">{% icon "panel-left-open" %}<span>{% translate "Make the menu wide" %}</span></button>
+            {% else %}
+              <button type="submit" name="narrow" value="1" class="nav-link">{% icon "panel-left-close" %}<span>{% translate "Make the menu narrow" %}</span></button>
+            {% endif %}
+          </form>
         </div>
       </div>
     {% endif %}

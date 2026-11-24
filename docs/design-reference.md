@@ -376,7 +376,7 @@ Equal-width digits in every table and figure; money columns right-aligned, heade
 2. **Accent: option B, Peacock teal** `#0b6b6f` (hover `#07504f`, tint `#e1f1f0`), because option A would look the same as the info-message blue. Section 7 shows these values.
 3. **Sidebar order by daily use:** Home, Collect fees, New admission, Students, Fees due, Documents, then Scholarships, Staff and leave, Money and reports, Setup. Each role sees only what it can use. (Replaces the order in 2.1.)
 4. **Narrow screens:** a **Menu** button, as in 2.1.
-5. **Icons in the sidebar:** yes, Lucide, **always with the word**.
+5. **Icons in the sidebar:** yes, Lucide, **always with the word**. Changed 24-11-2026 by the owner's choice: each person may switch on a **narrow menu** (icons only, opens over the page on hover, Tab or a click; off by default; words kept for screen readers). See `docs/ui-guidelines.md` "Page frame and width".
 6. **Dark mode:** not now (recommended answer; listed in `docs/TODO.md` for review).
 7. **Module cards:** yes, starting with Setup and the fee and leave setup pages (recommended; in `docs/TODO.md`).
 8. **Messages stay** until the next page (recommended; in `docs/TODO.md`).

@@ -28,3 +28,73 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 });
+
+/*
+ * The narrow menu (a person's choice, User.narrow_menu; wide screens only). A strip of icons that opens OVER the
+ * page so nothing below moves:
+ *   - the pointer rests on it for 0.15 s, or the keyboard reaches it (Tab), or "Show the menu" is pressed;
+ * and closes:
+ *   - 0.3 s after the pointer leaves (unless the keyboard is still inside it), when the keyboard leaves it,
+ *     on Escape, on "Show the menu" again, or on a click elsewhere on the page.
+ * Without scripts the full menu shows (site.css applies the strip only with the "js" class).
+ */
+document.addEventListener("DOMContentLoaded", function () {
+  var menu = document.getElementById("sidebar");
+  var toggle = menu && menu.querySelector(".rail-toggle");
+  if (!toggle || !menu.closest(".menu-narrow")) { return; }
+  var wide = window.matchMedia("(min-width: 1101px)");
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var openTimer = null, closeTimer = null, pointerInside = false, quiet = false;
+  toggle.hidden = false;
+
+  function isOpen() { return menu.classList.contains("is-expanded"); }
+  function keyboardInside() { return !!menu.querySelector(":focus-visible"); }
+  function stopTimers() { clearTimeout(openTimer); clearTimeout(closeTimer); }
+  function setOpen(open) {
+    stopTimers();
+    if (open && !wide.matches) { return; }
+    menu.classList.toggle("is-expanded", open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    // The words may wrap only once the menu is fully open (at once if motion is reduced).
+    menu.classList.toggle("is-settled", open && still.matches);
+  }
+  menu.addEventListener("transitionend", function (event) {
+    if (event.target === menu && event.propertyName === "width" && isOpen()) { menu.classList.add("is-settled"); }
+  });
+
+  menu.addEventListener("pointerenter", function (event) {
+    if (event.pointerType !== "mouse") { return; }
+    pointerInside = true;
+    clearTimeout(closeTimer);
+    if (!isOpen() && !quiet) { openTimer = setTimeout(function () { setOpen(true); }, 150); }
+  });
+  menu.addEventListener("pointerleave", function (event) {
+    if (event.pointerType !== "mouse") { return; }
+    pointerInside = false;
+    quiet = false;
+    clearTimeout(openTimer);
+    if (isOpen()) { closeTimer = setTimeout(function () { if (!keyboardInside()) { setOpen(false); } }, 300); }
+  });
+  menu.addEventListener("focusin", function () {
+    if (quiet) { return; }
+    if (keyboardInside()) { setOpen(true); }
+  });
+  menu.addEventListener("focusout", function () {
+    setTimeout(function () {
+      if (!menu.contains(document.activeElement) && !pointerInside) { setOpen(false); }
+    }, 0);
+  });
+  toggle.addEventListener("click", function () { setOpen(!isOpen()); });
+  document.addEventListener("pointerdown", function (event) {
+    if (isOpen() && !menu.contains(event.target)) { setOpen(false); }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape" || !isOpen()) { return; }
+    var hadFocus = menu.contains(document.activeElement);
+    quiet = true;  // stay closed until the pointer leaves or the next Tab
+    setOpen(false);
+    if (hadFocus) { toggle.focus(); }
+    setTimeout(function () { quiet = pointerInside; }, 0);
+  });
+  wide.addEventListener("change", function () { if (!wide.matches) { setOpen(false); } });
+});
