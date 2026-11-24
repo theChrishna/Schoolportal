@@ -14,7 +14,7 @@
         <tbody>{% for c in submitted %}<tr><td>{{ c.handed_by.email }}</td><td class="nowrap">{{ c.submitted_at|date:"d-m-Y H:i" }}</td>
           <td class="money">{{ c.expected|inr }}</td><td class="money">{{ c.handed_over|inr }}</td>
           <td class="row-actions no-print"><a href="{% url 'finance:cash_close' c.pk %}">{% translate "See the slip" %}</a>
-            {% if c.handed_by_id != user.pk %}<a href="{% url 'finance:cash_count' c.pk %}">{% translate "Count this cash" %}</a>{% else %}<span class="muted">{% translate "Someone else counts this" %}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+            {% if c.handed_by_id != user.pk or may_count_own %}<a href="{% url 'finance:cash_count' c.pk %}">{% translate "Count this cash" %}</a>{% else %}<span class="muted">{% translate "Someone else counts this" %}</span>{% endif %}</td></tr>{% endfor %}</tbody>
       </table></div>
     {% else %}<p class="muted">{% translate "Nothing waiting." %}</p>{% endif %}
   </section>

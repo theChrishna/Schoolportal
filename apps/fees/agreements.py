@@ -20,7 +20,7 @@ from django.db.models import Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.core import audit
+from apps.core import audit, same_person
 
 from .models import AgreedFeeRule, Charge, Concession, FeeAgreement, FeeAgreementLine, FeeRate, OptionalFee
 from .services import NotAllowed, split
@@ -134,12 +134,21 @@ def waiting_count(year=None):
     return qs.filter(year=year).count() if year else qs.count()
 
 
-def decision_refusal(user, agreement):
-    """Why this person cannot approve or refuse this agreed fee, or None."""
+def own_agreement(user, agreement):
+    """Different-person rule (apps/core/same_person.py AGREED_FEE): this person agreed the fee."""
+    return agreement.agreed_by_id == user.pk
+
+
+def decision_refusal(user, agreement, on_purpose=False):
+    """Why this person cannot approve or refuse this agreed fee, or None. `on_purpose`: see apps/core/same_person.py."""
     if agreement.status != FeeAgreement.Status.WAITING:
         return _("This agreed fee is no longer waiting for approval (%(s)s).") % {"s": agreement.get_status_display()}
-    if agreement.agreed_by_id == user.pk:
-        return _("You agreed this fee yourself. Another person who approves fees (the head or the chairman) must decide it.")
+    if own_agreement(user, agreement):
+        refusal = same_person.refusal(user, _(
+            "You agreed this fee yourself. Another person who approves fees (the head or the chairman) must decide it."),
+            on_purpose=on_purpose)
+        if refusal:
+            return refusal
     if agreement.year.is_closed:
         return _("%(year)s is closed.") % {"year": agreement.year.name}
     return None
@@ -219,21 +228,23 @@ def _put_in_force(agreement, user, auto):
 
 
 @transaction.atomic
-def approve(*, request, agreement):
+def approve(*, request, agreement, on_purpose=False):
     agreement = FeeAgreement.objects.select_for_update().select_related("year", "student").get(pk=agreement.pk)
-    refusal = decision_refusal(request.user, agreement)
+    refusal = decision_refusal(request.user, agreement, on_purpose)
     if refusal:
         raise NotAllowed(refusal)
     _put_in_force(agreement, request.user, auto=False)
     audit.record("fee_agreement_approved", request=request, target=agreement.student, changes={
         "agreement": agreement.pk, "at_once": False, "agreed": str(agreement.total_agreed)})
+    if own_agreement(request.user, agreement):
+        same_person.record(request, same_person.AGREED_FEE, agreement.student, agreement=agreement.pk, decision="approved")
     return agreement
 
 
 @transaction.atomic
-def refuse(*, request, agreement, note):
+def refuse(*, request, agreement, note, on_purpose=False):
     agreement = FeeAgreement.objects.select_for_update().select_related("year", "student").get(pk=agreement.pk)
-    refusal = decision_refusal(request.user, agreement)
+    refusal = decision_refusal(request.user, agreement, on_purpose)
     if refusal:
         raise NotAllowed(refusal)
     if not note.strip():
@@ -243,6 +254,8 @@ def refuse(*, request, agreement, note):
     agreement.save()
     audit.record("fee_agreement_refused", request=request, target=agreement.student, changes={
         "agreement": agreement.pk, "note": note[:200]})
+    if own_agreement(request.user, agreement):
+        same_person.record(request, same_person.AGREED_FEE, agreement.student, agreement=agreement.pk, decision="refused")
 
 
 # --- Agreed extra entries -------------------------------------------------------------------------------------------

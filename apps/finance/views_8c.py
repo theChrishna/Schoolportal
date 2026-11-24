@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views import View
 
+from apps.core import same_person
 from apps.core.fields import DateDMYField
 from apps.core.live import live_list
 from apps.core.mixins import InstitutePermissionRequiredMixin, deny
@@ -82,7 +83,8 @@ class CloseSlipView(InstitutePermissionRequiredMixin, View):
             "close": close, "cash_payments": [p for p in payments if p.kind == "cash"],
             "cheques": [p for p in payments if p.kind != "cash"], "refunds": close.refunds.select_related("student"),
             "difference": cash.difference_words(close.difference) if close.difference is not None else "",
-            "can_count": request.tenant.can(Perm.FINANCE_CASH_CLOSE_VERIFY) and cash.count_refusal(close, request.user) is None})
+            "can_count": (request.tenant.can(Perm.FINANCE_CASH_CLOSE_VERIFY)
+                          and cash.count_refusal(close, request.user, on_purpose=True) is None)})
 
 
 # --- 2. Count it -------------------------------------------------------------------------------------------------
@@ -98,15 +100,25 @@ class CloseListView(Verify, View):
         return render(request, "finance/cash_closes.html", {
             "submitted": qs.filter(status=CashClose.Status.SUBMITTED).order_by("submitted_at"),
             "counted": qs.filter(status=CashClose.Status.COUNTED).order_by("counted_at"),
-            "deposits": Deposit.objects.select_related("account", "made_by")[:30]})
+            "deposits": Deposit.objects.select_related("account", "made_by")[:30],
+            "may_count_own": same_person.may_go_past(request.user)})
 
 
 class CountView(Verify, View):
     def _close(self, pk):
         return get_object_or_404(CashClose.objects.select_related("handed_by"), pk=pk)
 
+    def _form(self, request, close, data=None):
+        form = CountForm(data)
+        if cash.own_close(close, request.user) and same_person.may_go_past(request.user):
+            form.fields[same_person.FIELD] = same_person.field()  # full access mode (apps/core/same_person.py)
+        return form
+
     def _page(self, request, form, close):
-        return render(request, "form_page.html", {
+        warnings = [_("You handed over this cash yourself. This needs a different person. You are in full access mode, "
+                      "so you may still count it yourself. It is written to the activity log.")
+                    ] if same_person.FIELD in form.fields else []
+        return render(request, "form_page.html", {"warnings": warnings,
             "form": form, "back_url": reverse("finance:cash_closes"), "submit": _("Check"),
             "title": _("Count the cash from %(who)s") % {"who": close.handed_by.email},
             "intro": [_("Handed over on %(d)s.") % {"d": timezone.localtime(close.submitted_at).strftime("%d-%m-%Y %H:%M")},
@@ -115,26 +127,30 @@ class CountView(Verify, View):
 
     def get(self, request, pk):
         close = self._close(pk)
-        refusal = cash.count_refusal(close, request.user)
+        refusal = cash.count_refusal(close, request.user, on_purpose=True)
         if refusal:
             messages.error(request, refusal)
             return redirect("finance:cash_closes")
-        return self._page(request, CountForm(), close)
+        return self._page(request, self._form(request, close), close)
 
     def post(self, request, pk):
         close = self._close(pk)
-        form = CountForm(request.POST)
+        form = self._form(request, close, request.POST)
         step = request.POST.get("step")
         if not form.is_valid() or step == "edit":
             return self._page(request, form, close)
         d = form.cleaned_data
+        if same_person.FIELD in form.fields and not d[same_person.FIELD]:
+            form.add_error(same_person.FIELD, _("Tick this box to count cash you handed over yourself."))
+            return self._page(request, form, close)
         difference = d["counted"] - close.expected
         if difference and not d["note"].strip():
             form.add_error("note", _("The counted cash is different from what was expected. Write a note to say why."))
             return self._page(request, form, close)
         if step == "save":
             try:
-                cash.count(request=request, close=close, counted=d["counted"], note=d["note"])
+                cash.count(request=request, close=close, counted=d["counted"], note=d["note"],
+                           on_purpose=d.get(same_person.FIELD, False))
             except NotAllowed as exc:
                 form.add_error(None, str(exc))
                 return self._page(request, form, close)

@@ -12,7 +12,7 @@ from django.views import View
 
 from apps.academics.models import AcademicYear
 from apps.academics.services import current_year
-from apps.core import audit
+from apps.core import audit, same_person
 from apps.core.live import live_list
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
@@ -41,7 +41,7 @@ def tab_context(request, student, year):
         "can_agree_fee": (request.tenant.can(Perm.FEES_AGREE) and year.is_current and not year.is_closed and pending is None
                           and student.enrolments.filter(year=year, ended_at__isnull=True).exists()),
         "can_decide_agreement": bool(pending and request.tenant.can(Perm.FEES_APPROVE)
-                                     and agreements.decision_refusal(request.user, pending) is None),
+                                     and agreements.decision_refusal(request.user, pending, on_purpose=True) is None),
     }
 
 
@@ -133,7 +133,10 @@ class DecideView(InstitutePermissionRequiredMixin, View):
                   "rate": line.rate} for line in agreement.lines.select_related("head", "rate__plan")]
         ctx = agreements.check_context(lines=lines, year=agreement.year, joined=joining_date(agreement.student, agreement.year))
         return render(request, "fees/agreement_decide.html", {
-            "agreement": agreement, "error": error, "refusal": agreements.decision_refusal(request.user, agreement),
+            "agreement": agreement, "error": error,
+            # The platform admin in full access mode sees the buttons with the tick box (apps/core/same_person.py).
+            "refusal": agreements.decision_refusal(request.user, agreement, on_purpose=True),
+            "on_purpose_box": agreements.own_agreement(request.user, agreement) and same_person.may_go_past(request.user),
             "back_url": _tab_url(agreement.student, agreement.year), **ctx})
 
     def _get(self, pk):
@@ -146,10 +149,11 @@ class DecideView(InstitutePermissionRequiredMixin, View):
         agreement = self._get(pk)
         try:
             if request.POST.get("decision") == "approve":
-                agreements.approve(request=request, agreement=agreement)
+                agreements.approve(request=request, agreement=agreement, on_purpose=same_person.ticked(request))
                 messages.success(request, _("The agreed fee was approved and took effect."))
             else:
-                agreements.refuse(request=request, agreement=agreement, note=request.POST.get("note", ""))
+                agreements.refuse(request=request, agreement=agreement, note=request.POST.get("note", ""),
+                                  on_purpose=same_person.ticked(request))
                 messages.success(request, _("The agreed fee was refused. The fee in force does not change."))
         except NotAllowed as exc:
             return self._page(request, agreement, str(exc))

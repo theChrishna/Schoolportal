@@ -11,6 +11,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views import View
 
+from apps.core import same_person
 from apps.core.live import live_list
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
@@ -122,7 +123,8 @@ class LeaveDetailView(InstitutePermissionRequiredMixin, View):
         return render(request, "staff/leave_detail.html", {
             "item": item, "balance": line, "days": rules.days_text(item.days),
             "can_decide": can_decide and item.status == Leave.Status.WAITING,
-            "decide_refusal": rules.decision_refusal(request.user, item) if can_decide and item.status == Leave.Status.WAITING else None,
+            "decide_refusal": (rules.decision_refusal(request.user, item, on_purpose=True)
+                               if can_decide and item.status == Leave.Status.WAITING else None),
             "can_cancel": request.tenant.can(Perm.STAFF_LEAVE_ENTER) and rules.cancel_refusal(item) is None})
 
 
@@ -141,7 +143,8 @@ class LeaveApproveView(Decide, View):
         line = next((b for b in rules.staff_balances(item.staff, item.leave_year) if b["type"].pk == item.leave_type_id), None)
         return render(request, "staff/leave_decide.html", {
             "item": item, "days": rules.days_text(item.days), "balance": line, "error": error,
-            "refusal": rules.decision_refusal(request.user, item), "not_linked": who == rules.NOT_LINKED})
+            "refusal": rules.decision_refusal(request.user, item, on_purpose=True), "not_linked": who == rules.NOT_LINKED,
+            "on_purpose_box": who == rules.OWN and same_person.may_go_past(request.user)})
 
     def get(self, request, pk):
         return self._page(request, self._leave(pk))
@@ -149,7 +152,8 @@ class LeaveApproveView(Decide, View):
     def post(self, request, pk):
         item = self._leave(pk)
         try:
-            rules.approve(request=request, leave=item, not_own_confirmed=request.POST.get("not_own") == "1")
+            rules.approve(request=request, leave=item, not_own_confirmed=request.POST.get("not_own") == "1",
+                          on_purpose=same_person.ticked(request))
         except rules.NotAllowed as exc:
             return self._page(request, item, str(exc))
         messages.success(request, _("The leave was approved. Attendance shows it as leave."))
@@ -164,20 +168,27 @@ def _reason_page(request, form, item, title, submit, danger=False):
 
 
 class LeaveRefuseView(Decide, View):
+    def _form(self, request, item, data=None):
+        form = ReasonForm(data)
+        if rules.own_leave(request.user, item) == rules.OWN and same_person.may_go_past(request.user):
+            form.fields[same_person.FIELD] = same_person.field()  # full access mode (apps/core/same_person.py)
+        return form
+
     def get(self, request, pk):
         item = self._leave(pk)
-        refusal = rules.decision_refusal(request.user, item)
+        refusal = rules.decision_refusal(request.user, item, on_purpose=True)
         if refusal:
             messages.error(request, refusal)
             return redirect(item)
-        return _reason_page(request, ReasonForm(), item, _("Refuse the leave"), _("Refuse the leave"), danger=True)
+        return _reason_page(request, self._form(request, item), item, _("Refuse the leave"), _("Refuse the leave"), danger=True)
 
     def post(self, request, pk):
         item = self._leave(pk)
-        form = ReasonForm(request.POST)
+        form = self._form(request, item, request.POST)
         if form.is_valid():
             try:
-                rules.refuse(request=request, leave=item, note=form.cleaned_data["reason"])
+                rules.refuse(request=request, leave=item, note=form.cleaned_data["reason"],
+                             on_purpose=form.cleaned_data.get(same_person.FIELD, False))
             except rules.NotAllowed as exc:
                 form.add_error(None, str(exc))
             else:
