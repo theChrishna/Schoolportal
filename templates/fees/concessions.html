@@ -5,6 +5,7 @@
 
 {% block content %}
   <p class="no-print"><a href="{% url 'fees:due' %}">← {% translate "Fees" %}</a></p>
+  <nav class="tabs no-print"><a href="{% url 'fees:concessions' %}" class="active" aria-current="page">{% translate "Concessions" %}</a><a href="{% url 'fees:agreed_list' %}{% if year %}?year={{ year.pk }}{% endif %}">{% translate "Fees agreed at admission" %}</a></nav>
   <div class="page-header">
     <h1 id="list-heading">{{ heading }}</h1>
     <div class="button-row no-print">

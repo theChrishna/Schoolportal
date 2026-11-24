@@ -1,0 +1,20 @@
+{% load i18n display %}
+{# The short check page of an agreed fee (new admission, or "Change the agreed fee" on the Fees tab). #}
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>{% translate "Kind of fee" %}</th><th class="money">{% translate "Standard fee" %}</th><th class="money">{% translate "Agreed fee" %}</th><th>{% translate "Difference" %}</th></tr></thead>
+    <tbody>{% for line in check_lines %}<tr><td>{{ line.head.name }}</td><td class="money">{{ line.standard|inr }}</td><td class="money">{{ line.agreed|inr }}</td><td>{{ line.difference|difference }}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr class="total-row"><th>{% translate "Total for the year" %}</th><th class="money">{{ check_totals.standard|inr }}</th><th class="money">{{ check_totals.agreed|inr }}</th><th>{{ check_totals.agreed|sub:check_totals.standard|difference }}</th></tr></tfoot>
+  </table>
+</div>
+{% for line in check_decision %}<p{% if forloop.first and check_waits %} class="big-line"{% endif %}>{{ line }}</p>{% endfor %}
+{% for n in check_notes %}<p class="alert">{{ n }}</p>{% endfor %}
+{% if check_schedule %}
+  <h2>{% translate "What is owed and when" %}</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>{% translate "Instalment" %}</th><th>{% translate "Last day to pay" %}</th><th class="money">{% translate "Standard fee" %}</th><th class="money">{% if check_waits %}{% translate "After approval" %}{% else %}{% translate "Agreed fee" %}{% endif %}</th></tr></thead>
+      <tbody>{% for r in check_schedule %}<tr><td>{{ r.label }}</td><td class="nowrap">{{ r.due_date|date:"d-m-Y" }}</td><td class="money">{{ r.standard|inr }}</td><td class="money">{{ r.agreed|inr }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+{% endif %}

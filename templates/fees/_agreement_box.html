@@ -1,0 +1,34 @@
+{% load i18n display %}
+{# Fees tab: the fee agreed at admission (in force, waiting, and earlier ones). #}
+<section class="card">
+  <div class="page-header">
+    <h2>{% translate "Admission fee agreed" %}</h2>
+    {% if can_agree_fee %}<a class="button-small" href="{% url 'fees:agree' student.pk %}">{% if agreement_in_force %}{% translate "Change the agreed fee" %}{% else %}{% translate "Record an agreed fee" %}{% endif %}</a>{% endif %}
+  </div>
+  {% if agreement_waiting %}
+    {% with a=agreement_waiting %}
+      <p class="alert">{% blocktranslate with s=a.total_standard|inr g=a.total_agreed|inr %}Waiting for approval: standard {{ s }}, agreed {{ g }}.{% endblocktranslate %}
+        {% translate "Until it is approved the fee in force is owed." %}</p>
+      <p>{{ a.get_reason_kind_display }}: {{ a.reason }} <span class="muted">· {% blocktranslate with who=a.agreed_by.email|default:"—" when=a.agreed_at|date:"d-m-Y" %}agreed by {{ who }} on {{ when }}{% endblocktranslate %}</span></p>
+      {% if can_decide_agreement %}<p><a class="button button-inline" href="{% url 'fees:agreement_decide' a.pk %}">{% translate "Approve or refuse" %}</a></p>{% endif %}
+    {% endwith %}
+  {% endif %}
+  {% if agreement_in_force %}
+    {% with a=agreement_in_force %}
+      <p class="big-line">{% blocktranslate with s=a.total_standard|inr g=a.total_agreed|inr d=a.difference|difference %}Standard {{ s }}, agreed {{ g }} ({{ d }}).{% endblocktranslate %}</p>
+      <ul class="plain-list">{% for line in a.lines.all %}{% if line.difference %}<li>{{ line.head.name }}: {{ line.standard|inr }} → {{ line.agreed|inr }} ({{ line.difference|difference }})</li>{% endif %}{% endfor %}</ul>
+      <p>{{ a.get_reason_kind_display }}: {{ a.reason }}</p>
+      <p class="muted">{% blocktranslate with who=a.agreed_by.email|default:"—" when=a.agreed_at|date:"d-m-Y" %}Agreed by {{ who }} on {{ when }}{% endblocktranslate %} ·
+        {% if a.needs_approval %}{% blocktranslate with who=a.decided_by.email|default:"—" when=a.decided_at|date:"d-m-Y" %}approved by {{ who }} on {{ when }}{% endblocktranslate %}
+        {% else %}{% blocktranslate with l=a.limit|inr %}took effect at once (within the limit of {{ l }} less){% endblocktranslate %}{% endif %}</p>
+    {% endwith %}
+  {% elif not agreement_waiting %}
+    <p class="muted">{% translate "The standard fee of the class applies." %}</p>
+  {% endif %}
+  {% if agreement_history %}
+    <details><summary>{% translate "Earlier agreed fees" %}</summary>
+      <ul class="history">{% for a in agreement_history %}<li>{{ a.get_status_display }}: {% blocktranslate with s=a.total_standard|inr g=a.total_agreed|inr %}standard {{ s }}, agreed {{ g }}{% endblocktranslate %} — {{ a.reason }}{% if a.decision_note %} ({{ a.decision_note }}){% endif %}
+        <span class="muted">· {{ a.agreed_by.email|default:"—" }}, {{ a.agreed_at|date:"d-m-Y" }}</span></li>{% endfor %}</ul>
+    </details>
+  {% endif %}
+</section>

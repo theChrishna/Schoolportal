@@ -127,6 +127,7 @@ class Concession(TenantModel):
         SIBLING = "sibling", _("Brother or sister in the institute")
         STAFF_WARD = "staff_ward", _("Child of a staff member")
         RTE = "rte", _("RTE (Right to Education): whole fee waived")
+        AGREED = "agreed", _("Fee agreed at admission")
         OTHER = "other", _("Other")
 
     class Status(models.TextChoices):
@@ -151,6 +152,9 @@ class Concession(TenantModel):
                                    related_name="+")
     decided_at = models.DateTimeField(null=True, blank=True)
     decision_note = models.TextField(_("note"), blank=True)
+    # Set for "Fee agreed at admission": the agreement this reduction comes from (apps/fees/agreements.py).
+    agreement = models.ForeignKey("FeeAgreement", on_delete=models.PROTECT, null=True, blank=True,
+                                  related_name="concessions")
 
     class Meta:
         ordering = ["-asked_at"]
@@ -194,6 +198,7 @@ class Charge(TenantModel):
         CONCESSION = "concession", _("Concession")
         CORRECTION = "correction", _("Correction of the fee")
         CANCELLED = "cancelled", _("Cancelled instalment")
+        AGREED_EXTRA = "agreed_extra", _("Agreed extra")
 
     student = models.ForeignKey("students.Student", on_delete=models.PROTECT, related_name="charges")
     year = models.ForeignKey("academics.AcademicYear", on_delete=models.PROTECT, related_name="charges")
@@ -207,6 +212,7 @@ class Charge(TenantModel):
                                  help_text=_("More than 0 adds to what the student owes; less than 0 takes away."))
     reason = models.TextField(_("why"), blank=True)
     concession = models.ForeignKey(Concession, on_delete=models.PROTECT, null=True, blank=True, related_name="entries")
+    agreement = models.ForeignKey("FeeAgreement", on_delete=models.PROTECT, null=True, blank=True, related_name="entries")
     fine_for = models.DateField(_("late fine for the instalment due on"), null=True, blank=True)
     added_by_hand = models.BooleanField(default=False)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
@@ -232,3 +238,107 @@ class Charge(TenantModel):
 
     def delete(self, *args, **kwargs):
         raise PermissionError("Fee charges are never deleted; add a correction instead.")
+
+
+# --- Fees agreed at admission (apps/fees/agreements.py) ----------------------------------------------------------------
+
+
+class AgreedFeeRule(TenantModel):
+    """
+    From a date: an agreed fee up to this much less than the standard (per student, per year, all fees together)
+    takes effect at once. More than that, or any fee higher than the standard, waits for approval by another person.
+    No rule saved = ₹0: everything waits (draft, docs/TODO.md).
+    """
+
+    effective_from = models.DateField(_("from"))
+    approve_up_to = models.DecimalField(_("takes effect at once up to (₹ less for one student in a year)"),
+                                        validators=[MinValueValidator(Decimal("0"))], **MONEY)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+
+    class Meta:
+        ordering = ["-effective_from"]
+        constraints = [models.UniqueConstraint(fields=["institute", "effective_from"], name="fees_agreed_rule_one_per_day")]
+
+
+class FeeAgreement(TenantModel):
+    """
+    A fee agreed for one student for one year, different from the standard fee. The standard and agreed amount of each
+    kind of fee are kept (FeeAgreementLine, never changed). Status moves forward only: waiting → approved / refused;
+    approved → replaced (by a newer agreement, which is how a later change is made).
+    """
+
+    class Reason(models.TextChoices):
+        STAFF_WARD = "staff_ward", _("Child of a staff member")
+        SIBLING = "sibling", _("Brother or sister in the institute")
+        AGREED = "agreed", _("Agreed with the family")
+        OTHER = "other", _("Other")
+
+    class Status(models.TextChoices):
+        WAITING = "waiting", _("Waiting for approval")
+        APPROVED = "approved", _("Approved")
+        REFUSED = "refused", _("Refused")
+        REPLACED = "replaced", _("Replaced by a newer agreed fee")
+
+    student = models.ForeignKey("students.Student", on_delete=models.PROTECT, related_name="fee_agreements")
+    year = models.ForeignKey("academics.AcademicYear", on_delete=models.PROTECT, related_name="+")
+    reason_kind = models.CharField(_("why"), max_length=12, choices=Reason.choices)
+    reason = models.TextField(_("more about why"))
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.WAITING)
+    total_standard = models.DecimalField(**MONEY)
+    total_agreed = models.DecimalField(**MONEY)
+    less = models.DecimalField(**MONEY)  # all the reductions together
+    more = models.DecimalField(**MONEY)  # all the increases together
+    limit = models.DecimalField(**MONEY)  # the limit in force when it was agreed
+    needs_approval = models.BooleanField()
+    agreed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    agreed_at = models.DateTimeField(default=timezone.now)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.TextField(blank=True)
+    replaces = models.ForeignKey("self", on_delete=models.PROTECT, null=True, blank=True, related_name="replaced_by")
+
+    class Meta:
+        ordering = ["-agreed_at"]
+        indexes = [models.Index(fields=["institute", "year", "status"], name="fees_agreement_status")]
+        constraints = [
+            # At most one agreed fee in force, and at most one waiting, per student and year.
+            models.UniqueConstraint(fields=["student", "year"], condition=Q(status="approved"), name="fees_agreement_one_in_force"),
+            models.UniqueConstraint(fields=["student", "year"], condition=Q(status="waiting"), name="fees_agreement_one_waiting"),
+        ]
+
+    def __str__(self):
+        return f"{self.student} {self.year.name}: {self.total_standard} → {self.total_agreed}"
+
+    @property
+    def difference(self):
+        return self.total_agreed - self.total_standard
+
+    @property
+    def auto_approved(self):
+        return self.status in (self.Status.APPROVED, self.Status.REPLACED) and not self.needs_approval
+
+
+class FeeAgreementLine(TenantModel):
+    """One kind of fee of an agreement: the standard and the agreed amount for the year. Never changed or deleted."""
+
+    agreement = models.ForeignKey(FeeAgreement, on_delete=models.PROTECT, related_name="lines")
+    rate = models.ForeignKey(FeeRate, on_delete=models.PROTECT, related_name="+")
+    head = models.ForeignKey(FeeHead, on_delete=models.PROTECT, related_name="+")
+    standard = models.DecimalField(_("standard fee"), **MONEY)
+    agreed = models.DecimalField(_("agreed fee"), validators=[MinValueValidator(Decimal("0"))], **MONEY)
+
+    class Meta:
+        ordering = ["head__position", "head__name"]
+        constraints = [models.CheckConstraint(condition=Q(agreed__gte=0), name="fees_agreement_line_not_negative")]
+
+    @property
+    def difference(self):
+        return self.agreed - self.standard
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise PermissionError("Agreed fee lines are never changed; agree a new fee instead.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise PermissionError("Agreed fee lines are never deleted.")

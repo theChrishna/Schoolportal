@@ -1,5 +1,6 @@
 {% load i18n %}
 {# The results part of the concessions page. The full page includes it; a year change gets only this. #}
+{% if agreed_waiting %}<p class="alert no-print">{% blocktranslate count n=agreed_waiting %}{{ n }} fee agreed at admission is waiting for approval.{% plural %}{{ n }} fees agreed at admission are waiting for approval.{% endblocktranslate %} <a href="{% url 'fees:agreed_list' %}{% if year %}?year={{ year.pk }}{% endif %}&amp;status=waiting">{% translate "See them" %}</a></p>{% endif %}
 <section class="card">
   <h2>{% translate "Waiting for approval" %}</h2>
   {% include "fees/_concession_table.html" with items=waiting show_decide=can_approve %}

@@ -54,7 +54,10 @@ class HomeView(LoginRequiredMixin, TemplateView):
         if institute and self.request.tenant.can(Perm.FEES_APPROVE):
             from apps.fees.models import Concession
 
-            ctx["concessions_waiting"] = Concession.objects.filter(status=Concession.Status.ASKED).count()
+            from apps.fees.agreements import waiting_count as agreed_waiting
+
+            ctx["concessions_waiting"] = (Concession.objects.filter(status=Concession.Status.ASKED).count()
+                                          + agreed_waiting())
         return ctx
 
 
@@ -290,6 +293,8 @@ def data_tools_for(request):
         if tenant.can(Perm.FEES_SETUP):
             tools.append(("fees:setup", _("Fee structure"),
                           _("Kinds of fee, instalment plans, the fee of each class, and creating the fee charges.")))
+            tools.append(("fees:agreed_rule", _("Rules for agreed fees"),
+                          _("How much less than the standard fee takes effect at once when a fee is agreed at admission.")))
         if tenant.can(Perm.STUDENTS_PROMOTE):
             tools.append(("academics:promote", _("Move students to the next year"),
                           _("Once a year, class by class: move up, repeat, completed the course, or left.")))

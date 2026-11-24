@@ -5,6 +5,9 @@
 
 {% block content %}
   {% include "finance/_student_head.html" %}
+  {% if agreed_waiting %}
+    <p class="alert">{% blocktranslate with g=agreed_waiting.total_agreed|inr s=agreed_waiting.total_standard|inr y=agreed_waiting.year.name %}A lower fee was agreed at admission ({{ g }} for {{ y }} instead of {{ s }}) and is waiting for approval. Until then the standard fee is owed: take only what the family agreed to pay.{% endblocktranslate %}</p>
+  {% endif %}
   <div class="big-figures">
     <div class="big-figure"><span>{% translate "Due by today" %}</span><strong>{{ due_now|inr }}</strong></div>
     <div class="big-figure"><span>{% translate "Not due yet" %}</span><strong>{{ not_yet_due|inr }}</strong></div>

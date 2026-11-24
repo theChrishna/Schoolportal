@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Agreed fee" %}: {{ student.full_name }} · {% translate "Institute Platform" %}{% endblock %}
+{% block extra_head %}<script src="{% static 'js/fees.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+  <p><a href="{{ back_url }}">← {% translate "Back" %}</a></p>
+  <section class="card form-card">
+    <h1>{% blocktranslate with n=student.full_name y=year.name %}Agreed fee: {{ n }}, {{ y }}{% endblocktranslate %}</h1>
+    <p>{% translate "Type the fee agreed with the family for each kind of fee. A change replaces the agreed fee in force once it takes effect; nothing earlier is changed." %}</p>
+    {% for e in fees.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "fees/_admission_fees.html" %}
+      <button type="submit" name="step" value="check" class="button button-inline">{% translate "Check" %}</button>
+    </form>
+  </section>
+{% endblock %}

@@ -61,8 +61,13 @@ class CollectView(Collect, View):
         if lines is None:
             lines = services.open_lines(student)
         today = timezone.localdate()
+        from apps.fees.models import FeeAgreement
+
+        # A fee agreed at admission that is still waiting: the cashier should not press for the full standard fee.
+        agreed_waiting = (FeeAgreement.objects.filter(student=student, status=FeeAgreement.Status.WAITING)
+                          .select_related("year").first())
         return render(request, "finance/collect.html", {
-            "student": student, "form": form, "lines": lines, **extra,
+            "student": student, "form": form, "lines": lines, **extra, "agreed_waiting": agreed_waiting,
             "due_now": sum((l["owed"] for l in lines if l["due_date"] <= today), Decimal(0)),
             "not_yet_due": sum((l["owed"] for l in lines if l["due_date"] > today), Decimal(0)),
             "owed": sum((l["owed"] for l in lines), Decimal(0)),

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import student_views, views
+from . import agreement_views, student_views, views
 
 app_name = "fees"
 
@@ -20,6 +20,10 @@ urlpatterns = [
     path("concessions/", student_views.ConcessionListView.as_view(), name="concessions"),
     path("concessions/<int:pk>/decide/", student_views.ConcessionDecideView.as_view(), name="concession_decide"),
     path("concessions/<int:pk>/end/", student_views.ConcessionEndView.as_view(), name="concession_end"),
+    path("agreed/", agreement_views.AgreedListView.as_view(), name="agreed_list"),
+    path("agreed/<int:pk>/decide/", agreement_views.DecideView.as_view(), name="agreement_decide"),
+    path("setup/agreed-fees/", agreement_views.RuleView.as_view(), name="agreed_rule"),
+    path("student/<int:pk>/agree/", agreement_views.AgreeView.as_view(), name="agree"),
     path("late-fines/", student_views.LateFinesView.as_view(), name="late_fines"),
     path("student/<int:pk>/statement/", student_views.StatementView.as_view(), name="statement"),
     path("student/<int:pk>/concession/", student_views.ConcessionAskView.as_view(), name="concession_ask"),

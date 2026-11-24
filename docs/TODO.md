@@ -39,6 +39,17 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
   - [ ] Payments list (by date, how it was paid, status)
 - [ ] 14. DPDP: notices, consent, retention, breach process
 
+## Fees agreed at admission: questions for the chairman (draft settings in use)
+Built with these draft answers. Each can be changed later without new code (roles in `apps/core/roles.py`, the limit on Data tools → Rules for agreed fees).
+- [ ] **Who may agree a lower fee:** draft = head, chairman and accountant (`fees.agree`). The registrar sees the standard fee only.
+- [ ] **The approval limit:** draft = ₹0 (every lower fee waits for approval). Above the limit a different person must approve (the head's own agreed fee goes to the chairman). The demo institute uses ₹3,000 for the demo only.
+- [ ] **First year only or every year:** draft = the year of admission only (an agreed fee belongs to one academic year). Carrying it over at "Move students to the next year" can be added if wanted.
+- [ ] **Admission or registration fee:** draft = set it up as an optional fee ("Only students who take it") and tick it at admission; no refunds of it are built.
+- [ ] **May families choose how often to pay:** draft = no; the class's instalment plan applies (shown read-only).
+- [ ] **Ask the CA:** whether charging a fee above the standard fee ("Agreed extra", always approved by the head or chairman) is allowed under the state's fee rules.
+- [ ] Later: admissions for the next academic year (today only the current year; a student admitted for next year would have no class this year).
+- [ ] Later: a different instalment plan for one student (today the class's plan applies; charging, "Correct the fee" and concessions all follow the class's plan).
+
 ## GitHub
 - The code is on GitHub at https://github.com/theChrishna/Schoolportal (**private**; branch `main`).
 - **Push to GitHub after each finished step** (`git push`), after the tests pass.

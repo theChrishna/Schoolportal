@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% if heading %}{{ heading }}{% else %}{% translate "Fees agreed at admission" %}{% endif %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p class="no-print"><a href="{% url 'fees:due' %}">← {% translate "Fees" %}</a></p>
+  <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong></div>
+  <nav class="tabs no-print"><a href="{% url 'fees:concessions' %}{% if year %}?year={{ year.pk }}{% endif %}">{% translate "Concessions" %}</a><a href="{% url 'fees:agreed_list' %}" class="active" aria-current="page">{% translate "Fees agreed at admission" %}</a></nav>
+  <div class="page-header">
+    <h1 id="list-heading">{{ heading }}</h1>
+    {% include "_print_button.html" %}
+  </div>
+  <form method="get" action="{% url 'fees:agreed_list' %}" class="no-print" {% include "_live_form.html" %}>
+    <div class="search-box">
+      <label for="agreed-search">{% translate "Find a student" %}</label>
+      <div class="search-row">
+        <input type="search" id="agreed-search" name="q" value="{{ q }}" autocomplete="off" placeholder="{% translate 'Name or admission number' %}">
+        <button type="submit" class="button">{% translate "Search" %}</button>
+      </div>
+    </div>
+    <div class="filters">
+      <label>{% translate "Academic year" %}<select name="year">{% for y in years %}<option value="{{ y.pk }}" {% if y == year %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select></label>
+      <label>{% translate "Why" %}<select name="reason"><option value="">{% translate "Any reason" %}</option>{% for v, l in reasons %}<option value="{{ v }}" {% if v == reason %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <label>{% translate "Status" %}<select name="status"><option value="">{% translate "In force or waiting" %}</option>{% for v, l in statuses %}<option value="{{ v }}" {% if v == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+      <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
+    </div>
+  </form>
+  {% include "_live_list.html" with has_search=True %}
+{% endblock %}

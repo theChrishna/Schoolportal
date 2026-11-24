@@ -132,9 +132,11 @@ def glance(request):
         from apps.fees.models import Concession
         from apps.finance.models import Refund
 
+        from apps.fees.agreements import waiting_count as agreed_waiting
+
         waiting = (Concession.objects.filter(status=Concession.Status.ASKED).count()
-                   + Refund.objects.filter(status=Refund.Status.ASKED).count())
-        tiles.append(_tile(_("Concessions and refunds waiting for approval"), waiting, reverse("fees:concessions"), money=False))
+                   + Refund.objects.filter(status=Refund.Status.ASKED).count() + agreed_waiting())
+        tiles.append(_tile(_("Concessions, agreed fees and refunds waiting for approval"), waiting, reverse("fees:concessions"), money=False))
         staff = staff_today(today)
         if staff["total"]:
             tiles.append(_tile(_("Staff present today"), _("%(n)s of %(total)s") % {"n": staff["present"], "total": staff["total"]},

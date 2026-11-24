@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Approve or refuse the agreed fee" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p><a href="{{ back_url }}">← {% translate "Back" %}</a></p>
+  <section class="card form-card">
+    <h1>{% translate "Approve or refuse the agreed fee" %}</h1>
+    <p class="big-line">{% blocktranslate with n=agreement.student.full_name no=agreement.student.admission_number y=agreement.year.name %}{{ n }} ({{ no }}), {{ y }}{% endblocktranslate %}</p>
+    {% include "fees/_agreement_check.html" with check_decision=None %}
+    <p>{{ agreement.get_reason_kind_display }}: {{ agreement.reason }}</p>
+    <p class="muted">{% blocktranslate with who=agreement.agreed_by.email|default:"—" when=agreement.agreed_at|date:"d-m-Y" %}Agreed by {{ who }} on {{ when }}{% endblocktranslate %}{% if agreement.replaces %} · {% translate "It replaces the agreed fee in force." %}{% endif %}</p>
+    {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+    {% if refusal %}
+      <p class="alert" role="alert">{{ refusal }}</p>
+    {% else %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="button-row"><button type="submit" name="decision" value="approve" class="button button-inline">{% translate "Approve: it takes effect now" %}</button></div>
+      </form>
+      <form method="post" novalidate class="form-section">
+        {% csrf_token %}
+        <div class="field"><label for="refuse-note">{% translate "Or refuse it: why?" %}</label><textarea id="refuse-note" name="note" rows="2" maxlength="1000"></textarea></div>
+        <button type="submit" name="decision" value="refuse" class="button-small button-danger">{% translate "Refuse the agreed fee" %}</button>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

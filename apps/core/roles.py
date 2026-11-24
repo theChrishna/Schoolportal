@@ -78,6 +78,10 @@ class Perm:
     FEES_MOVE_PAID = "fees.move_paid"  # use money paid more than owed for other instalments
     FEES_COLLECT = "fees.collect"
     FEES_CONCESSION_ASK = "fees.concession_ask"  # ask for a concession (approved by fees.approve)
+    # Record a fee agreed at admission, lower or higher than the standard fee (apps/fees/agreements.py).
+    # Within the limit (AgreedFeeRule) it takes effect at once; above it, or any higher fee, another person with
+    # fees.approve decides. Draft: head, chairman and accountant (docs/TODO.md, questions for the chairman).
+    FEES_AGREE = "fees.agree"
     FEES_APPROVE = "fees.approve"  # approve concessions, confirm late fines, cancel or add instalments, refunds
     FEES_SETUP = "fees.setup"  # Data tools: fee heads, instalment plans, fee structure, creating charges
 
@@ -148,6 +152,7 @@ ROLE_PERMISSIONS = {
         Perm.FEES_VIEW,
         Perm.FEES_COLLECT,
         Perm.FEES_CONCESSION_ASK,
+        Perm.FEES_AGREE,
         Perm.FEES_DUE_LIST,
         Perm.FEES_COLLECT_BANK,
         Perm.FEES_RECEIPT_CANCEL,

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }} · {% translate "Students" %}{% endblock %}
+{% block extra_head %}<script src="{% static 'js/fees.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+  <p><a href="{{ back_url }}">← {% translate "Back" %}</a></p>
+  <section class="card form-card">
+    <h1>{{ title }}</h1>
+    {% if form.non_field_errors %}
+      <div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        {% if field.name == "admission_type" %}<h2 class="form-section">{% translate "Admission" %}</h2>{% endif %}
+        {% if field.name == "guardian_name" %}
+          {% include "fees/_admission_fees.html" %}
+          <h2 class="form-section">{% translate "First parent or guardian" %} <span class="muted">({% translate "can be added later" %})</span></h2>
+        {% endif %}
+        {% include "students/_field.html" %}
+      {% endfor %}
+      <div class="button-row">
+        <button type="submit" class="button button-inline">{{ submit }}</button>
+        <button type="submit" name="then" value="next" class="button-small">{{ next_label }}</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

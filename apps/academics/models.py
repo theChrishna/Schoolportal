@@ -73,6 +73,7 @@ class Enrolment(TenantModel):
 
     class How(models.TextChoices):
         ADMITTED = "admitted", _("Admitted")
+        TRANSFERRED_IN = "transferred_in", _("Transferred in mid-year")
         MOVED_UP = "moved_up", _("Moved up")
         REPEATING = "repeating", _("Repeating the class")
         BY_HAND = "by_hand", _("Changed by hand")

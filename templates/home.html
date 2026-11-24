@@ -61,7 +61,7 @@
         <li><a class="tile" href="{% url 'fees:due' %}"><strong>{% translate "Fees due" %}</strong><span>{% translate "Who owes fees, class by class. A list you can print." %}</span></a></li>
       {% endif %}
       {% if "fees.approve" in request.tenant.perms and concessions_waiting %}
-        <li><a class="tile" href="{% url 'fees:concessions' %}"><strong>{% blocktranslate count n=concessions_waiting %}{{ n }} concession waiting for approval{% plural %}{{ n }} concessions waiting for approval{% endblocktranslate %}</strong><span>{% translate "Approve or refuse." %}</span></a></li>
+        <li><a class="tile" href="{% url 'fees:concessions' %}"><strong>{% blocktranslate count n=concessions_waiting %}Concessions and agreed fees: {{ n }} waiting for approval{% plural %}Concessions and agreed fees: {{ n }} waiting for approval{% endblocktranslate %}</strong><span>{% translate "Approve or refuse." %}</span></a></li>
       {% endif %}
       {% if "staff.attendance" in request.tenant.perms %}
         <li><a class="tile" href="{% url 'staff:attendance' %}"><strong>{% translate "Staff attendance" %}</strong><span>{% translate "Mark today's attendance: everyone present, then only the exceptions." %}</span></a></li>

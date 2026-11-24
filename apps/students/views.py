@@ -169,39 +169,119 @@ def _form_page(request, form, title, back_url, submit=None, extra=None):
     return render(request, "students/form.html", ctx)
 
 
+def _raw_class(value):
+    """The class chosen in the form, before the form is checked (None if empty or not a class)."""
+    from apps.academics.services import parse_class_choice
+
+    try:
+        return parse_class_choice(value)[0] if value else None
+    except (ValueError, SchoolClass.DoesNotExist, Section.DoesNotExist):
+        return None
+
+
+def _fees_form(request, data, class_value, initial_takes=()):
+    from apps.fees.forms import AgreedFeeForm
+
+    return AgreedFeeForm(data, year=current_year(), school_class=_raw_class(class_value),
+                         can_agree=request.tenant.can(Perm.FEES_AGREE), takes=None if data is not None else set(initial_takes))
+
+
 class StudentCreateView(EditStudents, View):
-    """Add a student. "Save and add the next student" keeps class, section and admission date."""
+    """
+    Add a student (a new admission): details, class for the current year, the fee for the year (with an agreed fee for
+    people with fees.agree), and a first parent or guardian. A different agreed fee gets a short check page first.
+    "Save and add the next student" keeps class, section and admission date.
+    """
 
     KEEP = ("class_choice", "admission_date")
 
-    def _page(self, request, form):
-        return _form_page(request, form, _("Add a student"), "students:list", _("Save student"),
-                          {"next_label": _("Save and add the next student")})
+    def _page(self, request, form, fees):
+        from apps.fees.agreements import fee_part
+
+        classes, sections = _class_options()
+        return render(request, "students/create.html", {
+            "form": form, "title": _("Add a student"), "back_url": resolve_url("students:list"), "submit": _("Save student"),
+            "next_label": _("Save and add the next student"), "classes": classes, "sections": sections, **fee_part(fees)})
 
     def get(self, request):
         initial = {k: request.GET[k][:50] for k in self.KEEP if request.GET.get(k)}
-        return self._page(request, NewStudentForm(initial=initial))
+        return self._page(request, NewStudentForm(initial=initial), _fees_form(request, None, initial.get("class_choice")))
 
     def post(self, request):
+        from types import SimpleNamespace
+
+        from apps.fees import agreements
+        from apps.fees.admission import admit
+        from apps.fees.services import NotAllowed as FeesNotAllowed
+        from apps.fees.services import joining_date
+
         form = NewStudentForm(request.POST)
-        if form.is_valid():
-            data = {f: form.cleaned_data[f] for f in StudentForm.Meta.fields + ["status"]}
-            school_class, section = form.cleaned_data["class_choice"]
+        fees = _fees_form(request, request.POST, request.POST.get("class_choice"))
+        valid = form.is_valid()
+        valid = fees.is_valid() and valid
+        if not valid or request.POST.get("step") == "edit":
+            return self._page(request, form, fees)
+        school_class, section = form.cleaned_data["class_choice"]
+        year = current_year()
+        lines = fees.lines()
+        t = agreements.totals(lines)
+        how = form.cleaned_data["admission_type"]
+        if t["differs"] and request.POST.get("step") != "save":
+            joined = joining_date(SimpleNamespace(admission_date=form.cleaned_data.get("admission_date")), year)
+            hidden = [(k, v) for k in request.POST for v in request.POST.getlist(k) if k not in ("csrfmiddlewaretoken", "step")]
+            return render(request, "students/admission_check.html", {
+                "hidden": hidden, "name": form.cleaned_data["full_name"], "number": form.cleaned_data["admission_number"],
+                "class_name": section or school_class, "how": dict(form.fields["admission_type"].choices)[how],
+                "reason": f"{dict(fees.fields['reason_kind'].choices)[fees.cleaned_data['reason_kind']]}: {fees.cleaned_data['reason']}",
+                **agreements.check_context(lines=lines, year=year, joined=joined, how=how)})
+        data = {f: form.cleaned_data[f] for f in StudentForm.Meta.fields + ["status"]}
+        try:
+            student, agreement = admit(request=request, data=data, guardian=form.guardian_data(), school_class=school_class,
+                                       section=section, how=how, year=year, takes=fees.takes_heads(), lines=lines,
+                                       reason_kind=fees.cleaned_data.get("reason_kind", ""),
+                                       reason=fees.cleaned_data.get("reason", ""))
+        except (AcademicsNotAllowed, FeesNotAllowed) as exc:
+            form.add_error(None, str(exc))
+            return self._page(request, form, fees)
+        done = _("%(name)s was added.") % {"name": student.full_name}
+        if agreement is not None:
+            done += " " + (_("The agreed fee is waiting for approval; until then the standard fee is owed.")
+                           if agreement.status == agreement.Status.WAITING else _("The agreed fee took effect."))
+        if request.POST.get("then") == "next":
+            messages.success(request, done + " " + _("Now add the next student."))
+            keep = {"class_choice": request.POST.get("class_choice", "")}
+            if student.admission_date:
+                keep["admission_date"] = student.admission_date.strftime("%d-%m-%Y")
+            return redirect(f"{reverse('students:create')}?{urlencode({k: v for k, v in keep.items() if v})}")
+        messages.success(request, done)
+        return redirect("students:detail", pk=student.pk)
+
+
+class AdmissionFeesView(EditStudents, View):
+    """
+    The fee part of "Add a student", worked out again when the class or an optional fee changes (nothing is saved).
+    It is shown as a fresh form (typed amounts and reason kept): no error messages while the person is still typing.
+    """
+
+    def post(self, request):
+        from decimal import Decimal, InvalidOperation
+
+        from apps.fees.agreements import fee_part
+        from apps.fees.forms import AgreedFeeForm
+
+        typed = AgreedFeeForm(request.POST, year=current_year(), school_class=_raw_class(request.POST.get("class_choice")),
+                              can_agree=request.tenant.can(Perm.FEES_AGREE))
+        start = {}
+        for line in typed.standard:
+            raw = request.POST.get(f"agreed_{line['head'].pk}", "").replace(",", "").strip()
             try:
-                student = services.create_student(request=request, data=data, guardian=form.guardian_data(),
-                                                  school_class=school_class, section=section)
-            except AcademicsNotAllowed as exc:
-                form.add_error(None, str(exc))
-                return self._page(request, form)
-            if request.POST.get("then") == "next":
-                messages.success(request, _("%(name)s was added. Now add the next student.") % {"name": student.full_name})
-                keep = {"class_choice": request.POST.get("class_choice", "")}
-                if student.admission_date:
-                    keep["admission_date"] = student.admission_date.strftime("%d-%m-%Y")
-                return redirect(f"{reverse('students:create')}?{urlencode({k: v for k, v in keep.items() if v})}")
-            messages.success(request, _("%(name)s was added.") % {"name": student.full_name})
-            return redirect("students:detail", pk=student.pk)
-        return self._page(request, form)
+                start[line["head"].pk] = Decimal(raw) if raw else line["standard"]
+            except InvalidOperation:
+                start[line["head"].pk] = line["standard"]
+        fees = AgreedFeeForm(None, year=typed.year, school_class=typed.school_class, can_agree=typed.can_agree,
+                             takes=typed.takes, start=start,
+                             initial={"reason_kind": request.POST.get("reason_kind", ""), "reason": request.POST.get("reason", "")})
+        return render(request, "fees/_admission_fees.html", fee_part(fees))
 
 
 class StudentUpdateView(EditStudents, View):

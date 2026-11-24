@@ -43,3 +43,17 @@ def sub(value, other):
         return Decimal(str(value)) - Decimal(str(other))
     except (InvalidOperation, ValueError):
         return value
+
+
+@register.filter
+def difference(value):
+    """An agreed fee against the standard, in words: ₹5,000.00 less / ₹1,000.00 more / —"""
+    from django.utils.translation import gettext
+
+    try:
+        value = Decimal(str(value))
+    except (InvalidOperation, ValueError):
+        return "—"
+    if not value:
+        return "—"
+    return (gettext("%(amount)s less") if value < 0 else gettext("%(amount)s more")) % {"amount": inr(abs(value))}

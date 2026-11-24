@@ -27,6 +27,7 @@ from apps.students.status import StudentStatus
 from . import accounts
 from .forms import ConcessionForm, LateFineRuleForm, NoteForm, ReasonForm
 from .models import Charge, Concession, LateFineRule
+from . import agreements
 from .services import NotAllowed
 
 
@@ -78,6 +79,9 @@ def tab_context(request, student):
         "fee_refunds": student.refunds.all() if request.tenant.can(Perm.FEES_REFUND_ASK) else [],
         "all_receipts": request.tenant.can(Perm.FINANCE_COLLECTIONS_ALL),
     })
+    from .agreement_views import tab_context as agreement_context
+
+    ctx.update(agreement_context(request, student, year))
     return ctx
 
 
@@ -184,7 +188,8 @@ class ConcessionListView(InstitutePermissionRequiredMixin, View):
         waiting = list(qs.filter(status=Concession.Status.ASKED).order_by("asked_at"))
         return live_list(request, "fees/concessions.html", "fees/_concessions_results.html", {
             "waiting": waiting, "others": qs.exclude(status=Concession.Status.ASKED)[:500], "year": year,
-            "years": AcademicYear.objects.all(), "can_approve": request.tenant.can(Perm.FEES_APPROVE)},
+            "years": AcademicYear.objects.all(), "can_approve": request.tenant.can(Perm.FEES_APPROVE),
+            "agreed_waiting": agreements.waiting_count(year)},
             found=ngettext("%(n)s concession waiting for approval", "%(n)s concessions waiting for approval", len(waiting))
             % {"n": len(waiting)},
             heading=_("Concessions %(year)s") % {"year": year.name} if year else _("Concessions"))

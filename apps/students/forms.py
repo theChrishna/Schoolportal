@@ -5,6 +5,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.academics.forms import ClassSectionField
+from apps.academics.models import Enrolment
 from apps.core.fields import DateDMYField, PhoneInput
 
 from .models import Guardian, Relation, Student
@@ -66,6 +67,10 @@ class StudentForm(forms.ModelForm):
 class NewStudentForm(StudentForm):
     """Add a student (with their class for the current year), optionally with a first guardian."""
 
+    admission_type = forms.ChoiceField(
+        label=_("How is the student joining?"), widget=forms.RadioSelect, initial=Enrolment.How.ADMITTED, required=False,
+        choices=[(Enrolment.How.ADMITTED, _("New admission")), (Enrolment.How.TRANSFERRED_IN, _("Transferred in mid-year"))],
+        help_text=_("Students moving up from last year are not added here: they come through “Move students to the next year”."))
     class_choice = ClassSectionField()
     status = forms.ChoiceField(
         label=_("Study status"),
@@ -81,12 +86,21 @@ class NewStudentForm(StudentForm):
     class Meta(StudentForm.Meta):
         fields = StudentForm.Meta.fields + ["status"]
 
-    field_order = ["admission_number", "full_name", "date_of_birth", "gender", "class_choice", "admission_date",
-                   "phone", "address", "status"]
+    field_order = ["admission_number", "full_name", "date_of_birth", "gender", "phone", "address", "status",
+                   "admission_type", "class_choice", "admission_date"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["class_choice"].refresh()
+        from django.urls import reverse
+
+        # The fee part below follows the class: only the class and the date are sent (no personal details).
+        self.fields["class_choice"].widget.attrs.update({
+            "hx-post": reverse("students:admission_fees"), "hx-trigger": "change", "hx-target": "#admission-fees",
+            "hx-swap": "outerHTML", "hx-include": "[name='csrfmiddlewaretoken'], [name='admission_date']"})
+
+    def clean_admission_type(self):
+        return self.cleaned_data.get("admission_type") or Enrolment.How.ADMITTED
 
     def clean(self):
         cleaned = super().clean()

@@ -181,33 +181,59 @@ def plan_charges(*, year, school_class, students=None):
     return summary, errors
 
 
+def _write_charges(user, year, rows):
+    for row in rows:
+        rate, instalment = row["rate"], row["instalment"]
+        Charge.objects.create(student=row["student"], year=year, kind=Charge.Kind.FEE, head=rate.head, rate=rate,
+                              instalment=instalment, label=f"{rate.head.name} – {instalment.label}",
+                              due_date=instalment.due_date, amount=row["amount"], created_by=user)
+    _follow_concessions(user, year, {row["student"] for row in rows})
+
+
 @transaction.atomic
 def create_charges(*, request, year, school_class):
     summary, errors = plan_charges(year=year, school_class=school_class)
     if errors:
         raise NotAllowed(errors[0])
-    for row in summary["rows"]:
-        rate, instalment = row["rate"], row["instalment"]
-        Charge.objects.create(student=row["student"], year=year, kind=Charge.Kind.FEE, head=rate.head, rate=rate,
-                              instalment=instalment, label=f"{rate.head.name} – {instalment.label}",
-                              due_date=instalment.due_date, amount=row["amount"], created_by=request.user)
-    _follow_concessions(request.user, year, {row["student"] for row in summary["rows"]})
+    _write_charges(request.user, year, summary["rows"])
     audit.record("fee_charges_created", request=request, changes={
         "year": year.name, "class": school_class.name, "charges": summary["count"],
         "students": summary["students"], "total": str(summary["total"])})
     return summary
 
 
-def _follow_concessions(user, year, students):
-    """Approved concessions follow the fee when it is charged or corrected."""
-    from .accounts import apply_concessions
-    from .models import Concession
+def charge_student(*, request, student, year, school_class):
+    """
+    Charge one student (for example when they are admitted) with the same rules as "Create the fee charges":
+    never twice, and a mid-year joiner only for instalments due on or after the date of admission.
+    Returns the summary, or None when the class has no fees for the year yet (nothing is charged then).
+    """
+    summary, errors = plan_charges(year=year, school_class=school_class, students=[student])
+    if errors or not summary["rows"]:
+        return None
+    _write_charges(request.user, year, summary["rows"])
+    audit.record("fee_charges_created", request=request, target=student, changes={
+        "year": year.name, "class": school_class.name, "charges": summary["count"], "students": 1,
+        "total": str(summary["total"]), "at_admission": True})
+    return summary
 
+
+def _follow_concessions(user, year, students):
+    """Approved concessions (and agreed extras) follow the fee when it is charged or corrected."""
+    from .accounts import apply_concessions
+    from .agreements import apply_extras
+    from .models import Concession, FeeAgreement
+
+    ids = [s.pk for s in students]
     with_concession = set(Concession.objects.filter(year=year, status=Concession.Status.APPROVED,
-                                                    student__in=list(students)).values_list("student_id", flat=True))
+                                                    student__in=ids).values_list("student_id", flat=True))
+    with_extra = set(FeeAgreement.objects.filter(year=year, status=FeeAgreement.Status.APPROVED, more__gt=0,
+                                                 student__in=ids).values_list("student_id", flat=True))
     for student in students:
         if student.pk in with_concession:
             apply_concessions(user=user, student=student, year=year)
+        if student.pk in with_extra:
+            apply_extras(user=user, student=student, year=year)
 
 
 # --- Correcting the fee of a class after charges exist -------------------------------------------------------

@@ -22,7 +22,10 @@ from .models import Charge, Concession, FeeRate, LateFineRule
 from .services import NotAllowed, RUPEE, joining_date, split
 
 ZERO = Decimal(0)
-FEE_KINDS = (Charge.Kind.FEE, Charge.Kind.CORRECTION)
+# What a line costs: the fee, its corrections and an agreed extra (a fee agreed above the standard).
+FEE_KINDS = (Charge.Kind.FEE, Charge.Kind.CORRECTION, Charge.Kind.AGREED_EXTRA)
+# What concessions are worked out from: the fee and its corrections only, never an agreed extra.
+BASE_KINDS = (Charge.Kind.FEE, Charge.Kind.CORRECTION)
 
 
 # --- Reading ----------------------------------------------------------------------------------------------------
@@ -166,7 +169,7 @@ def _fee_lines(student, year):
     qs = Charge.objects.filter(student=student, year=year, rate__isnull=False)
     cancelled = set(qs.filter(kind=Charge.Kind.CANCELLED).values_list("rate_id", "instalment_id"))
     fees = {(r["rate_id"], r["instalment_id"]): r["t"] for r in
-            qs.filter(kind__in=FEE_KINDS).values("rate_id", "instalment_id").annotate(t=Sum("amount")).order_by()}
+            qs.filter(kind__in=BASE_KINDS).values("rate_id", "instalment_id").annotate(t=Sum("amount")).order_by()}
     return {k: v for k, v in fees.items() if k not in cancelled}
 
 
@@ -340,6 +343,9 @@ def add_missed(*, request, student, year, chosen, reason):
                               instalment=instalment, label=row["label"], due_date=instalment.due_date,
                               amount=row["amount"], reason=reason, added_by_hand=True, created_by=request.user)
     apply_concessions(user=request.user, student=student, year=year)
+    from .agreements import apply_extras
+
+    apply_extras(user=request.user, student=student, year=year)
     audit.record("fee_instalments_added_by_hand", request=request, target=student, changes={
         "year": year.name, "instalments": [r["label"] for r in chosen], "reason": reason[:200],
         "joined": str(joining_date(student, year) or "")})

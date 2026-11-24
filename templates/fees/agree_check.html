@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Is this right?" %} · {{ student.full_name }}{% endblock %}
+
+{% block content %}
+  <section class="card form-card">
+    <h1>{% translate "Is this right?" %}</h1>
+    <p class="big-line">{% blocktranslate with n=student.full_name no=student.admission_number y=check_year.name %}{{ n }} ({{ no }}), {{ y }}{% endblocktranslate %}</p>
+    {% include "fees/_agreement_check.html" %}
+    {% if reason %}<p>{% translate "Why" %}: {{ reason }}</p>{% endif %}
+    {% if replaces %}<p class="muted">{% translate "It replaces the agreed fee in force once it takes effect." %}</p>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for k, v in hidden %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+      <div class="button-row">
+        <button type="submit" name="step" value="save" class="button button-inline" autofocus>{% translate "Yes, save the agreed fee" %}</button>
+        <button type="submit" name="step" value="edit" class="button-small">{% translate "No, change the details" %}</button>
+      </div>
+    </form>
+  </section>
+{% endblock %}

@@ -170,3 +170,109 @@ class LateFineRuleForm(forms.ModelForm):
         if cleaned.get("amount") and cleaned.get("cap") and cleaned["cap"] < cleaned["amount"]:
             self.add_error("cap", _("The most fine for a student cannot be less than one fine."))
         return cleaned
+
+
+# --- Fee agreed at admission (apps/fees/agreements.py) ------------------------------------------------------------------
+
+
+class AgreedFeeForm(forms.Form):
+    """
+    The fee part of a new admission (and of "Change the agreed fee" on the Fees tab).
+    takes_<head id>: optional fees the student takes (admission only). agreed_<head id>: the agreed amount for the year,
+    only for people with fees.agree. A reason is needed as soon as any agreed amount differs from the standard.
+    """
+
+    reason_kind = forms.ChoiceField(label=_("Why is the fee different?"), required=False)
+    reason = forms.CharField(label=_("A few words about it"), max_length=500, required=False,
+                             help_text=_("For example: father works in the library; elder sister in BA Year 2."))
+
+    def __init__(self, *args, year=None, school_class=None, can_agree=False, ask_takes=True, takes=None, start=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        from .agreements import optional_heads, standard_lines
+        from .models import FeeAgreement
+
+        self.year, self.school_class, self.can_agree = year, school_class, can_agree
+        self.fields["reason_kind"].choices = [("", _("Choose…"))] + list(FeeAgreement.Reason.choices)
+        self.optional = optional_heads(year, school_class) if ask_takes else []
+        for head in self.optional:
+            self.fields[f"takes_{head.pk}"] = forms.BooleanField(
+                label=_("Takes %(fee)s") % {"fee": head.name}, required=False)
+        if takes is None:
+            raw = self.data if self.is_bound else {}
+            takes = {h.pk for h in self.optional if raw.get(f"takes_{h.pk}") in ("on", "true", "1", "True")}
+        self.takes = set(takes)
+        for head in self.optional:
+            self.fields[f"takes_{head.pk}"].initial = head.pk in self.takes
+        self.standard = standard_lines(year, school_class, self.takes)
+        start = start or {}
+        if can_agree:
+            for line in self.standard:
+                head = line["head"]
+                self.fields[f"agreed_{head.pk}"] = forms.DecimalField(
+                    label=_("Agreed %(fee)s for the year (₹)") % {"fee": head.name}, max_digits=12, decimal_places=2,
+                    min_value=Decimal("0"), required=False, initial=start.get(head.pk, line["standard"]),
+                    widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off", "size": 10,
+                                                  "aria-label": _("Agreed %(fee)s for the year (₹)") % {"fee": head.name},
+                                                  "data-standard": f"{line['standard']:.2f}", "data-agreed": head.pk}))
+        if not self.standard:
+            self.fields.pop("reason_kind")
+            self.fields.pop("reason")
+        elif not can_agree:
+            self.fields.pop("reason_kind")
+            self.fields.pop("reason")
+
+    def agreed_map(self):
+        """{head id: agreed amount}. Before the form is checked (the live fee table) the typed values are read as they are."""
+        if not self.can_agree:
+            return {}
+        out = {}
+        for line in self.standard:
+            name = f"agreed_{line['head'].pk}"
+            if hasattr(self, "cleaned_data"):
+                value = self.cleaned_data.get(name)
+            else:
+                raw = str(self.data.get(name, "") if self.is_bound else "").replace(",", "").replace("₹", "").strip()
+                try:
+                    value = Decimal(raw) if raw else None
+                except ArithmeticError:
+                    value = None
+                if value is None and not self.is_bound:
+                    value = self.fields[name].initial
+            if value is not None:
+                out[line["head"].pk] = value
+        return out
+
+    def lines(self):
+        from .agreements import with_agreed
+
+        return with_agreed(self.standard, self.agreed_map())
+
+    def takes_heads(self):
+        return [h for h in self.optional if h.pk in self.takes]
+
+    def clean(self):
+        cleaned = super().clean()
+        from .agreements import totals
+
+        if self.can_agree and self.standard and totals(self.lines())["differs"]:
+            if not cleaned.get("reason_kind"):
+                self.add_error("reason_kind", _("The agreed fee differs from the standard fee: please choose why."))
+            if not (cleaned.get("reason") or "").strip():
+                self.add_error("reason", _("Please write a few words about why."))
+        return cleaned
+
+
+class AgreedFeeRuleForm(forms.Form):
+    approve_up_to = forms.DecimalField(
+        label=_("Takes effect at once up to (₹ less for one student in a year)"), max_digits=12, decimal_places=2,
+        min_value=Decimal("0"),
+        help_text=_("₹0 means every lower fee waits for approval. A fee higher than the standard always waits."))
+    effective_from = DateDMYField(label=_("From"))
+
+    def clean_effective_from(self):
+        from .models import AgreedFeeRule
+
+        day = self.cleaned_data["effective_from"]
+        if AgreedFeeRule.objects.filter(effective_from=day).exists():
+            raise forms.ValidationError(_("There is already a rule starting on this date."))
+        return day

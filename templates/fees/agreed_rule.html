@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n display %}
+
+{% block title %}{% translate "Rules for agreed fees" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p class="no-print"><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
+  <h1>{% translate "Rules for agreed fees" %}</h1>
+  <section class="card">
+    <p class="big-line">{% blocktranslate with l=now|inr %}Now: a fee agreed at admission up to {{ l }} less (for one student in a year) takes effect at once.{% endblocktranslate %}</p>
+    <p>{% translate "More than that, or any fee higher than the standard, waits for the head or the chairman, never the person who agreed it. Until it is approved the standard fee is owed." %}</p>
+    <p class="muted">{% translate "This is a draft setting until the chairman decides (₹0 = every lower fee waits). Who may agree a fee is set with the roles." %}</p>
+    {% if rules %}<ul class="history">{% for r in rules %}<li>{% blocktranslate with d=r.effective_from|date:"d-m-Y" l=r.approve_up_to|inr %}From {{ d }}: up to {{ l }} less{% endblocktranslate %} <span class="muted">· {{ r.created_by.email|default:"—" }}</span></li>{% endfor %}</ul>{% endif %}
+  </section>
+  <section class="card form-card">
+    <h2>{% translate "Change the limit from a date" %}</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}{% include "finance/_field.html" %}{% endfor %}
+      <button type="submit" class="button button-inline">{% translate "Save" %}</button>
+    </form>
+  </section>
+{% endblock %}

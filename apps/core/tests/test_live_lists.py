@@ -239,6 +239,21 @@ class LiveMoneyListsTests(CollectBase, LiveCase):
         self.assertNotContains(self.live(self.other_cashier, url, day="10-08-2026"), "A/2026-27/00001")
         self.assertRefused(self.w.hr_a, url, day="10-08-2026")
 
+    def test_fees_agreed_at_admission(self):
+        from apps.fees.models import FeeAgreement
+
+        with tenant_scope(self.w.a):
+            FeeAgreement.objects.create(student=self.asha, year=self.year, reason_kind="sibling", reason="Fake sibling",
+                                        total_standard=Decimal("20000"), total_agreed=Decimal("18000"), less=Decimal("2000"),
+                                        more=Decimal("0"), limit=Decimal("0"), needs_approval=True, agreed_by=self.w.head_a)
+        url = reverse("fees:agreed_list")
+        own = self.live(self.w.head_a, url, year=str(self.year.pk), q="asha")
+        self.assertResultsOnly(own)
+        self.assertContains(own, "Fake sibling")
+        self.assertNotContains(self.live(self.head_b, url, q="asha"), "Fake sibling")
+        self.assertRefused(self.cashier, url, q="asha")
+        self.assertRefused(self.w.hr_a, url, q="asha")
+
     def test_todays_money(self):
         url = reverse("finance:today")
         own = self.live(self.w.head_a, url, day="10-08-2026")

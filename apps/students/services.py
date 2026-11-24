@@ -74,7 +74,7 @@ def link_guardian(student, guardian, relation=Relation.GUARDIAN, make_primary=Fa
 
 
 @transaction.atomic
-def create_student(*, request, data, guardian=None, school_class=None, section=None):
+def create_student(*, request, data, guardian=None, school_class=None, section=None, how=None):
     """
     Create a student in a class for the current academic year, with an optional first
     guardian dict(full_name, phone, relation).
@@ -84,8 +84,9 @@ def create_student(*, request, data, guardian=None, school_class=None, section=N
     year = require_current_year()
     student = Student.objects.create(**data)
     if school_class is not None:
-        enrol(student=student, year=year, school_class=school_class, section=section, user=request.user)
-    audit.record("student_created", request=request, target=student)
+        kwargs = {"how": how} if how else {}
+        enrol(student=student, year=year, school_class=school_class, section=section, user=request.user, **kwargs)
+    audit.record("student_created", request=request, target=student, changes={"admission": how} if how else None)
     if guardian:
         g, created = find_or_create_guardian(full_name=guardian["full_name"], phone=guardian["phone"])
         link_guardian(student, g, guardian.get("relation") or Relation.GUARDIAN)
