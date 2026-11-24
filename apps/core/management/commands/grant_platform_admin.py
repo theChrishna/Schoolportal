@@ -9,8 +9,8 @@ from apps.core.roles import Role
 
 class Command(BaseCommand):
     help = (
-        "Make an existing user a platform admin (manages access, sees no student, fee or "
-        "salary data). Also sets is_staff and is_superuser so they can use the Django admin. "
+        "Make an existing user a platform admin (manages access; sees no student, fee or "
+        "salary data unless PLATFORM_ADMIN_FULL_ACCESS is on for a demo group). Also sets is_staff and is_superuser so they can use the Django admin. "
         "Use --remove to end it."
     )
 

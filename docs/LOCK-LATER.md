@@ -10,6 +10,8 @@ We are in the building phase and the design is still changing, so some safeguard
 - [ ] Cross-tenant FK checks: a row in institute A can never point at a row in institute B. Also guard `bulk_create()` and `update()` on tenant querysets.
 - [ ] Audit-log database trigger that blocks UPDATE and DELETE on `core_auditevent`, even from raw SQL.
 - [ ] Break-glass sessions for platform-admin access to sensitive data: reason required, short expiry, read-only, every request audited, visible to the chairman.
+- [ ] **Platform admin full access mode** (`PLATFORM_ADMIN_FULL_ACCESS`, draft, changed by choice; `docs/roles-and-tenancy.md`). Before real data, decide whether to switch it off and replace it with break-glass access (the item above). Also decide whether the tick box that lets the platform admin go past rules that need a different person (`apps/core/same_person.py`) stays.
+- [ ] **Django admin is a side door.** It skips the activity log (except core records) and the append-only rules (money records, history tables). Before real data, restrict it to the platform admin only, make it read-only for money and student records, or switch it off.
 - [ ] Hash or mask the email address stored in failed-login audit entries.
 - [ ] Full role × permission test matrix, generated from `apps/core/roles.py`.
 - [ ] Period closing: lock a month or financial year so its ledger entries can no longer be added to or changed (corrections go into an open period).
@@ -26,7 +28,7 @@ We are in the building phase and the design is still changing, so some safeguard
 - [ ] Staff (DPDP): how long records of staff who left are kept, and deleting them afterwards; staff can see their own data and ask for corrections; logging each time a staff record is opened.
 - [ ] Staff: lock a month's attendance and leave once payroll has run for it.
 - [ ] Staff: staff documents (certificates, ID copies) as private files with logged opening; PAN and bank details only with payroll, stored encrypted.
-- [ ] Fees: require a different person to approve a concession than the one who asked for it.
+- [ ] Fees: require a different person to approve a concession than the one who asked for it. (Rules that need a different person go through `apps/core/same_person.py`, so the full access tick box and the log work the same way. This applies to every rule of this kind in this list.)
 - [ ] Documents: require a different person to verify than the one who uploaded.
 - [ ] Documents: a "withdrawn" action for the chairman and head. It stops the file from opening, deletes it from storage, and keeps a record of who withdrew it and why. For files uploaded to the wrong student, and for erasure requests.
 - [ ] Documents: virus scanning (e.g. ClamAV) before a file can be opened.
