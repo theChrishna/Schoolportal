@@ -119,9 +119,9 @@ class ButtonAndPanelTests(Base):
     def test_the_button_has_a_label_aria_expanded_and_a_link_for_no_scripts(self):
         html = self.get(self.w.head_a).content.decode()
         self.assertRegex(html, r'<button type="button" class="profile-button button-small" aria-expanded="false" '
-                               r'aria-controls="profile-panel" hidden><span class="visually-hidden">My account: </span>'
-                               r'<span class="profile-name">head.a@example.test</span><svg')
-        self.assertIn(f'<a class="profile-link button-small" href="{reverse("accounts:me")}">', html)
+                               r'aria-controls="profile-panel" title="My account" hidden>'
+                               r'<span class="visually-hidden">My account: head.a@example.test</span><svg')
+        self.assertIn(f'<a class="profile-link button-small" href="{reverse("accounts:me")}" title="My account">', html)
         self.assertIn('<div class="profile-panel" id="profile-panel" hidden>', html)
 
     def test_the_panel_shows_name_email_role_and_the_items(self):

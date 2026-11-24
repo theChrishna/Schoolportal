@@ -195,13 +195,13 @@ code, kbd, pre { font-family: var(--font-mono); letter-spacing: 0; }
 /* The profile menu, top right (apps/accounts/profile.py; templates/base.html, static/js/menu.js). Without scripts the
    link goes to the My account page; with scripts the button opens the panel under the top bar. A click, not hover. */
 .profile { position: relative; }
+/* The button is the profile icon (the person's name is in its accessible name and at the top of the panel). */
 .profile-link, .profile-button {
-  display: inline-flex; align-items: center; gap: 0.5rem; max-width: 18rem;
-  font-weight: var(--weight-semibold); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--target); min-width: var(--target); padding: 0; cursor: pointer;
 }
-.profile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.profile-link .icon, .profile-button .icon { width: 1.6rem; height: 1.6rem; vertical-align: 0; }
 .profile-button[aria-expanded="true"] { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
-.profile-button[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .js .profile-link { display: none; }
 .js .profile-button { display: inline-flex; }
 .profile-panel {
@@ -235,6 +235,8 @@ code, kbd, pre { font-family: var(--font-mono); letter-spacing: 0; }
 .profile-lang:hover { border-color: var(--accent); }
 .profile-lang.is-current { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
 .profile-hint { margin: 0.1rem 0.75rem 0.6rem 3.1rem; color: var(--muted); }  /* My account page only */
+.my-details dd { min-width: 0; overflow-wrap: anywhere; }  /* a long email wraps instead of widening the page */
+@media (max-width: 700px) { .details.my-details { grid-template-columns: 1fr; gap: 0.1rem 0; } .my-details dd { margin-bottom: 0.6rem; } }
 .profile-page .profile-list { padding: 0; gap: 0.5rem; }
 .profile-page .profile-item { padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); }
 .profile-page .profile-item:last-child { border-bottom: 0; }
@@ -242,7 +244,6 @@ code, kbd, pre { font-family: var(--font-mono); letter-spacing: 0; }
    with taller rows. */
 @media (max-width: 700px) {
   .profile { position: static; }
-  .profile-link, .profile-button { max-width: 12rem; }
   .profile-panel { top: 100%; left: 0; right: 0; width: auto; max-width: none; border-radius: 0 0 10px 10px; margin-top: 0; }
   .profile-action, .profile-lang { min-height: 3.25rem; }
 }

@@ -45,8 +45,8 @@
           {# The profile menu (apps/accounts/profile.py). Without scripts the link goes to the My account page; #}
           {# with scripts the button opens the same items in a panel. #}
           <div class="profile">
-            <a class="profile-link button-small" href="{% url 'accounts:me' %}"><span class="visually-hidden">{% translate "My account:" %} </span><span class="profile-name">{{ profile.name }}</span>{% icon "chevron-down" %}</a>
-            <button type="button" class="profile-button button-small" aria-expanded="false" aria-controls="profile-panel" hidden><span class="visually-hidden">{% translate "My account:" %} </span><span class="profile-name">{{ profile.name }}</span>{% icon "chevron-down" %}</button>
+            <a class="profile-link button-small" href="{% url 'accounts:me' %}" title="{% translate 'My account' %}"><span class="visually-hidden">{% translate "My account:" %} {{ profile.name }}</span>{% icon "circle-user" %}</a>
+            <button type="button" class="profile-button button-small" aria-expanded="false" aria-controls="profile-panel" title="{% translate 'My account' %}" hidden><span class="visually-hidden">{% translate "My account:" %} {{ profile.name }}</span>{% icon "circle-user" %}</button>
             <div class="profile-panel" id="profile-panel" hidden>
               <div class="profile-head">
                 <p class="profile-head-name">{{ profile.name }}</p>
