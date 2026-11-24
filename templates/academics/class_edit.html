@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Class" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'academics:classes' %}">← {% translate "Classes and sections" %}</a></p>
+  {% url 'academics:classes' as back_url %}
+  {% if school_class.pk %}{% blocktranslate with name=school_class.name asvar heading %}Change the class {{ name }}{% endblocktranslate %}{% else %}{% translate "Add a class" as heading %}{% endif %}
+  {% page_title heading back=back_url back_label=_("Classes and sections") %}{% endpage_title %}
   <section class="card form-card">
-    <h1>{% if school_class.pk %}{% blocktranslate with name=school_class.name %}Change the class {{ name }}{% endblocktranslate %}{% else %}{% translate "Add a class" %}{% endif %}</h1>
     {% if form.non_field_errors %}<div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
     <form method="post" novalidate>
       {% csrf_token %}

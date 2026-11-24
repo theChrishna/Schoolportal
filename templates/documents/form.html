@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-  <p><a href="{{ back_url }}">← {% translate "Back" %}</a></p>
+  {% page_title title back=back_url %}
+    {% lead %}{% if note %}{{ note }}{% endif %}
+  {% endpage_title %}
   <section class="card form-card">
-    <h1>{{ title }}</h1>
-    {% if note %}<p class="muted">{{ note }}</p>{% endif %}
 
     {% if form.non_field_errors %}
       <div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>

@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Data tools" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <h1>{% translate "Data tools" %}</h1>
-  <p class="muted">{% translate "Tools for the administrator or helper who sets up the portal. Daily work happens on the Students pages." %}</p>
+  {% page_title _("Data tools") %}
+    {% lead %}{% translate "Tools for the administrator or helper who sets up the portal. Daily work happens on the Students pages." %}
+  {% endpage_title %}
   {% if full_access_problems %}
     <div class="alert" role="alert">
       <p><strong>{% translate "Check full access mode" %}</strong></p>

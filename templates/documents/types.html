@@ -1,21 +1,19 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Documents we collect" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
-  <div class="page-header">
-    <h1>{% translate "Documents we collect" %}</h1>
-    <div class="button-row">
+  {% url 'core:data_tools' as back_url %}
+  {% page_title _("Documents we collect") back=back_url back_label=_("Data tools") %}
+    {% lead %}{% blocktranslate with name=request.tenant.institute.name %}The kinds of documents <strong>{{ name }}</strong> collects. "Must have" documents count in each student's checklist. Kinds of documents are never deleted; switch them off instead. "Used for" decides who can see them.{% endblocktranslate %}
+    {% actions %}
+      <a class="button button-inline" href="{% url 'documents:type_create' %}">{% translate "Add a kind of document" %}</a>
       <form method="post" action="{% url 'documents:type_standard' %}">
         {% csrf_token %}
         <button type="submit" class="button-small">{% translate "Add the usual list" %}</button>
       </form>
-      <a class="button button-inline" href="{% url 'documents:type_create' %}">{% translate "Add a kind of document" %}</a>
-    </div>
-  </div>
-  <p class="muted">{% blocktranslate with name=request.tenant.institute.name %}The kinds of documents <strong>{{ name }}</strong> collects. "Must have" documents count in each student's checklist. Kinds of documents are never deleted; switch them off instead. "Used for" decides who can see them.{% endblocktranslate %}</p>
+  {% endpage_title %}
 
   <div class="table-wrap">
     <table class="table">

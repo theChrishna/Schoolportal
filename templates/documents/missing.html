@@ -1,14 +1,13 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Students with missing documents" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <div class="page-header">
-    <h1>{% translate "Students with missing documents" %}</h1>
-    {% include "_print_button.html" %}
-  </div>
-  <p class="muted">{% translate "Students who are studying now and have not yet given every must-have document. Documents that are not acceptable count as missing." %}</p>
+  {% page_title _("Students with missing documents") %}
+    {% lead %}{% translate "Students who are studying now and have not yet given every must-have document. Documents that are not acceptable count as missing." %}
+    {% actions %}{% include "_print_button.html" %}
+  {% endpage_title %}
 
   <form method="get" action="{% url 'documents:missing' %}" class="filters no-print" {% include "_live_form.html" %}>
     <label>{% translate "Class" %}
