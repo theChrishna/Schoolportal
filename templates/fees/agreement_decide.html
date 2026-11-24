@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% load i18n page display %}
 
-{% block title %}{% translate "Approve or refuse the agreed fee" %} · {% translate "Institute Platform" %}{% endblock %}
+{% block title %}{% translate "Approve or refuse the agreed total" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  {% page_title _("Approve or refuse the agreed fee") back=back_url %}
+  {% page_title _("Approve or refuse the agreed total") back=back_url %}
     {% lead %}{% blocktranslate with n=agreement.student.full_name no=agreement.student.admission_number|id_number y=agreement.year.name %}{{ n }} ({{ no }}), {{ y }}{% endblocktranslate %}
   {% endpage_title %}
   <section class="card form-card">
-    {% include "fees/_agreement_check.html" with check_decision=None %}
+    {% include "fees/_agreement_check.html" with check_decision=None check_notes=None %}
     <p>{{ agreement.get_reason_kind_display }}: {{ agreement.reason }}</p>
-    <p class="muted">{% blocktranslate with who=agreement.agreed_by.email|default:"—" when=agreement.agreed_at|date:"d-m-Y" %}Agreed by {{ who }} on {{ when }}{% endblocktranslate %}{% if agreement.replaces %} · {% translate "It replaces the agreed fee in force." %}{% endif %}</p>
+    <p class="muted">{% blocktranslate with who=agreement.agreed_by.email|default:"—" when=agreement.agreed_at|date:"d-m-Y" %}Agreed by {{ who }} on {{ when }}{% endblocktranslate %}{% if agreement.replaces %} · {% translate "It replaces the total in force." %}{% endif %}</p>
     {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
     {% if refusal %}
       <p class="alert" role="alert">{{ refusal }}</p>
@@ -21,7 +21,7 @@
         {% include "_on_purpose_box.html" %}
         <div class="button-row"><button type="submit" name="decision" value="approve" class="button button-inline">{% translate "Approve: it takes effect now" %}</button></div>
         <div class="field form-section"><label for="refuse-note">{% translate "Or refuse it: why?" %}</label><textarea id="refuse-note" name="note" rows="2" maxlength="1000"></textarea></div>
-        <button type="submit" name="decision" value="refuse" class="button-small button-danger">{% translate "Refuse the agreed fee" %}</button>
+        <button type="submit" name="decision" value="refuse" class="button-small button-danger">{% translate "Refuse the agreed total" %}</button>
       </form>
     {% else %}
       <form method="post" novalidate>
@@ -31,7 +31,7 @@
       <form method="post" novalidate class="form-section">
         {% csrf_token %}
         <div class="field"><label for="refuse-note">{% translate "Or refuse it: why?" %}</label><textarea id="refuse-note" name="note" rows="2" maxlength="1000"></textarea></div>
-        <button type="submit" name="decision" value="refuse" class="button-small button-danger">{% translate "Refuse the agreed fee" %}</button>
+        <button type="submit" name="decision" value="refuse" class="button-small button-danger">{% translate "Refuse the agreed total" %}</button>
       </form>
     {% endif %}
   </section>

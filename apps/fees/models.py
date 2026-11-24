@@ -245,14 +245,16 @@ class Charge(TenantModel):
 
 class AgreedFeeRule(TenantModel):
     """
-    From a date: an agreed fee up to this much less than the standard (per student, per year, all fees together)
-    takes effect at once. More than that, or any fee higher than the standard, waits for approval by another person.
-    No rule saved = ₹0: everything waits (draft, docs/TODO.md).
+    From a date: an agreed total up to this much less than the standard total (per student, per year) takes effect at
+    once; a higher total up to `higher_up_to` more, too. More than that waits for approval by another person.
+    No rule saved = ₹0 for both: everything waits (draft, docs/TODO.md).
     """
 
     effective_from = models.DateField(_("from"))
     approve_up_to = models.DecimalField(_("takes effect at once up to (₹ less for one student in a year)"),
                                         validators=[MinValueValidator(Decimal("0"))], **MONEY)
+    higher_up_to = models.DecimalField(_("a higher total takes effect at once up to (₹ more for one student in a year)"),
+                                       validators=[MinValueValidator(Decimal("0"))], default=Decimal("0"), **MONEY)
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
 
     class Meta:
@@ -262,10 +264,23 @@ class AgreedFeeRule(TenantModel):
 
 class FeeAgreement(TenantModel):
     """
-    A fee agreed for one student for one year, different from the standard fee. The standard and agreed amount of each
-    kind of fee are kept (FeeAgreementLine, never changed). Status moves forward only: waiting → approved / refused;
-    approved → replaced (by a newer agreement, which is how a later change is made).
+    The total fee for one student for one year, agreed at admission (or changed later on the Fees tab).
+    - basis "structure": same as the fee structure. No amounts are fixed: the student pays the fee structure, and follows
+      it if it is corrected. Kept so reports can tell it apart from a negotiated amount.
+    - basis "agreed": a negotiated total. The agreed amount of every charged instalment of every kind of fee is stored
+      (FeeAgreementLine with an instalment, never changed); the ledger charges exactly those amounts.
+    Agreements made before the single total (split "older") have one line per kind of fee and keep the old rule.
+    Status moves forward only: waiting → approved / refused; approved → replaced (by a newer agreement).
     """
+
+    class Basis(models.TextChoices):
+        STRUCTURE = "structure", _("Same as the fee structure")
+        AGREED = "agreed", _("Agreed amount")
+
+    class Split(models.TextChoices):
+        AUTO = "auto", _("Split by the portal")
+        BY_KIND = "by_kind", _("Chosen by kind of fee")
+        OLDER = "older", _("Older agreement, by kind of fee")
 
     class Reason(models.TextChoices):
         STAFF_WARD = "staff_ward", _("Child of a staff member")
@@ -281,14 +296,17 @@ class FeeAgreement(TenantModel):
 
     student = models.ForeignKey("students.Student", on_delete=models.PROTECT, related_name="fee_agreements")
     year = models.ForeignKey("academics.AcademicYear", on_delete=models.PROTECT, related_name="+")
-    reason_kind = models.CharField(_("why"), max_length=12, choices=Reason.choices)
-    reason = models.TextField(_("more about why"))
+    basis = models.CharField(_("basis"), max_length=10, choices=Basis.choices, default=Basis.AGREED)
+    split = models.CharField(_("split"), max_length=8, choices=Split.choices, default=Split.AUTO)
+    reason_kind = models.CharField(_("why"), max_length=12, choices=Reason.choices, blank=True)
+    reason = models.TextField(_("more about why"), blank=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.WAITING)
     total_standard = models.DecimalField(**MONEY)
     total_agreed = models.DecimalField(**MONEY)
     less = models.DecimalField(**MONEY)  # all the reductions together
     more = models.DecimalField(**MONEY)  # all the increases together
-    limit = models.DecimalField(**MONEY)  # the limit in force when it was agreed
+    limit = models.DecimalField(**MONEY)  # the limits in force when it was agreed
+    higher_limit = models.DecimalField(default=Decimal("0"), **MONEY)
     needs_approval = models.BooleanField()
     agreed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
     agreed_at = models.DateTimeField(default=timezone.now)
@@ -317,18 +335,31 @@ class FeeAgreement(TenantModel):
     def auto_approved(self):
         return self.status in (self.Status.APPROVED, self.Status.REPLACED) and not self.needs_approval
 
+    @property
+    def at_structure(self):
+        return self.basis == self.Basis.STRUCTURE
+
+    @property
+    def by_instalment(self):
+        """The amounts of every instalment are stored (every agreed total made since the single total)."""
+        return self.basis == self.Basis.AGREED and self.split != self.Split.OLDER
+
 
 class FeeAgreementLine(TenantModel):
-    """One kind of fee of an agreement: the standard and the agreed amount for the year. Never changed or deleted."""
+    """
+    One instalment of one kind of fee of an agreed total: the standard and the agreed amount. Older agreements have one
+    line per kind of fee for the year (no instalment). Never changed or deleted.
+    """
 
     agreement = models.ForeignKey(FeeAgreement, on_delete=models.PROTECT, related_name="lines")
     rate = models.ForeignKey(FeeRate, on_delete=models.PROTECT, related_name="+")
     head = models.ForeignKey(FeeHead, on_delete=models.PROTECT, related_name="+")
+    instalment = models.ForeignKey(Instalment, on_delete=models.PROTECT, null=True, blank=True, related_name="+")
     standard = models.DecimalField(_("standard fee"), **MONEY)
     agreed = models.DecimalField(_("agreed fee"), validators=[MinValueValidator(Decimal("0"))], **MONEY)
 
     class Meta:
-        ordering = ["head__position", "head__name"]
+        ordering = ["instalment__due_date", "head__position", "head__name"]
         constraints = [models.CheckConstraint(condition=Q(agreed__gte=0), name="fees_agreement_line_not_negative")]
 
     @property

@@ -227,10 +227,11 @@ def _follow_concessions(user, year, students):
     ids = [s.pk for s in students]
     with_concession = set(Concession.objects.filter(year=year, status=Concession.Status.APPROVED,
                                                     student__in=ids).values_list("student_id", flat=True))
-    with_extra = set(FeeAgreement.objects.filter(year=year, status=FeeAgreement.Status.APPROVED, more__gt=0,
-                                                 student__in=ids).values_list("student_id", flat=True))
+    with_extra = set(FeeAgreement.objects.filter(year=year, status=FeeAgreement.Status.APPROVED,
+                                                 basis=FeeAgreement.Basis.AGREED, student__in=ids)
+                     .values_list("student_id", flat=True))
     for student in students:
-        if student.pk in with_concession:
+        if student.pk in with_concession or student.pk in with_extra:  # an agreed total may reduce a corrected fee
             apply_concessions(user=user, student=student, year=year)
         if student.pk in with_extra:
             apply_extras(user=user, student=student, year=year)

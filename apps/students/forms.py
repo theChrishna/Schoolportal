@@ -94,10 +94,14 @@ class NewStudentForm(StudentForm):
         self.fields["class_choice"].refresh()
         from django.urls import reverse
 
-        # The fee part below follows the class: only the class and the date are sent (no personal details).
-        self.fields["class_choice"].widget.attrs.update({
-            "hx-post": reverse("students:admission_fees"), "hx-trigger": "change", "hx-target": "#admission-fees",
-            "hx-swap": "outerHTML", "hx-include": "[name='csrfmiddlewaretoken'], [name='admission_date']"})
+        # The fee part below follows the class and the date of admission (a mid-year joiner is charged less): only
+        # these and the fee part itself are sent (no personal details).
+        live = {"hx-post": reverse("students:admission_fees"), "hx-trigger": "change", "hx-target": "#admission-fees",
+                "hx-swap": "outerHTML",
+                "hx-include": "[name='csrfmiddlewaretoken'], [name='class_choice'], [name='admission_date'], "
+                              "#admission-fees input, #admission-fees select"}
+        self.fields["class_choice"].widget.attrs.update(live)
+        self.fields["admission_date"].widget.attrs.update(live)
 
     def clean_admission_type(self):
         return self.cleaned_data.get("admission_type") or Enrolment.How.ADMITTED

@@ -2,13 +2,13 @@
 {# The results part of "Fees agreed at admission". #}
 <div class="table-wrap">
   <table class="table">
-    <thead><tr><th>{% translate "Student" %}</th><th class="money">{% translate "Standard fee" %}</th><th class="money">{% translate "Agreed fee" %}</th><th>{% translate "Difference" %}</th>
+    <thead><tr><th>{% translate "Student" %}</th><th class="money">{% translate "Fee structure" %}</th><th class="money">{% translate "Total fee agreed" %}</th><th>{% translate "Difference" %}</th>
       <th>{% translate "Why" %}</th><th>{% translate "Status" %}</th><th>{% translate "Agreed by" %}</th><th>{% translate "Approved by" %}</th></tr></thead>
     <tbody>
       {% for a in rows %}
         <tr><td><a href="{% url 'students:detail' a.student.pk %}?tab=fees&year={{ a.year_id }}">{{ a.student.full_name }}</a> <span class="muted">({{ a.student.admission_number|id_number }})</span></td>
           <td class="money">{{ a.total_standard|inr }}</td><td class="money">{{ a.total_agreed|inr }}</td><td>{{ a.difference|difference }}</td>
-          <td>{{ a.get_reason_kind_display }}<br><span class="muted">{{ a.reason }}</span></td>
+          <td>{% if a.at_structure %}{% translate "Same as the fee structure" %}{% else %}{{ a.get_reason_kind_display }}<br><span class="muted">{{ a.reason }}</span>{% endif %}</td>
           <td>{{ a.get_status_display }}{% if a.status == "waiting" and can_approve and a.agreed_by_id != request.user.pk %}<br><a class="no-print" href="{% url 'fees:agreement_decide' a.pk %}">{% translate "Approve or refuse" %}</a>{% endif %}</td>
           <td>{{ a.agreed_by.email|default:"—" }}<br><span class="muted">{{ a.agreed_at|date:"d-m-Y" }}</span></td>
           <td>{% if a.status == "approved" %}{% if a.needs_approval %}{{ a.decided_by.email|default:"—" }}<br><span class="muted">{{ a.decided_at|date:"d-m-Y" }}</span>{% else %}{% translate "At once (within the limit)" %}{% endif %}{% elif a.status == "refused" %}{{ a.decided_by.email|default:"—" }}{% else %}—{% endif %}</td></tr>

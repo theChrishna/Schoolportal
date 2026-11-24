@@ -1,6 +1,10 @@
 {% load i18n display %}
-{# The fee part of a new admission. Refreshed (without the page) when the class or an optional fee changes. #}
-<div id="admission-fees" class="admission-fees" data-less="{% translate '%(amount)s less' %}" data-more="{% translate '%(amount)s more' %}">
+{# The fee part of a new admission (and of "Change the agreed total"): ONE total for the year (apps/fees/forms.py AgreedTotalForm). #}
+{# Refreshed (without the page) when the class, the date of admission or an optional fee changes; static/js/fees.js helps while typing. #}
+<div id="admission-fees" class="admission-fees" data-less="{% translate '%(amount)s less than the fee structure' %}"
+     data-more="{% translate '%(amount)s more than the fee structure' %}" data-same="{% translate 'The same as the fee structure.' %}"
+     data-left="{% translate '%(amount)s still to share' %}" data-over="{% translate '%(amount)s too much' %}"
+     data-shared="{% translate 'All shared: it adds up to the agreed total.' %}">
   <h2 class="form-section">{% translate "Fee for the year" %}{% if fee_year %} <span class="muted">({{ fee_year.name }})</span>{% endif %}</h2>
   {% if not fee_year %}
     <p class="muted">{% translate "There is no current academic year yet." %}</p>
@@ -17,40 +21,63 @@
         {% endfor %}
       </div>
     {% endif %}
-    {% if not fee_lines %}
+    {% if not fee_rows %}
       <p class="muted">{% blocktranslate with c=fee_class.name y=fee_year.name %}There is no fee for {{ c }} in {{ y }} yet. The student is charged once the fee is set up (Setup → Fee structure).{% endblocktranslate %}</p>
     {% else %}
       <div class="table-wrap">
         <table class="table fee-agree-table">
-          <thead><tr><th>{% translate "Kind of fee" %}</th><th class="money">{% translate "Standard fee" %}</th>
-            {% if fees.can_agree %}<th>{% translate "Agreed fee (₹)" %}</th><th>{% translate "Difference" %}</th>{% endif %}</tr></thead>
-          <tbody>
-            {% for line in fee_lines %}
-              <tr><td>{{ line.head.name }}</td><td class="money">{{ line.standard|inr }}</td>
-                {% if fees.can_agree %}
-                  {% with field=fees|get_field:line.agreed_name %}
-                    <td>{{ field }}{% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</td>
-                  {% endwith %}
-                  <td id="diff-{{ line.head.pk }}">{{ line.difference|difference }}</td>
-                {% endif %}</tr>
-            {% endfor %}
-          </tbody>
-          <tfoot><tr class="total-row"><th>{% translate "Total" %}</th><th class="money">{{ fee_totals.standard|inr }}</th>
-            {% if fees.can_agree %}<th id="total-agreed" class="money">{{ fee_totals.agreed|inr }}</th><th id="total-diff">{{ fee_totals.agreed|sub:fee_totals.standard|difference }}</th>{% endif %}</tr></tfoot>
+          <caption class="visually-hidden">{% translate "The fee structure, for reference" %}</caption>
+          <thead><tr><th>{% translate "Kind of fee" %}</th><th class="money">{% translate "Fee structure" %}</th></tr></thead>
+          <tbody>{% for h in fee_heads %}<tr><td>{{ h.head.name }}</td><td class="money">{{ h.standard|inr }}</td></tr>{% endfor %}</tbody>
+          <tfoot><tr class="total-row"><th>{% translate "Standard total" %}</th><th class="money">{{ fee_standard|inr }}</th></tr></tfoot>
         </table>
       </div>
-      <p class="help">{% blocktranslate with p=fee_plans %}Paid in: {{ p }}.{% endblocktranslate %}</p>
+      <p class="help">{% blocktranslate with p=fee_plans %}Paid in: {{ p }}.{% endblocktranslate %}
+        {% if fee_skipped and fee_joined %}{% blocktranslate with d=fee_joined|date:"d-m-Y" %}Joined on {{ d }}: instalments due before that day are not charged, and are not in this total.{% endblocktranslate %}{% endif %}</p>
+
       {% if fees.can_agree %}
-        <div id="agreed-reason" class="form-section">
-          <p class="help">{% translate "Only if a different fee was agreed with the family. A lower or higher fee needs a reason." %}</p>
-          {% for name in reason_fields %}{% with field=fees|get_field:name %}
-            <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
-              {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
-              {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
-          {% endwith %}{% endfor %}
+        <div class="agreed-total" id="agreed-total">
+          <div class="field big-check">
+            <label for="{{ fees.same.id_for_label }}">{{ fees.same }} <span>{{ fees.same.label }}</span></label>
+          </div>
+          <div class="field">
+            <label for="{{ fees.total.id_for_label }}">{{ fees.total.label }}</label>
+            {{ fees.total }}
+            {% for e in fees.total.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+            <p class="help" id="total-diff" aria-live="polite"></p>
+          </div>
+          {% if fees.advanced %}
+            <div class="field big-check">
+              <label for="{{ fees.advanced.id_for_label }}">{{ fees.advanced }} <span>{{ fees.advanced.label }}</span></label>
+              <p class="help">{% translate "Only if you need to choose the amount of each kind of fee yourself. Otherwise the portal splits the total in the same proportions as the fee structure." %}</p>
+              {% for e in fees.advanced.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+            </div>
+            <div id="by-kind" class="by-kind">
+              <div class="table-wrap">
+                <table class="table">
+                  <thead><tr><th>{% translate "Kind of fee" %}</th><th class="money">{% translate "Fee structure" %}</th><th>{% translate "Agreed amount (₹)" %}</th></tr></thead>
+                  <tbody>{% for h in fee_heads %}{% with field=fees|get_field:h.field %}
+                    <tr><td>{{ h.head.name }}</td><td class="money">{{ h.standard|inr }}</td><td>{{ field }}{% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</td></tr>
+                  {% endwith %}{% endfor %}</tbody>
+                </table>
+              </div>
+              <p class="help" id="by-kind-left" aria-live="polite"></p>
+            </div>
+          {% endif %}
+          <div id="agreed-reason" class="form-section">
+            <p class="help">{% translate "A total lower or higher than the fee structure needs a reason." %}</p>
+            {% for name in reason_fields %}{% with field=fees|get_field:name %}
+              <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+                {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+            {% endwith %}{% endfor %}
+          </div>
         </div>
       {% else %}
-        <p class="help">{% translate "If a different fee was agreed with the family, the accountant records it on the student's Fees tab." %}</p>
+        <div class="field big-check">
+          <label><input type="checkbox" checked disabled> <span>{% blocktranslate with t=fee_standard|inr %}Same as the fee structure ({{ t }}){% endblocktranslate %}</span></label>
+          <p class="help">{% translate "If a different total was agreed with the family, the accountant records it on the student's Fees tab." %}</p>
+        </div>
       {% endif %}
     {% endif %}
   {% endif %}
