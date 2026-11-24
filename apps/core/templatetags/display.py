@@ -6,17 +6,23 @@ from django import template
 
 register = template.Library()
 
+MINUS = "\u2212"  # the real minus sign, on screen only
+
 
 @register.filter
 def inr(value):
-    """Money as ₹ with Indian digit grouping: 1234567.5 -> ₹12,34,567.50"""
+    """
+    Money on screen as ₹ with Indian digit grouping: 1234567.5 -> ₹12,34,567.50; -500 -> −₹500.00.
+    A negative amount gets the real minus sign (U+2212), which reads more clearly than a hyphen. For screens only:
+    exports (CSV, Excel) and calculations use the plain number, never this text (apps/core/exports.py).
+    """
     if value in (None, ""):
         return "—"
     try:
         amount = Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     except (InvalidOperation, ValueError):
         return value
-    sign = "-" if amount < 0 else ""
+    sign = MINUS if amount < 0 else ""
     rupees, paise = f"{abs(amount):.2f}".split(".")
     if len(rupees) > 3:
         head, last3 = rupees[:-3], rupees[-3:]

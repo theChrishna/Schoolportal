@@ -52,7 +52,7 @@
       {% if payment.paid_by %}<dt>{% translate "Received from" %}</dt><dd>{{ payment.paid_by }}</dd>{% endif %}
     </dl>
     <table class="table receipt-table">
-      <thead><tr><th>{% translate "What for" %}</th><th>{% translate "Amount" %}</th></tr></thead>
+      <thead><tr><th>{% translate "What for" %}</th><th class="money">{% translate "Amount" %}</th></tr></thead>
       <tbody>
         {% for a in allocations %}<tr><td>{{ a.charge.label }} ({{ a.charge.year.name }})</td><td class="money">{{ a.amount|inr }}</td></tr>{% endfor %}
         <tr><td><strong>{% translate "Total" %}</strong></td><td class="money"><strong>{{ payment.amount|inr }}</strong></td></tr>

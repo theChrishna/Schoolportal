@@ -21,7 +21,7 @@
         <input type="hidden" name="year" value="{{ year.pk }}">{% if after %}<input type="hidden" name="leaving" value="1">{% endif %}
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>{% translate "Cancel" %}</th><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Fee" %}</th><th>{% translate "Paid" %}</th></tr></thead>
+            <thead><tr><th>{% translate "Cancel" %}</th><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th class="money">{% translate "Fee" %}</th><th class="money">{% translate "Paid" %}</th></tr></thead>
             <tbody>
               {% for r in rows %}
                 <tr><td><input type="checkbox" name="line" value="{{ r.key }}" id="l{{ forloop.counter }}" {% if r.key in chosen %}checked{% endif %}></td>

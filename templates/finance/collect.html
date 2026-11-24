@@ -61,7 +61,7 @@
       {% endif %}
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>{% translate "Year" %}</th><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Still to pay" %}</th>{% if choosing %}<th>{% translate "Pay now (₹)" %}</th>{% endif %}</tr></thead>
+          <thead><tr><th>{% translate "Year" %}</th><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th class="money">{% translate "Still to pay" %}</th>{% if choosing %}<th>{% translate "Pay now (₹)" %}</th>{% endif %}</tr></thead>
           <tbody>
             {% for l in lines %}
               <tr>

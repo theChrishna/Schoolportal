@@ -14,8 +14,8 @@
   <table class="table">
     <thead><tr>
       <th>{% translate "Student" %}</th><th>{% translate "Class" %}</th><th>{% translate "Scheme and year" %}</th>
-      <th>{% translate "Status" %}</th><th>{% translate "Sanctioned" %}</th><th>{% translate "Money paid" %}</th>
-      <th>{% translate "Exam" %}</th><th>{% translate "Still to pay back" %}</th>
+      <th>{% translate "Status" %}</th><th class="money">{% translate "Sanctioned" %}</th><th class="money">{% translate "Money paid" %}</th>
+      <th>{% translate "Exam" %}</th><th class="money">{% translate "Still to pay back" %}</th>
     </tr></thead>
     <tbody>
       {% for a in rows %}

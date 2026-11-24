@@ -12,7 +12,7 @@
 </div>
 <div class="table-wrap">
   <table class="table">
-    <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Phone number" %}</th><th>{% translate "Owed by this date" %}</th><th>{% translate "Still to pay for the year" %}</th><th>{% translate "Paid this year" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Phone number" %}</th><th class="money">{% translate "Owed by this date" %}</th><th class="money">{% translate "Still to pay for the year" %}</th><th class="money">{% translate "Paid this year" %}</th></tr></thead>
     <tbody>
       {% for s in rows %}
         <tr><td>{{ s.cur_class|default:"—" }}{% if s.cur_section %} – {{ s.cur_section }}{% endif %}</td>

@@ -11,7 +11,7 @@
   <p class="muted">{% translate "For each student, the chairman or head confirms “Must pay back”, one at a time." %}</p>
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th>{% translate "Student" %}</th><th>{% translate "Class" %}</th><th>{% translate "Scheme and year" %}</th><th>{% translate "Exam" %}</th><th>{% translate "Money paid" %}</th>{% if can_confirm %}<th></th>{% endif %}</tr></thead>
+      <thead><tr><th>{% translate "Student" %}</th><th>{% translate "Class" %}</th><th>{% translate "Scheme and year" %}</th><th>{% translate "Exam" %}</th><th class="money">{% translate "Money paid" %}</th>{% if can_confirm %}<th></th>{% endif %}</tr></thead>
       <tbody>
         {% for c in absent %}
           <tr>

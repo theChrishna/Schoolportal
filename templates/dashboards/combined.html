@@ -21,7 +21,7 @@
       <h2>{% translate "Students and scholarships" %}</h2>
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>{% translate "Institute" %}</th><th>{% translate "Studying" %}</th><th>{% translate "Students who must pay back a scholarship" %}</th><th>{% translate "Still to be paid back" %}</th></tr></thead>
+          <thead><tr><th>{% translate "Institute" %}</th><th>{% translate "Studying" %}</th><th>{% translate "Students who must pay back a scholarship" %}</th><th class="money">{% translate "Still to be paid back" %}</th></tr></thead>
           <tbody>
             {% for r in c.rows %}<tr><td><strong>{{ r.name }}</strong></td><td>{{ r.studying }}</td><td>{{ r.pay_back_students }}</td><td class="money">{{ r.pay_back_amount|inr }}</td></tr>{% endfor %}
             {% if c.rows|length > 1 %}<tr class="total-row"><td><strong>{% translate "All institutes" %}</strong></td><td><strong>{{ c.total.studying }}</strong></td>

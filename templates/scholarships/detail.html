@@ -46,7 +46,7 @@
     {% if payments %}
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Reference number" %}</th><th>{% translate "How the money went" %}</th><th>{% translate "Recorded by" %}</th><th></th></tr></thead>
+          <thead><tr><th>{% translate "Date" %}</th><th class="money">{% translate "Amount" %}</th><th>{% translate "Reference number" %}</th><th>{% translate "How the money went" %}</th><th>{% translate "Recorded by" %}</th><th></th></tr></thead>
           <tbody>
             {% for p in payments %}
               <tr>
@@ -93,7 +93,7 @@
           {% if c.records %}
             <div class="table-wrap">
               <table class="table">
-                <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Receipt or reference number" %}</th><th>{% translate "Proof" %}</th><th>{% translate "Recorded by" %}</th><th></th></tr></thead>
+                <thead><tr><th>{% translate "Date" %}</th><th class="money">{% translate "Amount" %}</th><th>{% translate "Receipt or reference number" %}</th><th>{% translate "Proof" %}</th><th>{% translate "Recorded by" %}</th><th></th></tr></thead>
                 <tbody>
                   {% for r in c.records %}
                     <tr>

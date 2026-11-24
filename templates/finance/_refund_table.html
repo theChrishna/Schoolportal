@@ -2,7 +2,7 @@
 {% if items %}
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th>{% translate "Student" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Why" %}</th><th>{% translate "Status" %}</th><th class="no-print"></th></tr></thead>
+      <thead><tr><th>{% translate "Student" %}</th><th class="money">{% translate "Amount" %}</th><th>{% translate "Why" %}</th><th>{% translate "Status" %}</th><th class="no-print"></th></tr></thead>
       <tbody>
         {% for r in items %}
           <tr><td><a href="{% url 'students:detail' r.student.pk %}?tab=fees">{{ r.student.full_name }}</a><br><span class="muted">{{ r.student.admission_number }}</span></td>

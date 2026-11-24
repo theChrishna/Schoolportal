@@ -93,3 +93,46 @@ class ScaleTests(SimpleTestCase):
         self.assertGreater(float(token("leading-heading", hindi)), float(token("leading-heading")))
         self.assertGreater(float(token("leading-tight", hindi)), float(token("leading-tight")))
         self.assertIn("letter-spacing: var(--tracking-body);", CSS)
+
+
+class MoneyTests(SimpleTestCase):
+    def test_money_on_screen_has_indian_grouping_and_the_real_minus_sign(self):
+        from decimal import Decimal
+
+        from apps.core.templatetags.display import inr
+
+        self.assertEqual(inr(Decimal("125000")), "₹1,25,000.00")
+        self.assertEqual(inr(1234567.5), "₹12,34,567.50")
+        self.assertEqual(inr(Decimal("-500")), "−₹500.00")
+        self.assertEqual(inr(0), "₹0.00")
+
+    def test_exports_keep_plain_numbers_with_the_ordinary_minus(self):
+        import io
+        from decimal import Decimal
+
+        from openpyxl import load_workbook
+
+        from apps.core.exports import to_csv, to_xlsx
+
+        rows = [["A-1", Decimal("-500.00"), Decimal("125000.00")]]
+        csv_text = to_csv(["Admission number", "Paid", "Owed"], rows)
+        csv_text = csv_text.decode() if isinstance(csv_text, bytes) else csv_text
+        self.assertIn("-500.00", csv_text)
+        self.assertNotIn("−", csv_text)
+        self.assertNotIn("₹", csv_text)
+        sheet = load_workbook(io.BytesIO(to_xlsx(["Admission number", "Paid", "Owed"], rows))).active
+        self.assertEqual(float(sheet["B2"].value), -500.0)  # a number another program can add up
+        self.assertEqual(float(sheet["C2"].value), 125000.0)
+
+    def test_money_columns_are_right_aligned_with_their_headers(self):
+        self.assertIn(".table td.money, .table th.money { text-align: right; }", CSS)
+        self.assertRegex(CSS, r"\.table th, \.table td, [^{]*\{ font-variant-numeric: tabular-nums; \}")
+        templates = Path(settings.BASE_DIR) / "templates"
+        for path in templates.rglob("*.html"):
+            text = path.read_text()
+            for table in re.findall(r"<table\b.*?</table>", text, re.S):
+                rows = re.findall(r"<tr\b.*?</tr>", table, re.S)
+                head = next((r for r in rows if "<th" in r and "<td" not in r), None)  # a real header row
+                if head and re.search(r'<td[^>]*class="[^"]*\bmoney\b', table):
+                    with self.subTest(template=str(path.relative_to(templates))):
+                        self.assertRegex(table, r'<th[^>]*class="[^"]*\bmoney\b', "Mark the money column's <th>.")

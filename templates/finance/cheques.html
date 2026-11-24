@@ -11,7 +11,7 @@
      {% translate "When the bank statement shows it, mark it as cleared or bounced." %}</p>
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th>{% translate "Received" %}</th><th>{% translate "Student" %}</th><th>{% translate "Number and bank" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Receipt number" %}</th><th class="no-print"></th></tr></thead>
+      <thead><tr><th>{% translate "Received" %}</th><th>{% translate "Student" %}</th><th>{% translate "Number and bank" %}</th><th class="money">{% translate "Amount" %}</th><th>{% translate "Receipt number" %}</th><th class="no-print"></th></tr></thead>
       <tbody>
         {% for p in waiting %}
           <tr><td class="nowrap">{{ p.received_on|date:"d-m-Y" }}</td>
@@ -30,7 +30,7 @@
     <h2>{% translate "Recently cleared or bounced" %}</h2>
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Student" %}</th><th>{% translate "Number" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
+        <thead><tr><th>{% translate "Date" %}</th><th>{% translate "Student" %}</th><th>{% translate "Number" %}</th><th class="money">{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
         <tbody>{% for p in recent %}<tr><td class="nowrap">{{ p.settled_on|date:"d-m-Y" }}</td><td>{{ p.student.full_name }}</td>
           <td>{{ p.cheque_number }}</td><td class="money">{{ p.amount|inr }}</td>
           <td>{{ p.get_status_display }}{% if p.bounce_reason %}<br><span class="muted">{{ p.bounce_reason }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
