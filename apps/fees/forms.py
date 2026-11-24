@@ -263,6 +263,8 @@ class AgreedTotalForm(forms.Form):
                     "advanced": bool(self.fields.get("advanced") and self.fields["advanced"].initial),
                     "by_kind": {h["head"].pk: self.fields[f"by_{h['head'].pk}"].initial for h in self.heads
                                 if f"by_{h['head'].pk}" in self.fields}}
+        if "total" not in self.data:  # the box was not on the page yet (no class chosen): it starts ticked
+            return {"same": True, "total": self.standard_total, "advanced": False, "by_kind": {}}
         return {"same": self.data.get("same") in TICKED, "total": _money(self.data.get("total")),
                 "advanced": "advanced" in self.fields and self.data.get("advanced") in TICKED,
                 "by_kind": {h["head"].pk: _money(self.data.get(f"by_{h['head'].pk}")) for h in self.heads}}

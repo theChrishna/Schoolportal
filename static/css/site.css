@@ -306,6 +306,7 @@ main:focus { outline: none; }  /* the skip link moves focus here; the page itsel
 .big-check > label > input[type="checkbox"]:disabled { cursor: not-allowed; }
 .field input[readonly] { background: var(--surface-muted); color: var(--text); }
 .agreed-total, .by-kind { margin-top: 0.75rem; }
+.check-card { max-width: 60rem; }  /* the check page of an agreed total: wide enough for the split table */
 .split-table td .muted { font-size: inherit; }
 .required { color: var(--muted); font-weight: 400; }
 .help { color: var(--muted); font-size: 1rem; margin: 0.35rem 0 0; }

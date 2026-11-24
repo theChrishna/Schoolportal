@@ -308,6 +308,11 @@ class TickBoxTests(AgreedBase):
         equal = self.part(total="20000")
         self.assertRegex(equal.content.decode(), r'name="same"[^>]* checked')  # equal to the standard: ticked again
 
+    def test_choosing_the_class_first_shows_it_ticked(self):
+        part = self.part()  # the page had no total box yet
+        self.assertRegex(part.content.decode(), r'name="same"[^>]* checked')
+        self.assertContains(part, 'value="20000.00"')
+
     def test_a_later_date_of_admission_lowers_the_standard_total(self):
         self.assertContains(self.part(same="on", admission_date="20-09-2026"), "Same as the fee structure (₹10,000.00)")
 

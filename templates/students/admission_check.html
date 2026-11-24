@@ -4,7 +4,7 @@
 {% block title %}{% translate "Is this right?" %} · {% translate "Add a student" %}{% endblock %}
 
 {% block content %}
-  <section class="card form-card">
+  <section class="card check-card">
     <h1>{% translate "Is this right?" %}</h1>
     <p class="big-line">{% blocktranslate with n=name no=number c=class_name y=check_year.name h=how %}{{ n }} ({{ no }}), {{ c }}, {{ y }}: {{ h }}.{% endblocktranslate %}</p>
     {% include "fees/_agreement_check.html" %}

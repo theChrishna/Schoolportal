@@ -7,7 +7,7 @@
   {% page_title _("Approve or refuse the agreed total") back=back_url %}
     {% lead %}{% blocktranslate with n=agreement.student.full_name no=agreement.student.admission_number|id_number y=agreement.year.name %}{{ n }} ({{ no }}), {{ y }}{% endblocktranslate %}
   {% endpage_title %}
-  <section class="card form-card">
+  <section class="card check-card">
     {% include "fees/_agreement_check.html" with check_decision=None check_notes=None %}
     <p>{{ agreement.get_reason_kind_display }}: {{ agreement.reason }}</p>
     <p class="muted">{% blocktranslate with who=agreement.agreed_by.email|default:"—" when=agreement.agreed_at|date:"d-m-Y" %}Agreed by {{ who }} on {{ when }}{% endblocktranslate %}{% if agreement.replaces %} · {% translate "It replaces the total in force." %}{% endif %}</p>
