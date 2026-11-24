@@ -18,7 +18,7 @@
       </div>
     {% endif %}
     {% if not fee_lines %}
-      <p class="muted">{% blocktranslate with c=fee_class.name y=fee_year.name %}There is no fee for {{ c }} in {{ y }} yet. The student is charged once the fee is set up (Data tools → Fee structure).{% endblocktranslate %}</p>
+      <p class="muted">{% blocktranslate with c=fee_class.name y=fee_year.name %}There is no fee for {{ c }} in {{ y }} yet. The student is charged once the fee is set up (Setup → Fee structure).{% endblocktranslate %}</p>
     {% else %}
       <div class="table-wrap">
         <table class="table fee-agree-table">

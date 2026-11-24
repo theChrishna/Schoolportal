@@ -27,7 +27,7 @@ class DataToolsTests(TestCase):
 
     def test_head_sees_the_tools_in_one_place(self):
         self.client.force_login(self.w.head_a)
-        self.assertContains(self.client.get(reverse("home")), "Data tools")
+        self.assertContains(self.client.get(reverse("home")), "<strong>Setup</strong>")
         page = self.client.get(reverse("core:data_tools"))
         for label in ("Add many students from a file", "Add many scanned documents at once",
                       "Add the scholarship list from a file", "Documents we collect"):
@@ -35,7 +35,7 @@ class DataToolsTests(TestCase):
 
     def test_registrar_has_no_data_tools(self):
         self.client.force_login(self.registrar)
-        self.assertNotContains(self.client.get(reverse("home")), "Data tools")
+        self.assertNotContains(self.client.get(reverse("home")), "<strong>Setup</strong>")
         self.assertEqual(self.client.get(reverse("core:data_tools")).status_code, 403)
         self.assertNotContains(self.client.get(reverse("students:list")), "Add many students from a file")
 

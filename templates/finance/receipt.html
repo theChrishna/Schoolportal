@@ -29,7 +29,7 @@
     </div>
   </div>
 
-  {% if not details %}<p class="alert no-print">{% translate "The details printed on receipts are not filled in yet (Data tools)." %}</p>{% endif %}
+  {% if not details %}<p class="alert no-print">{% translate "The details printed on receipts are not filled in yet (Setup)." %}</p>{% endif %}
   <article class="receipt">
     {% if receipt.is_cancelled %}<p class="receipt-stamp">{% translate "CANCELLED" %}</p>
     {% elif payment.status == "bounced" %}<p class="receipt-stamp">{% translate "CHEQUE/DD BOUNCED" %}</p>{% endif %}

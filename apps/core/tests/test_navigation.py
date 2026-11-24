@@ -12,8 +12,9 @@ from apps.core.tests.helpers import World, grant, make_user
 
 FULL = override_settings(PLATFORM_ADMIN_FULL_ACCESS=True, PLATFORM_ADMIN_FULL_ACCESS_GROUPS=["demo"])
 
-EVERYTHING = ["home", "collect", "new_admission", "students", "fees_due", "documents", "scholarships", "exams", "staff",
-              "money", "dashboard", "all_institutes", "setup"]
+EVERYTHING = ["home", "collect", "collections", "new_admission", "students", "fees_due", "documents", "scholarships",
+              "exams", "staff", "attendance", "attendance_month", "leave", "money", "dashboard", "today", "cheques",
+              "refunds", "count_cash", "all_institutes", "setup"]
 
 
 def keys(items):
@@ -47,10 +48,11 @@ class WhoSeesWhatTests(MenuTestBase):
         expected = {
             "chairman": (self.w.chairman, EVERYTHING),
             "head": (self.w.head_a, [k for k in EVERYTHING if k != "all_institutes"]),
-            "accountant": (self.w.accountant_both, ["home", "collect", "students", "fees_due", "documents",
-                                                    "scholarships", "money", "dashboard"]),
-            "cashier": (self.cashier, ["home", "collect", "hand_over", "students"]),
-            "hr": (self.w.hr_a, ["home", "staff", "setup"]),
+            "accountant": (self.w.accountant_both, ["home", "collect", "collections", "students", "fees_due",
+                                                    "documents", "scholarships", "money", "dashboard", "today",
+                                                    "cheques", "refunds", "count_cash"]),
+            "cashier": (self.cashier, ["home", "collect", "collections", "hand_over", "students"]),
+            "hr": (self.w.hr_a, ["home", "staff", "attendance", "attendance_month", "leave", "setup"]),
             "registrar": (self.registrar, ["home", "new_admission", "students", "documents", "exams", "money",
                                            "dashboard"]),
         }
@@ -86,6 +88,16 @@ class YouAreHereTests(MenuTestBase):
         self.assertEqual(self.current(reverse("dashboards:combined")), (["all_institutes"], ["money"]))
         self.assertEqual(self.current(reverse("dashboards:money")), (["dashboard"], ["money"]))
         self.assertEqual(self.current(reverse("finance:collect_search")), (["collect"], ["collect"]))
+        self.assertEqual(self.current(reverse("finance:collections")), (["collections"], ["collect"]))
+        self.assertEqual(self.current(reverse("staff:leave_list")), (["leave"], ["staff"]))
+        self.assertEqual(self.current(reverse("finance:refunds")), (["refunds"], ["money"]))
+        self.assertEqual(self.current(reverse("finance:cash_closes")), (["count_cash"], ["money"]))
+
+    def test_setup_pages_count_as_setup_wherever_they_live(self):
+        for name in ("core:data_tools", "core:access_list", "academics:years", "fees:setup", "finance:accounts",
+                     "students:import", "documents:types", "staff:holidays", "staff:leave_kinds", "staff:leave_year"):
+            with self.subTest(page=name):
+                self.assertEqual(self.current(reverse(name)), (["setup"], ["setup"]))
 
     def test_the_page_marks_the_current_item_for_screen_readers(self):
         self.client.force_login(self.w.head_a)

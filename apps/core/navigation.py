@@ -48,10 +48,19 @@ class Item:
     strong: bool = field(default=False)  # shown in bold (Collect fees, the counter's main task)
 
 
+# Address beginnings of the setup pages (longer beginnings win over a module's own, e.g. /fees/setup/ over /fees/).
+SETUP_PATHS = (
+    "/setup/", "/data-tools/", "/access/", "/academics/", "/fees/setup/", "/money/setup/", "/students/import/",
+    "/documents/types/", "/documents/bulk/", "/scholarships/upload/", "/staff/import/", "/staff/departments/",
+    "/staff/designations/", "/staff/holidays/", "/staff/working-days/", "/staff/leave/kinds/", "/staff/leave/year/",
+    "/staff/leave/opening-balances/",
+)
+
 MENU = (
     Item("home", _("Home"), "home", "house"),
     Item("collect", _("Collect fees"), "finance:collect_search", "hand-coins", perm(Perm.FEES_COLLECT), strong=True,
          paths=("/money/collect/",), children=(
+             Item("collections", _("Collections"), "finance:collections", "receipt-indian-rupee", perm(Perm.FEES_COLLECT)),
              Item("hand_over", _("Hand over my cash"), "finance:hand_over", "banknote", hands_over_own_cash),
          )),
     Item("new_admission", _("New admission"), "students:create", "user-plus", perm(Perm.STUDENTS_EDIT)),
@@ -62,14 +71,25 @@ MENU = (
     Item("scholarships", _("Scholarships"), "scholarships:list", "award", perm(Perm.SCHOLARSHIPS_VIEW),
          paths=("/scholarships/",)),
     Item("exams", _("Exams"), "exams:list", "clipboard-list", perm(Perm.EXAMS_VIEW), paths=("/exams/",)),
-    Item("staff", _("Staff and leave"), "staff:list", "users", perm(Perm.STAFF_VIEW), paths=("/staff/",)),
+    Item("staff", _("Staff and leave"), "staff:list", "users", perm(Perm.STAFF_VIEW), paths=("/staff/",), children=(
+        Item("attendance", _("Daily attendance"), "staff:attendance", "calendar-check", perm(Perm.STAFF_ATTENDANCE)),
+        Item("attendance_month", _("Monthly attendance sheet"), "staff:attendance_month", "calendar-days",
+             perm(Perm.STAFF_VIEW)),
+        Item("leave", _("Leave"), "staff:leave_list", "calendar-x", perm(Perm.STAFF_VIEW), paths=("/staff/leave/",)),
+    )),
     Item("money", _("Money and reports"), "", "chart-column", paths=("/money/", "/dashboard/"), children=(
         Item("dashboard", _("Dashboard"), "dashboards:home", "layout-dashboard",
              perm(Perm.FINANCE_TODAY, Perm.DASHBOARD_STUDENTS), paths=("/dashboard/",)),
+        Item("today", _("Today's money"), "finance:today", "wallet", perm(Perm.FINANCE_TODAY)),
+        Item("cheques", _("Cheques and DDs"), "finance:cheques", "file-check", perm(Perm.FINANCE_CHEQUES)),
+        Item("refunds", _("Refunds"), "finance:refunds", "undo-2", perm(Perm.FEES_REFUND_ASK), paths=("/money/refunds/",)),
+        Item("count_cash", _("Count cash"), "finance:cash_closes", "banknote", perm(Perm.FINANCE_CASH_CLOSE_VERIFY),
+             paths=("/money/cash-closes/", "/money/deposit/")),
         Item("all_institutes", _("All institutes"), "dashboards:combined", "building", perm(Perm.COMBINED_VIEW)),
     )),
-    Item("setup", _("Setup"), "core:data_tools", "settings", has_data_tools, group="setup",
-         paths=("/data-tools/", "/access/")),
+    # Setup: tools for the one person who sets the portal up. Its pages live under several modules; they all count
+    # as "Setup" in the menu. (To add an item here, e.g. "Add existing student", add one Item(...) in children.)
+    Item("setup", _("Setup"), "core:data_tools", "settings", has_data_tools, group="setup", paths=SETUP_PATHS),
 )
 
 

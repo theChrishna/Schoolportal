@@ -5,7 +5,7 @@
 
 {% block content %}
   {% url 'core:data_tools' as back_url %}
-  {% page_title _("Departments and designations") back=back_url back_label=_("Data tools") %}{% endpage_title %}
+  {% page_title _("Departments and designations") back=back_url back_label=_("Setup") %}{% endpage_title %}
   <div class="two-columns">
     {% include "staff/_name_list.html" with what="department" title=_("Departments") items=departments %}
     {% include "staff/_name_list.html" with what="designation" title=_("Designations") items=designations %}

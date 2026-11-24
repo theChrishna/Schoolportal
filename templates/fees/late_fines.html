@@ -10,7 +10,7 @@
     {% actions %}{% include "_print_button.html" %}
   {% endpage_title %}
   {% if not rule %}
-    <p class="alert">{% translate "There is no late fine rule for this year. The chairman or head sets it on Data tools → Fee structure." %}</p>
+    <p class="alert">{% translate "There is no late fine rule for this year. The chairman or head sets it on Setup → Fee structure." %}</p>
   {% else %}
     <p>{% blocktranslate with a=rule.amount|inr d=rule.grace_days cap=rule.cap|inr %}{{ a }} for each instalment still owed {{ d }} days after its last day to pay, at most {{ cap }} for one student in the year.{% endblocktranslate %}</p>
     <p>{% translate "These fines are only suggested. Untick any you do not want, then check and confirm." %}</p>

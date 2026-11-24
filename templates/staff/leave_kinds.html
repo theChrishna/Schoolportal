@@ -5,7 +5,7 @@
 
 {% block content %}
   {% url 'core:data_tools' as back_url %}
-  {% page_title _("Kinds of leave") back=back_url back_label=_("Data tools") %}
+  {% page_title _("Kinds of leave") back=back_url back_label=_("Setup") %}
     {% lead %}{% translate "A change to the days a year applies from the next leave year. Holidays and weekly days off inside a leave are not counted." %}
     {% actions %}<a class="button button-inline" href="{% url 'staff:leave_kind_add' %}">{% translate "Add a kind of leave" %}</a>
   {% endpage_title %}

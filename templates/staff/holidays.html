@@ -6,7 +6,7 @@
 {% block content %}
   <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong></div>
   {% url 'core:data_tools' as back_url %}
-  {% page_title heading back=back_url back_label=_("Data tools") heading_id="list-heading" %}
+  {% page_title heading back=back_url back_label=_("Setup") heading_id="list-heading" %}
     {% actions %}
       <form method="get" action="{% url 'staff:holidays' %}" class="filters" {% include "_live_form.html" %}><label>{% translate "Year" %}<select name="year">{% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
         <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript></form>

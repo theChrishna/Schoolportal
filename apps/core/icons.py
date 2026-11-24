@@ -39,6 +39,9 @@ ICONS = frozenset({
     "shield-user",           # Who can use the portal
     "calendar-check",        # Attendance
     "calendar-x",            # Leave
+    "calendar-days",         # Monthly attendance sheet
+    "wallet",                # Today's money
+    "file-check",            # Cheques and DDs
     # Top bar
     "menu", "arrow-left-right", "key-round", "languages", "log-out",
     # Actions

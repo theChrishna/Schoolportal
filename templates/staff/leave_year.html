@@ -5,7 +5,7 @@
 
 {% block content %}
   {% url 'core:data_tools' as back_url %}
-  {% page_title _("Leave year") back=back_url back_label=_("Data tools") %}{% endpage_title %}
+  {% page_title _("Leave year") back=back_url back_label=_("Setup") %}{% endpage_title %}
   {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
   {% if not year %}
     <section class="card form-card">

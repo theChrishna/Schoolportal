@@ -5,7 +5,7 @@
 
 {% block content %}
   {% url 'core:data_tools' as back_url %}
-  {% page_title _("Academic years") back=back_url back_label=_("Data tools") %}
+  {% page_title _("Academic years") back=back_url back_label=_("Setup") %}
     {% lead %}{% translate "Each institute sets the first and last day of its own years. Class and section on every screen come from the current year." %}
     {% actions %}<a class="button button-inline" href="{% url 'academics:year_create' %}">{% translate "Add an academic year" %}</a>
   {% endpage_title %}

@@ -5,7 +5,7 @@
 
 {% block content %}
   {% url 'core:data_tools' as back_url %}
-  {% page_title _("Documents we collect") back=back_url back_label=_("Data tools") %}
+  {% page_title _("Documents we collect") back=back_url back_label=_("Setup") %}
     {% lead %}{% blocktranslate with name=request.tenant.institute.name %}The kinds of documents <strong>{{ name }}</strong> collects. "Must have" documents count in each student's checklist. Kinds of documents are never deleted; switch them off instead. "Used for" decides who can see them.{% endblocktranslate %}
     {% actions %}
       <a class="button button-inline" href="{% url 'documents:type_create' %}">{% translate "Add a kind of document" %}</a>

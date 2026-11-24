@@ -80,7 +80,7 @@
         <li><a class="tile" href="{% url 'exams:list' %}"><strong>{% translate "Exams" %}</strong><span>{% translate "University exams and attendance." %}</span></a></li>
       {% endif %}
       {% if request.tenant.has_data_tools %}
-        <li><a class="tile" href="{% url 'core:data_tools' %}"><strong>{% translate "Data tools" %}</strong><span>{% translate "Add many students or documents at once, documents we collect, who can use the portal." %}</span></a></li>
+        <li><a class="tile" href="{% url 'core:data_tools' %}"><strong>{% translate "Setup" %}</strong><span>{% translate "Add many students or documents at once, documents we collect, who can use the portal." %}</span></a></li>
       {% endif %}
       {% if request.tenant.institutes|length > 1 %}
         <li><a class="tile" href="{% url 'core:select_institute' %}"><strong>{% translate "Change institute" %}</strong><span>{% translate "Work in another institute of the group." %}</span></a></li>

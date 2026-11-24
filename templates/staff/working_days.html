@@ -5,7 +5,7 @@
 
 {% block content %}
   {% url 'core:data_tools' as back_url %}
-  {% page_title _("Working days of the week") back=back_url back_label=_("Data tools") %}{% endpage_title %}
+  {% page_title _("Working days of the week") back=back_url back_label=_("Setup") %}{% endpage_title %}
   <section class="card">
     <p class="big-line">{% blocktranslate %}Now: {{ now }}.{% endblocktranslate %}</p>
     {% if default %}<p class="muted">{% translate "This is the starting rule (Monday to Saturday, Sunday off). It is an open question for the chairman." %}</p>{% endif %}

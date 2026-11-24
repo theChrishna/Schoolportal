@@ -5,7 +5,7 @@
 
 {% block content %}
   {% url 'core:data_tools' as back_url %}
-  {% page_title _("Money accounts") back=back_url back_label=_("Data tools") %}
+  {% page_title _("Money accounts") back=back_url back_label=_("Setup") %}
     {% lead %}{% translate "The balance is worked out from the money book (ledger). It is never typed in." %}
     {% actions %}<a class="button button-inline" href="{% url 'finance:bank_create' %}">{% translate "Add a bank account" %}</a>
   {% endpage_title %}

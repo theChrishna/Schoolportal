@@ -66,7 +66,7 @@
         {% if can_add_leave and leave_year %}<a class="button button-inline no-print" href="{% url 'staff:leave_add' %}?staff={{ s.pk }}">{% translate "Add leave" %}</a>{% endif %}
       </div>
       {% if not leave_year %}
-        <p class="muted">{% translate "The leave year is not set up yet. The head sets it up on Data tools → Leave year." %}</p>
+        <p class="muted">{% translate "The leave year is not set up yet. The head sets it up on Setup → Leave year." %}</p>
       {% else %}
         <div class="table-wrap"><table class="table">
           <thead><tr><th>{% translate "Kind of leave" %}</th><th>{% translate "Opening balance" %}</th><th>{% translate "Given this year" %}</th><th>{% translate "Carried forward" %}</th>

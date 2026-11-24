@@ -6,7 +6,7 @@
 {% block content %}
   {% url 'core:data_tools' as back_url %}
   {% if year %}{% blocktranslate with y=year.name asvar heading %}Fee structure {{ y }}{% endblocktranslate %}{% else %}{% translate "Fee structure" as heading %}{% endif %}
-  {% page_title heading back=back_url back_label=_("Data tools") %}
+  {% page_title heading back=back_url back_label=_("Setup") %}
     {% actions %}{% if year %}
       <form method="get" class="filters">
         <label>{% translate "Academic year" %}

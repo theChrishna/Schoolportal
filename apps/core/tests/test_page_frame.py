@@ -77,3 +77,10 @@ class FrameTests(TestCase):
         for part in (".topbar", ".sidebar", ".skip-link", ".full-access-banner"):
             self.assertIn(part, printed)
         self.assertIn(".frame { display: block;", printed)
+
+    def test_setup_has_a_new_address_and_the_old_one_forwards(self):
+        self.assertEqual(reverse("core:data_tools"), "/setup/")
+        self.client.force_login(self.w.head_a)
+        old = self.client.get("/data-tools/?x=1")
+        self.assertEqual((old.status_code, old["Location"]), (301, "/setup/?x=1"))
+        self.assertContains(self.client.get("/setup/"), "<h1>Setup</h1>")

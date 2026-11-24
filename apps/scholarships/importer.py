@@ -96,7 +96,7 @@ def check_rows(rows):
         year = clean_text(raw.get("academic_year"))
         year_obj = years.get(year)
         if year and year_obj is None:
-            errors.append(_("there is no academic year “%(value)s”. Add it on Data tools → Academic years.") % {"value": year})
+            errors.append(_("there is no academic year “%(value)s”. Add it on Setup → Academic years.") % {"value": year})
         word = clean_text(raw.get("status")).lower()
         status = STATUS_WORDS.get(word)
         if word and status is None:

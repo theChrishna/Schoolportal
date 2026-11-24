@@ -12,7 +12,7 @@ class ClassSectionField(forms.ChoiceField):
 
     def __init__(self, **kwargs):
         kwargs.setdefault("label", _("Class and section"))
-        kwargs.setdefault("help_text", _("Classes and sections are set up on Data tools → Classes and sections."))
+        kwargs.setdefault("help_text", _("Classes and sections are set up on Setup → Classes and sections."))
         super().__init__(choices=[], **kwargs)
 
     def refresh(self):

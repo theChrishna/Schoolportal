@@ -12,7 +12,7 @@
       {% include "_print_button.html" %}
   {% endpage_title %}
   {% if not year %}
-    <p class="alert">{% translate "The leave year is not set up yet. The head sets it up on Data tools → Leave year." %}</p>
+    <p class="alert">{% translate "The leave year is not set up yet. The head sets it up on Setup → Leave year." %}</p>
   {% endif %}
   <form method="get" action="{% url 'staff:leave_list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">

@@ -48,7 +48,7 @@ def check(*, school_class, from_year, to_year, choices):
     if to_year.is_closed:
         errors.append(_("%(year)s is closed.") % {"year": to_year.name})
     if not to_year.dates_set:
-        errors.append(_("Fill in the first and last day of %(year)s first (Data tools → Academic years).") % {"year": to_year.name})
+        errors.append(_("Fill in the first and last day of %(year)s first (Setup → Academic years).") % {"year": to_year.name})
     students = list(students_of(school_class, from_year, to_year))
     counts = {key: 0 for key, _label in CHOICES}
     exceptions = []
@@ -59,7 +59,7 @@ def check(*, school_class, from_year, to_year, choices):
         if choice != default:
             exceptions.append((s, dict(CHOICES)[choice]))
     if counts[MOVE_UP] and school_class.next_class is None:
-        errors.append(_("“%(class)s” has no class to move up to. Set “Moves up to” on Data tools → Classes and sections, "
+        errors.append(_("“%(class)s” has no class to move up to. Set “Moves up to” on Setup → Classes and sections, "
                         "or choose another option for these students.") % {"class": school_class.name})
     return {"students": students, "counts": counts, "exceptions": exceptions,
             "next_class": school_class.next_class, "labels": dict(CHOICES)}, errors
