@@ -1,10 +1,10 @@
-{% load i18n static %}<!doctype html>
+{% load i18n static assets %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% translate "Something went wrong" %}</title>
-  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% fresh_static 'css/site.css' %}">
 </head>
 <body>
   <main class="content page-width">

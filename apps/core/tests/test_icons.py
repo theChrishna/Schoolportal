@@ -41,7 +41,7 @@ class IconTagTests(SimpleTestCase):
         html = self.render('{% icon "users" %} Staff')
         self.assertIn('aria-hidden="true"', html)
         self.assertIn('focusable="false"', html)
-        self.assertIn(f'href="{settings.STATIC_URL}{SPRITE}#users"', html)
+        self.assertRegex(html, rf'href="{settings.STATIC_URL}{SPRITE}\?v=[0-9a-f]{{10}}#users"')
         self.assertTrue(html.endswith(" Staff"))
         self.assertNotIn("http", html.split("href=")[1].split("#")[0])  # never a CDN
 

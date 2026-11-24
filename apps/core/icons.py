@@ -14,7 +14,7 @@ static/vendor/lucide-<version>/README.md) into icons/, add its name below, and r
 To update Lucide: put the new version in a new folder and change LUCIDE_VERSION.
 """
 
-from django.templatetags.static import static
+from apps.core.assets import fresh_static
 
 LUCIDE_VERSION = "1.70.0"
 VENDOR_DIR = f"vendor/lucide-{LUCIDE_VERSION}"
@@ -50,4 +50,5 @@ ICONS = frozenset({
 
 
 def sprite_url():
-    return static(SPRITE)
+    """The sprite's address, with ?v= so a rebuilt sprite is loaded at once (apps/core/assets.py)."""
+    return fresh_static(SPRITE)

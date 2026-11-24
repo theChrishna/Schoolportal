@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 11:54+0530\n"
+"POT-Creation-Date: 2026-11-24 12:55+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -671,14 +671,14 @@ msgstr ""
 msgid "Studies"
 msgstr ""
 
-#: apps/core/roles.py:208 apps/students/views.py:131 templates/base.html:53
+#: apps/core/roles.py:208 apps/students/views.py:131 templates/base.html:54
 #: templates/fees/agreed_list.html:7 templates/fees/concessions.html:7
 #: templates/fees/late_fines.html:7
 msgid "Fees"
 msgstr ""
 
 #: apps/core/roles.py:209 apps/dashboards/views.py:24
-#: apps/dashboards/views.py:93 templates/base.html:59
+#: apps/dashboards/views.py:93 templates/base.html:60
 #: templates/dashboards/scholarships.html:4 templates/home.html:75
 #: templates/scholarships/_results.html:3 templates/scholarships/absent.html:4
 #: templates/scholarships/absent.html:7 templates/scholarships/detail.html:7
@@ -955,7 +955,7 @@ msgstr ""
 
 #: apps/dashboards/views.py:23 apps/dashboards/views.py:83
 #: templates/academics/convert.html:24
-#: templates/academics/convert_check.html:16 templates/base.html:50
+#: templates/academics/convert_check.html:16 templates/base.html:51
 #: templates/dashboards/students.html:4 templates/students/_results.html:11
 #: templates/students/create.html:4 templates/students/detail.html:4
 #: templates/students/detail.html:7 templates/students/form.html:4
@@ -1060,7 +1060,7 @@ msgstr ""
 msgid "Documents waiting to be checked"
 msgstr ""
 
-#: apps/dashboards/views.py:219 templates/base.html:44
+#: apps/dashboards/views.py:219 templates/base.html:45
 #: templates/dashboards/_combined_money.html:20
 #: templates/dashboards/_figures_head.html:3
 #: templates/dashboards/combined.html:4 templates/dashboards/combined.html:27
@@ -6469,8 +6469,8 @@ msgstr ""
 #: templates/academics/convert.html:4 templates/academics/convert_check.html:4
 #: templates/academics/promote.html:4 templates/academics/promote_check.html:4
 #: templates/academics/years.html:4 templates/accounts/change_password.html:4
-#: templates/base.html:7 templates/base.html:25 templates/base.html:94
-#: templates/base.html:105 templates/confirm.html:4
+#: templates/base.html:7 templates/base.html:26 templates/base.html:95
+#: templates/base.html:106 templates/confirm.html:4
 #: templates/core/access_grant.html:4 templates/core/access_list.html:4
 #: templates/core/access_remove.html:4 templates/core/data_tools.html:4
 #: templates/core/select_institute.html:4
@@ -6646,7 +6646,7 @@ msgstr ""
 
 #: templates/academics/classes.html:7 templates/academics/convert.html:7
 #: templates/academics/promote.html:7 templates/academics/years.html:7
-#: templates/base.html:65 templates/core/data_tools.html:4
+#: templates/base.html:66 templates/core/data_tools.html:4
 #: templates/core/data_tools.html:7 templates/documents/bulk_start.html:7
 #: templates/documents/types.html:7 templates/fees/agreed_rule.html:7
 #: templates/fees/setup.html:7 templates/finance/accounts.html:7
@@ -6915,7 +6915,7 @@ msgid "No academic years yet."
 msgstr ""
 
 #: templates/accounts/change_password.html:4
-#: templates/accounts/change_password.html:8 templates/base.html:68
+#: templates/accounts/change_password.html:8 templates/base.html:69
 msgid "Change my password"
 msgstr ""
 
@@ -6937,61 +6937,65 @@ msgstr ""
 msgid "Save my new password"
 msgstr ""
 
-#: templates/base.html:19
+#: templates/base.html:17
+msgid "Skip to the page"
+msgstr ""
+
+#: templates/base.html:20
 msgid "Full access mode"
 msgstr ""
 
-#: templates/base.html:19
+#: templates/base.html:20
 #, python-format
 msgid ""
 "You can see and change everything in %(groups)s. Everything you do is "
 "written to the activity log."
 msgstr ""
 
-#: templates/base.html:28
+#: templates/base.html:29
 msgid "You are working in:"
 msgstr ""
 
-#: templates/base.html:30 templates/home.html:84
+#: templates/base.html:31 templates/home.html:84
 msgid "Change institute"
 msgstr ""
 
-#: templates/base.html:38 templates/fees/_tab.html:17
+#: templates/base.html:39 templates/fees/_tab.html:17
 #: templates/finance/collect.html:4 templates/finance/collect_search.html:4
 #: templates/finance/collect_search.html:7 templates/home.html:33
 msgid "Collect fees"
 msgstr ""
 
-#: templates/base.html:41 templates/finance/collections.html:11
+#: templates/base.html:42 templates/finance/collections.html:11
 #: templates/finance/hand_over.html:4 templates/finance/hand_over.html:7
 #: templates/home.html:37
 msgid "Hand over my cash"
 msgstr ""
 
-#: templates/base.html:47 templates/dashboards/combined.html:4
+#: templates/base.html:48 templates/dashboards/combined.html:4
 #: templates/dashboards/money.html:4 templates/dashboards/scholarships.html:4
 #: templates/dashboards/students.html:4
 msgid "Dashboard"
 msgstr ""
 
-#: templates/base.html:56 templates/home.html:71 templates/staff/detail.html:4
+#: templates/base.html:57 templates/home.html:71 templates/staff/detail.html:4
 #: templates/staff/detail.html:7 templates/staff/leave_year.html:32
 #: templates/staff/list.html:4 templates/staff/list.html:7
 #: templates/staff/list.html:9
 msgid "Staff"
 msgstr ""
 
-#: templates/base.html:62 templates/exams/detail.html:4
+#: templates/base.html:63 templates/exams/detail.html:4
 #: templates/exams/detail.html:7 templates/exams/list.html:4
 #: templates/exams/list.html:8 templates/home.html:78
 msgid "Exams"
 msgstr ""
 
-#: templates/base.html:85
+#: templates/base.html:86
 msgid "Sign out"
 msgstr ""
 
-#: templates/base.html:95
+#: templates/base.html:96
 #, python-format
 msgid "Printed on %(when)s by %(who)s"
 msgstr ""
