@@ -35,36 +35,11 @@
     </div>
     <nav class="user-menu">
       {% if user.is_authenticated %}
-        {% if "fees.collect" in request.tenant.perms %}
-          <a href="{% url 'finance:collect_search' %}"><strong>{% translate "Collect fees" %}</strong></a>
-        {% endif %}
-        {% if "finance.cash_close_submit" in request.tenant.perms and "finance.cash_close_verify" not in request.tenant.perms %}
-          <a href="{% url 'finance:hand_over' %}">{% translate "Hand over my cash" %}</a>
-        {% endif %}
-        {% if "combined.view" in request.tenant.perms %}
-          <a href="{% url 'dashboards:combined' %}">{% translate "All institutes" %}</a>
-        {% endif %}
-        {% if "finance.today" in request.tenant.perms or "dashboard.students" in request.tenant.perms %}
-          <a href="{% url 'dashboards:home' %}">{% translate "Dashboard" %}</a>
-        {% endif %}
-        {% if "students.view" in request.tenant.perms %}
-          <a href="{% url 'students:list' %}">{% translate "Students" %}</a>
-        {% endif %}
-        {% if "fees.due_list" in request.tenant.perms %}
-          <a href="{% url 'fees:due' %}">{% translate "Fees" %}</a>
-        {% endif %}
-        {% if "staff.view" in request.tenant.perms %}
-          <a href="{% url 'staff:list' %}">{% translate "Staff" %}</a>
-        {% endif %}
-        {% if "scholarships.view" in request.tenant.perms %}
-          <a href="{% url 'scholarships:list' %}">{% translate "Scholarships" %}</a>
-        {% endif %}
-        {% if "exams.view" in request.tenant.perms %}
-          <a href="{% url 'exams:list' %}">{% translate "Exams" %}</a>
-        {% endif %}
-        {% if request.tenant.has_data_tools %}
-          <a href="{% url 'core:data_tools' %}">{% translate "Data tools" %}</a>
-        {% endif %}
+        {# The main menu: apps/core/navigation.py decides who sees what, in the order of daily use. #}
+        {% for item in nav_items %}
+          {% if item.has_page %}<a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{% if item.strong %}<strong>{{ item.label }}</strong>{% else %}{{ item.label }}{% endif %}</a>{% endif %}
+          {% for child in item.children %}<a href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.label }}</a>{% endfor %}
+        {% endfor %}
         <span class="user-email">{{ user.email }}</span>
         <a href="{% url 'accounts:change_password' %}">{% translate "Change my password" %}</a>
       {% endif %}

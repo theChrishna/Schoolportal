@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 12:55+0530\n"
+"POT-Creation-Date: 2026-11-24 13:06+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -623,6 +623,93 @@ msgstr ""
 msgid "This role is for the whole system. Do not choose a group or institute."
 msgstr ""
 
+#: apps/core/navigation.py:52 templates/finance/cash_close.html:10
+#: templates/home.html:4
+msgid "Home"
+msgstr ""
+
+#: apps/core/navigation.py:53 templates/fees/_tab.html:17
+#: templates/finance/collect.html:4 templates/finance/collect_search.html:4
+#: templates/finance/collect_search.html:7 templates/home.html:33
+msgid "Collect fees"
+msgstr ""
+
+#: apps/core/navigation.py:55 templates/finance/collections.html:11
+#: templates/finance/hand_over.html:4 templates/finance/hand_over.html:7
+#: templates/home.html:37
+msgid "Hand over my cash"
+msgstr ""
+
+#: apps/core/navigation.py:57 apps/students/forms.py:72
+msgid "New admission"
+msgstr ""
+
+#: apps/core/navigation.py:58 apps/dashboards/views.py:23
+#: apps/dashboards/views.py:83 templates/academics/convert.html:24
+#: templates/academics/convert_check.html:16
+#: templates/dashboards/students.html:4 templates/students/_results.html:11
+#: templates/students/create.html:4 templates/students/detail.html:4
+#: templates/students/detail.html:7 templates/students/form.html:4
+#: templates/students/list.html:4 templates/students/list.html:8
+msgid "Students"
+msgstr ""
+
+#: apps/core/navigation.py:59 templates/fees/due.html:4
+#: templates/fees/due.html:8 templates/home.html:61
+msgid "Fees due"
+msgstr ""
+
+#: apps/core/navigation.py:60 apps/students/views.py:130
+#: templates/dashboards/_students_body.html:28 templates/documents/_tab.html:4
+#: templates/documents/bulk_start.html:39
+msgid "Documents"
+msgstr ""
+
+#: apps/core/navigation.py:62 apps/core/roles.py:209
+#: apps/dashboards/views.py:24 apps/dashboards/views.py:93
+#: templates/dashboards/scholarships.html:4 templates/home.html:75
+#: templates/scholarships/_results.html:3 templates/scholarships/absent.html:4
+#: templates/scholarships/absent.html:7 templates/scholarships/detail.html:7
+#: templates/scholarships/exams.html:4 templates/scholarships/exams.html:7
+#: templates/scholarships/list.html:4 templates/scholarships/list.html:8
+#: templates/scholarships/pay_back.html:7
+#: templates/scholarships/repayment_form.html:4
+#: templates/scholarships/schemes.html:7
+msgid "Scholarships"
+msgstr ""
+
+#: apps/core/navigation.py:64 templates/exams/detail.html:4
+#: templates/exams/detail.html:7 templates/exams/list.html:4
+#: templates/exams/list.html:8 templates/home.html:78
+msgid "Exams"
+msgstr ""
+
+#: apps/core/navigation.py:65
+msgid "Staff and leave"
+msgstr ""
+
+#: apps/core/navigation.py:66
+msgid "Money and reports"
+msgstr ""
+
+#: apps/core/navigation.py:67 templates/dashboards/combined.html:4
+#: templates/dashboards/money.html:4 templates/dashboards/scholarships.html:4
+#: templates/dashboards/students.html:4
+msgid "Dashboard"
+msgstr ""
+
+#: apps/core/navigation.py:69 apps/dashboards/views.py:219
+#: templates/dashboards/_combined_money.html:20
+#: templates/dashboards/_figures_head.html:3
+#: templates/dashboards/combined.html:4 templates/dashboards/combined.html:27
+#: templates/home.html:13
+msgid "All institutes"
+msgstr ""
+
+#: apps/core/navigation.py:71
+msgid "Setup"
+msgstr ""
+
 #: apps/core/roles.py:18
 msgid "System administrator"
 msgstr ""
@@ -671,23 +758,10 @@ msgstr ""
 msgid "Studies"
 msgstr ""
 
-#: apps/core/roles.py:208 apps/students/views.py:131 templates/base.html:54
+#: apps/core/roles.py:208 apps/students/views.py:131
 #: templates/fees/agreed_list.html:7 templates/fees/concessions.html:7
 #: templates/fees/late_fines.html:7
 msgid "Fees"
-msgstr ""
-
-#: apps/core/roles.py:209 apps/dashboards/views.py:24
-#: apps/dashboards/views.py:93 templates/base.html:60
-#: templates/dashboards/scholarships.html:4 templates/home.html:75
-#: templates/scholarships/_results.html:3 templates/scholarships/absent.html:4
-#: templates/scholarships/absent.html:7 templates/scholarships/detail.html:7
-#: templates/scholarships/exams.html:4 templates/scholarships/exams.html:7
-#: templates/scholarships/list.html:4 templates/scholarships/list.html:8
-#: templates/scholarships/pay_back.html:7
-#: templates/scholarships/repayment_form.html:4
-#: templates/scholarships/schemes.html:7
-msgid "Scholarships"
 msgstr ""
 
 #: apps/core/roles.py:210 apps/fees/models.py:131 apps/fees/models.py:274
@@ -953,16 +1027,6 @@ msgstr ""
 msgid "Money"
 msgstr ""
 
-#: apps/dashboards/views.py:23 apps/dashboards/views.py:83
-#: templates/academics/convert.html:24
-#: templates/academics/convert_check.html:16 templates/base.html:51
-#: templates/dashboards/students.html:4 templates/students/_results.html:11
-#: templates/students/create.html:4 templates/students/detail.html:4
-#: templates/students/detail.html:7 templates/students/form.html:4
-#: templates/students/list.html:4 templates/students/list.html:8
-msgid "Students"
-msgstr ""
-
 #: apps/dashboards/views.py:42 templates/dashboards/_figures_head.html:5
 #: templates/dashboards/combined.html:9 templates/home.html:14
 #: templates/home.html:23
@@ -1058,14 +1122,6 @@ msgstr ""
 
 #: apps/dashboards/views.py:183 templates/dashboards/_students_body.html:32
 msgid "Documents waiting to be checked"
-msgstr ""
-
-#: apps/dashboards/views.py:219 templates/base.html:45
-#: templates/dashboards/_combined_money.html:20
-#: templates/dashboards/_figures_head.html:3
-#: templates/dashboards/combined.html:4 templates/dashboards/combined.html:27
-#: templates/home.html:13
-msgid "All institutes"
 msgstr ""
 
 #: apps/documents/bulk.py:58
@@ -6092,10 +6148,6 @@ msgstr ""
 msgid "How is the student joining?"
 msgstr ""
 
-#: apps/students/forms.py:72
-msgid "New admission"
-msgstr ""
-
 #: apps/students/forms.py:73
 msgid ""
 "Students moving up from last year are not added here: they come through "
@@ -6329,11 +6381,6 @@ msgid_plural "%(n)s students found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: apps/students/views.py:130 templates/dashboards/_students_body.html:28
-#: templates/documents/_tab.html:4 templates/documents/bulk_start.html:39
-msgid "Documents"
-msgstr ""
-
 #: apps/students/views.py:203 templates/home.html:55
 #: templates/students/admission_check.html:4 templates/students/list.html:10
 msgid "Add a student"
@@ -6469,8 +6516,8 @@ msgstr ""
 #: templates/academics/convert.html:4 templates/academics/convert_check.html:4
 #: templates/academics/promote.html:4 templates/academics/promote_check.html:4
 #: templates/academics/years.html:4 templates/accounts/change_password.html:4
-#: templates/base.html:7 templates/base.html:26 templates/base.html:95
-#: templates/base.html:106 templates/confirm.html:4
+#: templates/base.html:7 templates/base.html:26 templates/base.html:70
+#: templates/base.html:81 templates/confirm.html:4
 #: templates/core/access_grant.html:4 templates/core/access_list.html:4
 #: templates/core/access_remove.html:4 templates/core/data_tools.html:4
 #: templates/core/select_institute.html:4
@@ -6646,11 +6693,11 @@ msgstr ""
 
 #: templates/academics/classes.html:7 templates/academics/convert.html:7
 #: templates/academics/promote.html:7 templates/academics/years.html:7
-#: templates/base.html:66 templates/core/data_tools.html:4
-#: templates/core/data_tools.html:7 templates/documents/bulk_start.html:7
-#: templates/documents/types.html:7 templates/fees/agreed_rule.html:7
-#: templates/fees/setup.html:7 templates/finance/accounts.html:7
-#: templates/home.html:81 templates/scholarships/import_start.html:7
+#: templates/core/data_tools.html:4 templates/core/data_tools.html:7
+#: templates/documents/bulk_start.html:7 templates/documents/types.html:7
+#: templates/fees/agreed_rule.html:7 templates/fees/setup.html:7
+#: templates/finance/accounts.html:7 templates/home.html:81
+#: templates/scholarships/import_start.html:7
 #: templates/staff/departments.html:7 templates/staff/holidays.html:7
 #: templates/staff/import_start.html:7 templates/staff/leave_kinds.html:7
 #: templates/staff/leave_opening.html:7 templates/staff/leave_year.html:7
@@ -6915,7 +6962,7 @@ msgid "No academic years yet."
 msgstr ""
 
 #: templates/accounts/change_password.html:4
-#: templates/accounts/change_password.html:8 templates/base.html:69
+#: templates/accounts/change_password.html:8 templates/base.html:44
 msgid "Change my password"
 msgstr ""
 
@@ -6960,42 +7007,11 @@ msgstr ""
 msgid "Change institute"
 msgstr ""
 
-#: templates/base.html:39 templates/fees/_tab.html:17
-#: templates/finance/collect.html:4 templates/finance/collect_search.html:4
-#: templates/finance/collect_search.html:7 templates/home.html:33
-msgid "Collect fees"
-msgstr ""
-
-#: templates/base.html:42 templates/finance/collections.html:11
-#: templates/finance/hand_over.html:4 templates/finance/hand_over.html:7
-#: templates/home.html:37
-msgid "Hand over my cash"
-msgstr ""
-
-#: templates/base.html:48 templates/dashboards/combined.html:4
-#: templates/dashboards/money.html:4 templates/dashboards/scholarships.html:4
-#: templates/dashboards/students.html:4
-msgid "Dashboard"
-msgstr ""
-
-#: templates/base.html:57 templates/home.html:71 templates/staff/detail.html:4
-#: templates/staff/detail.html:7 templates/staff/leave_year.html:32
-#: templates/staff/list.html:4 templates/staff/list.html:7
-#: templates/staff/list.html:9
-msgid "Staff"
-msgstr ""
-
-#: templates/base.html:63 templates/exams/detail.html:4
-#: templates/exams/detail.html:7 templates/exams/list.html:4
-#: templates/exams/list.html:8 templates/home.html:78
-msgid "Exams"
-msgstr ""
-
-#: templates/base.html:86
+#: templates/base.html:61
 msgid "Sign out"
 msgstr ""
 
-#: templates/base.html:96
+#: templates/base.html:71
 #, python-format
 msgid "Printed on %(when)s by %(who)s"
 msgstr ""
@@ -8654,10 +8670,6 @@ msgstr ""
 msgid "Refuse"
 msgstr ""
 
-#: templates/fees/due.html:4 templates/fees/due.html:8 templates/home.html:61
-msgid "Fees due"
-msgstr ""
-
 #: templates/fees/due.html:14 templates/fees/late_fines.html:4
 #: templates/fees/late_fines.html:9
 msgid "Late fines to confirm"
@@ -9072,10 +9084,6 @@ msgstr ""
 
 #: templates/finance/cash_close.html:9 templates/finance/cash_closes.html:17
 msgid "Count this cash"
-msgstr ""
-
-#: templates/finance/cash_close.html:10 templates/home.html:4
-msgid "Home"
 msgstr ""
 
 #: templates/finance/cash_close.html:15 templates/finance/cash_close.html:34
@@ -9611,6 +9619,13 @@ msgstr ""
 
 #: templates/home.html:70
 msgid "Every staff member, every day of the month. Printable."
+msgstr ""
+
+#: templates/home.html:71 templates/staff/detail.html:4
+#: templates/staff/detail.html:7 templates/staff/leave_year.html:32
+#: templates/staff/list.html:4 templates/staff/list.html:7
+#: templates/staff/list.html:9
+msgid "Staff"
 msgstr ""
 
 #: templates/home.html:71
