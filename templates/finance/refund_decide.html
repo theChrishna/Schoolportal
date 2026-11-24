@@ -9,7 +9,7 @@
   {% page_title heading back=back_url back_label=_("Refunds") %}{% endpage_title %}
   <section class="card form-card">
     <ul class="confirm-lines">
-      <li>{{ r.student.admission_number }}</li>
+      <li>{{ r.student.admission_number|id_number }}</li>
       <li><strong>{{ r.amount|inr }}</strong></li>
       <li>{% translate "Why" %}: {{ r.reason }}</li>
       <li>{% blocktranslate with who=r.asked_by.email when=r.asked_at|date:"d-m-Y" %}Asked by {{ who }} on {{ when }}{% endblocktranslate %}</li>

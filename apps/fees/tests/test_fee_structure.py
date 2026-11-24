@@ -112,7 +112,7 @@ class ChargeTests(FeeBase):
         self.assertContains(page, "2 students of 2 studying get new fee entries")
         # Asha: 2 tuition + 2 transport; Bina joined 20-09-2026: only the second tuition instalment.
         self.assertContains(page, "5 entries, ₹36,001.00 in all")
-        self.assertContains(page, "Bina Fakename (A-2): joined 20-09-2026, 1 instalment not charged")
+        self.assertContains(page, 'Bina Fakename (<span class="id-number">A-2</span>): joined 20-09-2026, 1 instalment not charged')
         with tenant_scope(self.w.a):
             self.assertFalse(Charge.objects.exists())
 

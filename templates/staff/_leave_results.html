@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n display %}
 {# The results part of the leave list. The full page includes it; live search gets only this. #}
 <div class="table-wrap">
   <table class="table">
@@ -6,7 +6,7 @@
       <th>{% translate "Days" %}</th><th>{% translate "Status" %}</th><th class="no-print"></th></tr></thead>
     <tbody>
       {% for l in leaves %}
-        <tr><td>{{ l.staff.full_name }} <span class="muted">({{ l.staff.staff_number }})</span></td><td>{{ l.staff.department|default:"—" }}</td>
+        <tr><td>{{ l.staff.full_name }} <span class="muted">({{ l.staff.staff_number|id_number }})</span></td><td>{{ l.staff.department|default:"—" }}</td>
           <td>{{ l.leave_type.name }}</td><td>{{ l.when }}</td><td>{{ l.days|floatformat:"-1" }}</td><td>{{ l.get_status_display }}</td>
           <td class="no-print"><a href="{{ l.get_absolute_url }}">{% if can_decide and l.status == "waiting" %}{% translate "Approve or refuse" %}{% else %}{% translate "Open" %}{% endif %}</a></td></tr>
       {% empty %}

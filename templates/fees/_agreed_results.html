@@ -6,7 +6,7 @@
       <th>{% translate "Why" %}</th><th>{% translate "Status" %}</th><th>{% translate "Agreed by" %}</th><th>{% translate "Approved by" %}</th></tr></thead>
     <tbody>
       {% for a in rows %}
-        <tr><td><a href="{% url 'students:detail' a.student.pk %}?tab=fees&year={{ a.year_id }}">{{ a.student.full_name }}</a> <span class="muted">({{ a.student.admission_number }})</span></td>
+        <tr><td><a href="{% url 'students:detail' a.student.pk %}?tab=fees&year={{ a.year_id }}">{{ a.student.full_name }}</a> <span class="muted">({{ a.student.admission_number|id_number }})</span></td>
           <td class="money">{{ a.total_standard|inr }}</td><td class="money">{{ a.total_agreed|inr }}</td><td>{{ a.difference|difference }}</td>
           <td>{{ a.get_reason_kind_display }}<br><span class="muted">{{ a.reason }}</span></td>
           <td>{{ a.get_status_display }}{% if a.status == "waiting" and can_approve and a.agreed_by_id != request.user.pk %}<br><a class="no-print" href="{% url 'fees:agreement_decide' a.pk %}">{% translate "Approve or refuse" %}</a>{% endif %}</td>

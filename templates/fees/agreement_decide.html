@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page display %}
 
 {% block title %}{% translate "Approve or refuse the agreed fee" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
   {% page_title _("Approve or refuse the agreed fee") back=back_url %}
-    {% lead %}{% blocktranslate with n=agreement.student.full_name no=agreement.student.admission_number y=agreement.year.name %}{{ n }} ({{ no }}), {{ y }}{% endblocktranslate %}
+    {% lead %}{% blocktranslate with n=agreement.student.full_name no=agreement.student.admission_number|id_number y=agreement.year.name %}{{ n }} ({{ no }}), {{ y }}{% endblocktranslate %}
   {% endpage_title %}
   <section class="card form-card">
     {% include "fees/_agreement_check.html" with check_decision=None %}

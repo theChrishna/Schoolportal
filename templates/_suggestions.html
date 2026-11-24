@@ -1,11 +1,11 @@
-{% load i18n %}
+{% load i18n display %}
 {# Suggestions under a box. They only suggest: a click, or Enter on a highlighted one, picks a student (static/js/live.js). #}
 {% if students %}
   <ul role="listbox" class="suggestion-list" data-count="{% blocktranslate count n=students|length %}{{ n }} student suggested. Use the arrow keys to choose, then press Enter.{% plural %}{{ n }} students suggested. Use the arrow keys to choose, then press Enter.{% endblocktranslate %}">
     {% for s in students %}
       <li role="option" aria-selected="false" class="suggestion" data-value="{{ s.admission_number }}" data-chosen="{% blocktranslate with name=s.full_name number=s.admission_number %}Chosen: {{ name }}, admission number {{ number }}{% endblocktranslate %}"{% if pick == "go" %} data-href="{% url 'finance:collect' s.pk %}"{% endif %}>
         {% if pick == "go" %}<a href="{% url 'finance:collect' s.pk %}" tabindex="-1">{% endif %}
-        <span class="suggestion-number">{{ s.admission_number }}</span>
+        <span class="suggestion-number">{{ s.admission_number|id_number }}</span>
         <strong>{{ s.full_name }}</strong>
         <span>{% translate "Class" %}: {{ s.cur_class|default:"—" }}{% if s.cur_section %} – {{ s.cur_section }}{% endif %}</span>
         <span>{% translate "Father" %}: {% for link in s.father_links %}{{ link.guardian.full_name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</span>

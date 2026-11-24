@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page display %}
 
 {% block title %}{% translate "Check before saving" %} · {% translate "Institute Platform" %}{% endblock %}
 
@@ -53,7 +53,7 @@
           {% for r in shown %}
             <tr class="{% if r.errors %}row-error{% elif r.warnings %}row-warning{% endif %}">
               <td>{{ r.entry }}</td>
-              <td>{% if r.student_name %}{{ r.student_name }}<br><span class="muted">{{ r.admission_number }}</span>{% else %}{{ r.admission_number|default:"—" }}{% endif %}</td>
+              <td>{% if r.student_name %}{{ r.student_name }}<br><span class="muted">{{ r.admission_number|id_number }}</span>{% else %}{{ r.admission_number|default:"—" |id_number }}{% endif %}</td>
               <td>{{ r.type_name|default:r.code|default:"—" }}</td>
               <td>
                 {% for e in r.errors %}<div class="field-error">{% translate "Problem:" %} {{ e }}</div>{% endfor %}

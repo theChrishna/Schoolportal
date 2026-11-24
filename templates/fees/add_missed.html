@@ -17,7 +17,7 @@
         <input type="hidden" name="year" value="{{ year.pk }}">
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th>{% translate "Add" %}</th><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Amount" %}</th></tr></thead>
+            <thead><tr><th>{% translate "Add" %}</th><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th class="money">{% translate "Amount" %}</th></tr></thead>
             <tbody>
               {% for r in rows %}
                 <tr><td><input type="checkbox" name="line" value="{{ r.key }}" id="m{{ forloop.counter }}" {% if r.key in chosen %}checked{% endif %}></td>

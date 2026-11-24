@@ -3,6 +3,8 @@
 
 {% block title %}{{ student.full_name }} · {% translate "Fee statement" %}{% endblock %}
 
+{% block print_header %}{# this page has its own letterhead #}{% endblock %}
+
 {% block content %}
   <div class="button-row no-print">
     {% include "_print_button.html" %}
@@ -13,9 +15,9 @@
     {% blocktranslate with y=year.name d=today|date:"d-m-Y" %}Fee statement {{ y }}, printed on {{ d }}{% endblocktranslate %}
   </div>
   <h1>{{ student.full_name }}</h1>
-  <p>{% translate "Admission number" %} <strong>{{ student.admission_number }}</strong>{% if class_name %} · {{ class_name.label }}{% endif %}</p>
+  <p>{% translate "Admission number" %} <strong>{{ student.admission_number|id_number }}</strong>{% if class_name %} · {{ class_name.label }}{% endif %}</p>
   <table class="table">
-    <thead><tr><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Fee" %}</th><th>{% translate "Concession" %}</th><th>{% translate "Paid" %}</th><th>{% translate "Still to pay" %}</th></tr></thead>
+    <thead><tr><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th class="money">{% translate "Fee" %}</th><th class="money">{% translate "Concession" %}</th><th class="money">{% translate "Paid" %}</th><th class="money">{% translate "Still to pay" %}</th></tr></thead>
     <tbody>
       {% for l in lines %}
         <tr><td>{{ l.label }}{% if l.cancelled %} ({% translate "Cancelled" %}){% endif %}</td><td class="nowrap">{{ l.due_date|date:"d-m-Y" }}</td>
@@ -36,8 +38,8 @@
   {% if receipts %}
     <h2>{% translate "Payments" %}</h2>
     <table class="table">
-      <thead><tr><th>{% translate "Receipt number" %}</th><th>{% translate "Date" %}</th><th>{% translate "How it was paid" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
-      <tbody>{% for r in receipts %}<tr><td>{{ r.display_number }}</td><td class="nowrap">{{ r.payment.received_on|date:"d-m-Y" }}</td><td>{{ r.payment.get_kind_display }}</td>
+      <thead><tr><th>{% translate "Receipt number" %}</th><th>{% translate "Date" %}</th><th>{% translate "How it was paid" %}</th><th class="money">{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
+      <tbody>{% for r in receipts %}<tr><td>{{ r.display_number|id_number }}</td><td class="nowrap">{{ r.payment.received_on|date:"d-m-Y" }}</td><td>{{ r.payment.get_kind_display }}</td>
         <td class="money">{{ r.payment.amount|inr }}</td><td>{% if r.is_cancelled %}{% translate "Cancelled" %}{% else %}{{ r.payment.get_status_display }}{% endif %}</td></tr>{% endfor %}</tbody>
     </table>
   {% endif %}

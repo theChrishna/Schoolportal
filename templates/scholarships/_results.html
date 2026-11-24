@@ -14,13 +14,13 @@
   <table class="table">
     <thead><tr>
       <th>{% translate "Student" %}</th><th>{% translate "Class" %}</th><th>{% translate "Scheme and year" %}</th>
-      <th>{% translate "Status" %}</th><th>{% translate "Sanctioned" %}</th><th>{% translate "Money paid" %}</th>
-      <th>{% translate "Exam" %}</th><th>{% translate "Still to pay back" %}</th>
+      <th>{% translate "Status" %}</th><th class="money">{% translate "Sanctioned" %}</th><th class="money">{% translate "Money paid" %}</th>
+      <th>{% translate "Exam" %}</th><th class="money">{% translate "Still to pay back" %}</th>
     </tr></thead>
     <tbody>
       {% for a in rows %}
         <tr>
-          <td><a href="{% url 'scholarships:detail' a.pk %}">{{ a.student.full_name }}</a><br><span class="muted">{{ a.student.admission_number }}</span></td>
+          <td><a href="{% url 'scholarships:detail' a.pk %}">{{ a.student.full_name }}</a><br><span class="muted">{{ a.student.admission_number|id_number }}</span></td>
           <td>{{ a.student.class_section }}</td>
           <td>{{ a.scheme.name }}<br><span class="muted">{{ a.academic_year }}</span></td>
           <td><span class="status app-{{ a.status }}">{{ a.get_status_display }}</span>

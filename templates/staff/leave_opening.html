@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page display %}
 
 {% block title %}{% translate "Opening leave balances" %} · {% translate "Institute Platform" %}{% endblock %}
 
@@ -24,7 +24,7 @@
           <thead><tr><th>{% translate "Staff number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Department" %}</th><th>{% blocktranslate with k=kind.code %}{{ k }} days left{% endblocktranslate %}</th></tr></thead>
           <tbody>
             {% for line in lines %}
-              <tr><td>{{ line.staff.staff_number }}</td><td>{{ line.staff.full_name }}</td><td>{{ line.staff.department|default:"—" }}</td>
+              <tr><td>{{ line.staff.staff_number|id_number }}</td><td>{{ line.staff.full_name }}</td><td>{{ line.staff.department|default:"—" }}</td>
                 <td><input type="text" name="days_{{ line.staff.pk }}" value="{{ line.typed }}" size="6" inputmode="decimal" autocomplete="off"
                            aria-label="{% blocktranslate with n=line.staff.full_name %}Days left for {{ n }}{% endblocktranslate %}"></td></tr>
             {% empty %}<tr><td colspan="4" class="muted">{% translate "No working staff can take this kind of leave." %}</td></tr>{% endfor %}

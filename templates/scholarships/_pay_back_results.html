@@ -3,11 +3,11 @@
 {% if not show_paid %}<p class="checklist-line">{% translate "Still to be paid back in total" %}: <strong class="money">{{ total_due|inr }}</strong></p>{% endif %}
 <div class="table-wrap">
   <table class="table">
-    <thead><tr><th>{% translate "Student" %}</th><th>{% translate "Class" %}</th><th>{% translate "Scheme and exam" %}</th><th>{% translate "Amount to pay back" %}</th><th>{% translate "Paid back" %}</th><th>{% translate "Still to pay back" %}</th>{% if can_record and not show_paid %}<th></th>{% endif %}</tr></thead>
+    <thead><tr><th>{% translate "Student" %}</th><th>{% translate "Class" %}</th><th>{% translate "Scheme and exam" %}</th><th class="money">{% translate "Amount to pay back" %}</th><th class="money">{% translate "Paid back" %}</th><th class="money">{% translate "Still to pay back" %}</th>{% if can_record and not show_paid %}<th></th>{% endif %}</tr></thead>
     <tbody>
       {% for c in rows %}
         <tr>
-          <td><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a><br><span class="muted">{{ c.application.student.admission_number }}{% if c.application.student.status != "active" %} · {{ c.application.student.get_status_display }}{% endif %}</span></td>
+          <td><a href="{% url 'scholarships:detail' c.application.pk %}">{{ c.application.student.full_name }}</a><br><span class="muted">{{ c.application.student.admission_number|id_number }}{% if c.application.student.status != "active" %} · {{ c.application.student.get_status_display }}{% endif %}</span></td>
           <td>{{ c.application.student.class_section }}</td>
           <td>{{ c.application.scheme.name }} {{ c.application.academic_year }}<br><span class="muted">{{ c.exam.name }}</span></td>
           <td class="money">{{ c.amount_due|inr }}</td>

@@ -6,7 +6,7 @@
   {% if scholarship_applications %}
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>{% translate "Scheme and year" %}</th><th>{% translate "Status" %}</th><th>{% translate "Money paid" %}</th></tr></thead>
+        <thead><tr><th>{% translate "Scheme and year" %}</th><th>{% translate "Status" %}</th><th class="money">{% translate "Money paid" %}</th></tr></thead>
         <tbody>
           {% for a in scholarship_applications %}
             <tr>

@@ -9,11 +9,11 @@
 <p class="muted">{% translate "Cancelled receipts are listed but not counted." %}</p>
 <div class="table-wrap">
   <table class="table">
-    <thead><tr><th>{% translate "Receipt number" %}</th>{% if end %}<th>{% translate "Date" %}</th>{% endif %}<th>{% translate "Student" %}</th><th>{% translate "How it was paid" %}</th><th>{% translate "Amount" %}</th>{% if everyone %}<th>{% translate "Collected by" %}</th>{% endif %}<th>{% translate "Status" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Receipt number" %}</th>{% if end %}<th>{% translate "Date" %}</th>{% endif %}<th>{% translate "Student" %}</th><th>{% translate "How it was paid" %}</th><th class="money">{% translate "Amount" %}</th>{% if everyone %}<th>{% translate "Collected by" %}</th>{% endif %}<th>{% translate "Status" %}</th></tr></thead>
     <tbody>
       {% for r in receipts %}
-        <tr><td><a href="{% url 'finance:receipt' r.pk %}">{{ r.display_number }}</a></td>{% if end %}<td class="nowrap">{{ r.payment.received_on|date:"d-m-Y" }}</td>{% endif %}
-          <td>{{ r.payment.student.full_name }}<br><span class="muted">{{ r.payment.student.admission_number }}</span></td>
+        <tr><td><a href="{% url 'finance:receipt' r.pk %}">{{ r.display_number|id_number }}</a></td>{% if end %}<td class="nowrap">{{ r.payment.received_on|date:"d-m-Y" }}</td>{% endif %}
+          <td>{{ r.payment.student.full_name }}<br><span class="muted">{{ r.payment.student.admission_number|id_number }}</span></td>
           <td>{{ r.payment.get_kind_display }}</td><td class="money">{{ r.payment.amount|inr }}</td>
           {% if everyone %}<td>{{ r.payment.collected_by.email }}</td>{% endif %}
           <td>{% if r.is_cancelled %}{% translate "Cancelled" %}{% else %}{{ r.payment.get_status_display }}{% endif %}</td></tr>

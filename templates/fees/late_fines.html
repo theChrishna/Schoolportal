@@ -20,11 +20,11 @@
         <input type="hidden" name="year" value="{{ year.pk }}">
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th class="no-print">{% translate "Add the fine" %}</th><th>{% translate "Name" %}</th><th>{% translate "Class" %}</th><th>{% translate "Instalment due on" %}</th><th>{% translate "Still owed on it" %}</th><th>{% translate "Fine" %}</th></tr></thead>
+            <thead><tr><th class="no-print">{% translate "Add the fine" %}</th><th>{% translate "Name" %}</th><th>{% translate "Class" %}</th><th>{% translate "Instalment due on" %}</th><th class="money">{% translate "Still owed on it" %}</th><th class="money">{% translate "Fine" %}</th></tr></thead>
             <tbody>
               {% for r in rows %}
                 <tr><td class="no-print"><input type="checkbox" name="line" value="{{ r.key }}" id="f{{ forloop.counter }}" {% if r.key in chosen %}checked{% endif %}></td>
-                  <td><label for="f{{ forloop.counter }}">{{ r.student.full_name }}</label><br><span class="muted">{{ r.student.admission_number }}</span></td>
+                  <td><label for="f{{ forloop.counter }}">{{ r.student.full_name }}</label><br><span class="muted">{{ r.student.admission_number|id_number }}</span></td>
                   <td>{{ r.student.cur_class|default:"—" }}{% if r.student.cur_section %} – {{ r.student.cur_section }}{% endif %}</td>
                   <td class="nowrap">{{ r.due_date|date:"d-m-Y" }}</td><td class="money">{{ r.owed|inr }}</td><td class="money">{{ r.fine|inr }}</td></tr>
               {% endfor %}

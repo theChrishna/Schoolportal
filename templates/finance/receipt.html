@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n display %}
 
-{% block title %}{% translate "Receipt" %} {{ receipt.display_number }}{% endblock %}
+{% block title %}{% translate "Receipt" %} {{ receipt.display_number|id_number }}{% endblock %}
 
 {% block extra_head %}
   <style>
@@ -9,9 +9,11 @@
   </style>
 {% endblock %}
 
+{% block print_header %}{# this page has its own letterhead #}{% endblock %}
+
 {% block content %}
   <div class="no-print">
-    {% if new %}<p class="success-box">{% blocktranslate with n=receipt.display_number %}Saved. Receipt {{ n }}.{% endblocktranslate %}</p>{% endif %}
+    {% if new %}<p class="success-box">{% blocktranslate with n=receipt.display_number|id_number %}Saved. Receipt {{ n }}.{% endblocktranslate %}</p>{% endif %}
     <div class="button-row">
       {% if can_print %}
         <form method="post" action="{% url 'finance:receipt_print' receipt.pk %}" id="print-form">
@@ -45,21 +47,21 @@
     </header>
     <h1 class="receipt-title">{% translate "Fee receipt" %}</h1>
     <dl class="receipt-facts">
-      <dt>{% translate "Receipt number" %}</dt><dd><strong>{{ receipt.display_number }}</strong></dd>
+      <dt>{% translate "Receipt number" %}</dt><dd><strong>{{ receipt.display_number|id_number }}</strong></dd>
       <dt>{% translate "Date" %}</dt><dd>{{ payment.received_on|date:"d-m-Y" }} <span class="muted">({{ receipt.issued_at|date:"H:i" }})</span></dd>
       <dt>{% translate "Student" %}</dt><dd>{{ student.full_name }}</dd>
-      <dt>{% translate "Admission number" %}</dt><dd>{{ student.admission_number }}{% if class_label %} · {{ class_label }}{% endif %}</dd>
+      <dt>{% translate "Admission number" %}</dt><dd>{{ student.admission_number|id_number }}{% if class_label %} · {{ class_label }}{% endif %}</dd>
       {% if payment.paid_by %}<dt>{% translate "Received from" %}</dt><dd>{{ payment.paid_by }}</dd>{% endif %}
     </dl>
     <table class="table receipt-table">
-      <thead><tr><th>{% translate "What for" %}</th><th>{% translate "Amount" %}</th></tr></thead>
+      <thead><tr><th>{% translate "What for" %}</th><th class="money">{% translate "Amount" %}</th></tr></thead>
       <tbody>
         {% for a in allocations %}<tr><td>{{ a.charge.label }} ({{ a.charge.year.name }})</td><td class="money">{{ a.amount|inr }}</td></tr>{% endfor %}
         <tr><td><strong>{% translate "Total" %}</strong></td><td class="money"><strong>{{ payment.amount|inr }}</strong></td></tr>
       </tbody>
     </table>
     <p>{{ in_words }}</p>
-    <p>{% translate "Paid by" %}: {{ payment.get_kind_display }}{% if payment.is_cheque %} — {% blocktranslate with n=payment.cheque_number d=payment.cheque_date|date:"d-m-Y" b=payment.bank_name %}number {{ n }}, dated {{ d }}, {{ b }}{% endblocktranslate %}{% endif %}{% if payment.reference %} — {% translate "reference" %} {{ payment.reference }}{% endif %}</p>
+    <p>{% translate "Paid by" %}: {{ payment.get_kind_display }}{% if payment.is_cheque %} — {% blocktranslate with n=payment.cheque_number|id_number d=payment.cheque_date|date:"d-m-Y" b=payment.bank_name %}number {{ n }}, dated {{ d }}, {{ b }}{% endblocktranslate %}{% endif %}{% if payment.reference %} — {% translate "reference" %} {{ payment.reference }}{% endif %}</p>
     {% if payment.is_cheque %}<p><strong>{% translate "Subject to the cheque/DD being cleared." %}</strong></p>{% endif %}
     {% if payment.status == "bounced" %}<p><strong>{% blocktranslate with d=payment.settled_on|date:"d-m-Y" r=payment.bounce_reason %}The cheque/DD bounced on {{ d }}: {{ r }}. The amount is owed again.{% endblocktranslate %}</strong></p>{% endif %}
     <p>{% blocktranslate with t=owed_after|inr %}Still to pay after this payment: {{ t }}{% endblocktranslate %}</p>

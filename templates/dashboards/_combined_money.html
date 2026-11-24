@@ -1,7 +1,7 @@
 {% load i18n display %}
 <div class="table-wrap">
   <table class="table">
-    <thead><tr><th>{% translate "Institute" %}</th><th>{% translate "Collected today" %}</th><th>{% translate "This month" %}</th><th>{% translate "This academic year" %}</th><th>{% translate "Still to pay" %}</th><th>{% translate "Overdue" %}</th><th class="no-print"></th></tr></thead>
+    <thead><tr><th>{% translate "Institute" %}</th><th class="money">{% translate "Collected today" %}</th><th class="money">{% translate "This month" %}</th><th class="money">{% translate "This academic year" %}</th><th class="money">{% translate "Still to pay" %}</th><th class="money">{% translate "Overdue" %}</th><th class="no-print"></th></tr></thead>
     <tbody>
       {% for r in c.rows %}
         <tr><td><strong>{{ r.name }}</strong><br><span class="muted">{{ r.year|default:_("No current year") }}</span></td>

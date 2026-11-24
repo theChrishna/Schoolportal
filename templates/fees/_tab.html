@@ -53,7 +53,7 @@
     {% if fee_lines %}
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th>{% translate "Fee" %}</th><th>{% translate "Concession" %}</th><th>{% translate "Paid" %}</th><th>{% translate "Still to pay" %}</th></tr></thead>
+          <thead><tr><th>{% translate "What for" %}</th><th>{% translate "Last day to pay" %}</th><th class="money">{% translate "Fee" %}</th><th class="money">{% translate "Concession" %}</th><th class="money">{% translate "Paid" %}</th><th class="money">{% translate "Still to pay" %}</th></tr></thead>
           <tbody>
             {% for l in fee_lines %}
               <tr>
@@ -84,10 +84,10 @@
     {% if fee_receipts %}
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>{% translate "Receipt number" %}</th><th>{% translate "Date" %}</th><th>{% translate "How it was paid" %}</th><th>{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
+          <thead><tr><th>{% translate "Receipt number" %}</th><th>{% translate "Date" %}</th><th>{% translate "How it was paid" %}</th><th class="money">{% translate "Amount" %}</th><th>{% translate "Status" %}</th></tr></thead>
           <tbody>
             {% for r in fee_receipts %}
-              <tr><td><a href="{% url 'finance:receipt' r.pk %}">{{ r.display_number }}</a></td><td class="nowrap">{{ r.payment.received_on|date:"d-m-Y" }}</td>
+              <tr><td><a href="{% url 'finance:receipt' r.pk %}">{{ r.display_number|id_number }}</a></td><td class="nowrap">{{ r.payment.received_on|date:"d-m-Y" }}</td>
                 <td>{{ r.payment.get_kind_display }}</td><td class="money">{{ r.payment.amount|inr }}</td>
                 <td>{% if r.is_cancelled %}<span class="badge">{% translate "Cancelled" %}</span>{% else %}{{ r.payment.get_status_display }}{% endif %}</td></tr>
             {% endfor %}
@@ -133,7 +133,7 @@
     {% if fee_entries %}
       <div class="table-wrap">
         <table class="table">
-          <thead><tr><th>{% translate "Added on" %}</th><th>{% translate "What for" %}</th><th>{% translate "Amount" %}</th><th>{% translate "By" %}</th></tr></thead>
+          <thead><tr><th>{% translate "Added on" %}</th><th>{% translate "What for" %}</th><th class="money">{% translate "Amount" %}</th><th>{% translate "By" %}</th></tr></thead>
           <tbody>
             {% for e in fee_entries %}
               <tr>

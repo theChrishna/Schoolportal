@@ -9,7 +9,7 @@ The people using this portal are mostly older office staff, the chairman and ins
 - **Lists and reports can be viewed on screen and printed (or saved as PDF).** An Excel download may be offered as well, never instead.
 
 ## Reading and clicking
-- Base text size around **18px**. Nothing smaller than 16px, including tables, labels, help text and badges.
+- Base text size **18px**. **Nothing on screen is smaller than 18px**, including tables, labels, help text and badges (paper has its own sizes). See "Text and numbers".
 - **Strong contrast**: dark text on a light background; no light-grey text for anything the user must read.
 - **Large buttons and click targets** (at least about 44px high). Links inside tables get enough space so the wrong one is not clicked.
 - **No drag and drop, no menus that only appear on hover, no icons without words, no double clicks.** Everything is a single click on something that has a written label.
@@ -44,6 +44,15 @@ The people using this portal are mostly older office staff, the chairman and ins
 - **One 3px focus ring** on every control (`:focus-visible`).
 - **Icons:** Lucide, self-hosted (`apps/core/icons.py`, `{% icon "name" %}`), always next to their words.
 
+## Text and numbers (typography, decided 24-11-2026, `docs/design-reference.md` section 9)
+- **Fonts:** Inter for English, numbers and ₹; Noto Sans Devanagari for Hindi; one CSS family, "Portal Sans" (`static/fonts/README.md`). Both SIL OFL, self-hosted, never from a CDN.
+- **Sizes** (`--text-*` in `site.css`): body, labels, buttons, tables and help **18px**; sub-heading 20px; section title 24px; page title **36px**; big figures 32px. Help and labels are told apart by **weight and colour**, never by a smaller size.
+- **Weights:** 400 body, 500 labels and menu items, 600 headings, buttons, table headers and the current menu item, 700 big figures.
+- **Hindi:** never tighten Hindi letters (letter-spacing 0); taller lines for Hindi headings, menu items and body. Mark any Hindi part of an English page with `lang="hi"`.
+- **Numbers:** equal-width digits in every table and figure. **Money columns are right-aligned**, header included: give the `<th>` and `<td>` the class `money` (a test checks every money column has its header marked).
+- **Money text:** `{{ amount|inr }}` on screen only (₹, Indian grouping, the real minus sign −). **Exports (CSV, Excel) and calculations always use the plain number**, which keeps the ordinary hyphen-minus; never put `|inr` text into an export.
+- **Checking:** `/dev/type-sample/` (development only) shows English and Hindi side by side: headings, the menu with long Hindi labels, a table with money.
+
 ## Live search and live filters
 - Every list with a search box or filters updates **without pressing Search**: typing updates the list after a short pause (about 0.3 seconds, older requests are cancelled); a dropdown, tab or tick box updates it straight away. The Search button stays, and every page works without JavaScript (filter-only pages keep a "Show" button for that case).
 - **Dates and amounts** update the list only when the value is complete and valid (a full DD-MM-YYYY date, a whole amount), never on every keystroke.
@@ -73,7 +82,7 @@ The people using this portal are mostly older office staff, the chairman and ins
   - It listens before `live.js`, so live date filters still refresh only when the date is complete and valid.
   - Not fixed-format: admission numbers, staff numbers, cheque numbers and bank references (each institute has its own format), amounts, and the institute's own phone on receipts (it may be a landline).
   - Formatting rules are tested with `node apps/core/tests/inputs.test.js`.
-- Money is shown as **₹ with Indian digit grouping** (₹1,23,456.00).
+- Money is shown as **₹ with Indian digit grouping** (₹1,23,456.00), a negative amount with the real minus sign (−₹500.00). See "Text and numbers".
 - **Printable pages** where useful (lists, profiles, checklists, problem lists): a "Print" button and a clean print layout that also works with "Save as PDF".
 
 ## Plain-words glossary

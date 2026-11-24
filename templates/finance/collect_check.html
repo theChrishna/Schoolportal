@@ -10,7 +10,7 @@
     {% if form.cleaned_data.kind == "bank_transfer" or form.cleaned_data.kind == "upi" %}
       <p>{% blocktranslate with a=form.cleaned_data.account r=form.cleaned_data.reference d=received_on|date:"d-m-Y" %}Into {{ a }}, reference {{ r }}, received on {{ d }}.{% endblocktranslate %}</p>
     {% elif form.cleaned_data.kind != "cash" %}
-      <p>{% blocktranslate with n=form.cleaned_data.cheque_number d=form.cleaned_data.cheque_date|date:"d-m-Y" b=form.cleaned_data.bank_name r=received_on|date:"d-m-Y" %}Number {{ n }}, dated {{ d }}, {{ b }}. Received on {{ r }}.{% endblocktranslate %}</p>
+      <p>{% blocktranslate with n=form.cleaned_data.cheque_number|id_number d=form.cleaned_data.cheque_date|date:"d-m-Y" b=form.cleaned_data.bank_name r=received_on|date:"d-m-Y" %}Number {{ n }}, dated {{ d }}, {{ b }}. Received on {{ r }}.{% endblocktranslate %}</p>
     {% endif %}
     <p>{% translate "It pays:" %}</p>
     <ul class="confirm-lines">

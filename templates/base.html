@@ -5,6 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Institute Platform" %}{% endblock %}</title>
+  {# The English font is needed on every page: fetch it with the stylesheet. Hindi loads only when Hindi text is shown. #}
+  <link rel="preload" href="{% static 'fonts/inter-4.1/Inter-latin.var.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% fresh_static 'css/site.css' %}">
   {# HTMX for live search, self-hosted (docs/ui-guidelines.md). No history cache: student details are never kept in the browser's storage; Back reloads the page from the server. #}
   <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true, "allowEval": false, "selfRequestsOnly": true}'>
@@ -91,10 +93,12 @@
     {% endif %}
 
     <main class="content" id="content" tabindex="-1">
-      <div class="print-only print-header">
+      {# The general line on paper: the institute and "Printed on … by …". Pages with their own letterhead (receipt, #}
+      {# refund note, cash handover slip, fee statement, blank attendance sheet) leave this block empty. #}
+      {% block print_header %}<div class="print-only print-header">
         <strong>{% if request.tenant.institute %}{{ request.tenant.institute.name }}{% else %}{% translate "Institute Platform" %}{% endif %}</strong><br>
         {% now "d-m-Y H:i" as printed_at %}{% blocktranslate with when=printed_at who=user.email %}Printed on {{ when }} by {{ who }}{% endblocktranslate %}
-      </div>
+      </div>{% endblock %}
       {% if messages %}
         <div class="messages">
           {% for message in messages %}<p class="message message-{{ message.tags }}">{{ message }}</p>{% endfor %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load page icons display %}
+{# Development only (apps/core/views_dev.py). Not translatable on purpose: it shows sample Hindi, not the portal's. #}
+
+{% block title %}Type sample (development only){% endblock %}
+
+{% block content %}
+  {% page_title "Type sample: English and Hindi" %}
+    {% lead %}Development only. The Hindi here is sample text for checking the fonts, not the portal's translations.
+  {% endpage_title %}
+
+  <section class="card">
+    <h2>Headings and text</h2>
+    <div class="two-columns">
+      <div>
+        <h1>Students with fees due this academic year</h1>
+        <h2>Section title: fees of the class</h2>
+        <h3>Sub-heading: first instalment</h3>
+        <p>Body text. The list changes as you type. You can also press Search. l I 1 · 0 O · 4 6 9</p>
+        <p class="help">Help text, in the quieter colour.</p>
+        <div class="field"><label for="s-en">Admission number</label><input id="s-en" value="ARTS-00007"></div>
+      </div>
+      <div lang="hi">
+        <h1>इस शैक्षणिक वर्ष में फ़ीस बकाया वाले विद्यार्थी</h1>
+        <h2>अनुभाग शीर्षक: कक्षा की फ़ीस</h2>
+        <h3>उप-शीर्षक: पहली किस्त</h3>
+        <p>मुख्य पाठ। सूची लिखते समय अपने आप बदलती है। आप खोज भी दबा सकते हैं।</p>
+        <p class="help">सहायता पाठ, हल्के रंग में।</p>
+        <div class="field"><label for="s-hi">प्रवेश संख्या</label><input id="s-hi" value="ARTS-00007"></div>
+      </div>
+    </div>
+    <p lang="hi" class="big-line">{{ shaping }}</p>
+  </section>
+
+  <section class="card">
+    <h2>The menu with long Hindi labels (sidebar width)</h2>
+    <div class="two-columns">
+      <div><ul class="nav-list" style="max-width: var(--sidebar-width)">
+        {% for icon_name, english, hindi in menu %}<li><span class="nav-link{% if forloop.counter == 4 %} is-current{% endif %}">{% icon icon_name %}<span>{{ english }}</span></span></li>{% endfor %}
+      </ul></div>
+      <div><ul class="nav-list" lang="hi" style="max-width: var(--sidebar-width)">
+        {% for icon_name, english, hindi in menu %}<li><span class="nav-link{% if forloop.counter == 4 %} is-current{% endif %}">{% icon icon_name %}<span>{{ hindi }}</span></span></li>{% endfor %}
+      </ul></div>
+    </div>
+  </section>
+
+  <h2>A table with long Hindi headers and money</h2>
+  <div class="table-wrap" lang="hi">
+    <table class="table">
+      <thead><tr>{% for english, hindi, money in headers %}<th{% if money %} class="money"{% endif %}>{{ hindi }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for number, name, class_name, owed, year, paid in rows %}
+          <tr><td>{{ number|id_number }}</td><td>{{ name }}</td><td>{{ class_name }}</td>
+            <td class="money">{{ owed|inr }}</td><td class="money">{{ year|inr }}</td><td class="money">{{ paid|inr }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

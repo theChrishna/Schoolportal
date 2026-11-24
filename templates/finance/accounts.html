@@ -11,7 +11,7 @@
   {% endpage_title %}
   <div class="table-wrap">
     <table class="table">
-      <thead><tr><th>{% translate "Account" %}</th><th>{% translate "Kind" %}</th><th>{% translate "Balance" %}</th><th>{% translate "In use" %}</th><th></th></tr></thead>
+      <thead><tr><th>{% translate "Account" %}</th><th>{% translate "Kind" %}</th><th class="money">{% translate "Balance" %}</th><th>{% translate "In use" %}</th><th></th></tr></thead>
       <tbody>
         {% for a in accounts %}
           <tr><td><strong>{{ a }}</strong>{% if a.bank_name %}<br><span class="muted">{{ a.bank_name }}</span>{% endif %}</td>

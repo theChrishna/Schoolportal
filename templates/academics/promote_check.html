@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n display %}
 
 {% block title %}{% translate "Move students to the next year" %} · {% translate "Institute Platform" %}{% endblock %}
 
@@ -16,7 +16,7 @@
     </ul>
     {% if summary.exceptions %}
       <h2>{% translate "Students with a different choice" %}</h2>
-      <ul>{% for s, label in summary.exceptions %}<li>{{ s.full_name }} ({{ s.admission_number }}): <strong>{{ label }}</strong></li>{% endfor %}</ul>
+      <ul>{% for s, label in summary.exceptions %}<li>{{ s.full_name }} ({{ s.admission_number|id_number }}): <strong>{{ label }}</strong></li>{% endfor %}</ul>
     {% endif %}
     {% if summary.counts.completed or summary.counts.left %}
       <p class="muted">{% blocktranslate with date=from_year.end_date|date:"d-m-Y" %}Their study status changes from {{ date }}, the last day of the year.{% endblocktranslate %}</p>

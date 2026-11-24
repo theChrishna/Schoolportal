@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n display %}
 
 {% block title %}{% translate "Check the names" %} · {{ exam.name }}{% endblock %}
 
@@ -17,7 +17,7 @@
       <div class="table-wrap">
         <table class="table">
           <thead><tr><th>{% translate "Admission number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Class" %}</th></tr></thead>
-          <tbody>{% for s in check.absent %}<tr><td>{{ s.admission_number }}</td><td><strong>{{ s.full_name }}</strong></td><td>{{ s.class_section }}</td></tr>{% endfor %}</tbody>
+          <tbody>{% for s in check.absent %}<tr><td>{{ s.admission_number|id_number }}</td><td><strong>{{ s.full_name }}</strong></td><td>{{ s.class_section }}</td></tr>{% endfor %}</tbody>
         </table>
       </div>
     {% else %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page display %}
 
 {% block title %}{% translate "Leave" %}: {{ item.staff.full_name }} · {% translate "Institute Platform" %}{% endblock %}
 
@@ -18,7 +18,7 @@
   {% if can_decide and decide_refusal %}<p class="alert">{{ decide_refusal }}</p>{% endif %}
   <section class="card">
     <dl class="details">
-      <dt>{% translate "Staff member" %}</dt><dd><a href="{{ item.staff.get_absolute_url }}?tab=leave">{{ item.staff.full_name }}</a> ({{ item.staff.staff_number }})</dd>
+      <dt>{% translate "Staff member" %}</dt><dd><a href="{{ item.staff.get_absolute_url }}?tab=leave">{{ item.staff.full_name }}</a> ({{ item.staff.staff_number|id_number }})</dd>
       <dt>{% translate "When" %}</dt><dd>{{ item.when }}</dd>
       <dt>{% translate "Leave days" %}</dt><dd>{{ days }} <span class="muted">({% translate "holidays and weekly days off are not counted" %})</span></dd>
       <dt>{% translate "Reason" %}</dt><dd>{{ item.reason|default:"—" }}</dd>

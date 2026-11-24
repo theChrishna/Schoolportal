@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page display %}
 
 {% block title %}{{ student.full_name }} · {% translate "Students" %}{% endblock %}
 
 {% block content %}
   {% url 'students:list' as list_url %}
   {% page_title student.full_name back=list_url back_label=_("Students") %}
-    {% lead %}{% translate "Admission number" %} {{ student.admission_number }} · {{ student.class_section }} ·
+    {% lead %}{% translate "Admission number" %} {{ student.admission_number|id_number }} · {{ student.class_section }} ·
       <span class="status status-{{ student.status }}">{{ student.get_status_display }}</span>
     {% actions %}
       <a class="button-small" href="{% url 'students:print' student.pk %}">{% translate "Print a summary" %}</a>

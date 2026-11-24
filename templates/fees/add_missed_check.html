@@ -6,7 +6,7 @@
 {% block content %}
   <section class="card form-card">
     <h1>{% translate "Is this right?" %}</h1>
-    <p>{% blocktranslate with name=student.full_name number=student.admission_number y=year.name %}Add these instalments for {{ name }} ({{ number }}), {{ y }}:{% endblocktranslate %}</p>
+    <p>{% blocktranslate with name=student.full_name number=student.admission_number|id_number y=year.name %}Add these instalments for {{ name }} ({{ number }}), {{ y }}:{% endblocktranslate %}</p>
     <ul class="confirm-lines">{% for r in chosen %}<li>{{ r.label }} ({{ r.instalment.due_date|date:"d-m-Y" }}): {{ r.amount|inr }}</li>{% endfor %}</ul>
     <p>{% blocktranslate with t=total|inr %}In all {{ t }}.{% endblocktranslate %} {% translate "Why" %}: {{ form.cleaned_data.reason }}</p>
     <form method="post">
