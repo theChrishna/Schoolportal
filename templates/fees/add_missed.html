@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "Add an instalment" %} · {{ student.full_name }}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'students:detail' student.pk %}?tab=fees&year={{ year.pk }}">← {% translate "Back to the student" %}</a></p>
+  {% url 'students:detail' student.pk as student_url %}
+  {% blocktranslate with name=student.full_name y=year.name asvar heading %}Add an instalment that was not charged: {{ name }}, {{ y }}{% endblocktranslate %}
+  {% concat student_url "?tab=fees&year=" year.pk as back_url %}
+  {% page_title heading back=back_url back_label=_("Back to the student") %}{% endpage_title %}
   <section class="card">
-    <h1>{% blocktranslate with name=student.full_name y=year.name %}Add an instalment that was not charged: {{ name }}, {{ y }}{% endblocktranslate %}</h1>
     <p>{% blocktranslate with d=student.admission_date|date:"d-m-Y"|default:"—" %}Students who joined during the year are not charged for instalments due before their date of admission ({{ d }}). Add one here only if the student must pay it.{% endblocktranslate %}</p>
     {% for e in form.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
     {% if rows %}

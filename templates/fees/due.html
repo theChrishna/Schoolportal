@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% if heading %}{{ heading }}{% else %}{% translate "Fees due" %}{% endif %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
   {% if not year %}
-    <h1>{% translate "Fees due" %}</h1>
+    {% page_title _("Fees due") %}{% endpage_title %}
     <p class="alert">{% translate "There is no current academic year yet." %}</p>
   {% else %}
-    <div class="page-header no-print">
-      <h1 id="list-heading">{{ heading }}</h1>
-      <div class="button-row">
-        {% if "fees.approve" in request.tenant.perms %}<a class="button-small" href="{% url 'fees:late_fines' %}?year={{ year.pk }}">{% translate "Late fines to confirm" %}</a>{% endif %}
-        <a class="button-small" href="{% url 'fees:concessions' %}?year={{ year.pk }}">{% translate "Concessions" %}</a>
-      </div>
+    <div class="no-print">{# the printed list has its own heading #}
+      {% page_title heading heading_id="list-heading" %}
+        {% actions %}
+          {% if "fees.approve" in request.tenant.perms %}<a class="button-small" href="{% url 'fees:late_fines' %}?year={{ year.pk }}">{% translate "Late fines to confirm" %}</a>{% endif %}
+          <a class="button-small" href="{% url 'fees:concessions' %}?year={{ year.pk }}">{% translate "Concessions" %}</a>
+      {% endpage_title %}
     </div>
     <form method="get" action="{% url 'fees:due' %}" class="filters no-print" {% include "_live_form.html" %}>
       <label>{% translate "Academic year" %}<select name="year">{% for y in years %}<option value="{{ y.pk }}" {% if y == year %}selected{% endif %}>{{ y.name }}</option>{% endfor %}</select></label>

@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "Approve or refuse" %} · {% translate "Concessions" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'fees:concessions' %}">← {% translate "Concessions" %}</a></p>
+  {% url 'fees:concessions' as back_url %}
+  {% blocktranslate with name=c.student.full_name asvar heading %}Concession for {{ name }}{% endblocktranslate %}
+  {% page_title heading back=back_url back_label=_("Concessions") %}{% endpage_title %}
   <section class="card form-card">
-    <h1>{% blocktranslate with name=c.student.full_name %}Concession for {{ name }}{% endblocktranslate %}</h1>
     <ul class="confirm-lines">
       <li>{{ c.student.admission_number }} · {{ c.year.name }}</li>
       <li><strong>{{ c.get_kind_display }}</strong>: {{ c.what }}</li>

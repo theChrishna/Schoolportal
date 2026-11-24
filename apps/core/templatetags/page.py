@@ -70,3 +70,9 @@ def page_title(parser, token):
             raise template.TemplateSyntaxError(f"{{% page_title %}}: {{% {tag} %}} appears twice.")
         current = tag
     return PageTitleNode(title, options, sections)
+
+
+@register.simple_tag
+def concat(*parts):
+    """{% concat url "?year=" year.pk as back_url %}: join values into one string (for addresses with a query)."""
+    return "".join(str(part) for part in parts)

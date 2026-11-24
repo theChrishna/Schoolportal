@@ -20,12 +20,15 @@ from apps.core.tests.test_full_access import screens_without_arguments
 TEMPLATES = Path(settings.BASE_DIR) / "templates"
 
 # What has moved to {% page_title %} (folders or single files under templates/). Grows module by module.
-MOVED = ["form_page.html", "home.html", "accounts", "students"]
+MOVED = ["form_page.html", "home.html", "accounts", "students", "fees"]
 
 # Focused panel pages: one card with the heading inside, no title area.
 PANELS = {
     "403.html", "404.html", "500.html", "registration/login.html", "confirm.html", "scholarships/confirm.html",
     "students/admission_check.html",
+    "fees/add_missed_check.html", "fees/agree_check.html", "fees/cancel_check.html", "fees/charge_check.html",
+    "fees/late_fines_check.html",
+    "fees/statement.html",  # a printed document with its own letterhead
 }
 
 
@@ -59,6 +62,9 @@ class PageTitleTagTests(SimpleTestCase):
         for absent in ("back-link", "page-lead", "page-actions"):
             self.assertNotIn(absent, html)
         self.assertIn("</svg> Back</a>", self.render('{% page_title "X" back="/y/" %}{% endpage_title %}'))
+
+    def test_concat_joins_an_address_and_a_number(self):
+        self.assertEqual(self.render('{% concat "/fees/setup/" "?year=" 7 as u %}{{ u }}'), "/fees/setup/?year=7")
 
     def test_mistakes_are_errors(self):
         for text in ('{% page_title "X" colour="red" %}{% endpage_title %}',

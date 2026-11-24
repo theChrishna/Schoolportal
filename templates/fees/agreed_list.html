@@ -1,16 +1,15 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% if heading %}{{ heading }}{% else %}{% translate "Fees agreed at admission" %}{% endif %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p class="no-print"><a href="{% url 'fees:due' %}">← {% translate "Fees" %}</a></p>
   <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong></div>
+  {% url 'fees:due' as due_url %}
+  {% page_title heading back=due_url back_label=_("Fees due") heading_id="list-heading" %}
+    {% actions %}{% include "_print_button.html" %}
+  {% endpage_title %}
   <nav class="tabs no-print"><a href="{% url 'fees:concessions' %}{% if year %}?year={{ year.pk }}{% endif %}">{% translate "Concessions" %}</a><a href="{% url 'fees:agreed_list' %}" class="active" aria-current="page">{% translate "Fees agreed at admission" %}</a></nav>
-  <div class="page-header">
-    <h1 id="list-heading">{{ heading }}</h1>
-    {% include "_print_button.html" %}
-  </div>
   <form method="get" action="{% url 'fees:agreed_list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">
       <label for="agreed-search">{% translate "Find a student" %}</label>

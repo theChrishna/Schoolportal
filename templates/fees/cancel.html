@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "Cancel instalments" %} · {{ student.full_name }}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'students:detail' student.pk %}?tab=fees&year={{ year.pk }}">← {% translate "Back to the student" %}</a></p>
+  {% url 'students:detail' student.pk as student_url %}
+  {% blocktranslate with name=student.full_name y=year.name asvar heading %}Cancel instalments: {{ name }}, {{ y }}{% endblocktranslate %}
+  {% concat student_url "?tab=fees&year=" year.pk as back_url %}
+  {% page_title heading back=back_url back_label=_("Back to the student") %}{% endpage_title %}
   <section class="card">
-    <h1>{% blocktranslate with name=student.full_name y=year.name %}Cancel instalments: {{ name }}, {{ y }}{% endblocktranslate %}</h1>
     {% if after %}
       <p>{% blocktranslate with d=after|date:"d-m-Y" %}The student left on {{ d }}. These instalments are due after that day. Amounts already due stay owed.{% endblocktranslate %}</p>
     {% else %}
