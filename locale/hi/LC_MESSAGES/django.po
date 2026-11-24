@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 15:09+0530\n"
+"POT-Creation-Date: 2026-11-24 16:33+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -391,7 +391,7 @@ msgid ""
 "the course, %(left)s left."
 msgstr ""
 
-#: apps/accounts/forms.py:12
+#: apps/accounts/forms.py:12 templates/accounts/my_account.html:14
 msgid "Email address"
 msgstr ""
 
@@ -452,6 +452,53 @@ msgstr ""
 msgid ""
 "Your password was set by someone else. Please choose your own password "
 "before you continue."
+msgstr ""
+
+#: apps/accounts/profile.py:69
+msgid "Language"
+msgstr ""
+
+#: apps/accounts/profile.py:70
+msgid "The words on every screen."
+msgstr ""
+
+#: apps/accounts/profile.py:71 templates/accounts/change_password.html:4
+#: templates/accounts/change_password.html:7
+msgid "Change my password"
+msgstr ""
+
+#: apps/accounts/profile.py:72
+msgid "Choose a password that only you know."
+msgstr ""
+
+#: apps/accounts/profile.py:73
+msgid "Make the menu narrow"
+msgstr ""
+
+#: apps/accounts/profile.py:75
+msgid ""
+"Shows only small pictures at the side. The full menu opens when you point at "
+"it."
+msgstr ""
+
+#: apps/accounts/profile.py:76
+msgid "Make the menu wide"
+msgstr ""
+
+#: apps/accounts/profile.py:78
+msgid "Shows the full menu with words, as before."
+msgstr ""
+
+#: apps/accounts/profile.py:79
+msgid "Sign out"
+msgstr ""
+
+#: apps/accounts/profile.py:80
+msgid "Leave the portal on this computer."
+msgstr ""
+
+#: apps/accounts/profile.py:115 apps/core/views.py:39
+msgid "System administrator in full access mode"
 msgstr ""
 
 #: apps/accounts/session.py:44
@@ -845,10 +892,6 @@ msgstr ""
 #: apps/core/templatetags/display.py:66
 #, python-format
 msgid "%(amount)s more"
-msgstr ""
-
-#: apps/core/views.py:39
-msgid "System administrator in full access mode"
 msgstr ""
 
 #: apps/core/views.py:157
@@ -2768,6 +2811,7 @@ msgstr ""
 
 #: apps/fees/student_views.py:428 apps/scholarships/views.py:111
 #: apps/staff/forms.py:110 templates/academics/promote.html:42
+#: templates/accounts/my_account.html:13
 #: templates/documents/_missing_results.html:8
 #: templates/documents/types.html:20 templates/exams/attendance_check.html:19
 #: templates/exams/blank_sheet.html:17 templates/exams/detail.html:46
@@ -6563,8 +6607,9 @@ msgstr ""
 #: templates/academics/convert.html:4 templates/academics/convert_check.html:4
 #: templates/academics/promote.html:4 templates/academics/promote_check.html:4
 #: templates/academics/years.html:4 templates/accounts/change_password.html:4
-#: templates/base.html:7 templates/base.html:32 templates/base.html:71
-#: templates/base.html:113 templates/base.html:123 templates/confirm.html:4
+#: templates/accounts/my_account.html:4 templates/base.html:7
+#: templates/base.html:32 templates/base.html:82 templates/base.html:109
+#: templates/base.html:119 templates/confirm.html:4
 #: templates/core/access_grant.html:4 templates/core/access_list.html:4
 #: templates/core/access_remove.html:4 templates/core/data_tools.html:4
 #: templates/core/select_institute.html:4
@@ -6998,11 +7043,6 @@ msgstr ""
 msgid "No academic years yet."
 msgstr ""
 
-#: templates/accounts/change_password.html:4
-#: templates/accounts/change_password.html:7 templates/base.html:94
-msgid "Change my password"
-msgstr ""
-
 #: templates/accounts/change_password.html:8
 msgid ""
 "Choose a password that only you know. Do not write it where others can see "
@@ -7019,6 +7059,18 @@ msgstr ""
 
 #: templates/accounts/change_password.html:26
 msgid "Save my new password"
+msgstr ""
+
+#: templates/accounts/my_account.html:4 templates/accounts/my_account.html:7
+msgid "My account"
+msgstr ""
+
+#: templates/accounts/my_account.html:8
+msgid "Who you are signed in as, and the settings that belong to you."
+msgstr ""
+
+#: templates/accounts/my_account.html:15
+msgid "Your role"
 msgstr ""
 
 #: templates/base.html:21
@@ -7048,32 +7100,19 @@ msgstr ""
 msgid "Change institute"
 msgstr ""
 
-#: templates/base.html:59
-msgid "Sign out"
+#: templates/base.html:48 templates/base.html:49
+msgid "My account:"
 msgstr ""
 
-#: templates/base.html:69
+#: templates/base.html:80
 msgid "Show the menu"
 msgstr ""
 
-#: templates/base.html:73
+#: templates/base.html:84
 msgid "Main menu"
 msgstr ""
 
-#: templates/base.html:93
-#, python-format
-msgid "Signed in as %(email)s"
-msgstr ""
-
-#: templates/base.html:100
-msgid "Make the menu wide"
-msgstr ""
-
-#: templates/base.html:102
-msgid "Make the menu narrow"
-msgstr ""
-
-#: templates/base.html:114
+#: templates/base.html:110
 #, python-format
 msgid "Printed on %(when)s by %(who)s"
 msgstr ""

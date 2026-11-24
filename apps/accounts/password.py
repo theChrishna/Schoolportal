@@ -58,7 +58,7 @@ class ChangeMyPasswordView(LoginRequiredMixin, View):
 class ForcePasswordChangeMiddleware:
     """While must_change_password is set, every page leads to "Change my password"."""
 
-    ALLOWED_PREFIXES = ("/accounts/password/", "/accounts/logout/", "/accounts/language/", "/static/")
+    ALLOWED_PREFIXES = ("/accounts/password/", "/accounts/logout/", "/accounts/language/", "/accounts/me/", "/static/")
 
     def __init__(self, get_response):
         self.get_response = get_response

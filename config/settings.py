@@ -84,6 +84,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "apps.core.navigation.menu",  # nav_items: the main menu for this person
+                "apps.accounts.profile.profile",  # profile_items, profile: the profile menu (top right)
             ],
         },
     },

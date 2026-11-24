@@ -4,6 +4,7 @@ from django.urls import path
 from .forms import EmailAuthenticationForm
 from .language import set_language
 from .menu import set_menu
+from .profile_views import MyAccountView
 from .password import ChangeMyPasswordView
 
 app_name = "accounts"
@@ -21,5 +22,6 @@ urlpatterns = [
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("language/", set_language, name="language"),
     path("menu/", set_menu, name="menu"),
+    path("me/", MyAccountView.as_view(), name="me"),
     path("password/", ChangeMyPasswordView.as_view(), name="change_password"),
 ]

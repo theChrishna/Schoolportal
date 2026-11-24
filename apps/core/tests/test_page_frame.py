@@ -38,7 +38,8 @@ class FrameTests(TestCase):
             self.assertIn('aria-hidden="true"', link)
             self.assertRegex(link, r"<span>\w")
         self.assertIn('class="nav-link is-current" href="/students/" aria-current="page"', sidebar)
-        self.assertIn(f"Signed in as {self.w.head_a.email}", sidebar)
+        self.assertNotIn("Signed in as", sidebar)  # moved to the profile menu (apps/accounts/profile.py)
+        self.assertNotIn("Change my password", sidebar)
 
     def test_the_top_bar_keeps_where_you_work_and_the_menu_button(self):
         page = self.page(self.w.chairman, institute=self.w.a)

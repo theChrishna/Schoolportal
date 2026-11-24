@@ -48,6 +48,7 @@
 <path d="M13 17V5" />
 <path d="M8 17v-3" /></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
 <symbol id="circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />
 <path d="m16 9-5.5 5.5L8 12" /></symbol>
 <symbol id="circle-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />

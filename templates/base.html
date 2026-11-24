@@ -41,22 +41,33 @@
         {% endif %}
       </div>
       <div class="account-menu">
-        <form method="post" action="{% url 'accounts:language' %}" class="language-switch">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}">
-          {% get_available_languages as LANGUAGES %}
-          {% for code, name in LANGUAGES %}
-            {% if code != LANGUAGE_CODE %}
-              {% get_language_info for code as lang %}
-              {# Always in its own language, so people can find their way back: "English", "हिन्दी". #}
-              <button type="submit" name="language" value="{{ code }}" class="button-link" lang="{{ code }}">{% icon "languages" %} {{ lang.name_local }}</button>
-            {% endif %}
-          {% endfor %}
-        </form>
         {% if user.is_authenticated %}
-          <form method="post" action="{% url 'accounts:logout' %}">
+          {# The profile menu (apps/accounts/profile.py). Without scripts the link goes to the My account page; #}
+          {# with scripts the button opens the same items in a panel. #}
+          <div class="profile">
+            <a class="profile-link button-small" href="{% url 'accounts:me' %}"><span class="visually-hidden">{% translate "My account:" %} </span><span class="profile-name">{{ profile.name }}</span>{% icon "chevron-down" %}</a>
+            <button type="button" class="profile-button button-small" aria-expanded="false" aria-controls="profile-panel" hidden><span class="visually-hidden">{% translate "My account:" %} </span><span class="profile-name">{{ profile.name }}</span>{% icon "chevron-down" %}</button>
+            <div class="profile-panel" id="profile-panel" hidden>
+              <div class="profile-head">
+                <p class="profile-head-name">{{ profile.name }}</p>
+                <p class="profile-head-line">{{ profile.email }}</p>
+                {% if profile.role_line %}<p class="profile-head-line">{{ profile.role_line }}</p>{% endif %}
+              </div>
+              {% include "_profile_items.html" with variant="panel" %}
+            </div>
+          </div>
+        {% else %}
+          {# Signed out (the sign-in page): there is no profile menu, so the language choice stays here. #}
+          <form method="post" action="{% url 'accounts:language' %}" class="language-switch">
             {% csrf_token %}
-            <button type="submit" class="button-link">{% icon "log-out" %} {% translate "Sign out" %}</button>
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% get_available_languages as LANGUAGES %}
+            {% for code, name in LANGUAGES %}
+              {% if code != LANGUAGE_CODE %}
+                {% get_language_info for code as lang %}
+                <button type="submit" name="language" value="{{ code }}" class="button-link" lang="{{ code }}">{% icon "languages" %} {{ lang.name_local }}</button>
+              {% endif %}
+            {% endfor %}
           </form>
         {% endif %}
       </div>
@@ -88,21 +99,6 @@
             </ul>
           {% endfor %}
         </nav>
-        {# Who is signed in (shared office computers), at the foot of the sidebar. #}
-        <div class="sidebar-account">
-          <p class="user-email">{% blocktranslate with email=user.email %}Signed in as {{ email }}{% endblocktranslate %}</p>
-          <a class="nav-link" href="{% url 'accounts:change_password' %}">{% icon "key-round" %}<span>{% translate "Change my password" %}</span></a>
-          {# Each person chooses: the full menu (default) or a narrow strip of icons (apps/accounts/menu.py). #}
-          <form method="post" action="{% url 'accounts:menu' %}" class="menu-width-form">
-            {% csrf_token %}
-            <input type="hidden" name="next" value="{{ request.get_full_path }}">
-            {% if user.narrow_menu %}
-              <button type="submit" name="narrow" value="0" class="nav-link">{% icon "panel-left-open" %}<span>{% translate "Make the menu wide" %}</span></button>
-            {% else %}
-              <button type="submit" name="narrow" value="1" class="nav-link">{% icon "panel-left-close" %}<span>{% translate "Make the menu narrow" %}</span></button>
-            {% endif %}
-          </form>
-        </div>
       </div>
     {% endif %}
 
