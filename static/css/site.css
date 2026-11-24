@@ -485,6 +485,7 @@ code { font-size: 1rem; background: var(--surface-muted); padding: 0.05rem 0.35r
    right-aligned, header included (th.money and td.money), so rupees and paise line up. */
 .money { white-space: nowrap; }
 .table td.money, .table th.money { text-align: right; }
+.table th.money { white-space: normal; }  /* a header's words may wrap; only the amounts below stay on one line */
 .warning-badge { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 6px; font-size: 1rem; font-weight: 600; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-edge); }
 .confirm-lines { padding-left: 1.2rem; margin: 0 0 1.25rem; display: grid; gap: 0.4rem; }
 .app-approved, .app-paid { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-edge); }
