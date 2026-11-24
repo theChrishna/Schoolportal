@@ -39,6 +39,13 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
   - [ ] Payments list (by date, how it was paid, status)
 - [ ] 14. DPDP: notices, consent, retention, breach process
 
+## GitHub
+- The code is on GitHub at https://github.com/theChrishna/Schoolportal (**private**; branch `main`).
+- **Push to GitHub after each finished step** (`git push`), after the tests pass.
+- **Who may access the repository: only the owner (theChrishna) for now.** Do not add collaborators, make the repository public or add deploy keys without the owner's say-so.
+- Before every push nothing secret may be tracked: `.env` stays out of Git (only `.env.example` with fake values is tracked), and `.gitignore` also covers keys, certificates, database dumps, backups, local data folders and uploaded documents. Real student, fee or salary data never goes to GitHub (see `docs/LOCK-LATER.md`).
+- Checked on the first push: the whole history was searched for the real `.env` values, key headers and tokens; nothing was found.
+
 ## Prompt for step 1 (paste into Claude Code)
 Read CLAUDE.md and docs/. Plan step 1 only: Django 5 project with PostgreSQL, Docker Compose, settings read from environment variables, and a working login page. Show me the plan and file list first. Do not start until I approve.
 
