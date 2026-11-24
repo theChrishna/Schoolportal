@@ -37,7 +37,8 @@ class InstituteInline(admin.TabularInline):
 
 @admin.register(Group)
 class GroupAdmin(AuditedAdmin):
-    list_display = ("name", "slug", "is_active", "created_at")
+    list_display = ("name", "slug", "is_active", "is_demo", "created_at")
+    readonly_fields = ("is_demo",)  # set only by seed_dev_data
     prepopulated_fields = {"slug": ("name",)}
     inlines = [InstituteInline]
 
@@ -71,7 +72,7 @@ class MembershipAdmin(ReadOnlyAdmin):
 
 @admin.register(AuditEvent)
 class AuditEventAdmin(ReadOnlyAdmin):
-    list_display = ("occurred_at", "actor_email", "action", "institute", "target_repr", "ip_address")
-    list_filter = ("action", "group", "institute")
+    list_display = ("occurred_at", "actor_email", "action", "institute", "target_repr", "full_access", "ip_address")
+    list_filter = ("action", "full_access", "group", "institute")
     search_fields = ("actor_email", "action", "target_repr")
     date_hierarchy = "occurred_at"

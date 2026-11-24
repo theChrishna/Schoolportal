@@ -8,7 +8,7 @@ class CoreConfig(AppConfig):
     verbose_name = "Core"
 
     def ready(self):
-        from . import signals  # noqa: F401  (connects audit log receivers)
+        from . import full_access, signals  # noqa: F401  (startup check; audit log receivers)
         from .fields import use_plain_error_messages
 
         use_plain_error_messages()

@@ -51,6 +51,9 @@ class Command(BaseCommand):
         groups, institutes = {}, {}
         for group_name, slug, insts in GROUPS:
             group, _ = Group.objects.get_or_create(slug=slug, defaults={"name": group_name})
+            if not group.is_demo:  # FAKE groups: the platform admin's full access mode may work here
+                group.is_demo = True
+                group.save(update_fields=["is_demo"])
             groups[slug] = group
             for name, code in insts:
                 inst, _ = Institute.objects.get_or_create(group=group, code=code, defaults={"name": name})

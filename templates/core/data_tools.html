@@ -6,6 +6,12 @@
 {% block content %}
   <h1>{% translate "Data tools" %}</h1>
   <p class="muted">{% translate "Tools for the administrator or helper who sets up the portal. Daily work happens on the Students pages." %}</p>
+  {% if full_access_problems %}
+    <div class="alert" role="alert">
+      <p><strong>{% translate "Check full access mode" %}</strong></p>
+      {% for text in full_access_problems %}<p>{{ text }}</p>{% endfor %}
+    </div>
+  {% endif %}
   <ul class="tiles">
     {% for url, title, text in tools %}
       <li>

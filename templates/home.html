@@ -87,6 +87,7 @@
     <p class="muted">{% translate "Fee payments, staff and payroll will appear here as each part is built." %}</p>
   {% elif is_platform_admin %}
     <p class="muted">{% translate "You manage who can use the portal in every group. You don't see student, fee or salary information." %}</p>
+    {% if request.tenant.full_access %}<p>{% translate "Full access mode is on, but there is no institute to work in yet. Add an institute to the group." %}</p>{% endif %}
     <ul class="tiles">
       <li><a class="tile" href="{% url 'core:access_list' %}"><strong>{% translate "Who can use the portal" %}</strong><span>{% translate "Give or remove access." %}</span></a></li>
     </ul>

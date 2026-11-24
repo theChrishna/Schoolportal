@@ -35,6 +35,8 @@ class HomeView(LoginRequiredMixin, TemplateView):
         ctx = super().get_context_data(**kwargs)
         institute = self.request.tenant.institute
         ctx["roles_here"] = sorted(str(Role(r).label) for r in access.roles_at(self.request.user, institute))
+        if access.full_access_at(self.request.user, institute):
+            ctx["roles_here"] = [_("System administrator in full access mode")]
         ctx["is_platform_admin"] = access.is_platform_admin(self.request.user)
         if institute:
             from django.utils import timezone
@@ -312,6 +314,10 @@ class DataToolsView(LoginRequiredMixin, View):
         tools = data_tools_for(request)
         if not tools:
             deny(request, "data tools not allowed")
+        from .full_access import problems
+
         return render(request, "core/data_tools.html", {
             "tools": [(reverse(name) if name else None, title, text) for name, title, text in tools],
+            # Shown to those who can see the Access page (platform admin, chairman).
+            "full_access_problems": problems() if request.tenant.can_view_access_page else [],
         })

@@ -1,10 +1,11 @@
 from functools import cached_property
 
-from . import access
+from . import access, audit
 from .roles import DATA_TOOL_PERMISSIONS, Perm
 from .tenancy import reset_current_institute, set_current_institute
 
 SESSION_KEY = "active_institute_id"
+FULL_ACCESS_LOGGED_KEY = "full_access_logged"
 
 
 class TenantContext:
@@ -32,6 +33,18 @@ class TenantContext:
         if self.can_view_access_page:
             return True
         return bool(self.perms & (DATA_TOOL_PERMISSIONS | {Perm.DOCUMENTS_TYPES, Perm.STAFF_LISTS}))
+
+    @cached_property
+    def full_access_groups(self):
+        """Groups where the platform admin works in full access mode (empty for everyone else, and when it is off)."""
+        if self.user is None or not access.in_full_access_mode(self.user):
+            return []
+        return list(access.full_access_groups(self.user))
+
+    @property
+    def full_access(self):
+        """The platform admin's full access mode is on for this person (shows the banner)."""
+        return bool(self.full_access_groups)
 
     @property
     def needs_selection(self):
@@ -68,6 +81,13 @@ class TenantMiddleware:
 
         request.tenant = TenantContext(user, institute, institutes)
         token = set_current_institute(institute)
+        if request.tenant.full_access and not request.session.get(FULL_ACCESS_LOGGED_KEY):
+            # Once per sign-in: the activity log shows when full access mode was used.
+            request.session[FULL_ACCESS_LOGGED_KEY] = True
+            audit.record("full_access_started", request=request, institute=None,
+                         changes={"groups": [g.slug for g in request.tenant.full_access_groups]})
+        elif not request.tenant.full_access and request.session.get(FULL_ACCESS_LOGGED_KEY):
+            del request.session[FULL_ACCESS_LOGGED_KEY]  # turned off: log again if it is turned back on
         try:
             return self.get_response(request)
         finally:

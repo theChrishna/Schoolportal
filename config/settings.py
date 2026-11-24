@@ -197,3 +197,14 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 CASH_LIMIT_PER_DAY = env.int("CASH_LIMIT_PER_DAY", default=200000)
 # Cheques, DDs and bank payments may be dated up to this many days back; cash only today.
 PAYMENT_BACKDATE_DAYS = env.int("PAYMENT_BACKDATE_DAYS", default=30)
+
+# --- Platform admin full access (building and demo only) --------------------
+# Draft, changed by choice (docs/roles-and-tenancy.md). When on, the platform admin works as the chairman in the
+# groups named in PLATFORM_ADMIN_FULL_ACCESS_GROUPS (short names), but only in groups marked as demo (Group.is_demo,
+# set by seed_dev_data). Off unless the environment turns it on; an empty list covers nothing. Before real data,
+# decide whether to switch it off for good (docs/LOCK-LATER.md).
+PLATFORM_ADMIN_FULL_ACCESS = env.bool("PLATFORM_ADMIN_FULL_ACCESS", default=False)
+PLATFORM_ADMIN_FULL_ACCESS_GROUPS = env.list("PLATFORM_ADMIN_FULL_ACCESS_GROUPS", default=[])
+if TESTING:
+    # Tests start with it off whatever .env says; tests that need it use override_settings.
+    PLATFORM_ADMIN_FULL_ACCESS, PLATFORM_ADMIN_FULL_ACCESS_GROUPS = False, []
