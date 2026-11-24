@@ -118,4 +118,4 @@ class PageTests(TestCase):
             self.assertIn('class="skip-link"', first_link)
             self.assertIn('href="#content"', first_link)
             self.assertIn('Skip to the page', body)
-            self.assertIn('<main class="content page-width" id="content" tabindex="-1">', page)
+            self.assertIn('<main class="content" id="content" tabindex="-1">', page)

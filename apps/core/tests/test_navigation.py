@@ -90,7 +90,7 @@ class YouAreHereTests(MenuTestBase):
     def test_the_page_marks_the_current_item_for_screen_readers(self):
         self.client.force_login(self.w.head_a)
         page = self.client.get(reverse("students:list")).content.decode()
-        self.assertIn(f'<a href="{reverse("students:list")}" aria-current="page">', page)
+        self.assertIn(f'<a class="nav-link is-current" href="{reverse("students:list")}" aria-current="page">', page)
         self.assertEqual(page.count('aria-current="page"'), 1)
 
 

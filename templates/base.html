@@ -1,4 +1,4 @@
-{% load static i18n assets %}<!doctype html>
+{% load static i18n assets icons %}<!doctype html>
 {% get_current_language as LANGUAGE_CODE %}
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="{% fresh_static 'css/site.css' %}">
   {# HTMX for live search, self-hosted (docs/ui-guidelines.md). No history cache: student details are never kept in the browser's storage; Back reloads the page from the server. #}
   <meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true, "allowEval": false, "selfRequestsOnly": true}'>
+  {# Not deferred: it marks the page as having scripts before it is drawn, so the Menu button works at once. #}
+  <script src="{% fresh_static 'js/menu.js' %}"></script>
   <script src="{% static 'vendor/htmx-2.0.11/htmx.min.js' %}" defer></script>
   <script src="{% fresh_static 'js/inputs.js' %}" defer></script>
   <script src="{% fresh_static 'js/live.js' %}" defer></script>
@@ -16,69 +18,91 @@
 <body>
   <a class="skip-link" href="#content">{% translate "Skip to the page" %}</a>
   {% if request.tenant.full_access %}
-    <div class="full-access-banner" role="status">
-      <div class="page-width"><strong>{% translate "Full access mode" %}</strong> · {% blocktranslate with groups=request.tenant.full_access_groups|join:", " %}You can see and change everything in {{ groups }}. Everything you do is written to the activity log.{% endblocktranslate %}</div>
-    </div>
+    <div class="full-access-banner" role="status"><strong>{% translate "Full access mode" %}</strong> · {% blocktranslate with groups=request.tenant.full_access_groups|join:", " %}You can see and change everything in {{ groups }}. Everything you do is written to the activity log.{% endblocktranslate %}</div>
   {% endif %}
-  <header class="site-header">
-   <div class="site-header-inner page-width">
-    <div class="header-left">
-      <a class="brand" href="{% url 'home' %}">{% translate "Institute Platform" %}</a>
-      {% if user.is_authenticated and request.tenant.institute %}
-        <div class="working-in">
-          <span>{% translate "You are working in:" %} <strong>{{ request.tenant.institute.name }}</strong></span>
-          {% if request.tenant.institutes|length > 1 %}
-            <a class="button-small" href="{% url 'core:select_institute' %}?next={{ request.get_full_path|urlencode }}">{% translate "Change institute" %}</a>
-          {% endif %}
-        </div>
-      {% endif %}
-    </div>
-    <nav class="user-menu">
-      {% if user.is_authenticated %}
-        {# The main menu: apps/core/navigation.py decides who sees what, in the order of daily use. #}
-        {% for item in nav_items %}
-          {% if item.has_page %}<a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{% if item.strong %}<strong>{{ item.label }}</strong>{% else %}{{ item.label }}{% endif %}</a>{% endif %}
-          {% for child in item.children %}<a href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.label }}</a>{% endfor %}
-        {% endfor %}
-        <span class="user-email">{{ user.email }}</span>
-        <a href="{% url 'accounts:change_password' %}">{% translate "Change my password" %}</a>
-      {% endif %}
-      <form method="post" action="{% url 'accounts:language' %}" class="language-switch">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        {% get_available_languages as LANGUAGES %}
-        {% for code, name in LANGUAGES %}
-          {% if code != LANGUAGE_CODE %}
-            {% get_language_info for code as lang %}
-            {# Always in its own language, so people can find their way back: "English", "हिन्दी". #}
-            <button type="submit" name="language" value="{{ code }}" class="button-link" lang="{{ code }}">{{ lang.name_local }}</button>
-          {% endif %}
-        {% endfor %}
-      </form>
-      {% if user.is_authenticated %}
-        <form method="post" action="{% url 'accounts:logout' %}">
+  {# The page frame (docs/design-reference.md): sidebar on the left, a slim top bar, the page. Below 1100px the sidebar opens with the Menu button. #}
+  <div class="frame{% if nav_groups %} has-sidebar{% endif %}">
+    <header class="topbar">
+      <div class="topbar-left">
+        {% if nav_groups %}
+          <button type="button" class="menu-button button-small" aria-expanded="false" aria-controls="sidebar" hidden>{% icon "menu" %} {% translate "Menu" %}</button>
+        {% else %}
+          <a class="brand" href="{% url 'home' %}">{% translate "Institute Platform" %}</a>
+        {% endif %}
+        {% if user.is_authenticated and request.tenant.institute %}
+          <div class="working-in">
+            <span>{% translate "You are working in:" %} <strong>{{ request.tenant.institute.name }}</strong></span>
+            {% if request.tenant.institutes|length > 1 %}
+              <a class="button-small" href="{% url 'core:select_institute' %}?next={{ request.get_full_path|urlencode }}">{% icon "arrow-left-right" %} {% translate "Change institute" %}</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+      <div class="account-menu">
+        <form method="post" action="{% url 'accounts:language' %}" class="language-switch">
           {% csrf_token %}
-          <button type="submit" class="button-link">{% translate "Sign out" %}</button>
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% get_available_languages as LANGUAGES %}
+          {% for code, name in LANGUAGES %}
+            {% if code != LANGUAGE_CODE %}
+              {% get_language_info for code as lang %}
+              {# Always in its own language, so people can find their way back: "English", "हिन्दी". #}
+              <button type="submit" name="language" value="{{ code }}" class="button-link" lang="{{ code }}">{% icon "languages" %} {{ lang.name_local }}</button>
+            {% endif %}
+          {% endfor %}
         </form>
-      {% endif %}
-    </nav>
-   </div>
-  </header>
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="button-link">{% icon "log-out" %} {% translate "Sign out" %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </header>
 
-  <main class="content page-width" id="content" tabindex="-1">
-    <div class="print-only print-header">
-      <strong>{% if request.tenant.institute %}{{ request.tenant.institute.name }}{% else %}{% translate "Institute Platform" %}{% endif %}</strong><br>
-      {% now "d-m-Y H:i" as printed_at %}{% blocktranslate with when=printed_at who=user.email %}Printed on {{ when }} by {{ who }}{% endblocktranslate %}
-    </div>
-    {% if messages %}
-      <div class="messages">
-        {% for message in messages %}<p class="message message-{{ message.tags }}">{{ message }}</p>{% endfor %}
+    {% if nav_groups %}
+      <div class="sidebar" id="sidebar">
+        <a class="brand" href="{% url 'home' %}">{% translate "Institute Platform" %}</a>
+        {# The main menu: apps/core/navigation.py decides who sees what, in the order of daily use. #}
+        <nav aria-label="{% translate 'Main menu' %}">
+          {% for group in nav_groups %}
+            <ul class="nav-list">
+              {% for item in group %}
+                <li>
+                  <a class="nav-link{% if item.current %} is-current{% elif item.open %} is-open{% endif %}{% if item.strong %} is-strong{% endif %}" href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{% icon item.icon %}<span>{{ item.label }}</span></a>
+                  {% if item.open and item.children %}
+                    <ul class="nav-sub">
+                      {% for child in item.children %}
+                        <li><a class="nav-link{% if child.current %} is-current{% endif %}" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{% icon child.icon %}<span>{{ child.label }}</span></a></li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% endfor %}
+        </nav>
+        {# Who is signed in (shared office computers), at the foot of the sidebar. #}
+        <div class="sidebar-account">
+          <p class="user-email">{% blocktranslate with email=user.email %}Signed in as {{ email }}{% endblocktranslate %}</p>
+          <a class="nav-link" href="{% url 'accounts:change_password' %}">{% icon "key-round" %}<span>{% translate "Change my password" %}</span></a>
+        </div>
       </div>
     {% endif %}
-    {% block content %}{% endblock %}
-  </main>
-  <footer class="site-footer no-print">
-    <div class="page-width">{% translate "Institute Platform" %}{% if request.tenant.institute %} · {{ request.tenant.institute.name }}{% endif %}</div>
-  </footer>
+
+    <main class="content" id="content" tabindex="-1">
+      <div class="print-only print-header">
+        <strong>{% if request.tenant.institute %}{{ request.tenant.institute.name }}{% else %}{% translate "Institute Platform" %}{% endif %}</strong><br>
+        {% now "d-m-Y H:i" as printed_at %}{% blocktranslate with when=printed_at who=user.email %}Printed on {{ when }} by {{ who }}{% endblocktranslate %}
+      </div>
+      {% if messages %}
+        <div class="messages">
+          {% for message in messages %}<p class="message message-{{ message.tags }}">{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer no-print">{% translate "Institute Platform" %}{% if request.tenant.institute %} · {{ request.tenant.institute.name }}{% endif %}</footer>
+  </div>
 </body>
 </html>

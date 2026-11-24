@@ -139,5 +139,12 @@ def build(request, menu=MENU):
 
 
 def menu(request):
-    """Context processor: `nav_items` (worked out only when a template uses it)."""
-    return {"nav_items": SimpleLazyObject(lambda: build(request))}
+    """
+    Context processor (worked out only when a template uses it):
+      nav_items:  the whole menu;
+      nav_groups: the same items in groups (daily work, then Setup after a line), empty groups left out.
+    """
+    items = SimpleLazyObject(lambda: build(request))
+    groups = SimpleLazyObject(lambda: [g for g in ([i for i in items if i["group"] == "daily"],
+                                                    [i for i in items if i["group"] == "setup"]) if g])
+    return {"nav_items": items, "nav_groups": groups}
