@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Create the fee charges" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'fees:setup' %}{% if year %}?year={{ year.pk }}{% endif %}">← {% translate "Fee structure" %}</a></p>
+  {% url 'fees:setup' as setup_url %}
+  {% page_title _("Create the fee charges") back=setup_url back_label=_("Fee structure") %}{% endpage_title %}
   <section class="card form-card">
-    <h1>{% translate "Create the fee charges" %}</h1>
     <p>{% translate "This writes down what each studying student of a class owes for the year, instalment by instalment. You will see a check page before anything is saved." %}</p>
     <p>{% translate "Students who joined during the year are charged only the instalments due on or after their date of admission. Students already charged are not charged again." %}</p>
     <form method="post" novalidate>

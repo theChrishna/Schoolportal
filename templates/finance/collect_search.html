@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Collect fees" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <h1>{% translate "Collect fees" %}</h1>
+  {% page_title _("Collect fees") %}{% endpage_title %}
   <form method="get" action="{% url 'finance:collect_search' %}" class="search-row">
     <label for="q" class="visually-hidden">{% translate "Find a student" %}</label>
     <input type="search" id="q" name="q" value="{{ q }}" autofocus autocomplete="off" class="big-input"

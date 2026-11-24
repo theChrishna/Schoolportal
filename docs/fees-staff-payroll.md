@@ -5,7 +5,7 @@
 - Concessions (sibling, staff ward, RTE), late fines, instalment schedules.
 
 ### Fee structure and fee charges (step 7b, built)
-Set up by the chairman or head on Data tools → Fee structure (`fees.setup`), in this order:
+Set up by the chairman or head on Setup → Fee structure (`fees.setup`), in this order:
 1. **Kinds of fee** (FeeHead), for every year: "Every student of the class" or "Only students who take it" (transport, hostel).
 2. **Instalment plans** for one year: one payment, 2, 3, 4 or 12 instalments, or other. Each instalment has a name, a last day to pay and a share (%). The shares must add up to 100 %.
 3. **The fee of each class** (FeeRate): for one year, class and kind of fee, the fee for the whole year and its instalment plan. Transport and hostel are one amount per class for now.
@@ -37,7 +37,7 @@ Rules:
   - The registrar sees only the standard fee; the accountant records an agreed fee later on the student's Fees tab ("Record an agreed fee" / "Change the agreed fee"), with the same check page.
 - **Records:** `FeeAgreement` (one per student and year, with status, totals, the limit in force, who agreed it and who decided it) and `FeeAgreementLine` (standard and agreed amount of each kind of fee; never changed or deleted).
 - **Into the fee ledger:** a lower fee becomes a concession of the kind "Fee agreed at admission" for that kind of fee, so the existing concession rules spread it over the instalments (whole rupees, the rest on the last) and keep it when the fee is charged later or corrected. A higher fee becomes **"Agreed extra"** entries, spread the same way (concessions are never worked out on an agreed extra).
-- **Approval:** up to the limit (**Data tools → Rules for agreed fees**, `AgreedFeeRule`, from a date; no rule saved = ₹0) a lower fee takes effect at once. More than the limit, or **any higher fee**, waits for the head or the chairman, **never the person who agreed it**. Each agreement keeps the limit that was in force.
+- **Approval:** up to the limit (**Setup → Rules for agreed fees**, `AgreedFeeRule`, from a date; no rule saved = ₹0) a lower fee takes effect at once. More than the limit, or **any higher fee**, waits for the head or the chairman, **never the person who agreed it**. Each agreement keeps the limit that was in force.
 - **Until it is approved the standard fee is owed** (nothing is put on hold, so the fees due list, dashboards and receipts stay right). The Fees tab and Collect fees say a lower fee is waiting. If the family has already paid the standard fee, the approved reduction shows as "paid more than owed", handled with the existing "Use the extra amount for other instalments" and refunds.
 - **A change later** is a new agreement (with a reason) that replaces the one in force once it takes effect; only the difference is entered. Who agreed, who approved and when are in the activity log (`fee_agreed`, `fee_agreement_approved`, `fee_agreement_refused`).
 - **Where to see it:** the Fees tab ("Admission fee agreed": standard, agreed, reason, who approved), the Concessions page (a notice of agreed fees waiting, and a **Fees agreed at admission** tab: every agreed fee of a year with live filters for reason and status, totals less and more, printable), and the home page count of approvals waiting.

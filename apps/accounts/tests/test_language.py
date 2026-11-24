@@ -32,4 +32,4 @@ class LanguageSwitchTests(TestCase):
     def test_switch_back_always_says_english(self):
         self.client.post(reverse("accounts:language"), {"language": "hi", "next": "/accounts/login/"})
         page = self.client.get(reverse("accounts:login"))
-        self.assertContains(page, 'lang="en">English</button>')
+        self.assertRegex(page.content.decode(), r'lang="en">(<svg[^>]*>.*?</svg> )?English</button>')  # icon, then the word

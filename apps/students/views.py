@@ -310,7 +310,7 @@ class StudentClassView(EditStudents, View):
             "title": _("Change class or section: %(name)s") % {"name": student.full_name},
             "intro": [_("Now: %(cls)s in %(year)s.") % {"cls": student.class_section, "year": year.name if year else "—"},
                       _("Use this when a student changes section, or the class was entered wrongly. "
-                        "Moving everyone up at the end of the year is done on Data tools.")],
+                        "Moving everyone up at the end of the year is done on Setup.")],
         })
 
     def get(self, request, pk):

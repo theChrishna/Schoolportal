@@ -1,14 +1,13 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Classes and sections" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
-  <div class="page-header">
-    <h1>{% translate "Classes and sections" %}</h1>
-    <a class="button button-inline" href="{% url 'academics:class_create' %}">{% translate "Add a class" %}</a>
-  </div>
+  {% url 'core:data_tools' as back_url %}
+  {% page_title _("Classes and sections") back=back_url back_label=_("Setup") %}
+    {% actions %}<a class="button button-inline" href="{% url 'academics:class_create' %}">{% translate "Add a class" %}</a>
+  {% endpage_title %}
   <div class="table-wrap">
     <table class="table">
       <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Sections" %}</th><th>{% translate "Moves up to" %}</th><th>{% blocktranslate with year=year.name|default:"—" %}Students in {{ year }}{% endblocktranslate %}</th><th>{% translate "In use" %}</th><th></th></tr></thead>

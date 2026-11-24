@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Exams to follow up" %} · {% translate "Scholarships" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'scholarships:list' %}">← {% translate "Scholarships" %}</a></p>
-  <h1>{% translate "Exams to follow up" %}</h1>
-  <p class="muted">{% translate "Students with scholarship money paid must sit the main university exam. Only exams that start on or after the payment date are followed up." %}</p>
+  {% url 'scholarships:list' as back_url %}
+  {% page_title _("Exams to follow up") back=back_url back_label=_("Scholarships") %}
+    {% lead %}{% translate "Students with scholarship money paid must sit the main university exam. Only exams that start on or after the payment date are followed up." %}
+  {% endpage_title %}
   <div class="table-wrap">
     <table class="table">
       <thead><tr><th>{% translate "Exam" %}</th><th>{% translate "First day" %}</th><th>{% translate "Followed up" %}</th><th>{% translate "Waiting to be followed up" %}</th><th>{% translate "Paid after the exam started" %}</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>

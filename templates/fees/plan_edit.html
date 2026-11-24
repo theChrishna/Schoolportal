@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{{ plan.name }} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'fees:setup' %}?year={{ plan.year_id }}">← {% translate "Fee structure" %}</a></p>
+  {% url 'fees:setup' as setup_url %}
+  {% blocktranslate with p=plan.name y=plan.year.name asvar heading %}{{ p }} ({{ y }}){% endblocktranslate %}
+  {% concat setup_url "?year=" plan.year_id as back_url %}
+  {% page_title heading back=back_url back_label=_("Fee structure") %}{% endpage_title %}
   <section class="card">
-    <h1>{{ plan.name }} ({{ plan.year.name }})</h1>
     {% if locked %}
       <p class="alert">{% translate "Fees have already been charged with this plan, so its dates and shares cannot be changed." %}</p>
       <ul>{% for i in plan.instalments.all %}<li>{{ i.label }}: {{ i.share|floatformat:"-2" }}% — {% translate "last day to pay" %} {{ i.due_date|date:"d-m-Y" }}</li>{% endfor %}</ul>

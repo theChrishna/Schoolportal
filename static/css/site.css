@@ -49,32 +49,47 @@
 }
 
 :root {
-  --bg: #f4f5f7;
-  --surface: #ffffff;
+  /* Colours: docs/design-reference.md (approved 24-11-2026). Use these names; never type a colour elsewhere. */
+  /* Surfaces */
+  --bg: #f4f5f7;               /* page background */
+  --surface: #ffffff;          /* cards, tables, top bar */
+  --surface-muted: #eef1f5;    /* table header band, badges, code, holiday cells */
+  /* Text */
   --text: #15191f;
-  --muted: #3f4753;          /* still dark enough to read easily */
-  --border: #c9d0d9;         /* outlines of cards, tables and lines between rows (decoration) */
+  --muted: #3f4753;            /* still dark enough to read easily */
+  --placeholder: #5c6573;      /* example text inside an empty box (5.4:1 or more) */
+  --on-accent: #ffffff;        /* text on accent and danger buttons */
+  /* Lines and edges */
+  --border: #c9d0d9;           /* outlines of cards, tables and lines between rows (decoration) */
   /* Edges of boxes you type in or click (fields, dropdowns, small buttons): at least 3:1 against white and the
      page background (WCAG 1.4.11), so older staff can see where to type. 3.7:1 on white, 3.4:1 on --bg. */
   --field-border: #7b8592;
-  --accent: #1a56b0;
-  --accent-hover: #123f82;
-  --danger-bg: #fdecec;
-  --danger-text: #9b1c1c;
-  --ok-bg: #e6f4ea;
-  --ok-text: #14532d;
-  --warn-bg: #fff3e0;
-  --warn-text: #7a3e00;
+  /* Accent: Peacock teal (option B). Not the info blue, so links and buttons never look like a message. */
+  --accent: #0b6b6f;
+  --accent-hover: #07504f;
+  --accent-tint: #e1f1f0;      /* background of a selected item */
+  /* Focus: one ring on every control */
+  --focus: var(--accent);
+  --focus-width: 3px;
+  /* Status colours: text / tint / edge. A status is always a word; colour only helps. */
+  --ok-text: #14532d;     --ok-bg: #e6f4ea;     --ok-edge: #4d9a6a;
+  --warn-text: #7a3e00;   --warn-bg: #fff3e0;   --warn-edge: #c27a1a;
+  --danger-text: #9b1c1c; --danger-bg: #fdecec; --danger-edge: #d05454; --danger-hover: #7a1414;
+  --info-text: #173f80;   --info-bg: #e8effb;   --info-edge: #5b82c7;
+
   --target: 2.75rem;         /* minimum height of anything clickable (about 44px) */
-  /* The width of the whole portal (top bar, menu, page, footer), centred. Change it here only. */
-  --page-width: 80%;
-  /* Forms, single fields and running text keep a readable width inside the page. */
+  /* Page frame (docs/design-reference.md, decided 24-11-2026): sidebar on the left edge, the page fills the rest
+     up to --content-max on very large screens. Forms and running text keep a readable width inside the page. */
+  --sidebar-width: 16.5rem;    /* about 300px: room for Hindi labels */
+  --topbar-height: 3.5rem;     /* about 64px */
+  --content-max: 100rem;       /* about 1800px */
+  --gutter: 2rem;              /* space between the page and the screen edge */
   --text-width: 62rem;
   --form-width: 40rem;
 }
-/* Small or narrow screens: the full width with a small margin on each side. */
+/* Below 1100px wide (small screens, or 200% zoom): no sidebar, a Menu button opens it; smaller side margins. */
 @media (max-width: 1100px) {
-  :root { --page-width: calc(100% - 2rem); }
+  :root { --gutter: 1rem; }
 }
 
 * { box-sizing: border-box; }
@@ -94,36 +109,85 @@ a:hover { color: var(--accent-hover); }
 h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 0.75rem; }
 h2 { font-size: 1.3rem; line-height: 1.3; }
 
-/* --- Header ------------------------------------------------------------------ */
+/* --- Page frame: sidebar, top bar, page (templates/base.html) ----------------------- */
 
-.page-width { width: var(--page-width); margin-left: auto; margin-right: auto; }
-.site-header {
-  padding: 0.6rem 0;
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "top" "main" "foot";
+  min-height: 100vh;
+}
+.frame.has-sidebar {
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  grid-template-areas: "side top" "side main" "side foot";
+}
+.topbar {
+  grid-area: top;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1.25rem;
+  min-height: var(--topbar-height);
+  padding: 0.5rem var(--gutter);
   background: var(--surface);
-  border-bottom: 2px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
-.site-header-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-.site-footer { border-top: 1px solid var(--border); padding: 1rem 0 1.5rem; color: var(--muted); }
-.header-left { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; min-width: 0; }
-.brand { font-weight: 700; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+.topbar-left, .account-menu { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1.1rem; min-width: 0; }
+.account-menu > a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: var(--target); font-weight: 600; text-decoration: none; }
+.account-menu > a:hover { text-decoration: underline; }
+.account-menu form { margin: 0; }
+.account-menu .button-link { display: inline-flex; align-items: center; gap: 0.4rem; }
+.user-email { color: var(--muted); }
+.brand { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 700; font-size: 1.05rem; color: var(--text); text-decoration: none; }
 .working-in { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 .working-in strong { font-size: 1.05rem; }
-.user-menu { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
-.user-menu > a { font-weight: 600; text-decoration: none; padding: 0.4rem 0; }
-.user-menu > a:hover { text-decoration: underline; }
-.user-menu form { margin: 0; }
-.user-email { color: var(--muted); }
-.language-switch .button-link { font-weight: 600; }
+.working-in .button-small { gap: 0.4rem; }
+.topbar .menu-button { display: none; gap: 0.4rem; }  /* only below 1100px, with scripts */
+
+/* The sidebar: every item is an icon and its words; the current page has a tint, bold words and aria-current. */
+.sidebar {
+  grid-area: side;
+  position: sticky; top: 0; align-self: start;
+  height: 100vh; overflow-y: auto;
+  padding: 0.75rem 0.75rem 2rem;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+.sidebar .brand { padding: 0 0.75rem; margin-bottom: 0.5rem; }
+.nav-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.nav-list + .nav-list { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+.nav-link {
+  display: flex; align-items: center; gap: 0.75rem;
+  min-height: var(--target);
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  color: var(--text); font-weight: 600; line-height: 1.3; text-decoration: none;
+}
+.nav-link .icon { color: var(--muted); }
+.nav-link:hover { background: var(--surface-muted); color: var(--text); }
+.nav-link.is-open { color: var(--accent); }
+.nav-link.is-current { background: var(--accent-tint); color: var(--accent); font-weight: 700; }
+.nav-link.is-current .icon, .nav-link.is-open .icon { color: var(--accent); }
+.nav-link.is-strong { font-weight: 700; }
+.sidebar-account { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+.sidebar-account .user-email { margin: 0 0 0.25rem; padding: 0 0.75rem; overflow-wrap: anywhere; }
+.nav-sub { list-style: none; margin: 0.15rem 0 0.35rem; padding: 0 0 0 1.75rem; display: grid; gap: 0.15rem; }
+
+.site-footer { grid-area: foot; padding: 1rem var(--gutter) 1.5rem; border-top: 1px solid var(--border); color: var(--muted); }
+
+/* Below 1100px: the sidebar is hidden behind the Menu button (static/js/menu.js) and opens under the top bar.
+   Without scripts it simply shows above the page. */
+@media (max-width: 1100px) {
+  .frame.has-sidebar { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; grid-template-areas: "top" "side" "main" "foot"; }
+  .sidebar { position: static; height: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--border); }
+  .sidebar .brand { display: none; }
+  .js .sidebar { display: none; }
+  .js .sidebar.is-open { display: block; }
+  .js .topbar .menu-button { display: inline-flex; }
+}
 
 /* --- Page --------------------------------------------------------------------- */
 
-.content { margin-top: 1.75rem; margin-bottom: 3rem; min-width: 0; }
+.content { grid-area: main; width: 100%; max-width: var(--content-max); min-width: 0; padding: 1.75rem var(--gutter) 3rem; }
+.content-alone { margin: 0 auto; max-width: var(--text-width); }  /* the error page, which has no frame */
 /* Tables and lists use the whole page width; forms, single fields and text keep a readable width. */
 .content > p, .card > p, .content > section > p, .alert, .confirm-lines, .details { max-width: var(--text-width); }
 .field, .search-box { max-width: var(--form-width); }
@@ -138,6 +202,15 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
 .card + .card, .card + .table-wrap, .table-wrap + .card { margin-top: 1.25rem; }
 .login-card { max-width: 30rem; margin: 2.5rem auto; }
 .form-card { max-width: var(--form-width); }
+/* The page title area ({% page_title %}, templates/_page_title.html): back link, title, one line, actions. */
+.page-title { margin-bottom: 1.5rem; }
+.back-link { margin: 0 0 0.35rem; }
+.back-link a { display: inline-flex; align-items: center; gap: 0.35rem; min-height: var(--target); font-weight: 600; }
+.page-title-row { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
+.page-title h1 { margin: 0; }
+.page-lead { margin: 0.4rem 0 0; color: var(--muted); max-width: var(--text-width); }
+.page-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+.page-actions form { margin: 0; }
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
 .page-header h2 { margin-bottom: 0.25rem; }
 .muted { color: var(--muted); }
@@ -159,11 +232,14 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
   border-radius: 8px;
 }
 .field input[type="file"] { padding: 0.5rem; }
-.field input:focus, .field select:focus, .field textarea:focus, .filters input:focus, .filters select:focus,
-.table input:focus, .table select:focus {
-  outline: 3px solid var(--accent);
-  outline-offset: 1px;
-}
+/* One focus ring for every control: links, buttons, fields, tabs, tiles (keyboard and fields). */
+:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: 2px; }
+::placeholder { color: var(--placeholder); opacity: 1; }
+
+/* "Skip to the page": the first thing a keyboard reaches; shown only when it has focus. */
+.skip-link { position: absolute; left: 1rem; top: -10rem; z-index: 50; padding: 0.6rem 1rem; background: var(--surface); color: var(--accent); font-weight: 700; border: 2px solid var(--accent); border-radius: 8px; }
+.skip-link:focus { top: 0.75rem; }
+main:focus { outline: none; }  /* the skip link moves focus here; the page itself needs no ring */
 .field-checkbox { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
 .field-checkbox .help, .field-checkbox .field-error { order: 3; flex-basis: 100%; margin: 0; }
 .field-checkbox label { margin: 0; order: 2; font-weight: 600; }
@@ -187,16 +263,16 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
   min-height: var(--target);
   padding: 0.6rem 1.4rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
   border: 0;
   border-radius: 8px;
   text-decoration: none;
 }
-.button:hover { background: var(--accent-hover); color: #fff; }
+.button:hover { background: var(--accent-hover); color: var(--on-accent); }
 .button-inline { width: auto; }
 .button-danger { background: var(--danger-text); width: auto; }
-.button-danger:hover { background: #7a1414; }
+.button-danger:hover { background: var(--danger-hover); }
 .button-small {
   display: inline-flex; align-items: center; justify-content: center;
   min-height: var(--target);
@@ -287,25 +363,25 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
 .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { text-align: left; vertical-align: top; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--border); }
-.table th { font-weight: 700; background: #eef1f5; }
+.table th { font-weight: 700; background: var(--surface-muted); }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table td a { font-weight: 600; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; }
 .row-actions form { margin: 0; }
 .row-actions a { display: inline-flex; align-items: center; min-height: var(--target); }
-.badge { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 6px; background: #eef1f5; color: var(--text); border: 1px solid var(--border); font-size: 1rem; }
-code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-radius: 4px; }
+.badge { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 6px; background: var(--surface-muted); color: var(--text); border: 1px solid var(--border); font-size: 1rem; }
+code { font-size: 1rem; background: var(--surface-muted); padding: 0.05rem 0.35rem; border-radius: 4px; }
 
 .pagination { display: flex; gap: 1.5rem; justify-content: center; align-items: center; margin: 1.25rem 0; flex-wrap: wrap; }
 .pagination a { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 600; }
 
 /* Status is always a word; colour only helps. */
-.status { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 6px; font-size: 1rem; font-weight: 600; border: 1px solid var(--border); background: #eef1f5; color: var(--text); }
-.status-active, .doc-verified { background: var(--ok-bg); color: var(--ok-text); border-color: #a7d3b5; }
-.status-left, .doc-uploaded { background: var(--warn-bg); color: var(--warn-text); border-color: #f0c98f; }
-.status-alumni { background: #e8effb; color: #173f80; border-color: #b7c9ec; }
-.status-entered_in_error { background: #eef1f5; color: var(--text); }
-.doc-rejected { background: var(--danger-bg); color: var(--danger-text); border-color: #efb4b4; }
+.status { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 6px; font-size: 1rem; font-weight: 600; border: 1px solid var(--border); background: var(--surface-muted); color: var(--text); }
+.status-active, .doc-verified { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-edge); }
+.status-left, .doc-uploaded { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-edge); }
+.status-alumni { background: var(--info-bg); color: var(--info-text); border-color: var(--info-edge); }
+.status-entered_in_error { background: var(--surface-muted); color: var(--text); }
+.doc-rejected { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-edge); }
 
 .details { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 2rem; margin: 0; }
 .details dt { color: var(--muted); font-weight: 600; }
@@ -319,12 +395,12 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
 
 .messages { margin-bottom: 1.25rem; }
 .message { margin: 0 0 0.6rem; padding: 0.75rem 1rem; border-radius: 8px; background: var(--ok-bg); color: var(--ok-text); font-weight: 600; }
-.message-info { background: #e8effb; color: #173f80; }
+.message-info { background: var(--info-bg); color: var(--info-text); }
 .message-warning { background: var(--warn-bg); color: var(--warn-text); }
 .message-error { background: var(--danger-bg); color: var(--danger-text); }
 
 /* Platform admin full access mode (apps/core/access.py): a strip above the top bar on every page. */
-.full-access-banner { background: var(--warn-bg); color: var(--warn-text); border-bottom: 2px solid #f0c98f; padding: 0.5rem 0; font-size: 1rem; }
+.full-access-banner { background: var(--warn-bg); color: var(--warn-text); border-bottom: 2px solid var(--warn-edge); padding: 0.5rem var(--gutter); font-size: 1rem; }
 @media print { .full-access-banner { display: none; } }
 .on-purpose-box { background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; }
 .on-purpose-box p { margin: 0 0 0.5rem; }
@@ -336,8 +412,11 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
 .summary-item.ok .summary-number { color: var(--ok-text); }
 .summary-item.bad .summary-number { color: var(--danger-text); }
 .summary-item.warn .summary-number { color: var(--warn-text); }
-.row-error td { background: #fdf2f2; }
-.row-warning td { background: #fff8ec; }
+.row-error td { background: var(--danger-bg); }
+.row-warning td { background: var(--warn-bg); }
+
+/* Icons (apps/core/icons.py): always next to their words, sized with the text. */
+.icon { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.2em; }
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -359,11 +438,11 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
   @page { size: A4; margin: 12mm; }
   html { font-size: 11pt; }
   body { background: #fff; color: #000; }
-  .site-header, .no-print, .messages, .filters, .search-box, .tabs, .pagination,
+  .topbar, .sidebar, .skip-link, .full-access-banner, .no-print, .messages, .filters, .search-box, .tabs, .pagination,
   .button, .button-small, .button-link, .row-actions, .open-hint, .open-with-hint, .hint { display: none !important; }
   .print-only { display: block; }
+  .frame { display: block; min-height: 0; }  /* paper: no sidebar or top bar, the page's own margins */
   .content { margin: 0; padding: 0; max-width: none; }
-  .page-width { width: auto; }  /* paper: the page's own margins, as before */
   .site-footer { display: none; }
   .card, .table-wrap { border: 0; border-radius: 0; padding: 0; background: none; overflow: visible; }
   .card + .card { margin-top: 10pt; }
@@ -381,16 +460,16 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
 .field ul label { display: flex; align-items: center; gap: 0.6rem; font-weight: 400; min-height: var(--target); margin: 0; }
 .field ul input[type="checkbox"], .field ul input[type="radio"] { width: 1.4rem; height: 1.4rem; min-height: 0; margin: 0; }
 .money { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.warning-badge { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 6px; font-size: 1rem; font-weight: 600; background: var(--warn-bg); color: var(--warn-text); border: 1px solid #f0c98f; }
+.warning-badge { display: inline-block; padding: 0.05rem 0.55rem; border-radius: 6px; font-size: 1rem; font-weight: 600; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-edge); }
 .confirm-lines { padding-left: 1.2rem; margin: 0 0 1.25rem; display: grid; gap: 0.4rem; }
-.app-approved, .app-paid { background: var(--ok-bg); color: var(--ok-text); border-color: #a7d3b5; }
-.app-applied, .app-under_review { background: #e8effb; color: #173f80; border-color: #b7c9ec; }
-.app-rejected, .app-cancelled { background: #eef1f5; color: var(--text); }
+.app-approved, .app-paid { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-edge); }
+.app-applied, .app-under_review { background: var(--info-bg); color: var(--info-text); border-color: var(--info-edge); }
+.app-rejected, .app-cancelled { background: var(--surface-muted); color: var(--text); }
 .attendance-sheet td:nth-child(5), .attendance-sheet td:nth-child(6) { text-align: center; font-size: 1.3rem; }
 .attendance-sheet td:last-child { min-width: 9rem; }
-.cond-appeared, .cond-repaid { background: var(--ok-bg); color: var(--ok-text); border-color: #a7d3b5; }
-.cond-absent, .cond-repayment_due { background: var(--danger-bg); color: var(--danger-text); border-color: #efb4b4; }
-.cond-exam_pending, .cond-excused { background: #e8effb; color: #173f80; border-color: #b7c9ec; }
+.cond-appeared, .cond-repaid { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-edge); }
+.cond-absent, .cond-repayment_due { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-edge); }
+.cond-exam_pending, .cond-excused { background: var(--info-bg); color: var(--info-text); border-color: var(--info-edge); }
 .exam-condition + .exam-condition { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
 
 .table input[type="text"] { width: 100%; min-width: 10rem; }
@@ -420,19 +499,19 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
 .cheque-fields { border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 1rem; margin: 0 0 1.25rem; }
 .cheque-fields legend { font-weight: 600; padding: 0 0.4rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.success-box { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #a7d3b5; border-radius: 8px; padding: 0.6rem 1rem; font-weight: 600; }
+.success-box { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-edge); border-radius: 8px; padding: 0.6rem 1rem; font-weight: 600; }
 /* The receipt: half an A4 sheet (A5) */
-.receipt { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; max-width: 38rem; }
+.receipt { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; max-width: 38rem; }
 .receipt-head { text-align: center; line-height: 1.35; }
 .receipt-name { font-size: 1.3rem; }
 .receipt-title { text-align: center; font-size: 1.3rem; margin: 0.6rem 0; }
 .receipt-facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; margin: 0 0 0.6rem; }
 .receipt-facts dt { font-weight: 600; }
 .receipt-facts dd { margin: 0; }
-.receipt-copy { position: absolute; top: 0.5rem; right: 0.75rem; margin: 0; font-weight: 700; border: 2px solid #000; padding: 0.1rem 0.5rem; }
-.receipt-stamp { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-size: 2.5rem; font-weight: 800; color: #b00020; transform: rotate(-12deg); opacity: 0.6; margin: 0; }
+.receipt-copy { position: absolute; top: 0.5rem; right: 0.75rem; margin: 0; font-weight: 700; border: 2px solid var(--text); padding: 0.1rem 0.5rem; }
+.receipt-stamp { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-size: 2.5rem; font-weight: 800; color: var(--danger-text); transform: rotate(-12deg); opacity: 0.6; margin: 0; }
 .receipt-foot { display: flex; justify-content: space-between; margin-top: 2.2rem; }
-.receipt-foot .signature { border-top: 1px solid #000; padding-top: 0.2rem; min-width: 10rem; text-align: center; }
+.receipt-foot .signature { border-top: 1px solid var(--text); padding-top: 0.2rem; min-width: 10rem; text-align: center; }
 @media print {
   .receipt { border: 0; padding: 0; max-width: none; font-size: 11pt; }
   .receipt .table th, .receipt .table td { padding: 2pt 4pt; }
@@ -460,7 +539,7 @@ code { font-size: 1rem; background: #eef1f5; padding: 0.05rem 0.35rem; border-ra
 /* Monthly attendance sheet */
 .month-sheet th, .month-sheet td { padding: 0.25rem 0.3rem; text-align: center; font-size: 1rem; }
 .month-sheet th[scope="row"], .month-sheet thead th:first-child { text-align: left; white-space: nowrap; }
-.month-sheet .day.holiday, .month-sheet .day.off { background: #eef1f5; }
+.month-sheet .day.holiday, .month-sheet .day.off { background: var(--surface-muted); }
 .month-sheet .cell-absent { font-weight: 700; }
 .month-sheet .cell-missing { font-weight: 700; color: var(--warn-text); }
 .legend { margin-top: 0.75rem; }
@@ -492,6 +571,6 @@ form > .big-button { margin-bottom: 1rem; }
 }
 .suggestion:not(:has(> a)), .suggestion > a { padding: 0.6rem 1rem; }
 .suggestion > a { flex: 1 1 auto; }
-.suggestion.is-active, .suggestion:hover { background: #e3ecfa; outline: 2px solid var(--accent); outline-offset: -2px; }
+.suggestion.is-active, .suggestion:hover { background: var(--accent-tint); outline: 2px solid var(--accent); outline-offset: -2px; }
 .suggestion-number { font-weight: 700; min-width: 6rem; }
 .suggestion-none { margin: 0; padding: 0.75rem 1rem; }

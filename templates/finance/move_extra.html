@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "Use the extra amount" %} · {{ student.full_name }}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'students:detail' student.pk %}?tab=fees">← {% translate "Back to the student" %}</a></p>
+  {% url 'students:detail' student.pk as student_url %}
+  {% concat student_url "?tab=fees" as back_url %}
+  {% blocktranslate with name=student.full_name asvar heading %}Use the extra amount for other instalments: {{ name }}{% endblocktranslate %}
+  {% page_title heading back=back_url back_label=_("Back to the student") %}{% endpage_title %}
   <section class="card form-card">
-    <h1>{% blocktranslate with name=student.full_name %}Use the extra amount for other instalments: {{ name }}{% endblocktranslate %}</h1>
     <p>{% blocktranslate with t=extra|inr %}Paid more than owed: {{ t }}.{% endblocktranslate %}</p>
     {% if plan.amount %}
       <p>{% blocktranslate with t=plan.amount|inr %}{{ t }} will pay these instalments, oldest first. No new money is received and no receipt is made; the history keeps both.{% endblocktranslate %}</p>

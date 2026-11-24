@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "Pay into the bank" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'finance:cash_closes' %}">← {% translate "Count cash and pay it into the bank" %}</a></p>
+  {% url 'finance:cash_closes' as back_url %}
+  {% page_title _("Pay counted cash into the bank") back=back_url back_label=_("Count cash and pay it into the bank") %}{% endpage_title %}
   <section class="card form-card">
-    <h1>{% translate "Pay counted cash into the bank" %}</h1>
     {% for e in form.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
     {% if closes %}
       <form method="post" novalidate>

@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Check before saving" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'documents:bulk' %}">← {% translate "Add many scanned documents at once" %}</a></p>
-  <h1>{% blocktranslate with name=batch.file_name %}Check before saving: {{ name }}{% endblocktranslate %}</h1>
+  {% url 'documents:bulk' as back_url %}
+  {% blocktranslate with name=batch.file_name asvar heading %}Check before saving: {{ name }}{% endblocktranslate %}
+  {% page_title heading back=back_url back_label=_("Add many scanned documents at once") %}{% endpage_title %}
 
   {% if batch.state != "preview" %}
     <section class="card">

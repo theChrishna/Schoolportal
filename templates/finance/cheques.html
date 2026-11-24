@@ -1,13 +1,12 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "Cheques and DDs waiting to clear" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <div class="page-header">
-    <h1>{% translate "Cheques and DDs waiting to clear" %}</h1>
-    {% include "_print_button.html" %}
-  </div>
+  {% page_title _("Cheques and DDs waiting to clear") %}
+    {% actions %}{% include "_print_button.html" %}
+  {% endpage_title %}
   <p>{% blocktranslate count n=waiting|length with t=total|inr %}{{ n }} cheque or DD, {{ t }} in all.{% plural %}{{ n }} cheques and DDs, {{ t }} in all.{% endblocktranslate %}
      {% translate "When the bank statement shows it, mark it as cleared or bounced." %}</p>
   <div class="table-wrap">

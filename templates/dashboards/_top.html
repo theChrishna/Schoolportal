@@ -1,9 +1,10 @@
-{% load i18n %}
+{% load i18n page %}
 {# Header for every dashboard: the page choice and the period choice. A change refreshes only the figures below #}
 {# (_live_list.html), once for several quick changes; the "Figures as of" line is the live status line. #}
-<div class="page-header no-print">
-  <h1>{{ title }}</h1>
-  {% include "_print_button.html" %}
+<div class="no-print">{# the printed dashboard has its own heading #}
+  {% page_title title %}
+    {% actions %}{% include "_print_button.html" %}
+  {% endpage_title %}
 </div>
 {% if pages|length > 1 %}
   <nav class="tabs no-print">{% for name, label in pages %}<a href="{% url name %}" {% if name == current %}class="active" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>

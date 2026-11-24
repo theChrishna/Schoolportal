@@ -1,14 +1,13 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "Absent from exam" %} · {% translate "Scholarships" %}{% endblock %}
 
 {% block content %}
-  <p class="no-print"><a href="{% url 'scholarships:list' %}">← {% translate "Scholarships" %}</a></p>
-  <div class="page-header">
-    <h1>{% translate "Scholarship students absent from the exam" %}</h1>
-    {% include "_print_button.html" %}
-  </div>
+  {% url 'scholarships:list' as back_url %}
+  {% page_title _("Scholarship students absent from the exam") back=back_url back_label=_("Scholarships") %}
+    {% actions %}{% include "_print_button.html" %}
+  {% endpage_title %}
   <p class="muted">{% translate "For each student, the chairman or head confirms “Must pay back”, one at a time." %}</p>
   <div class="table-wrap">
     <table class="table">

@@ -1,12 +1,11 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{{ title }} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{{ back_url }}">← {% translate "Back" %}</a></p>
+  {% page_title title back=back_url %}{% endpage_title %}
   <section class="card form-card">
-    <h1>{{ title }}</h1>
     {% for line in intro %}<p>{{ line }}</p>{% endfor %}
     {% for w in warnings %}<p class="alert">{{ w }}</p>{% endfor %}
 

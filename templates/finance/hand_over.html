@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "Hand over my cash" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <h1>{% translate "Hand over my cash" %}</h1>
-  <p>{% translate "This lists everything you collected and have not handed over yet. Count the cash in your hand, write the total, and give it to the accountant with the cheques and DDs." %}</p>
+  {% page_title _("Hand over my cash") %}
+    {% lead %}{% translate "This lists everything you collected and have not handed over yet. Count the cash in your hand, write the total, and give it to the accountant with the cheques and DDs." %}
+  {% endpage_title %}
   <div class="big-figures">
     <div class="big-figure"><span>{% translate "Cash expected" %}</span><strong>{{ held.expected|inr }}</strong></div>
     {% if held.cheques %}<div class="big-figure"><span>{% blocktranslate count n=held.cheques|length %}{{ n }} cheque or DD{% plural %}{{ n }} cheques and DDs{% endblocktranslate %}</span><strong>{{ held.cheque_total|inr }}</strong></div>{% endif %}

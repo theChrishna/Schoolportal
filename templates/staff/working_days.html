@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Working days of the week" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
-  <h1>{% translate "Working days of the week" %}</h1>
+  {% url 'core:data_tools' as back_url %}
+  {% page_title _("Working days of the week") back=back_url back_label=_("Setup") %}{% endpage_title %}
   <section class="card">
     <p class="big-line">{% blocktranslate %}Now: {{ now }}.{% endblocktranslate %}</p>
     {% if default %}<p class="muted">{% translate "This is the starting rule (Monday to Saturday, Sunday off). It is an open question for the chairman." %}</p>{% endif %}

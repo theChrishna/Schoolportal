@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "Rules for agreed fees" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p class="no-print"><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
-  <h1>{% translate "Rules for agreed fees" %}</h1>
+  {% url 'core:data_tools' as back_url %}
+  {% page_title _("Rules for agreed fees") back=back_url back_label=_("Setup") %}{% endpage_title %}
   <section class="card">
     <p class="big-line">{% blocktranslate with l=now|inr %}Now: a fee agreed at admission up to {{ l }} less (for one student in a year) takes effect at once.{% endblocktranslate %}</p>
     <p>{% translate "More than that, or any fee higher than the standard, waits for the head or the chairman, never the person who agreed it. Until it is approved the standard fee is owed." %}</p>

@@ -1,22 +1,18 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Leave" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
   <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong> — {% translate "Leave" %}</div>
-  <div class="page-header">
-    <div>
-      <h1>{% translate "Leave" %}</h1>
-      {% if year %}<p class="muted">{% blocktranslate with y=year %}Leave year {{ y }}{% endblocktranslate %}</p>{% endif %}
-    </div>
-    <div class="button-row no-print">
+  {% page_title _("Leave") %}
+    {% lead %}{% if year %}{% blocktranslate with y=year %}Leave year {{ y }}{% endblocktranslate %}{% endif %}
+    {% actions %}
       {% if can_add and year %}<a class="button button-inline" href="{% url 'staff:leave_add' %}">{% translate "Add leave" %}</a>{% endif %}
       {% include "_print_button.html" %}
-    </div>
-  </div>
+  {% endpage_title %}
   {% if not year %}
-    <p class="alert">{% translate "The leave year is not set up yet. The head sets it up on Data tools → Leave year." %}</p>
+    <p class="alert">{% translate "The leave year is not set up yet. The head sets it up on Setup → Leave year." %}</p>
   {% endif %}
   <form method="get" action="{% url 'staff:leave_list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">

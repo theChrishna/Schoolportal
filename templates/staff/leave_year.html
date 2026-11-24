@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Leave year" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p class="no-print"><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
-  <h1>{% translate "Leave year" %}</h1>
+  {% url 'core:data_tools' as back_url %}
+  {% page_title _("Leave year") back=back_url back_label=_("Setup") %}{% endpage_title %}
   {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
   {% if not year %}
     <section class="card form-card">

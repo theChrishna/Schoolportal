@@ -1,13 +1,15 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{{ student.full_name }} · {% translate "Scholarship" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'scholarships:list' %}">← {% translate "Scholarships" %}</a> · <a href="{% url 'students:detail' student.pk %}?tab=scholarship">{{ student.full_name }}</a></p>
-  <h1>{{ application.scheme.name }} · {{ application.academic_year }}</h1>
-  <p>{{ student.full_name }} · {% translate "Admission number" %} {{ student.admission_number }} · {{ student.class_section }}
-     {% if student.status != "active" %}· <span class="status status-{{ student.status }}">{{ student.get_status_display }}</span>{% endif %}</p>
+  {% url 'scholarships:list' as back_url %}
+  {% blocktranslate with s=application.scheme.name y=application.academic_year asvar heading %}{{ s }} · {{ y }}{% endblocktranslate %}
+  {% page_title heading back=back_url back_label=_("Scholarships") %}
+    {% lead %}<a href="{% url 'students:detail' student.pk %}?tab=scholarship">{{ student.full_name }}</a> · {% translate "Admission number" %} {{ student.admission_number }} · {{ student.class_section }}
+      {% if student.status != "active" %}· <span class="status status-{{ student.status }}">{{ student.get_status_display }}</span>{% endif %}
+  {% endpage_title %}
 
   <section class="card">
     <div class="page-header">

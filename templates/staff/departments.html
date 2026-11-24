@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Departments and designations" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
-  <h1>{% translate "Departments and designations" %}</h1>
+  {% url 'core:data_tools' as back_url %}
+  {% page_title _("Departments and designations") back=back_url back_label=_("Setup") %}{% endpage_title %}
   <div class="two-columns">
     {% include "staff/_name_list.html" with what="department" title=_("Departments") items=departments %}
     {% include "staff/_name_list.html" with what="designation" title=_("Designations") items=designations %}

@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Signed undertaking" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{{ application.get_absolute_url }}">← {% translate "Back" %}</a></p>
-  <h1>{% translate "Signed undertaking" %}</h1>
-  <p>{{ application.student.full_name }} · {{ application.scheme.name }} {{ application.academic_year }}</p>
+  {% page_title _("Signed undertaking") back=application.get_absolute_url %}
+    {% lead %}{{ application.student.full_name }} · {{ application.scheme.name }} {{ application.academic_year }}
+  {% endpage_title %}
   <p class="muted">{% translate "The guardian signs an undertaking when the scholarship is given. It is kept on the student's Documents tab, where it is checked like other documents." %}</p>
 
   <section class="card form-card">

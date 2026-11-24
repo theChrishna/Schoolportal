@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{{ head.name }} · {% translate "Fee structure" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'fees:setup' %}?year={{ year.pk }}">← {% translate "Fee structure" %}</a></p>
+  {% url 'fees:setup' as setup_url %}
+  {% blocktranslate with fee=head.name c=school_class.name y=year.name asvar heading %}Who takes {{ fee }}: {{ c }}, {{ y }}{% endblocktranslate %}
+  {% concat setup_url "?year=" year.pk as back_url %}
+  {% page_title heading back=back_url back_label=_("Fee structure") %}{% endpage_title %}
   <section class="card">
-    <h1>{% blocktranslate with fee=head.name c=school_class.name y=year.name %}Who takes {{ fee }}: {{ c }}, {{ y }}{% endblocktranslate %}</h1>
     <p>{% translate "Tick the students who pay this fee. Students already charged for it cannot be taken off here; cancel their instalments on the student's Fees tab." %}</p>
     {% if students %}
       <form method="post">

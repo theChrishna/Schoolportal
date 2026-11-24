@@ -1,15 +1,14 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Kinds of leave" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p class="no-print"><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
-  <div class="page-header">
-    <h1>{% translate "Kinds of leave" %}</h1>
-    <a class="button button-inline" href="{% url 'staff:leave_kind_add' %}">{% translate "Add a kind of leave" %}</a>
-  </div>
-  <p class="muted">{% translate "A change to the days a year applies from the next leave year. Holidays and weekly days off inside a leave are not counted." %}</p>
+  {% url 'core:data_tools' as back_url %}
+  {% page_title _("Kinds of leave") back=back_url back_label=_("Setup") %}
+    {% lead %}{% translate "A change to the days a year applies from the next leave year. Holidays and weekly days off inside a leave are not counted." %}
+    {% actions %}<a class="button button-inline" href="{% url 'staff:leave_kind_add' %}">{% translate "Add a kind of leave" %}</a>
+  {% endpage_title %}
   {% if not kinds %}
     <section class="card">
       <p>{% translate "No kinds of leave yet. Start with the usual ones and change them if needed." %}</p>

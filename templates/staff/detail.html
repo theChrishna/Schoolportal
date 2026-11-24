@@ -1,28 +1,23 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{{ s.full_name }} · {% translate "Staff" %}{% endblock %}
 
 {% block content %}
-  <p class="no-print"><a href="{% url 'staff:list' %}">← {% translate "Staff" %}</a></p>
-  <div class="page-header">
-    <div>
-      <h1>{{ s.full_name }}</h1>
-      <p class="muted">{% translate "Staff number" %} {{ s.staff_number }} · {{ s.designation|default:_("no designation") }} · {{ s.department|default:_("no department") }} ·
-        <strong>{{ s.get_status_display }}</strong></p>
-    </div>
-    {% if can_edit %}
-      <div class="button-row no-print">
-        <a class="button-small" href="{% url 'staff:edit' s.pk %}">{% translate "Change details" %}</a>
-        {% if s.is_working %}
-          <a class="button-small" href="{% url 'staff:job' s.pk %}">{% translate "Change job" %}</a>
-          <a class="button-small" href="{% url 'staff:left' s.pk %}">{% translate "Left the institute" %}</a>
-        {% else %}
-          <a class="button-small" href="{% url 'staff:rejoin' s.pk %}">{% translate "Joined again" %}</a>
-        {% endif %}
-      </div>
+  {% url 'staff:list' as back_url %}
+  {% page_title s.full_name back=back_url back_label=_("Staff") %}
+    {% lead %}{% translate "Staff number" %} {{ s.staff_number }} · {{ s.designation|default:_("no designation") }} · {{ s.department|default:_("no department") }} ·
+      <strong>{{ s.get_status_display }}</strong>
+    {% actions %}{% if can_edit %}
+      <a class="button-small" href="{% url 'staff:edit' s.pk %}">{% translate "Change details" %}</a>
+      {% if s.is_working %}
+        <a class="button-small" href="{% url 'staff:job' s.pk %}">{% translate "Change job" %}</a>
+        <a class="button-small" href="{% url 'staff:left' s.pk %}">{% translate "Left the institute" %}</a>
+      {% else %}
+        <a class="button-small" href="{% url 'staff:rejoin' s.pk %}">{% translate "Joined again" %}</a>
+      {% endif %}
     {% endif %}
-  </div>
+  {% endpage_title %}
   <nav class="tabs no-print">{% for key, label in tabs %}<a href="?tab={{ key }}" {% if key == tab %}class="active"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 
   {% if tab == "details" %}
@@ -71,7 +66,7 @@
         {% if can_add_leave and leave_year %}<a class="button button-inline no-print" href="{% url 'staff:leave_add' %}?staff={{ s.pk }}">{% translate "Add leave" %}</a>{% endif %}
       </div>
       {% if not leave_year %}
-        <p class="muted">{% translate "The leave year is not set up yet. The head sets it up on Data tools → Leave year." %}</p>
+        <p class="muted">{% translate "The leave year is not set up yet. The head sets it up on Setup → Leave year." %}</p>
       {% else %}
         <div class="table-wrap"><table class="table">
           <thead><tr><th>{% translate "Kind of leave" %}</th><th>{% translate "Opening balance" %}</th><th>{% translate "Given this year" %}</th><th>{% translate "Carried forward" %}</th>

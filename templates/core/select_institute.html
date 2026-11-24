@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Choose the institute" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <h1>{% translate "Choose the institute you are working in" %}</h1>
+  {% page_title _("Choose the institute you are working in") %}
+    {% lead %}{% if request.tenant.institutes %}{% translate "You work in more than one institute. You see one institute's information at a time." %}{% endif %}
+  {% endpage_title %}
   {% if request.tenant.institutes %}
-    <p class="muted">{% translate "You work in more than one institute. You see one institute's information at a time." %}</p>
     <ul class="choice-list">
       {% for inst in request.tenant.institutes %}
         <li>

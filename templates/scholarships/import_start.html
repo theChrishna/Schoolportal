@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Add the scholarship list from a file" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
-  <h1>{% translate "Add the scholarship list from a file" %}</h1>
+  {% url 'core:data_tools' as back_url %}
+  {% page_title _("Add the scholarship list from a file") back=back_url back_label=_("Setup") %}{% endpage_title %}
   <section class="card">
     <h2>{% translate "1. Get the empty file" %}</h2>
     <p>{% blocktranslate %}One line per student and scheme. These columns must be filled: <strong>admission_number</strong>, <strong>scheme_code</strong>, <strong>academic_year</strong> (like 2026-27) and <strong>status</strong>: applied, being checked, approved, not approved or money paid. For “money paid”, also fill <strong>payment_amount</strong> and <strong>payment_date</strong> (DD-MM-YYYY).{% endblocktranslate %}</p>

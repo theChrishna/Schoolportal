@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Staff" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
   <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong> — {% translate "Staff" %}</div>
-  <div class="page-header no-print">
-    <h1>{% translate "Staff" %}</h1>
-    <div class="button-row">
-      <a class="button-small" href="{% url 'staff:leave_list' %}">{% translate "Leave" %}</a>
-      {% if can_edit %}<a class="button button-inline" href="{% url 'staff:create' %}">{% translate "Add a staff member" %}</a>{% endif %}
-    </div>
+  <div class="no-print">{# the printed list has its own heading #}
+    {% page_title _("Staff") %}
+      {% actions %}
+        {% if can_edit %}<a class="button button-inline" href="{% url 'staff:create' %}">{% translate "Add a staff member" %}</a>{% endif %}
+        <a class="button-small" href="{% url 'staff:leave_list' %}">{% translate "Leave" %}</a>
+    {% endpage_title %}
   </div>
   <form method="get" action="{% url 'staff:list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">

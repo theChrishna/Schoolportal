@@ -238,7 +238,7 @@ def check_rows(rows):
             r["errors"].append(_("admission number %(number)s already belongs to a student of this institute") % {"number": c["admission_number"]})
         school_class = classes.get(c["class_name"].lower())
         if c["class_name"] and school_class is None:
-            r["errors"].append(_("there is no class named “%(name)s”. Add it on Data tools → Classes and sections, "
+            r["errors"].append(_("there is no class named “%(name)s”. Add it on Setup → Classes and sections, "
                                  "or use the exact name of an existing class.") % {"name": c["class_name"]})
         elif school_class is not None:
             c["class_name"] = school_class.name
@@ -266,7 +266,7 @@ def create_preview(*, uploaded, user):
     """Read and check a file, and store the result for preview. Raises ImportFileError."""
     if current_year() is None:
         raise ImportFileError(_("There is no current academic year yet. The chairman or head sets it on "
-                                "Data tools → Academic years."))
+                                "Setup → Academic years."))
     headers, rows = read_file(uploaded)
     results = check_rows(rows)
     return StudentImport.objects.create(

@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Give someone access" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'core:access_list' %}">← {% translate "Who can use the portal" %}</a></p>
+  {% url 'core:access_list' as back_url %}
+  {% page_title _("Give someone access") back=back_url back_label=_("Who can use the portal") %}{% endpage_title %}
   <section class="card form-card">
-    <h1>{% translate "Give someone access" %}</h1>
 
     {% if form.non_field_errors %}
       <div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>

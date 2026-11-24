@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Check before saving" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p class="no-print"><a href="{% url 'scholarships:import' %}">← {% translate "Add the scholarship list from a file" %}</a></p>
-  <h1>{% blocktranslate with name=batch.file_name %}Check before saving: {{ name }}{% endblocktranslate %}</h1>
+  {% url 'scholarships:import' as back_url %}
+  {% blocktranslate with name=batch.file_name asvar heading %}Check before saving: {{ name }}{% endblocktranslate %}
+  {% page_title heading back=back_url back_label=_("Add the scholarship list from a file") %}{% endpage_title %}
   {% if batch.state != "preview" %}
     <section class="card"><p>{% blocktranslate with state=batch.get_state_display %}This file is: <strong>{{ state }}</strong>.{% endblocktranslate %} {% translate "Its lines are no longer kept." %}</p></section>
   {% elif expired %}

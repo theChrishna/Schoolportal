@@ -280,7 +280,7 @@ def check_leave(staff, leave_type, start, end, half, today=None):
     problems, notes = [], []
     year = current_year()
     if year is None:
-        return ZERO, [_("The leave year is not set up yet. The head sets it up on Data tools → Leave year.")], notes
+        return ZERO, [_("The leave year is not set up yet. The head sets it up on Setup → Leave year.")], notes
     if end < start:
         return ZERO, [_("The last day cannot be before the first day.")], notes
     if half and start != end:
@@ -292,7 +292,7 @@ def check_leave(staff, leave_type, start, end, half, today=None):
     if not entitled(staff, leave_type):
         problems.append(_("%(kind)s is for permanent staff only.") % {"kind": leave_type.name})
     if end > year.end_date and today > year.end_date:
-        problems.append(_("The new leave year has not been started yet. The head starts it on Data tools → Leave year."))
+        problems.append(_("The new leave year has not been started yet. The head starts it on Setup → Leave year."))
     elif start < year.start_date or end > year.end_date:
         problems.append(_("The leave must be inside the current leave year (%(a)s to %(b)s). A leave that runs into the next "
                           "year is added as two leaves, once the new leave year is started.") % {

@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Opening leave balances" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p class="no-print"><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
-  <h1>{% translate "Opening leave balances" %}</h1>
+  {% url 'core:data_tools' as back_url %}
+  {% page_title _("Opening leave balances") back=back_url back_label=_("Setup") %}{% endpage_title %}
   {% if not year %}
     <p class="alert">{% translate "Set up the leave year first." %} <a href="{% url 'staff:leave_year' %}">{% translate "Leave year" %}</a></p>
   {% elif not kinds %}

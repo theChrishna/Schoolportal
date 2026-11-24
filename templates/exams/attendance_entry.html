@@ -1,12 +1,11 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Enter attendance" %} · {{ exam.name }}{% endblock %}
 
 {% block content %}
-  <p><a href="{{ exam.get_absolute_url }}">← {{ exam.name }}</a></p>
+  {% page_title _("Enter attendance from a sheet") back=exam.get_absolute_url back_label=exam.name %}{% endpage_title %}
   <section class="card form-card">
-    <h1>{% translate "Enter attendance from a sheet" %}</h1>
     <p>{% translate "Look at the paper sheet. Type only the students marked absent. On the next screen you see their names and can check them against the sheet. Nothing is saved before you confirm." %}</p>
     {% if form.non_field_errors %}<div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
     <form method="post" novalidate>

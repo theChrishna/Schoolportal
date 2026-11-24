@@ -20,7 +20,7 @@ def require_current_year():
     year = current_year()
     if year is None:
         raise NotAllowed(_("There is no current academic year yet. The chairman or head sets it on "
-                           "Data tools → Academic years."))
+                           "Setup → Academic years."))
     return year
 
 

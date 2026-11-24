@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% if heading %}{{ heading }}{% else %}{% translate "Collections" %}{% endif %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <div class="page-header no-print">
-    <h1 id="list-heading">{{ heading }}</h1>
-    <div class="button-row">
-      {% include "_print_button.html" %}
-      {% if "finance.cash_close_submit" in request.tenant.perms %}<a class="button-small" href="{% url 'finance:hand_over' %}">{% translate "Hand over my cash" %}</a>{% endif %}
-    </div>
+  <div class="no-print">{# the printed list has its own heading #}
+    {% page_title heading heading_id="list-heading" %}
+      {% actions %}
+        {% include "_print_button.html" %}
+        {% if "finance.cash_close_submit" in request.tenant.perms %}<a class="button-small" href="{% url 'finance:hand_over' %}">{% translate "Hand over my cash" %}</a>{% endif %}
+    {% endpage_title %}
   </div>
   <form method="get" action="{% url 'finance:collections' %}" class="filters no-print" {% include "_live_form.html" %}>
     <label>{% translate "Day (DD-MM-YYYY)" %}<input type="text" name="day" value="{{ day|date:'d-m-Y' }}" size="10" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="DD-MM-YYYY" data-format="date" data-live-value="date"></label>

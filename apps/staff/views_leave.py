@@ -78,7 +78,7 @@ class LeaveAddView(InstitutePermissionRequiredMixin, View):
         if request.GET.get("staff", "").isdigit():
             initial["staff"] = request.GET["staff"]
         form = LeaveForm(initial=initial)
-        warnings = [] if rules.current_year() else [_("The leave year is not set up yet. The head sets it up on Data tools → Leave year.")]
+        warnings = [] if rules.current_year() else [_("The leave year is not set up yet. The head sets it up on Setup → Leave year.")]
         return self._page(request, form, warnings)
 
     def post(self, request):
