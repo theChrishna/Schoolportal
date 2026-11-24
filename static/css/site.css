@@ -33,6 +33,24 @@
   /* Fonts (see @font-face above) */
   --font-sans: "Portal Sans", "Portal Sans fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  /* Type scale (docs/design-reference.md "Typography"): the reference's 14px body is our 18px. Its small sizes
+     (12-13px) also become 18px; labels and help are told apart by weight and colour instead. Headings keep the
+     reference's proportions to the body. Nothing on screen is smaller than 18px. */
+  --text-body: 1rem;           /* 18px: body, labels, buttons, tables, help */
+  --text-h3: 1.111rem;         /* 20px: sub-headings, tile and choice titles, search label */
+  --text-h2: 1.333rem;         /* 24px: section titles, important lines */
+  --text-title: 2rem;          /* 36px: the page title (the reference's 30px at 14px body is 2.14x; 2x leaves room
+                                  for long Indian names) */
+  --text-figure: 1.778rem;     /* 32px: big figures */
+  --weight-regular: 400;
+  --weight-medium: 500;        /* labels, menu items */
+  --weight-semibold: 600;      /* headings, buttons, table headers, the current menu item */
+  --weight-bold: 700;          /* figures that must stand out */
+  --leading-body: 1.55;
+  --leading-tight: 1.3;        /* menu items, section titles */
+  --leading-heading: 1.2;      /* the page title */
+  --tracking-body: -0.01em;    /* as the reference; 0 on Hindi pages */
+  --tracking-title: -0.02em;
   /* Colours: docs/design-reference.md (approved 24-11-2026). Use these names; never type a colour elsewhere. */
   /* Surfaces */
   --bg: #f4f5f7;               /* page background */
@@ -78,7 +96,16 @@
 
 * { box-sizing: border-box; }
 
-html { font-size: 18px; }   /* base text size: 18px. Nothing on screen is smaller than 16px. */
+html { font-size: 18px; }   /* base text size: 18px. Nothing on screen is smaller than 18px (print excepted). */
+/* Hindi pages: no tightened letter-spacing (it breaks the line that joins Hindi letters), and taller lines so the
+   marks above and below letters are never cut. The page's language comes from <html lang>. */
+html:lang(hi) {
+  --tracking-body: 0;
+  --tracking-title: 0;
+  --leading-heading: 1.4;
+  --leading-tight: 1.5;
+  --leading-body: 1.65;
+}
 
 body {
   margin: 0;
@@ -87,13 +114,16 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv05";
   background: var(--bg);
   color: var(--text);
-  line-height: 1.55;
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
 }
 
 a { color: var(--accent); }
 a:hover { color: var(--accent-hover); }
-h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 0.75rem; }
-h2 { font-size: 1.3rem; line-height: 1.3; }
+h1 { font-size: var(--text-title); font-weight: var(--weight-semibold); line-height: var(--leading-heading); letter-spacing: var(--tracking-title); margin: 0 0 0.75rem; }
+h2 { font-size: var(--text-h2); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+h3 { font-size: var(--text-h3); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+code, kbd, pre { font-family: var(--font-mono); letter-spacing: 0; }
 
 /* --- Page frame: sidebar, top bar, page (templates/base.html) ----------------------- */
 
@@ -122,9 +152,9 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
 .account-menu form { margin: 0; }
 .account-menu .button-link { display: inline-flex; align-items: center; gap: 0.4rem; }
 .user-email { color: var(--muted); }
-.brand { display: inline-flex; align-items: center; min-height: var(--target); font-weight: 700; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+.brand { display: inline-flex; align-items: center; min-height: var(--target); font-weight: var(--weight-bold); font-size: var(--text-h3); color: var(--text); text-decoration: none; }
 .working-in { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-.working-in strong { font-size: 1.05rem; }
+.working-in strong { font-weight: var(--weight-semibold); }
 .working-in .button-small { gap: 0.4rem; }
 .topbar .menu-button { display: none; gap: 0.4rem; }  /* only below 1100px, with scripts */
 
@@ -145,14 +175,14 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
   min-height: var(--target);
   padding: 0.4rem 0.75rem;
   border-radius: 8px;
-  color: var(--text); font-weight: 600; line-height: 1.3; text-decoration: none;
+  color: var(--text); font-weight: var(--weight-medium); line-height: var(--leading-tight); text-decoration: none;
 }
 .nav-link .icon { color: var(--muted); }
 .nav-link:hover { background: var(--surface-muted); color: var(--text); }
 .nav-link.is-open { color: var(--accent); }
-.nav-link.is-current { background: var(--accent-tint); color: var(--accent); font-weight: 700; }
+.nav-link.is-current { background: var(--accent-tint); color: var(--accent); font-weight: var(--weight-semibold); }
 .nav-link.is-current .icon, .nav-link.is-open .icon { color: var(--accent); }
-.nav-link.is-strong { font-weight: 700; }
+.nav-link.is-strong { font-weight: var(--weight-semibold); }
 .sidebar-account { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
 .sidebar-account .user-email { margin: 0 0 0.25rem; padding: 0 0.75rem; overflow-wrap: anywhere; }
 .nav-sub { list-style: none; margin: 0.15rem 0 0.35rem; padding: 0 0 0 1.75rem; display: grid; gap: 0.15rem; }
@@ -206,7 +236,7 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
 /* --- Forms ----------------------------------------------------------------------- */
 
 .field { margin-bottom: 1.25rem; }
-.field label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
+.field label { display: block; margin-bottom: 0.35rem; font-weight: var(--weight-medium); }
 .field input, .field select, .field textarea {
   width: 100%;
   min-height: var(--target);
@@ -228,12 +258,12 @@ h2 { font-size: 1.3rem; line-height: 1.3; }
 main:focus { outline: none; }  /* the skip link moves focus here; the page itself needs no ring */
 .field-checkbox { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
 .field-checkbox .help, .field-checkbox .field-error { order: 3; flex-basis: 100%; margin: 0; }
-.field-checkbox label { margin: 0; order: 2; font-weight: 600; }
+.field-checkbox label { margin: 0; order: 2; font-weight: var(--weight-medium); }
 .field-checkbox input { width: 1.5rem; height: 1.5rem; min-height: 0; }
 .required { color: var(--muted); font-weight: 400; }
 .help { color: var(--muted); font-size: 1rem; margin: 0.35rem 0 0; }
 .field-error { color: var(--danger-text); font-weight: 600; margin: 0.35rem 0 0; }
-.form-section { font-size: 1.15rem; margin: 1.75rem 0 1rem; padding-top: 1.25rem; border-top: 2px solid var(--border); }
+.form-section { font-size: var(--text-h3); margin: 1.75rem 0 1rem; padding-top: 1.25rem; border-top: 2px solid var(--border); }
 .alert { background: var(--danger-bg); color: var(--danger-text); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-weight: 600; }
 .alert p { margin: 0; }
 .help-list { margin: 0 0 1.25rem; color: var(--muted); }
@@ -248,7 +278,7 @@ main:focus { outline: none; }  /* the skip link moves focus here; the page itsel
   width: 100%;
   min-height: var(--target);
   padding: 0.6rem 1.4rem;
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
   color: var(--on-accent);
   background: var(--accent);
   border: 0;
@@ -297,7 +327,7 @@ main:focus { outline: none; }  /* the skip link moves focus here; the page itsel
   color: var(--text);
   text-decoration: none;
 }
-.tile strong { font-size: 1.2rem; color: var(--accent); }
+.tile strong { font-size: var(--text-h3); font-weight: var(--weight-semibold); color: var(--accent); }
 .tile:hover { border-color: var(--accent); }
 
 /* --- Choosing an institute ----------------------------------------------------------- */
@@ -309,7 +339,7 @@ main:focus { outline: none; }  /* the skip link moves focus here; the page itsel
   padding: 1rem 1.25rem; text-align: left;
   background: var(--surface); border: 2px solid var(--border); border-radius: 10px;
 }
-.choice strong { font-size: 1.15rem; }
+.choice strong { font-size: var(--text-h3); font-weight: var(--weight-semibold); }
 .choice:hover { border-color: var(--accent); }
 
 /* --- Lists and tables ---------------------------------------------------------------- */
@@ -326,19 +356,19 @@ main:focus { outline: none; }  /* the skip link moves focus here; the page itsel
 .tabs a.active { background: var(--surface); border-color: var(--border); border-bottom: 2px solid var(--surface); color: var(--accent); }
 
 .search-box { margin: 0 0 1rem; }
-.search-box label { display: block; font-weight: 700; font-size: 1.1rem; margin-bottom: 0.4rem; }
+.search-box label { display: block; font-weight: var(--weight-semibold); font-size: var(--text-h3); margin-bottom: 0.4rem; }
 .search-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 .search-row input {
   flex: 1 1 20rem;
   min-height: 3.25rem;
   padding: 0.6rem 1rem;
-  font: inherit; font-size: 1.15rem;
+  font: inherit; font-size: var(--text-h3);
   border: 2px solid var(--field-border); border-radius: 8px;
 }
 .search-row .button { width: auto; }
 
 .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin-bottom: 1.25rem; }
-.filters label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 600; }
+.filters label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: var(--weight-medium); }
 .filters select, .filters input, .table input[type="text"], .table input[type="number"], .table select {
   min-height: var(--target);
   padding: 0.4rem 0.6rem;
@@ -349,7 +379,7 @@ main:focus { outline: none; }  /* the skip link moves focus here; the page itsel
 .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { text-align: left; vertical-align: top; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--border); }
-.table th { font-weight: 700; background: var(--surface-muted); }
+.table th { font-weight: var(--weight-semibold); background: var(--surface-muted); }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table td a { font-weight: 600; }
 .row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; }
@@ -375,7 +405,7 @@ code { font-size: 1rem; background: var(--surface-muted); padding: 0.05rem 0.35r
 .history { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.9rem; }
 .history li { padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); }
 .history li:last-child { padding-bottom: 0; border-bottom: 0; }
-.checklist-line { margin: 0.25rem 0 0; font-size: 1.1rem; }
+.checklist-line { margin: 0.25rem 0 0; font-size: var(--text-h3); }
 
 /* --- Messages and summaries ------------------------------------------------------------ */
 
@@ -394,7 +424,7 @@ code { font-size: 1rem; background: var(--surface-muted); padding: 0.05rem 0.35r
 
 .summary { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.25rem 0; }
 .summary-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 1.1rem; color: var(--muted); font-weight: 600; }
-.summary-number { display: block; font-size: 1.6rem; font-weight: 700; color: var(--text); }
+.summary-number { display: block; font-size: var(--text-figure); font-weight: var(--weight-bold); color: var(--text); }
 .summary-item.ok .summary-number { color: var(--ok-text); }
 .summary-item.bad .summary-number { color: var(--danger-text); }
 .summary-item.warn .summary-number { color: var(--warn-text); }
@@ -478,8 +508,8 @@ code { font-size: 1rem; background: var(--surface-muted); padding: 0.05rem 0.35r
 .big-figures { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem; }
 .big-figure { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 1.25rem; min-width: 14rem; }
 .big-figure span { display: block; font-weight: 600; }
-.big-figure strong { font-size: 1.8rem; }
-.big-line { font-size: 1.3rem; font-weight: 600; }
+.big-figure strong { font-size: var(--text-figure); font-weight: var(--weight-bold); }
+.big-line { font-size: var(--text-h2); font-weight: var(--weight-semibold); }
 .kind-field div > label:has(> input[type="radio"]) { font-size: 1.2rem; }
 .kind-field > div { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 .cheque-fields { border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 1rem; margin: 0 0 1.25rem; }

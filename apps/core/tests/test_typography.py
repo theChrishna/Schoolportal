@@ -50,3 +50,46 @@ class FontFileTests(SimpleTestCase):
         self.assertIn('<link rel="preload" href="{% static \'fonts/inter-4.1/Inter-latin.var.woff2\' %}" as="font" '
                       'type="font/woff2" crossorigin>', BASE)
         self.assertIn('--font-sans: "Portal Sans", "Portal Sans fallback"', CSS)
+
+
+def screen_css():
+    """The stylesheet without its @media print blocks (paper has its own sizes)."""
+    out, i = [], 0
+    while (j := CSS.find("@media print", i)) >= 0:
+        out.append(CSS[i:j])
+        k, depth = CSS.index("{", j) + 1, 1
+        while depth:
+            depth += {"{": 1, "}": -1}.get(CSS[k], 0)
+            k += 1
+        i = k
+    return "".join(out) + CSS[i:]
+
+
+def token(name, css=CSS):
+    return re.search(rf"--{name}:\s*([^;]+);", css).group(1).strip()
+
+
+class ScaleTests(SimpleTestCase):
+    def test_nothing_on_screen_is_smaller_than_18px(self):
+        for value, unit in re.findall(r"font-size:\s*([\d.]+)(rem|em|px|pt)", screen_css()):
+            size = float(value) * (18 if unit in ("rem", "em") else 1)
+            with self.subTest(size=f"{value}{unit}"):
+                self.assertNotEqual(unit, "pt", "pt sizes are for paper only")
+                self.assertGreaterEqual(size, 18)
+
+    def test_headings_keep_the_reference_proportions_to_the_body(self):
+        rem = lambda name: float(token(name).removesuffix("rem"))  # noqa: E731
+        self.assertEqual(rem("text-body"), 1.0)                     # 18px (the reference's 14px)
+        self.assertEqual(rem("text-title"), 2.0)                    # 36px page title
+        self.assertAlmostEqual(rem("text-h2") * 18, 24, delta=0.1)  # section title
+        self.assertAlmostEqual(rem("text-h3") * 18, 20, delta=0.1)  # sub-heading
+        self.assertIn("h1 { font-size: var(--text-title); font-weight: var(--weight-semibold);", CSS)
+
+    def test_hindi_pages_never_tighten_letters_and_get_taller_lines(self):
+        hindi = CSS[CSS.index("html:lang(hi) {"):]
+        hindi = hindi[:hindi.index("}")]
+        self.assertEqual(token("tracking-body", hindi), "0")
+        self.assertEqual(token("tracking-title", hindi), "0")
+        self.assertGreater(float(token("leading-heading", hindi)), float(token("leading-heading")))
+        self.assertGreater(float(token("leading-tight", hindi)), float(token("leading-tight")))
+        self.assertIn("letter-spacing: var(--tracking-body);", CSS)
