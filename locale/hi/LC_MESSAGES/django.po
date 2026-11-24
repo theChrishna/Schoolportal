@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 13:47+0530\n"
+"POT-Creation-Date: 2026-11-24 13:50+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -82,7 +82,7 @@ msgid "For example: section changed, or the class was entered wrongly."
 msgstr ""
 
 #: apps/academics/forms.py:42 templates/academics/years.html:15
-#: templates/scholarships/exams.html:12
+#: templates/scholarships/exams.html:13
 msgid "First day"
 msgstr ""
 
@@ -671,12 +671,12 @@ msgstr ""
 #: apps/dashboards/views.py:24 apps/dashboards/views.py:93
 #: templates/dashboards/scholarships.html:4 templates/home.html:77
 #: templates/scholarships/_results.html:3 templates/scholarships/absent.html:4
-#: templates/scholarships/absent.html:7 templates/scholarships/detail.html:7
-#: templates/scholarships/exams.html:4 templates/scholarships/exams.html:7
-#: templates/scholarships/list.html:4 templates/scholarships/list.html:8
-#: templates/scholarships/pay_back.html:7
+#: templates/scholarships/absent.html:8 templates/scholarships/detail.html:9
+#: templates/scholarships/exams.html:4 templates/scholarships/exams.html:8
+#: templates/scholarships/list.html:4 templates/scholarships/list.html:7
+#: templates/scholarships/pay_back.html:9
 #: templates/scholarships/repayment_form.html:4
-#: templates/scholarships/schemes.html:7
+#: templates/scholarships/schemes.html:8
 msgid "Scholarships"
 msgstr ""
 
@@ -830,7 +830,7 @@ msgstr ""
 msgid "Upload one zip file with scanned documents for many students."
 msgstr ""
 
-#: apps/core/views.py:261 templates/scholarships/import_preview.html:7
+#: apps/core/views.py:261 templates/scholarships/import_preview.html:9
 #: templates/scholarships/import_start.html:4
 #: templates/scholarships/import_start.html:8
 msgid "Add the scholarship list from a file"
@@ -1227,7 +1227,7 @@ msgid "File"
 msgstr ""
 
 #: apps/documents/forms.py:15 apps/exams/forms.py:43
-#: apps/scholarships/forms.py:110 templates/scholarships/repayment_form.html:36
+#: apps/scholarships/forms.py:110 templates/scholarships/repayment_form.html:37
 msgid "A PDF, JPG or PNG file, up to 10 MB."
 msgstr ""
 
@@ -1379,7 +1379,7 @@ msgstr ""
 msgid "Too old, not saved"
 msgstr ""
 
-#: apps/documents/services.py:98 templates/scholarships/list.html:55
+#: apps/documents/services.py:98 templates/scholarships/list.html:53
 msgid "Missing"
 msgstr ""
 
@@ -1572,7 +1572,7 @@ msgstr[1] ""
 #: templates/fees/_tab.html:12 templates/fees/agreed_list.html:22
 #: templates/fees/charge.html:14 templates/fees/concessions.html:10
 #: templates/fees/due.html:19 templates/fees/setup.html:12
-#: templates/scholarships/list.html:46
+#: templates/scholarships/list.html:44
 msgid "Academic year"
 msgstr ""
 
@@ -2681,7 +2681,7 @@ msgstr ""
 #: templates/fees/setup.html:92 templates/finance/collect_search.html:21
 #: templates/scholarships/_pay_back_results.html:6
 #: templates/scholarships/_results.html:16
-#: templates/scholarships/absent.html:15 templates/students/_results.html:16
+#: templates/scholarships/absent.html:14 templates/students/_results.html:16
 #: templates/students/detail.html:32 templates/students/import_preview.html:54
 #: templates/students/list.html:29
 msgid "Class"
@@ -2703,7 +2703,7 @@ msgstr ""
 #: templates/fees/_due_results.html:15 templates/fees/optional.html:18
 #: templates/fees/statement.html:16 templates/finance/_student_head.html:3
 #: templates/finance/collect_search.html:21 templates/finance/receipt.html:51
-#: templates/scholarships/detail.html:9 templates/students/_results.html:16
+#: templates/scholarships/detail.html:10 templates/students/_results.html:16
 #: templates/students/detail.html:9 templates/students/import_preview.html:54
 #: templates/students/print.html:9
 msgid "Admission number"
@@ -3977,7 +3977,7 @@ msgid "Date of application"
 msgstr ""
 
 #: apps/scholarships/forms.py:59 apps/scholarships/forms.py:95
-#: apps/scholarships/views.py:112 templates/scholarships/detail.html:16
+#: apps/scholarships/views.py:112 templates/scholarships/detail.html:18
 msgid "Amount sanctioned"
 msgstr ""
 
@@ -3986,7 +3986,7 @@ msgid "Can be filled in later, when the scholarship is approved."
 msgstr ""
 
 #: apps/scholarships/forms.py:61 apps/scholarships/forms.py:96
-#: templates/scholarships/detail.html:17
+#: templates/scholarships/detail.html:19
 msgid "Sanction letter number"
 msgstr ""
 
@@ -4010,7 +4010,7 @@ msgstr ""
 msgid "Date of payment"
 msgstr ""
 
-#: apps/scholarships/forms.py:102 templates/scholarships/detail.html:47
+#: apps/scholarships/forms.py:102 templates/scholarships/detail.html:49
 msgid "Reference number"
 msgstr ""
 
@@ -4018,7 +4018,7 @@ msgstr ""
 msgid "For example the transaction or sanction number."
 msgstr ""
 
-#: apps/scholarships/forms.py:104 templates/scholarships/detail.html:47
+#: apps/scholarships/forms.py:104 templates/scholarships/detail.html:49
 msgid "How the money went"
 msgstr ""
 
@@ -4032,8 +4032,8 @@ msgstr ""
 
 #: apps/scholarships/forms.py:129
 #: templates/scholarships/_pay_back_results.html:6
-#: templates/scholarships/detail.html:80
-#: templates/scholarships/repayment_form.html:10
+#: templates/scholarships/detail.html:82
+#: templates/scholarships/repayment_form.html:11
 msgid "Amount to pay back"
 msgstr ""
 
@@ -4053,7 +4053,7 @@ msgstr ""
 msgid "Date paid back"
 msgstr ""
 
-#: apps/scholarships/forms.py:138 templates/scholarships/detail.html:94
+#: apps/scholarships/forms.py:138 templates/scholarships/detail.html:96
 msgid "Receipt or reference number"
 msgstr ""
 
@@ -4072,7 +4072,7 @@ msgstr ""
 #: apps/scholarships/forms.py:154 apps/scholarships/models.py:159
 #: apps/scholarships/views.py:112 templates/exams/list.html:14
 #: templates/scholarships/_results.html:18
-#: templates/scholarships/absent.html:15 templates/scholarships/exams.html:12
+#: templates/scholarships/absent.html:14 templates/scholarships/exams.html:13
 msgid "Exam"
 msgstr ""
 
@@ -4144,7 +4144,7 @@ msgid ""
 msgstr ""
 
 #: apps/scholarships/importer.py:158 apps/staff/importer.py:138
-#: apps/students/importer.py:299 templates/scholarships/import_preview.html:12
+#: apps/students/importer.py:299 templates/scholarships/import_preview.html:13
 #: templates/staff/import_preview.html:19
 #: templates/students/import_preview.html:18
 msgid "This check is more than 24 hours old. Please upload the file again."
@@ -4241,7 +4241,7 @@ msgid "Payment"
 msgstr ""
 
 #: apps/scholarships/models.py:115 apps/scholarships/models.py:240
-#: templates/scholarships/detail.html:54 templates/scholarships/detail.html:100
+#: templates/scholarships/detail.html:56 templates/scholarships/detail.html:102
 msgid "Correction of a mistake"
 msgstr ""
 
@@ -4271,7 +4271,7 @@ msgstr ""
 
 #: apps/scholarships/models.py:158 apps/students/views.py:132
 #: templates/scholarships/_tab.html:3 templates/scholarships/detail.html:4
-#: templates/scholarships/list.html:32
+#: templates/scholarships/list.html:30
 msgid "Scholarship"
 msgstr ""
 
@@ -4282,7 +4282,7 @@ msgstr ""
 #: apps/scholarships/models.py:239 apps/scholarships/status.py:68
 #: templates/dashboards/_scholarships_body.html:12
 #: templates/scholarships/_pay_back_results.html:6
-#: templates/scholarships/detail.html:81
+#: templates/scholarships/detail.html:83
 #: templates/scholarships/pay_back.html:14
 msgid "Paid back"
 msgstr ""
@@ -4335,10 +4335,10 @@ msgstr ""
 msgid "All payment records were corrected"
 msgstr ""
 
-#: apps/scholarships/services.py:145 templates/scholarships/detail.html:30
-#: templates/scholarships/list.html:52
+#: apps/scholarships/services.py:145 templates/scholarships/detail.html:32
+#: templates/scholarships/list.html:50
 #: templates/scholarships/undertaking.html:4
-#: templates/scholarships/undertaking.html:8
+#: templates/scholarships/undertaking.html:7
 msgid "Signed undertaking"
 msgstr ""
 
@@ -4370,7 +4370,7 @@ msgstr ""
 
 #: apps/scholarships/status.py:19 apps/scholarships/views.py:112
 #: templates/scholarships/_results.html:17 templates/scholarships/_tab.html:9
-#: templates/scholarships/absent.html:15 templates/scholarships/detail.html:18
+#: templates/scholarships/absent.html:14 templates/scholarships/detail.html:20
 msgid "Money paid"
 msgstr ""
 
@@ -4382,16 +4382,16 @@ msgstr ""
 msgid "Excused"
 msgstr ""
 
-#: apps/scholarships/status.py:67 templates/scholarships/absent.html:25
-#: templates/scholarships/detail.html:86 templates/scholarships/list.html:11
+#: apps/scholarships/status.py:67 templates/scholarships/absent.html:24
+#: templates/scholarships/detail.html:88 templates/scholarships/list.html:11
 #: templates/scholarships/pay_back.html:4
 #: templates/scholarships/pay_back.html:13
-#: templates/scholarships/repayment_form.html:7
+#: templates/scholarships/repayment_form.html:9
 msgid "Must pay back"
 msgstr ""
 
-#: apps/scholarships/views.py:111 templates/scholarships/list.html:40
-#: templates/scholarships/schemes.html:14
+#: apps/scholarships/views.py:111 templates/scholarships/list.html:38
+#: templates/scholarships/schemes.html:13
 msgid "Scheme"
 msgstr ""
 
@@ -4403,9 +4403,9 @@ msgstr ""
 #: templates/finance/_collections_results.html:12
 #: templates/finance/_refund_table.html:5 templates/finance/cash_close.html:20
 #: templates/finance/cheques.html:33 templates/scholarships/_results.html:17
-#: templates/scholarships/_tab.html:9 templates/scholarships/detail.html:15
-#: templates/scholarships/import_preview.html:37
-#: templates/scholarships/list.html:29 templates/staff/_leave_results.html:6
+#: templates/scholarships/_tab.html:9 templates/scholarships/detail.html:17
+#: templates/scholarships/import_preview.html:38
+#: templates/scholarships/list.html:27 templates/staff/_leave_results.html:6
 #: templates/staff/_results.html:10 templates/staff/detail.html:86
 #: templates/staff/leave_list.html:27 templates/staff/list.html:25
 #: templates/students/print.html:43
@@ -4415,8 +4415,8 @@ msgstr ""
 #: apps/scholarships/views.py:112
 #: templates/scholarships/_pay_back_results.html:6
 #: templates/scholarships/_results.html:18
-#: templates/scholarships/detail.html:82
-#: templates/scholarships/repayment_form.html:11
+#: templates/scholarships/detail.html:84
+#: templates/scholarships/repayment_form.html:12
 msgid "Still to pay back"
 msgstr ""
 
@@ -4505,7 +4505,7 @@ msgid ""
 "any money."
 msgstr ""
 
-#: apps/scholarships/views.py:316 templates/scholarships/repayment_form.html:25
+#: apps/scholarships/views.py:316 templates/scholarships/repayment_form.html:26
 msgid "Next: check the details"
 msgstr ""
 
@@ -4751,11 +4751,11 @@ msgstr ""
 msgid "Yes, go back to “Absent from exam”"
 msgstr ""
 
-#: apps/scholarships/views.py:674 templates/scholarships/pay_back.html:9
+#: apps/scholarships/views.py:674 templates/scholarships/pay_back.html:8
 msgid "Scholarships paid back"
 msgstr ""
 
-#: apps/scholarships/views.py:674 templates/scholarships/pay_back.html:9
+#: apps/scholarships/views.py:674 templates/scholarships/pay_back.html:8
 msgid "Scholarship students who must pay back"
 msgstr ""
 
@@ -5041,7 +5041,7 @@ msgstr ""
 #: templates/finance/_collections_results.html:12
 #: templates/finance/_payment_rows.html:5 templates/finance/cash_closes.html:40
 #: templates/finance/cheques.html:33 templates/finance/receipt.html:49
-#: templates/scholarships/detail.html:47 templates/scholarships/detail.html:94
+#: templates/scholarships/detail.html:49 templates/scholarships/detail.html:96
 #: templates/staff/_holidays_results.html:6
 msgid "Date"
 msgstr ""
@@ -5728,7 +5728,7 @@ msgstr ""
 msgid "Leave"
 msgstr ""
 
-#: apps/staff/views.py:64 templates/scholarships/detail.html:119
+#: apps/staff/views.py:64 templates/scholarships/detail.html:121
 #: templates/staff/detail.html:102
 msgid "History"
 msgstr ""
@@ -6643,7 +6643,6 @@ msgid ""
 msgstr ""
 
 #: templates/_page_title.html:3 templates/documents/form.html:7
-#: templates/scholarships/undertaking.html:7
 msgid "Back"
 msgstr ""
 
@@ -6702,7 +6701,7 @@ msgstr ""
 #: templates/documents/bulk_start.html:7 templates/documents/types.html:7
 #: templates/fees/agreed_rule.html:8 templates/fees/setup.html:9
 #: templates/finance/accounts.html:8 templates/home.html:83
-#: templates/scholarships/import_start.html:7
+#: templates/scholarships/import_start.html:8
 #: templates/staff/departments.html:8 templates/staff/holidays.html:9
 #: templates/staff/import_start.html:8 templates/staff/leave_kinds.html:8
 #: templates/staff/leave_opening.html:8 templates/staff/leave_year.html:8
@@ -6717,7 +6716,7 @@ msgstr ""
 
 #: templates/academics/classes.html:14 templates/documents/types.html:22
 #: templates/fees/setup.html:45 templates/finance/accounts.html:14
-#: templates/scholarships/schemes.html:14 templates/staff/leave_kinds.html:21
+#: templates/scholarships/schemes.html:13 templates/staff/leave_kinds.html:21
 msgid "In use"
 msgstr ""
 
@@ -6728,15 +6727,15 @@ msgstr ""
 #: templates/academics/classes.html:22 templates/documents/types.html:29
 #: templates/documents/types.html:30 templates/documents/types.html:31
 #: templates/fees/setup.html:49 templates/fees/setup.html:100
-#: templates/finance/accounts.html:19 templates/scholarships/schemes.html:19
-#: templates/scholarships/schemes.html:20 templates/staff/leave_kinds.html:28
+#: templates/finance/accounts.html:19 templates/scholarships/schemes.html:18
+#: templates/scholarships/schemes.html:19 templates/staff/leave_kinds.html:28
 msgid "Yes"
 msgstr ""
 
 #: templates/academics/classes.html:22 templates/documents/types.html:31
 #: templates/fees/setup.html:49 templates/finance/accounts.html:19
-#: templates/scholarships/schemes.html:19
-#: templates/scholarships/schemes.html:20 templates/staff/leave_kinds.html:26
+#: templates/scholarships/schemes.html:18
+#: templates/scholarships/schemes.html:19 templates/staff/leave_kinds.html:26
 #: templates/staff/leave_kinds.html:28
 msgid "No"
 msgstr ""
@@ -6744,7 +6743,7 @@ msgstr ""
 #: templates/academics/classes.html:23 templates/academics/years.html:25
 #: templates/documents/types.html:32 templates/fees/setup.html:50
 #: templates/fees/setup.html:79 templates/finance/accounts.html:20
-#: templates/scholarships/schemes.html:21 templates/staff/leave_kinds.html:29
+#: templates/scholarships/schemes.html:20 templates/staff/leave_kinds.html:29
 #: templates/students/detail.html:58
 msgid "Change"
 msgstr ""
@@ -6979,7 +6978,7 @@ msgstr ""
 
 #: templates/accounts/change_password.html:20 templates/documents/form.html:20
 #: templates/fees/add_missed.html:29 templates/fees/cancel.html:33
-#: templates/form_page.html:22 templates/scholarships/repayment_form.html:19
+#: templates/form_page.html:22 templates/scholarships/repayment_form.html:20
 #: templates/staff/attendance_check.html:19 templates/students/_field.html:4
 #: templates/students/_field.html:6 templates/students/form.html:22
 msgid "required"
@@ -7066,7 +7065,7 @@ msgstr ""
 
 #: templates/core/_access_results.html:22
 #: templates/core/_access_results.html:25
-#: templates/scholarships/detail.html:126 templates/staff/detail.html:96
+#: templates/scholarships/detail.html:128 templates/staff/detail.html:96
 #: templates/staff/detail.html:108 templates/students/detail.html:80
 #: templates/students/detail.html:96
 msgid "the system"
@@ -7112,8 +7111,8 @@ msgstr ""
 msgid "Institute"
 msgstr ""
 
-#: templates/core/access_list.html:35 templates/scholarships/list.html:31
-#: templates/scholarships/list.html:54
+#: templates/core/access_list.html:35 templates/scholarships/list.html:29
+#: templates/scholarships/list.html:52
 msgid "All"
 msgstr ""
 
@@ -7122,7 +7121,7 @@ msgstr ""
 #: templates/fees/_tab.html:14 templates/fees/agreed_list.html:25
 #: templates/fees/concessions.html:12 templates/fees/due.html:25
 #: templates/fees/setup.html:15 templates/finance/collections.html:16
-#: templates/finance/today.html:13 templates/scholarships/list.html:58
+#: templates/finance/today.html:13 templates/scholarships/list.html:56
 #: templates/staff/attendance_month.html:18 templates/staff/detail.html:44
 #: templates/staff/holidays.html:12 templates/staff/leave_list.html:36
 #: templates/staff/leave_opening.html:17 templates/staff/list.html:31
@@ -7541,14 +7540,14 @@ msgid "files"
 msgstr ""
 
 #: templates/documents/bulk_preview.html:19
-#: templates/scholarships/import_preview.html:16
+#: templates/scholarships/import_preview.html:17
 #: templates/staff/import_preview.html:23
 #: templates/students/import_preview.html:22
 msgid "ready"
 msgstr ""
 
 #: templates/documents/bulk_preview.html:20
-#: templates/scholarships/import_preview.html:17
+#: templates/scholarships/import_preview.html:18
 #: templates/staff/import_preview.html:24
 #: templates/students/import_preview.html:23
 msgid "with problems"
@@ -7563,7 +7562,7 @@ msgid "students"
 msgstr ""
 
 #: templates/documents/bulk_preview.html:27
-#: templates/scholarships/import_preview.html:21
+#: templates/scholarships/import_preview.html:22
 #: templates/staff/import_preview.html:30
 #: templates/students/import_preview.html:30
 msgid "Nothing can be saved until every problem is fixed."
@@ -7615,27 +7614,27 @@ msgstr ""
 #: templates/finance/refund_note.html:21
 #: templates/scholarships/_pay_back_results.html:6
 #: templates/scholarships/_results.html:16
-#: templates/scholarships/absent.html:15
-#: templates/scholarships/import_preview.html:37
+#: templates/scholarships/absent.html:14
+#: templates/scholarships/import_preview.html:38
 msgid "Student"
 msgstr ""
 
 #: templates/documents/bulk_preview.html:50
-#: templates/scholarships/import_preview.html:37
+#: templates/scholarships/import_preview.html:38
 #: templates/staff/import_preview.html:54
 #: templates/students/import_preview.html:54
 msgid "Problems and things to check"
 msgstr ""
 
 #: templates/documents/bulk_preview.html:58
-#: templates/scholarships/import_preview.html:45
+#: templates/scholarships/import_preview.html:46
 #: templates/staff/import_preview.html:64
 #: templates/students/import_preview.html:64
 msgid "Problem:"
 msgstr ""
 
 #: templates/documents/bulk_preview.html:59
-#: templates/scholarships/import_preview.html:46
+#: templates/scholarships/import_preview.html:47
 #: templates/staff/import_preview.html:65
 #: templates/students/import_preview.html:65
 msgid "Check:"
@@ -7769,7 +7768,7 @@ msgid ""
 "deleted; switch them off instead. \"Used for\" decides who can see them."
 msgstr ""
 
-#: templates/documents/types.html:22 templates/scholarships/schemes.html:14
+#: templates/documents/types.html:22 templates/scholarships/schemes.html:13
 msgid "Short code"
 msgstr ""
 
@@ -8326,7 +8325,7 @@ msgstr ""
 #: templates/finance/_refund_table.html:5 templates/finance/cash_closes.html:40
 #: templates/finance/cheques.html:14 templates/finance/cheques.html:33
 #: templates/finance/receipt.html:55 templates/finance/refund_note.html:22
-#: templates/scholarships/detail.html:47 templates/scholarships/detail.html:94
+#: templates/scholarships/detail.html:49 templates/scholarships/detail.html:96
 msgid "Amount"
 msgstr ""
 
@@ -8464,16 +8463,16 @@ msgid "Yes, save the agreed fee"
 msgstr ""
 
 #: templates/fees/agreed_list.html:15 templates/finance/collect_search.html:9
-#: templates/home.html:54 templates/scholarships/list.html:21
+#: templates/home.html:54 templates/scholarships/list.html:19
 #: templates/students/list.html:13
 msgid "Find a student"
 msgstr ""
 
-#: templates/fees/agreed_list.html:17 templates/scholarships/list.html:23
+#: templates/fees/agreed_list.html:17 templates/scholarships/list.html:21
 msgid "Name or admission number"
 msgstr ""
 
-#: templates/fees/agreed_list.html:18 templates/scholarships/list.html:24
+#: templates/fees/agreed_list.html:18 templates/scholarships/list.html:22
 #: templates/staff/leave_list.html:22 templates/staff/list.html:20
 #: templates/students/list.html:17
 msgid "Search"
@@ -9738,7 +9737,7 @@ msgid "Scheme and exam"
 msgstr ""
 
 #: templates/scholarships/_pay_back_results.html:16
-#: templates/scholarships/detail.html:87
+#: templates/scholarships/detail.html:89
 #: templates/scholarships/repayment_form.html:4
 msgid "Record paying back"
 msgstr ""
@@ -9762,8 +9761,8 @@ msgid "Download as Excel"
 msgstr ""
 
 #: templates/scholarships/_results.html:16 templates/scholarships/_tab.html:9
-#: templates/scholarships/absent.html:15
-#: templates/scholarships/import_preview.html:37
+#: templates/scholarships/absent.html:14
+#: templates/scholarships/import_preview.html:38
 msgid "Scheme and year"
 msgstr ""
 
@@ -9772,7 +9771,7 @@ msgid "Sanctioned"
 msgstr ""
 
 #: templates/scholarships/_results.html:27
-#: templates/scholarships/absent.html:22 templates/scholarships/detail.html:38
+#: templates/scholarships/absent.html:21 templates/scholarships/detail.html:40
 msgid "Undertaking missing"
 msgstr ""
 
@@ -9780,7 +9779,7 @@ msgstr ""
 msgid "No scholarships match."
 msgstr ""
 
-#: templates/scholarships/_tab.html:4 templates/scholarships/list.html:14
+#: templates/scholarships/_tab.html:4 templates/scholarships/list.html:9
 msgid "Add an application"
 msgstr ""
 
@@ -9788,110 +9787,115 @@ msgstr ""
 msgid "No scholarship for this student."
 msgstr ""
 
-#: templates/scholarships/absent.html:9
+#: templates/scholarships/absent.html:8
 msgid "Scholarship students absent from the exam"
 msgstr ""
 
-#: templates/scholarships/absent.html:12
+#: templates/scholarships/absent.html:11
 msgid ""
 "For each student, the chairman or head confirms “Must pay back”, one at a "
 "time."
 msgstr ""
 
-#: templates/scholarships/absent.html:28
+#: templates/scholarships/absent.html:27
 msgid "No scholarship student is waiting here."
 msgstr ""
 
-#: templates/scholarships/absent.html:36
+#: templates/scholarships/absent.html:35
 msgid "Exam has started, but no attendance yet"
 msgstr ""
 
-#: templates/scholarships/absent.html:37
+#: templates/scholarships/absent.html:36
 msgid ""
 "These scholarship students have no attendance mark. They may have left the "
 "institute, or the attendance is not entered yet. The chairman or head can "
 "mark a student who did not sit the exam as absent, with a reason."
 msgstr ""
 
-#: templates/scholarships/absent.html:41 templates/scholarships/detail.html:88
+#: templates/scholarships/absent.html:40 templates/scholarships/detail.html:90
 msgid "Mark as absent from exam"
 msgstr ""
 
-#: templates/scholarships/detail.html:22
+#: templates/scholarships/detail.html:8
+#, python-format
+msgid "%(s)s · %(y)s"
+msgstr ""
+
+#: templates/scholarships/detail.html:24
 #, python-format
 msgid "Change to “%(label)s”"
 msgstr ""
 
-#: templates/scholarships/detail.html:24
+#: templates/scholarships/detail.html:26
 msgid "Record a payment"
 msgstr ""
 
-#: templates/scholarships/detail.html:35
+#: templates/scholarships/detail.html:37
 msgid "See the document"
 msgstr ""
 
-#: templates/scholarships/detail.html:39
+#: templates/scholarships/detail.html:41
 msgid "Use another signed undertaking"
 msgstr ""
 
-#: templates/scholarships/detail.html:39
+#: templates/scholarships/detail.html:41
 msgid "Add the signed undertaking"
 msgstr ""
 
-#: templates/scholarships/detail.html:43
+#: templates/scholarships/detail.html:45
 msgid "Payment records"
 msgstr ""
 
-#: templates/scholarships/detail.html:47 templates/scholarships/detail.html:94
+#: templates/scholarships/detail.html:49 templates/scholarships/detail.html:96
 msgid "Recorded by"
 msgstr ""
 
-#: templates/scholarships/detail.html:56 templates/scholarships/detail.html:103
+#: templates/scholarships/detail.html:58 templates/scholarships/detail.html:105
 msgid "Correct a mistake"
 msgstr ""
 
-#: templates/scholarships/detail.html:56 templates/scholarships/detail.html:103
+#: templates/scholarships/detail.html:58 templates/scholarships/detail.html:105
 msgid "Corrected"
 msgstr ""
 
-#: templates/scholarships/detail.html:63
+#: templates/scholarships/detail.html:65
 msgid "No payment recorded yet."
 msgstr ""
 
-#: templates/scholarships/detail.html:70 templates/scholarships/list.html:35
+#: templates/scholarships/detail.html:72 templates/scholarships/list.html:33
 msgid "University exam"
 msgstr ""
 
-#: templates/scholarships/detail.html:71
+#: templates/scholarships/detail.html:73
 msgid "Add an older exam by hand"
 msgstr ""
 
-#: templates/scholarships/detail.html:77
+#: templates/scholarships/detail.html:79
 msgid "added by hand"
 msgstr ""
 
-#: templates/scholarships/detail.html:78
+#: templates/scholarships/detail.html:80
 msgid "marked absent by hand"
 msgstr ""
 
-#: templates/scholarships/detail.html:83
+#: templates/scholarships/detail.html:85
 msgid "confirmed by"
 msgstr ""
 
-#: templates/scholarships/detail.html:89 templates/scholarships/detail.html:120
+#: templates/scholarships/detail.html:91 templates/scholarships/detail.html:122
 #, python-format
 msgid "Correct a mistake (go back to “%(to)s”)"
 msgstr ""
 
-#: templates/scholarships/detail.html:94
+#: templates/scholarships/detail.html:96
 msgid "Proof"
 msgstr ""
 
-#: templates/scholarships/detail.html:112
+#: templates/scholarships/detail.html:114
 msgid "No exam is followed up for this scholarship yet."
 msgstr ""
 
-#: templates/scholarships/detail.html:125
+#: templates/scholarships/detail.html:127
 msgid "Correction"
 msgstr ""
 
@@ -9906,71 +9910,71 @@ msgid ""
 "exams that start on or after the payment date are followed up."
 msgstr ""
 
-#: templates/scholarships/exams.html:12
+#: templates/scholarships/exams.html:13
 msgid "Followed up"
 msgstr ""
 
-#: templates/scholarships/exams.html:12
+#: templates/scholarships/exams.html:13
 msgid "Waiting to be followed up"
 msgstr ""
 
-#: templates/scholarships/exams.html:12
+#: templates/scholarships/exams.html:13
 msgid "Paid after the exam started"
 msgstr ""
 
-#: templates/scholarships/exams.html:21
+#: templates/scholarships/exams.html:22
 msgid "Follow up these students"
 msgstr ""
 
-#: templates/scholarships/exams.html:24
+#: templates/scholarships/exams.html:25
 msgid "No exams yet. Exams are added on the Exams page."
 msgstr ""
 
-#: templates/scholarships/import_preview.html:10
+#: templates/scholarships/import_preview.html:11
 #: templates/staff/import_preview.html:14
 #: templates/students/import_preview.html:13
 #, python-format
 msgid "This file is: <strong>%(state)s</strong>."
 msgstr ""
 
-#: templates/scholarships/import_preview.html:10
+#: templates/scholarships/import_preview.html:11
 #: templates/staff/import_preview.html:16
 #: templates/students/import_preview.html:15
 msgid "Its lines are no longer kept."
 msgstr ""
 
-#: templates/scholarships/import_preview.html:15
+#: templates/scholarships/import_preview.html:16
 #: templates/staff/import_preview.html:22
 #: templates/students/import_preview.html:21
 msgid "lines"
 msgstr ""
 
-#: templates/scholarships/import_preview.html:21
+#: templates/scholarships/import_preview.html:22
 #: templates/staff/import_preview.html:31
 #: templates/students/import_preview.html:31
 msgid "Fix the lines listed below in your file, then upload it again."
 msgstr ""
 
-#: templates/scholarships/import_preview.html:23
+#: templates/scholarships/import_preview.html:24
 msgid ""
 "Every line is fine. Saving adds or moves forward all these scholarships at "
 "once."
 msgstr ""
 
-#: templates/scholarships/import_preview.html:28
+#: templates/scholarships/import_preview.html:29
 #, python-format
 msgid "Save %(counter)s line"
 msgid_plural "Save %(counter)s lines"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/scholarships/import_preview.html:32
+#: templates/scholarships/import_preview.html:33
 #: templates/staff/import_preview.html:46
 #: templates/students/import_preview.html:46
 msgid "Cancel — nothing will be saved"
 msgstr ""
 
-#: templates/scholarships/import_preview.html:37
+#: templates/scholarships/import_preview.html:38
 #: templates/staff/import_preview.html:54
 #: templates/students/import_preview.html:54
 msgid "Line"
@@ -10018,72 +10022,72 @@ msgid "Files added recently"
 msgstr ""
 
 #: templates/scholarships/list.html:13 templates/scholarships/schemes.html:4
-#: templates/scholarships/schemes.html:9
+#: templates/scholarships/schemes.html:8
 msgid "Scholarship schemes"
 msgstr ""
 
-#: templates/scholarships/list.html:17
+#: templates/scholarships/list.html:15
 msgid "Records only: the portal does not collect, hold or send money."
 msgstr ""
 
-#: templates/scholarships/list.html:26 templates/staff/leave_list.html:24
+#: templates/scholarships/list.html:24 templates/staff/leave_list.html:24
 #: templates/staff/list.html:22 templates/students/list.html:19
 msgid "The list changes as you type. You can also press Search."
 msgstr ""
 
-#: templates/scholarships/list.html:42
+#: templates/scholarships/list.html:40
 msgid "All schemes"
 msgstr ""
 
-#: templates/scholarships/list.html:48
+#: templates/scholarships/list.html:46
 msgid "All years"
 msgstr ""
 
-#: templates/scholarships/list.html:59 templates/staff/leave_list.html:37
+#: templates/scholarships/list.html:57 templates/staff/leave_list.html:37
 #: templates/staff/list.html:32 templates/students/list.html:42
 msgid "Clear the search"
 msgstr ""
 
-#: templates/scholarships/repayment_form.html:9
+#: templates/scholarships/repayment_form.html:8
 #, python-format
 msgid "Record paying back: %(name)s"
 msgstr ""
 
-#: templates/scholarships/repayment_form.html:12
+#: templates/scholarships/repayment_form.html:13
 msgid ""
 "Paying back in parts is allowed. Each part needs a receipt or reference "
 "number, or a proof document."
 msgstr ""
 
-#: templates/scholarships/repayment_form.html:30
+#: templates/scholarships/repayment_form.html:31
 msgid "No proof document yet? Add a scan or photo first"
 msgstr ""
 
-#: templates/scholarships/repayment_form.html:31
+#: templates/scholarships/repayment_form.html:32
 msgid "It is kept on the student's Documents tab and can then be chosen above."
 msgstr ""
 
-#: templates/scholarships/repayment_form.html:34
+#: templates/scholarships/repayment_form.html:35
 msgid "Scan or photo of the receipt or proof"
 msgstr ""
 
-#: templates/scholarships/repayment_form.html:37
+#: templates/scholarships/repayment_form.html:38
 msgid "Add the proof document"
 msgstr ""
 
-#: templates/scholarships/schemes.html:10
+#: templates/scholarships/schemes.html:9
 msgid "Add a scheme"
 msgstr ""
 
-#: templates/scholarships/schemes.html:14
+#: templates/scholarships/schemes.html:13
 msgid "Who gives the money"
 msgstr ""
 
-#: templates/scholarships/schemes.html:14
+#: templates/scholarships/schemes.html:13
 msgid "University exam needed"
 msgstr ""
 
-#: templates/scholarships/schemes.html:24
+#: templates/scholarships/schemes.html:23
 msgid "No schemes yet."
 msgstr ""
 

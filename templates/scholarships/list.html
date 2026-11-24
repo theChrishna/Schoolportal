@@ -1,19 +1,17 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "Scholarships" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <div class="page-header">
-    <h1>{% translate "Scholarships" %}</h1>
-    <div class="button-row no-print">
+  {% page_title _("Scholarships") %}
+    {% actions %}
+      {% if can_edit %}<a class="button button-inline" href="{% url 'scholarships:create' %}">{% translate "Add an application" %}</a>{% endif %}
       <a class="button-small" href="{% url 'scholarships:absent' %}">{% translate "Absent from exam" %}</a>
       <a class="button-small" href="{% url 'scholarships:pay_back' %}">{% translate "Must pay back" %}</a>
       <a class="button-small" href="{% url 'scholarships:exams' %}">{% translate "Exams to follow up" %}</a>
       <a class="button-small" href="{% url 'scholarships:schemes' %}">{% translate "Scholarship schemes" %}</a>
-      {% if can_edit %}<a class="button button-inline" href="{% url 'scholarships:create' %}">{% translate "Add an application" %}</a>{% endif %}
-    </div>
-  </div>
+  {% endpage_title %}
   <p class="muted">{% translate "Records only: the portal does not collect, hold or send money." %}</p>
 
   <form method="get" action="{% url 'scholarships:list' %}" class="no-print" {% include "_live_form.html" %}>

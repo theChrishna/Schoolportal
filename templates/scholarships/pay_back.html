@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% if heading %}{{ heading }}{% else %}{% translate "Must pay back" %}{% endif %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <p class="no-print"><a href="{% url 'scholarships:list' %}">← {% translate "Scholarships" %}</a></p>
-  <div class="page-header">
-    <h1 id="list-heading">{% if show_paid %}{% translate "Scholarships paid back" %}{% else %}{% translate "Scholarship students who must pay back" %}{% endif %}</h1>
-    {% include "_print_button.html" %}
-  </div>
+  {% url 'scholarships:list' as back_url %}
+  {% if show_paid %}{% translate "Scholarships paid back" as heading %}{% else %}{% translate "Scholarship students who must pay back" as heading %}{% endif %}
+  {% page_title heading back=back_url back_label=_("Scholarships") heading_id="list-heading" %}
+    {% actions %}{% include "_print_button.html" %}
+  {% endpage_title %}
   <nav class="tabs no-print">
     <a href="?" data-live-tab="show" data-value="" {% if not show_paid %}class="active" aria-current="page"{% endif %}>{% translate "Must pay back" %}</a>
     <a href="?show=repaid" data-live-tab="show" data-value="repaid" {% if show_paid %}class="active" aria-current="page"{% endif %}>{% translate "Paid back" %}</a>
