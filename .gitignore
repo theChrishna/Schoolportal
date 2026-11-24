@@ -3,6 +3,44 @@
 .env.*
 !.env.example
 
+# Keys, certificates and credentials (never in Git)
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+
+# Database dumps and backups
+*.sql
+*.dump
+*.bak
+*.backup
+*.sql.gz
+backups/
+dumps/
+
+# Local Docker data folders (the compose volumes pgdata and storagedata live inside Docker; these are for any bind-mounted copies)
+pgdata/
+storagedata/
+postgres-data/
+seaweed-data/
+data/
+
+# Uploaded documents and local files (student documents are private and never go to Git)
+uploads/
+documents_private/
+*.log
+
+# Local tool caches
+.impeccable/
+.claude/settings.local.json
+
 # Python
 __pycache__/
 *.py[cod]
