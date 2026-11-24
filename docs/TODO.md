@@ -50,6 +50,22 @@ Built with these draft answers. Each can be changed later without new code (role
 - [ ] Later: admissions for the next academic year (today only the current year; a student admitted for next year would have no class this year).
 - [ ] Later: a different instalment plan for one student (today the class's plan applies; charging, "Correct the fee" and concessions all follow the class's plan).
 
+## New layout and design language (docs/design-reference.md)
+Approved on 24-11-2026. Owner's decisions:
+- [x] Page width: the 80% rule is dropped. The sidebar sits on the left edge, the content fills the rest, with a maximum content width on very large screens; forms stay narrower.
+- [x] Accent: option B, Peacock teal (`#0b6b6f`). Option A would look the same as the blue of info messages.
+- [x] Sidebar order by daily use: Home, Collect fees, New admission, Students, Fees due, Documents, then Scholarships, Staff and leave, Money and reports, Setup. Each role sees only what it can use.
+- [x] Narrow screens (below 1100 px): a "Menu" button opens the sidebar.
+- [x] Icons in the sidebar (Lucide), always with the word.
+- [x] The field-border fix is merged into main first (done).
+- [ ] The layout build itself: plan waiting for approval (sidebar, slim top bar, page title area).
+
+Recommended answers, used as drafts until the owner reviews them:
+- [ ] **Dark mode:** not now. The portal is used on office desktops and printed; the colour tokens are named so a dark set can be added later.
+- [ ] **"Module" cards on setup pages** (name, one sentence, the control on the right, "How does this work?" help inside the card): yes, starting with Setup (today's Data tools) and the fee and leave setup pages.
+- [ ] **Messages stay** at the top of the page until the next page; no toasts that disappear on their own.
+- [ ] **References:** the changelog link given first is not found; "Unified dashboard navigation" (12-10-2026), "Network Services navigation update" (15-01-2026) and the 2023 Zero Trust navigation post are used instead. Screenshots can be added to `docs/design-reference/` at any time; none are needed to start.
+
 ## GitHub
 - The code is on GitHub at https://github.com/theChrishna/Schoolportal (**private**; branch `main`).
 - **Push to GitHub after each finished step** (`git push`), after the tests pass.
