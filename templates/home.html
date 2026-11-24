@@ -1,13 +1,15 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Home" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <h1>{% if user.first_name %}{% blocktranslate with name=user.first_name %}Welcome, {{ name }}{% endblocktranslate %}{% else %}{% translate "Welcome" %}{% endif %}</h1>
+  {% if user.first_name %}{% blocktranslate with name=user.first_name asvar welcome %}Welcome, {{ name }}{% endblocktranslate %}{% else %}{% translate "Welcome" as welcome %}{% endif %}
+  {% page_title welcome %}
+    {% lead %}{% if request.tenant.institute %}{% blocktranslate with institute=request.tenant.institute.name roles=roles_here|join:", " %}You are working in <strong>{{ institute }}</strong> as {{ roles }}.{% endblocktranslate %}{% endif %}
+  {% endpage_title %}
 
   {% if request.tenant.institute %}
-    <p class="muted">{% blocktranslate with institute=request.tenant.institute.name roles=roles_here|join:", " %}You are working in <strong>{{ institute }}</strong> as {{ roles }}.{% endblocktranslate %}</p>
     {% if combined %}
       <section class="glance">
         <h2>{% translate "All institutes" %}</h2>

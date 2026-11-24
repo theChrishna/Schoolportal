@@ -1,0 +1,11 @@
+{% load i18n icons %}{# The page title area: {% page_title %} in apps/core/templatetags/page.py. #}
+<div class="page-title">
+  {% if back %}<p class="back-link no-print"><a href="{{ back }}">{% icon "arrow-left" %} {% if back_label %}{{ back_label }}{% else %}{% translate "Back" %}{% endif %}</a></p>{% endif %}
+  <div class="page-title-row">
+    <div class="page-title-text">
+      <h1{% if heading_id %} id="{{ heading_id }}"{% endif %}>{{ title }}</h1>
+      {% if lead %}<p class="page-lead">{{ lead }}</p>{% endif %}
+    </div>
+    {% if actions %}<div class="page-actions no-print">{{ actions }}</div>{% endif %}
+  </div>
+</div>
