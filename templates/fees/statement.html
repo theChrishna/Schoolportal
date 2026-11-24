@@ -3,6 +3,8 @@
 
 {% block title %}{{ student.full_name }} · {% translate "Fee statement" %}{% endblock %}
 
+{% block print_header %}{# this page has its own letterhead #}{% endblock %}
+
 {% block content %}
   <div class="button-row no-print">
     {% include "_print_button.html" %}

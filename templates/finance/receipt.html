@@ -9,6 +9,8 @@
   </style>
 {% endblock %}
 
+{% block print_header %}{# this page has its own letterhead #}{% endblock %}
+
 {% block content %}
   <div class="no-print">
     {% if new %}<p class="success-box">{% blocktranslate with n=receipt.display_number %}Saved. Receipt {{ n }}.{% endblocktranslate %}</p>{% endif %}

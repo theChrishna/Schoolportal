@@ -3,6 +3,8 @@
 
 {% block title %}{% translate "Attendance sheet" %} · {{ exam.name }}{% endblock %}
 
+{% block print_header %}{# this page has its own letterhead #}{% endblock %}
+
 {% block content %}
   <div class="button-row no-print">
     {% include "_print_button.html" %}
