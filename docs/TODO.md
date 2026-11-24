@@ -24,15 +24,16 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
   - [x] 10a. Shared per-line calculation (Fees tab, fees due list and dashboards always agree), "At a glance" on each home page, Money / Students / Scholarships dashboards with print and period choice
   - [x] 10b. The chairman's combined read-only view of all institutes
 - [ ] 11. Expenses: categories, bills attached, approval for large amounts
-- [ ] 12. Staff, attendance, leave (see `docs/staff.md`), in three commits:
+- [x] 12. Staff, attendance, leave (see `docs/staff.md`), in three commits:
   - [x] 12a. Staff records, departments and designations, holidays, working days, add many staff from a file
   - [x] 12b. Daily staff attendance and the monthly attendance sheet
-  - [ ] 12c. Leave: kinds of leave, leave year, balances (with opening balances), adding and approving leave
+  - [x] 12c. Leave: kinds of leave, leave year, balances (with opening balances), adding and approving leave
+- [ ] Later (leave): shorten a leave that has started ("came back early"); a leave across two leave years in one go; the share of earned leave when someone becomes permanent during the year (today: opening balances); leave asked for by staff themselves (today HR enters it).
 - [ ] 13. Payroll, posting salaries to the ledger as expense entries
 
 - [ ] Later: filters for the cheques, refunds and hand-overs lists, once those lists get long. Reuse the shared live-list piece (`apps/core/live.py`, `templates/_live_*.html`; see `docs/ui-guidelines.md`).
 - [ ] Screens still to build that will have a search or filters. Each reuses the shared live-list piece (`live_list()`, `_live_form.html`, `_live_list.html`) and gets a test in `apps/core/tests/test_live_lists.py` that another institute or a role without access sees nothing through the live results:
-  - [ ] Leave lists (with step 12c)
+  - [x] Leave list (built in step 12c)
   - [ ] Audit log screen (today only in Django admin)
   - [ ] Receipts list (search by receipt number, student, date range)
   - [ ] Payments list (by date, how it was paid, status)

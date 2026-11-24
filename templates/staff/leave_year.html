@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Leave year" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p class="no-print"><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
+  <h1>{% translate "Leave year" %}</h1>
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  {% if not year %}
+    <section class="card form-card">
+      <h2>{% translate "Set up the leave year" %}</h2>
+      <p>{% translate "Choose the first day of the current leave year. Most institutes use January to December." %}</p>
+      {% for e in form.non_field_errors %}<p class="alert">{{ e }}</p>{% endfor %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}{% include "finance/_field.html" %}{% endfor %}
+        <button type="submit" name="step" value="first_check" class="button button-inline">{% translate "Check" %}</button>
+      </form>
+    </section>
+  {% else %}
+    <section class="card">
+      <h2>{% blocktranslate with a=year.start_date|date:"d-m-Y" b=year.end_date|date:"d-m-Y" %}Current leave year: {{ a }} to {{ b }}{% endblocktranslate %}</h2>
+      {% if not kinds_count %}<p class="alert">{% translate "There are no kinds of leave yet." %} <a href="{% url 'staff:leave_kinds' %}">{% translate "Kinds of leave" %}</a></p>{% endif %}
+    </section>
+    <section class="card">
+      <h2>{% translate "Start the new leave year" %}</h2>
+      <p>{% blocktranslate with a=plan.start|date:"d-m-Y" b=plan.end|date:"d-m-Y" %}The new leave year runs from {{ a }} to {{ b }}.{% endblocktranslate %}</p>
+      <p>{% translate "What will happen:" %}</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Kind of leave" %}</th><th>{% translate "Staff" %}</th><th>{% translate "Days given in all" %}</th><th>{% translate "Days carried forward in all" %}</th></tr></thead>
+          <tbody>
+            {% for line in plan.kinds %}
+              <tr><td>{{ line.type.name }}</td><td>{{ line.staff }}</td><td>{{ line.given|floatformat:"-1" }}</td><td>{{ line.carried|floatformat:"-1" }}</td></tr>
+            {% empty %}<tr><td colspan="4" class="muted">{% translate "There are no kinds of leave with days a year." %}</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <ul class="help-list">
+        <li>{% translate "Each working staff member gets the days a year of each kind of leave they can take. Staff who join later in the year get a share." %}</li>
+        <li>{% translate "Days left at the end of the year are carried forward only for kinds of leave that allow it, up to the most days set for that kind. Other days left are not carried forward." %}</li>
+        <li>{% translate "Leave without pay has no balance." %}</li>
+      </ul>
+      {% if plan.waiting_old %}
+        <p class="alert">{% blocktranslate count n=plan.waiting_old %}{{ n }} leave of the old year is still waiting. Approve or refuse it first.{% plural %}{{ n }} leaves of the old year are still waiting. Approve or refuse them first.{% endblocktranslate %} <a href="{% url 'staff:leave_list' %}">{% translate "Leave" %}</a></p>
+      {% elif not plan.ready %}
+        <p class="muted">{% blocktranslate with d=plan.start|date:"d-m-Y" %}This can be done on or after {{ d }}.{% endblocktranslate %}</p>
+      {% else %}
+        <form method="post">
+          {% csrf_token %}
+          <p><strong>{% translate "This is done once a year and cannot be undone." %}</strong></p>
+          <button type="submit" name="step" value="next_save" class="button button-inline">{% blocktranslate with a=plan.start|date:"d-m-Y" %}Yes, start the new leave year from {{ a }}{% endblocktranslate %}</button>
+        </form>
+      {% endif %}
+    </section>
+    {% if years|length > 1 %}
+      <section class="card">
+        <h2>{% translate "Earlier leave years" %}</h2>
+        <ul class="plain-list">{% for y in years %}{% if not y.is_current %}<li>{{ y.start_date|date:"d-m-Y" }} – {{ y.end_date|date:"d-m-Y" }}</li>{% endif %}{% endfor %}</ul>
+      </section>
+    {% endif %}
+  {% endif %}
+{% endblock %}

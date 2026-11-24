@@ -235,3 +235,141 @@ class AttendanceChange(TenantModel):
 
     def delete(self, *args, **kwargs):
         raise PermissionError("Attendance changes are never deleted.")
+
+
+# --- Leave (step 12c) ----------------------------------------------------------------------------------------------
+
+
+class LeaveType(TenantModel):
+    """A kind of leave and its rules. A change to the days applies from the next leave year."""
+
+    code = models.CharField(_("short code"), max_length=10, help_text=_("For example: CL"))
+    name = models.CharField(_("name"), max_length=100, help_text=_("For example: Casual leave"))
+    days_per_year = models.DecimalField(_("days a year"), max_digits=5, decimal_places=1, null=True, blank=True,
+                                        help_text=_("Leave empty for no limit (for example leave without pay)."))
+    carry_forward_max = models.DecimalField(_("most days carried into the next year"), max_digits=5, decimal_places=1,
+                                            null=True, blank=True,
+                                            help_text=_("Leave empty if days left at the end of the year are not carried forward."))
+    max_per_leave = models.DecimalField(
+        _("most days for one leave"), max_digits=5, decimal_places=1, null=True, blank=True,
+        help_text=_("For leave that is not a yearly balance, for example maternity leave (182). Leave empty otherwise."))
+    half_days = models.BooleanField(_("half days allowed"), default=True)
+    permanent_only = models.BooleanField(_("permanent staff only"), default=False)
+    paid = models.BooleanField(_("paid leave"), default=True)
+    certificate_after = models.PositiveSmallIntegerField(
+        _("certificate needed for more than this many days in a row"), null=True, blank=True,
+        help_text=_("For example 3 for medical leave. Leave empty if no certificate is needed."))
+    is_active = models.BooleanField(_("in use"), default=True)
+
+    class Meta:
+        ordering = ["name"]
+        constraints = [models.UniqueConstraint(fields=["institute", "code"], name="staff_leave_type_code_unique")]
+
+    def __str__(self):
+        return f"{self.name} ({self.code})"
+
+    @property
+    def limited(self):
+        return self.days_per_year is not None
+
+
+class LeaveYear(TenantModel):
+    """The leave year (January to December unless the institute chose otherwise). One is current."""
+
+    start_date = models.DateField(_("first day"))
+    end_date = models.DateField(_("last day"))
+    is_current = models.BooleanField(default=False)
+    started_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+
+    class Meta:
+        ordering = ["-start_date"]
+        constraints = [
+            models.UniqueConstraint(fields=["institute", "start_date"], name="staff_leave_year_start_unique"),
+            models.UniqueConstraint(fields=["institute"], condition=Q(is_current=True), name="staff_leave_year_one_current"),
+        ]
+
+    def __str__(self):
+        if self.start_date.month == 1 and self.start_date.day == 1:
+            return str(self.start_date.year)
+        return f"{self.start_date:%d-%m-%Y} – {self.end_date:%d-%m-%Y}"
+
+
+class Leave(TenantModel):
+    """One leave of one person. Status only moves forward: waiting → approved / refused; waiting or approved → cancelled."""
+
+    class Status(models.TextChoices):
+        WAITING = "waiting", _("Waiting for approval")
+        APPROVED = "approved", _("Approved")
+        REFUSED = "refused", _("Refused")
+        CANCELLED = "cancelled", _("Cancelled")
+
+    class Half(models.TextChoices):
+        WHOLE = "", _("Whole days")
+        FIRST = "first", _("Half day: first half")
+        SECOND = "second", _("Half day: second half")
+
+    staff = models.ForeignKey(StaffMember, on_delete=models.PROTECT, related_name="leaves")
+    leave_type = models.ForeignKey(LeaveType, on_delete=models.PROTECT, related_name="leaves")
+    leave_year = models.ForeignKey(LeaveYear, on_delete=models.PROTECT, related_name="leaves")
+    start = models.DateField()
+    end = models.DateField()
+    half = models.CharField(max_length=6, choices=Half.choices, blank=True, default="")
+    days = models.DecimalField(max_digits=5, decimal_places=1)  # working days only (holidays and days off not counted)
+    reason = models.CharField(_("reason"), max_length=300, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.WAITING)
+    entered_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.CharField(max_length=300, blank=True)
+    # The approver's login was not linked to a staff record, so the portal could not check it was not their own leave.
+    approver_not_linked = models.BooleanField(default=False)
+    cancelled_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancel_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ["-start", "-created_at"]
+        indexes = [models.Index(fields=["institute", "status"], name="staff_leave_status")]
+
+    def __str__(self):
+        return f"{self.staff.full_name}: {self.leave_type.code} {self.start:%d-%m-%Y}"
+
+    def get_absolute_url(self):
+        return reverse("staff:leave_detail", args=[self.pk])
+
+
+class LeaveEntry(TenantModel):
+    """
+    The leave balance, as entries that are only ever added: balance = the sum of `days`.
+    Opening balance, days for the year, share for joining in the year and carried forward add days;
+    an approved leave takes them; a cancelled approved leave gives them back.
+    """
+
+    class Kind(models.TextChoices):
+        OPENING = "opening", _("Opening balance")
+        YEARLY = "yearly", _("Days for the year")
+        JOINED = "joined", _("Share for joining during the year")
+        CARRIED = "carried", _("Carried forward from last year")
+        TAKEN = "taken", _("Leave taken")
+        RETURNED = "returned", _("Leave cancelled: days given back")
+
+    staff = models.ForeignKey(StaffMember, on_delete=models.PROTECT, related_name="leave_entries")
+    leave_type = models.ForeignKey(LeaveType, on_delete=models.PROTECT, related_name="+")
+    leave_year = models.ForeignKey(LeaveYear, on_delete=models.PROTECT, related_name="+")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    days = models.DecimalField(max_digits=6, decimal_places=1)
+    leave = models.ForeignKey(Leave, on_delete=models.PROTECT, null=True, blank=True, related_name="entries")
+    note = models.CharField(max_length=200, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+
+    class Meta:
+        ordering = ["created_at", "pk"]
+        indexes = [models.Index(fields=["institute", "leave_year", "staff"], name="staff_leave_entry_year")]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise PermissionError("Leave balance entries are never changed.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise PermissionError("Leave balance entries are never deleted.")

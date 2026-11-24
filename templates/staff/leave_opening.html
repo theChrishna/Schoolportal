@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Opening leave balances" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p class="no-print"><a href="{% url 'core:data_tools' %}">← {% translate "Data tools" %}</a></p>
+  <h1>{% translate "Opening leave balances" %}</h1>
+  {% if not year %}
+    <p class="alert">{% translate "Set up the leave year first." %} <a href="{% url 'staff:leave_year' %}">{% translate "Leave year" %}</a></p>
+  {% elif not kinds %}
+    <p class="alert">{% translate "Add the kinds of leave first." %} <a href="{% url 'staff:leave_kinds' %}">{% translate "Kinds of leave" %}</a></p>
+  {% else %}
+    <p>{% blocktranslate with y=year %}Type the days each person still has today (leave year {{ y }}), from the paper register. Only the lines you change are saved, after a check page. Every change is kept.{% endblocktranslate %}</p>
+    <form method="get" class="filters no-print">
+      <label>{% translate "Kind of leave" %}<select name="kind" data-auto-submit>{% for k in kinds %}<option value="{{ k.pk }}" {% if k == kind %}selected{% endif %}>{{ k.name }}</option>{% endfor %}</select></label>
+      <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
+    </form>
+    {% for e in errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
+    <form method="post" novalidate>
+      {% csrf_token %}<input type="hidden" name="kind" value="{{ kind.pk }}">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>{% translate "Staff number" %}</th><th>{% translate "Name" %}</th><th>{% translate "Department" %}</th><th>{% blocktranslate with k=kind.code %}{{ k }} days left{% endblocktranslate %}</th></tr></thead>
+          <tbody>
+            {% for line in lines %}
+              <tr><td>{{ line.staff.staff_number }}</td><td>{{ line.staff.full_name }}</td><td>{{ line.staff.department|default:"—" }}</td>
+                <td><input type="text" name="days_{{ line.staff.pk }}" value="{{ line.typed }}" size="6" inputmode="decimal" autocomplete="off"
+                           aria-label="{% blocktranslate with n=line.staff.full_name %}Days left for {{ n }}{% endblocktranslate %}"></td></tr>
+            {% empty %}<tr><td colspan="4" class="muted">{% translate "No working staff can take this kind of leave." %}</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if lines %}<button type="submit" name="step" value="check" class="button button-inline">{% translate "Check" %}</button>{% endif %}
+    </form>
+  {% endif %}
+{% endblock %}

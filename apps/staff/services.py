@@ -19,6 +19,9 @@ def create_staff(*, request, data, actor=None):
                                details={"department": str(staff.department or ""), "designation": str(staff.designation or ""),
                                         "job_kind": staff.job_kind},
                                changed_by=request.user if request else actor)
+    from . import leave
+
+    leave.give_joining_share(staff=staff, actor=request.user if request else actor)
     if request is not None:
         audit.record("staff_added", request=request, target=staff)
     return staff
@@ -75,4 +78,7 @@ def rejoin(*, request, staff, joining_date, reason):
     staff.save(update_fields=["status", "joining_date", "left_on", "left_reason", "updated_at"])
     StaffChange.objects.create(staff=staff, kind=StaffChange.Kind.REJOINED, effective_date=joining_date, reason=reason,
                                changed_by=request.user)
+    from . import leave
+
+    leave.give_joining_share(staff=staff, actor=request.user)
     audit.record("staff_rejoined", request=request, target=staff, changes={"date": str(joining_date)})

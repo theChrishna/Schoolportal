@@ -11,7 +11,7 @@ from apps.core.fields import DateDMYField
 from apps.students.services import clean_text, normalize_phone
 
 from .calendar import WEEKDAY_NAMES
-from .models import Department, Designation, Holiday, JobKind, StaffMember, WorkingWeek
+from .models import Department, Designation, Holiday, JobKind, Leave, LeaveType, StaffMember, StaffStatus, WorkingWeek
 
 
 def _phone(value):
@@ -154,3 +154,68 @@ class StaffImportForm(forms.Form):
         if f.size > self.MAX_BYTES:
             raise forms.ValidationError(_("The file is bigger than 5 MB. Split it into smaller files."))
         return f
+
+
+# --- Leave ---------------------------------------------------------------------------------------------------------
+
+
+class StaffChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return f"{obj.full_name} ({obj.staff_number})"
+
+
+class LeaveForm(forms.Form):
+    staff = StaffChoiceField(label=_("Staff member"), queryset=StaffMember.unscoped.none(), empty_label=_("Choose…"))
+    leave_type = forms.ModelChoiceField(label=_("Kind of leave"), queryset=LeaveType.unscoped.none(), empty_label=_("Choose…"))
+    start = DateDMYField(label=_("First day of leave"))
+    end = DateDMYField(label=_("Last day of leave"), required=False,
+                       help_text=_("Leave empty for a leave of one day. Write it as DD-MM-YYYY."))
+    half = forms.ChoiceField(label=_("Whole days or half a day"), choices=Leave.Half.choices, required=False)
+    reason = forms.CharField(label=_("Reason"), max_length=300, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["staff"].queryset = StaffMember.objects.filter(status=StaffStatus.WORKING).order_by("full_name")
+        self.fields["leave_type"].queryset = LeaveType.objects.filter(is_active=True)
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("start") and not cleaned.get("end"):
+            cleaned["end"] = cleaned["start"]
+        return cleaned
+
+
+class LeaveTypeForm(forms.ModelForm):
+    class Meta:
+        model = LeaveType
+        fields = ["code", "name", "days_per_year", "carry_forward_max", "max_per_leave", "half_days", "permanent_only", "paid",
+                  "certificate_after", "is_active"]
+
+    def clean_code(self):
+        code = self.cleaned_data["code"].strip().upper()
+        if LeaveType.objects.filter(code__iexact=code).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError(_("Another kind of leave already has this code."))
+        return code
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("days_per_year") is None and cleaned.get("carry_forward_max") is not None:
+            self.add_error("carry_forward_max", _("Leave with no limit is not carried forward. Leave this empty."))
+        if cleaned.get("days_per_year") is not None and cleaned.get("max_per_leave") is not None:
+            self.add_error("max_per_leave", _("Use either days a year or most days for one leave, not both."))
+        for name in ("days_per_year", "carry_forward_max", "max_per_leave"):
+            if cleaned.get(name) is not None and (cleaned[name] < 0 or cleaned[name] * 2 != int(cleaned[name] * 2)):
+                self.add_error(name, _("Write whole or half days, for example 12 or 7.5."))
+        return cleaned
+
+    def validate_unique(self):
+        pass  # checked above, within the current institute
+
+
+class LeaveYearForm(forms.Form):
+    start = DateDMYField(label=_("First day of the leave year"),
+                         help_text=_("Usually 01-01 (January to December). Write it as DD-MM-YYYY."))
+
+
+class ReasonForm(forms.Form):
+    reason = forms.CharField(label=_("Why"), widget=forms.Textarea(attrs={"rows": 2}), max_length=300)

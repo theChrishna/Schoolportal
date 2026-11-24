@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Leave" %}: {{ item.staff.full_name }} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <p class="no-print"><a href="{% url 'staff:leave_list' %}">← {% translate "Leave" %}</a></p>
+  <div class="page-header">
+    <div>
+      <h1>{{ item.leave_type.name }}: {{ item.staff.full_name }}</h1>
+      <p class="muted"><strong>{{ item.get_status_display }}</strong></p>
+    </div>
+    <div class="button-row no-print">
+      {% if can_decide and not decide_refusal %}
+        <a class="button button-inline" href="{% url 'staff:leave_approve' item.pk %}">{% translate "Approve" %}</a>
+        <a class="button-small" href="{% url 'staff:leave_refuse' item.pk %}">{% translate "Refuse" %}</a>
+      {% endif %}
+      {% if can_cancel %}<a class="button-small" href="{% url 'staff:leave_cancel' item.pk %}">{% translate "Cancel the leave" %}</a>{% endif %}
+    </div>
+  </div>
+  {% if can_decide and decide_refusal %}<p class="alert">{{ decide_refusal }}</p>{% endif %}
+  <section class="card">
+    <dl class="details">
+      <dt>{% translate "Staff member" %}</dt><dd><a href="{{ item.staff.get_absolute_url }}?tab=leave">{{ item.staff.full_name }}</a> ({{ item.staff.staff_number }})</dd>
+      <dt>{% translate "When" %}</dt><dd>{{ item.when }}</dd>
+      <dt>{% translate "Leave days" %}</dt><dd>{{ days }} <span class="muted">({% translate "holidays and weekly days off are not counted" %})</span></dd>
+      <dt>{% translate "Reason" %}</dt><dd>{{ item.reason|default:"—" }}</dd>
+      <dt>{% translate "Added by" %}</dt><dd>{{ item.entered_by.email|default:"—" }}, {{ item.created_at|date:"d-m-Y H:i" }}</dd>
+      {% if item.decided_by %}
+        <dt>{% if item.status == "refused" %}{% translate "Refused by" %}{% else %}{% translate "Approved by" %}{% endif %}</dt>
+        <dd>{{ item.decided_by.email }}, {{ item.decided_at|date:"d-m-Y H:i" }}{% if item.decision_note %} — {{ item.decision_note }}{% endif %}
+          {% if item.approver_not_linked %}<br><span class="muted">{% translate "Their login was not linked to a staff record; they confirmed it was not their own leave." %}</span>{% endif %}</dd>
+      {% endif %}
+      {% if item.cancelled_by %}<dt>{% translate "Cancelled by" %}</dt><dd>{{ item.cancelled_by.email }}, {{ item.cancelled_at|date:"d-m-Y H:i" }} — {{ item.cancel_reason }}</dd>{% endif %}
+      {% if balance and item.leave_type.limited %}
+        <dt>{% blocktranslate with k=item.leave_type.name %}{{ k }} left now{% endblocktranslate %}</dt>
+        <dd>{{ balance.left|floatformat:"-1" }}{% if balance.waiting %} <span class="muted">({% blocktranslate with n=balance.waiting|floatformat:"-1" %}{{ n }} days waiting for approval{% endblocktranslate %})</span>{% endif %}</dd>
+      {% endif %}
+    </dl>
+  </section>
+{% endblock %}

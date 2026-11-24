@@ -1,0 +1,17 @@
+{% load i18n %}
+{# The results part of the leave list. The full page includes it; live search gets only this. #}
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Department" %}</th><th>{% translate "Kind of leave" %}</th><th>{% translate "When" %}</th>
+      <th>{% translate "Days" %}</th><th>{% translate "Status" %}</th><th class="no-print"></th></tr></thead>
+    <tbody>
+      {% for l in leaves %}
+        <tr><td>{{ l.staff.full_name }} <span class="muted">({{ l.staff.staff_number }})</span></td><td>{{ l.staff.department|default:"—" }}</td>
+          <td>{{ l.leave_type.name }}</td><td>{{ l.when }}</td><td>{{ l.days|floatformat:"-1" }}</td><td>{{ l.get_status_display }}</td>
+          <td class="no-print"><a href="{{ l.get_absolute_url }}">{% if can_decide and l.status == "waiting" %}{% translate "Approve or refuse" %}{% else %}{% translate "Open" %}{% endif %}</a></td></tr>
+      {% empty %}
+        <tr><td colspan="7" class="muted">{% translate "No leave matches your search." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

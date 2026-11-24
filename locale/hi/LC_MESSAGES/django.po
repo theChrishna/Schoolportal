@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 16:19+0530\n"
+"POT-Creation-Date: 2026-11-24 06:20+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,7 +47,8 @@ msgstr ""
 #: apps/finance/forms.py:96 apps/finance/forms.py:130
 #: apps/scholarships/forms.py:55 apps/scholarships/forms.py:57
 #: apps/scholarships/forms.py:121 apps/scholarships/forms.py:154
-#: apps/staff/forms.py:28 apps/staff/forms.py:30 apps/students/forms.py:41
+#: apps/staff/forms.py:28 apps/staff/forms.py:30 apps/staff/forms.py:168
+#: apps/staff/forms.py:169 apps/students/forms.py:41
 msgid "Choose…"
 msgstr ""
 
@@ -63,7 +64,7 @@ msgstr ""
 #: apps/fees/forms.py:135 apps/fees/forms.py:160 apps/finance/forms.py:71
 #: apps/finance/forms.py:92 apps/scholarships/forms.py:85
 #: apps/scholarships/forms.py:155 apps/staff/forms.py:96
-#: apps/staff/forms.py:106 apps/students/forms.py:141
+#: apps/staff/forms.py:106 apps/staff/forms.py:221 apps/students/forms.py:141
 #: templates/fees/_concession_table.html:5
 #: templates/fees/add_missed_check.html:11 templates/fees/cancel_check.html:12
 #: templates/fees/concession_decide.html:13
@@ -130,11 +131,11 @@ msgstr ""
 msgid "For example: 2026-27"
 msgstr ""
 
-#: apps/academics/models.py:20
+#: apps/academics/models.py:20 apps/staff/models.py:279
 msgid "first day"
 msgstr ""
 
-#: apps/academics/models.py:21
+#: apps/academics/models.py:21 apps/staff/models.py:280
 msgid "last day"
 msgstr ""
 
@@ -174,7 +175,7 @@ msgstr ""
 #: apps/academics/models.py:47 apps/documents/models.py:25
 #: apps/fees/models.py:37 apps/finance/models.py:59
 #: apps/scholarships/models.py:43 apps/staff/models.py:24
-#: apps/staff/models.py:36
+#: apps/staff/models.py:36 apps/staff/models.py:262
 msgid "in use"
 msgstr ""
 
@@ -275,8 +276,8 @@ msgstr ""
 #: apps/scholarships/conditions.py:154 apps/scholarships/conditions.py:174
 #: apps/scholarships/conditions.py:204 apps/scholarships/conditions.py:255
 #: apps/scholarships/services.py:64 apps/scholarships/services.py:97
-#: apps/scholarships/services.py:123 apps/staff/services.py:46
-#: apps/staff/services.py:60
+#: apps/scholarships/services.py:123 apps/staff/services.py:49
+#: apps/staff/services.py:63
 msgid "Please write why."
 msgstr ""
 
@@ -539,7 +540,7 @@ msgid ""
 "This role is for one institute. Choose the institute, not the whole group."
 msgstr ""
 
-#: apps/core/forms.py:68 apps/core/views.py:189
+#: apps/core/forms.py:68 apps/core/views.py:193
 msgid "This person already has this role there. Nothing needs to change."
 msgstr ""
 
@@ -635,12 +636,11 @@ msgstr ""
 
 #: apps/core/roles.py:203 apps/dashboards/views.py:24
 #: apps/dashboards/views.py:93 templates/base.html:53
-#: templates/dashboards/scholarships.html:4 templates/home.html:74
+#: templates/dashboards/scholarships.html:4 templates/home.html:75
 #: templates/scholarships/_results.html:3 templates/scholarships/absent.html:4
 #: templates/scholarships/absent.html:7 templates/scholarships/detail.html:7
 #: templates/scholarships/exams.html:4 templates/scholarships/exams.html:7
 #: templates/scholarships/list.html:4 templates/scholarships/list.html:8
-#: templates/scholarships/pay_back.html:4
 #: templates/scholarships/pay_back.html:7
 #: templates/scholarships/repayment_form.html:4
 #: templates/scholarships/schemes.html:7
@@ -652,141 +652,172 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: apps/core/views.py:148
+#: apps/core/views.py:152
 #, python-format
 msgid "%(n)s role found"
 msgid_plural "%(n)s roles found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: apps/core/views.py:193
+#: apps/core/views.py:197
 #, python-format
 msgid "%(email)s is now %(role)s at %(place)s."
 msgstr ""
 
-#: apps/core/views.py:232
+#: apps/core/views.py:236
 #, python-format
 msgid "%(email)s is no longer %(role)s at %(place)s."
 msgstr ""
 
-#: apps/core/views.py:246 templates/students/import_preview.html:7
+#: apps/core/views.py:250 templates/students/import_preview.html:7
 #: templates/students/import_start.html:4
 #: templates/students/import_start.html:8
 msgid "Add many students from a file"
 msgstr ""
 
-#: apps/core/views.py:247
+#: apps/core/views.py:251
 msgid "For starting out: add the existing students from an Excel or CSV file."
 msgstr ""
 
-#: apps/core/views.py:249 templates/documents/bulk_preview.html:7
+#: apps/core/views.py:253 templates/documents/bulk_preview.html:7
 #: templates/documents/bulk_start.html:4 templates/documents/bulk_start.html:8
 msgid "Add many scanned documents at once"
 msgstr ""
 
-#: apps/core/views.py:250
+#: apps/core/views.py:254
 msgid "Upload one zip file with scanned documents for many students."
 msgstr ""
 
-#: apps/core/views.py:252 templates/scholarships/import_preview.html:7
+#: apps/core/views.py:256 templates/scholarships/import_preview.html:7
 #: templates/scholarships/import_start.html:4
 #: templates/scholarships/import_start.html:8
 msgid "Add the scholarship list from a file"
 msgstr ""
 
-#: apps/core/views.py:253
+#: apps/core/views.py:257
 msgid ""
 "Applicants and recipients from an Excel or CSV file, checked before saving."
 msgstr ""
 
-#: apps/core/views.py:255 templates/academics/convert.html:12
+#: apps/core/views.py:259 templates/academics/convert.html:12
 #: templates/academics/promote.html:11 templates/academics/years.html:4
 #: templates/academics/years.html:9 templates/fees/setup.html:21
 msgid "Academic years"
 msgstr ""
 
-#: apps/core/views.py:256
+#: apps/core/views.py:260
 msgid "Add a year with its first and last day, and choose the current year."
 msgstr ""
 
-#: apps/core/views.py:257 templates/academics/class_edit.html:7
+#: apps/core/views.py:261 templates/academics/class_edit.html:7
 #: templates/academics/classes.html:4 templates/academics/classes.html:9
 #: templates/fees/setup.html:107
 msgid "Classes and sections"
 msgstr ""
 
-#: apps/core/views.py:258
+#: apps/core/views.py:262
 msgid "The classes, their sections, and which class each one moves up to."
 msgstr ""
 
-#: apps/core/views.py:263 templates/academics/convert.html:4
+#: apps/core/views.py:267 templates/academics/convert.html:4
 #: templates/academics/convert.html:9 templates/academics/convert_check.html:4
 msgid "Check class names"
 msgstr ""
 
-#: apps/core/views.py:264
+#: apps/core/views.py:268
 #, python-format
 msgid ""
 "%(count)s students still have only a typed class name. Turn the names into "
 "classes."
 msgstr ""
 
-#: apps/core/views.py:266 templates/staff/import_preview.html:7
+#: apps/core/views.py:270 templates/staff/import_preview.html:7
 #: templates/staff/import_start.html:4 templates/staff/import_start.html:8
 msgid "Add many staff from a file"
 msgstr ""
 
-#: apps/core/views.py:267
+#: apps/core/views.py:271
 msgid "For starting out: add the existing staff from an Excel or CSV file."
 msgstr ""
 
-#: apps/core/views.py:269 templates/staff/departments.html:4
+#: apps/core/views.py:273 templates/staff/departments.html:4
 #: templates/staff/departments.html:8
 msgid "Departments and designations"
 msgstr ""
 
-#: apps/core/views.py:270
+#: apps/core/views.py:274
 msgid "The lists used on staff records."
 msgstr ""
 
-#: apps/core/views.py:271 templates/staff/holidays.html:4
+#: apps/core/views.py:275 templates/staff/holidays.html:4
 msgid "Holidays"
 msgstr ""
 
-#: apps/core/views.py:271
+#: apps/core/views.py:275
 msgid "The holiday list of each year. Printable."
 msgstr ""
 
-#: apps/core/views.py:273 templates/staff/working_days.html:4
+#: apps/core/views.py:277 templates/staff/working_days.html:4
 #: templates/staff/working_days.html:8
 msgid "Working days of the week"
 msgstr ""
 
-#: apps/core/views.py:274
+#: apps/core/views.py:278
 msgid "Which days are working days, and the Saturday rule."
 msgstr ""
 
-#: apps/core/views.py:276 apps/finance/views.py:230
+#: apps/core/views.py:279 templates/staff/leave_kinds.html:4
+#: templates/staff/leave_kinds.html:9 templates/staff/leave_opening.html:12
+#: templates/staff/leave_year.html:24
+msgid "Kinds of leave"
+msgstr ""
+
+#: apps/core/views.py:280
+msgid ""
+"Casual, earned, medical leave and others: days a year and the rules of each."
+msgstr ""
+
+#: apps/core/views.py:281 templates/staff/leave_kinds.html:37
+#: templates/staff/leave_opening.html:10 templates/staff/leave_year.html:4
+#: templates/staff/leave_year.html:8
+msgid "Leave year"
+msgstr ""
+
+#: apps/core/views.py:282
+msgid "Set up the leave year, and start the new leave year once a year."
+msgstr ""
+
+#: apps/core/views.py:283 templates/staff/leave_kinds.html:37
+#: templates/staff/leave_opening.html:4 templates/staff/leave_opening.html:8
+#: templates/staff/leave_opening_check.html:4
+msgid "Opening leave balances"
+msgstr ""
+
+#: apps/core/views.py:284
+msgid "For starting out: the days of leave each person still has."
+msgstr ""
+
+#: apps/core/views.py:286 apps/finance/views.py:230
 msgid "Details printed on receipts"
 msgstr ""
 
-#: apps/core/views.py:277
+#: apps/core/views.py:287
 msgid ""
 "The institute's legal name, address and phone number at the top of each "
 "receipt."
 msgstr ""
 
-#: apps/core/views.py:278 templates/dashboards/_money_body.html:55
+#: apps/core/views.py:288 templates/dashboards/_money_body.html:55
 #: templates/finance/accounts.html:4 templates/finance/accounts.html:9
 msgid "Money accounts"
 msgstr ""
 
-#: apps/core/views.py:279
+#: apps/core/views.py:289
 msgid ""
 "Cash in hand, cheques waiting to clear, and the institute's bank accounts."
 msgstr ""
 
-#: apps/core/views.py:281 templates/fees/charge.html:7
+#: apps/core/views.py:291 templates/fees/charge.html:7
 #: templates/fees/optional.html:4 templates/fees/optional.html:7
 #: templates/fees/plan_edit.html:7 templates/fees/rates.html:4
 #: templates/fees/rates.html:7 templates/fees/setup.html:4
@@ -794,38 +825,38 @@ msgstr ""
 msgid "Fee structure"
 msgstr ""
 
-#: apps/core/views.py:282
+#: apps/core/views.py:292
 msgid ""
 "Kinds of fee, instalment plans, the fee of each class, and creating the fee "
 "charges."
 msgstr ""
 
-#: apps/core/views.py:284 templates/academics/promote.html:4
+#: apps/core/views.py:294 templates/academics/promote.html:4
 #: templates/academics/promote.html:9 templates/academics/promote_check.html:4
 msgid "Move students to the next year"
 msgstr ""
 
-#: apps/core/views.py:285
+#: apps/core/views.py:295
 msgid ""
 "Once a year, class by class: move up, repeat, completed the course, or left."
 msgstr ""
 
-#: apps/core/views.py:287 templates/documents/types.html:4
+#: apps/core/views.py:297 templates/documents/types.html:4
 #: templates/documents/types.html:9
 msgid "Documents we collect"
 msgstr ""
 
-#: apps/core/views.py:288
+#: apps/core/views.py:298
 msgid "Choose which documents every student must give."
 msgstr ""
 
-#: apps/core/views.py:290 templates/core/access_grant.html:7
+#: apps/core/views.py:300 templates/core/access_grant.html:7
 #: templates/core/access_list.html:4 templates/core/access_list.html:8
-#: templates/home.html:90
+#: templates/home.html:91
 msgid "Who can use the portal"
 msgstr ""
 
-#: apps/core/views.py:291
+#: apps/core/views.py:301
 msgid "See who has access, and their roles."
 msgstr ""
 
@@ -1131,6 +1162,7 @@ msgid "Choose a zip file (its name ends in .zip)."
 msgstr ""
 
 #: apps/documents/models.py:14 apps/fees/models.py:71 apps/finance/models.py:56
+#: apps/staff/models.py:247
 msgid "name"
 msgstr ""
 
@@ -1199,10 +1231,10 @@ msgstr ""
 
 #: apps/documents/models.py:112 apps/finance/models.py:87
 #: apps/scholarships/models.py:285 apps/scholarships/status.py:20
-#: apps/staff/models.py:166 apps/students/models.py:199
-#: templates/fees/_tab.html:33 templates/fees/_tab.html:60
-#: templates/fees/_tab.html:92 templates/fees/statement.html:21
-#: templates/fees/statement.html:41
+#: apps/staff/models.py:166 apps/staff/models.py:304
+#: apps/students/models.py:199 templates/fees/_tab.html:33
+#: templates/fees/_tab.html:60 templates/fees/_tab.html:92
+#: templates/fees/statement.html:21 templates/fees/statement.html:41
 #: templates/finance/_collections_results.html:19
 msgid "Cancelled"
 msgstr ""
@@ -1371,8 +1403,8 @@ msgid "Add a kind of document"
 msgstr ""
 
 #: apps/documents/views.py:225 apps/documents/views.py:237
-#: apps/finance/views.py:229 apps/students/views.py:164
-#: templates/fees/optional.html:30
+#: apps/finance/views.py:229 apps/staff/views_leave.py:253
+#: apps/students/views.py:164 templates/fees/optional.html:30
 msgid "Save"
 msgstr ""
 
@@ -1423,7 +1455,7 @@ msgstr ""
 msgid "Tick at least one class."
 msgstr ""
 
-#: apps/exams/forms.py:35
+#: apps/exams/forms.py:35 apps/staff/leave.py:285
 msgid "The last day cannot be before the first day."
 msgstr ""
 
@@ -1885,17 +1917,19 @@ msgstr ""
 msgid "RTE (Right to Education): whole fee waived"
 msgstr ""
 
-#: apps/fees/models.py:133 apps/finance/models.py:242
+#: apps/fees/models.py:133 apps/finance/models.py:242 apps/staff/models.py:301
 #: templates/dashboards/_money_body.html:61
 #: templates/fees/_concessions_results.html:4 templates/finance/refunds.html:9
+#: templates/staff/detail.html:78
 msgid "Waiting for approval"
 msgstr ""
 
 #: apps/fees/models.py:134 apps/scholarships/status.py:17
+#: apps/staff/models.py:302
 msgid "Approved"
 msgstr ""
 
-#: apps/fees/models.py:135 apps/finance/models.py:244
+#: apps/fees/models.py:135 apps/finance/models.py:244 apps/staff/models.py:303
 msgid "Refused"
 msgstr ""
 
@@ -2100,12 +2134,13 @@ msgstr ""
 #: apps/finance/views_8b.py:62 apps/finance/views_8b.py:65
 #: apps/finance/views_8b.py:114 apps/finance/views_8b.py:179
 #: apps/finance/views_8b.py:254 apps/finance/views_8c.py:110
-#: apps/staff/views.py:146 apps/staff/views.py:192
+#: apps/staff/views.py:151 apps/staff/views.py:197 apps/staff/views_leave.py:72
 #: templates/academics/convert.html:38 templates/academics/promote.html:58
 #: templates/fees/add_missed.html:29 templates/fees/cancel.html:33
 #: templates/fees/charge.html:19 templates/fees/late_fines.html:34
 #: templates/finance/collect.html:46 templates/finance/deposit.html:21
-#: templates/finance/hand_over.html:19 templates/staff/working_days.html:24
+#: templates/finance/hand_over.html:19 templates/staff/leave_opening.html:34
+#: templates/staff/leave_year.html:18 templates/staff/working_days.html:24
 msgid "Check"
 msgstr ""
 
@@ -2130,8 +2165,8 @@ msgstr ""
 #: apps/finance/views_8b.py:98 apps/finance/views_8b.py:145
 #: apps/finance/views_8b.py:203 apps/finance/views_8b.py:276
 #: apps/finance/views_8c.py:67 apps/finance/views_8c.py:147
-#: apps/staff/views.py:170 apps/staff/views.py:224 apps/staff/views.py:361
-#: templates/academics/convert_check.html:8
+#: apps/staff/views.py:175 apps/staff/views.py:229 apps/staff/views.py:366
+#: apps/staff/views_leave.py:109 templates/academics/convert_check.html:8
 #: templates/academics/promote_check.html:8
 #: templates/fees/add_missed_check.html:4
 #: templates/fees/add_missed_check.html:8 templates/fees/cancel_check.html:4
@@ -2144,6 +2179,8 @@ msgstr ""
 #: templates/finance/deposit_check.html:8
 #: templates/staff/attendance_check.html:4
 #: templates/staff/attendance_check.html:8
+#: templates/staff/leave_opening_check.html:4
+#: templates/staff/leave_opening_check.html:8
 msgid "Is this right?"
 msgstr ""
 
@@ -2311,9 +2348,10 @@ msgstr ""
 #: templates/fees/optional.html:16 templates/fees/plan_edit.html:21
 #: templates/finance/collect_search.html:21
 #: templates/staff/_attendance_month_results.html:8
-#: templates/staff/_name_list.html:16 templates/staff/_results.html:10
-#: templates/staff/attendance_day.html:47
-#: templates/staff/import_preview.html:53 templates/students/_results.html:16
+#: templates/staff/_leave_results.html:5 templates/staff/_name_list.html:16
+#: templates/staff/_results.html:10 templates/staff/attendance_day.html:47
+#: templates/staff/import_preview.html:53 templates/staff/leave_kinds.html:21
+#: templates/staff/leave_opening.html:24 templates/students/_results.html:16
 #: templates/students/detail.html:55 templates/students/import_preview.html:53
 #: templates/students/print.html:31
 msgid "Name"
@@ -3247,7 +3285,7 @@ msgid "Cancel receipt %(n)s: %(amount)s from %(name)s."
 msgstr ""
 
 #: apps/finance/views_8b.py:149 apps/finance/views_8b.py:206
-#: apps/staff/views.py:174 apps/staff/views.py:223
+#: apps/staff/views.py:179 apps/staff/views.py:228
 #, python-format
 msgid "Why: %(r)s"
 msgstr ""
@@ -3748,7 +3786,7 @@ msgstr ""
 msgid "name of the scheme"
 msgstr ""
 
-#: apps/scholarships/models.py:26
+#: apps/scholarships/models.py:26 apps/staff/models.py:246
 msgid "short code"
 msgstr ""
 
@@ -3984,8 +4022,10 @@ msgstr ""
 #: templates/finance/cheques.html:34 templates/scholarships/_results.html:17
 #: templates/scholarships/_tab.html:9 templates/scholarships/detail.html:15
 #: templates/scholarships/import_preview.html:37
-#: templates/scholarships/list.html:29 templates/staff/_results.html:10
-#: templates/staff/list.html:22 templates/students/print.html:45
+#: templates/scholarships/list.html:29 templates/staff/_leave_results.html:6
+#: templates/staff/_results.html:10 templates/staff/detail.html:91
+#: templates/staff/leave_list.html:31 templates/staff/list.html:25
+#: templates/students/print.html:45
 msgid "Status"
 msgstr ""
 
@@ -4435,7 +4475,7 @@ msgstr ""
 msgid "%(count)s scholarships from %(file)s were saved."
 msgstr ""
 
-#: apps/scholarships/views.py:871 apps/staff/views.py:436
+#: apps/scholarships/views.py:871 apps/staff/views.py:441
 #: apps/students/views.py:460
 msgid "Cancelled. Nothing was saved."
 msgstr ""
@@ -4562,15 +4602,17 @@ msgstr ""
 msgid "Date of birth"
 msgstr ""
 
-#: apps/staff/forms.py:26 apps/staff/views.py:196
+#: apps/staff/forms.py:26 apps/staff/views.py:201
 #: templates/staff/detail.html:32
 msgid "Joining date"
 msgstr ""
 
 #: apps/staff/forms.py:27 apps/staff/forms.py:90
-#: templates/staff/_results.html:10 templates/staff/attendance_day.html:47
+#: templates/staff/_leave_results.html:5 templates/staff/_results.html:10
+#: templates/staff/attendance_day.html:47
 #: templates/staff/attendance_month.html:15
-#: templates/staff/import_preview.html:53 templates/staff/list.html:25
+#: templates/staff/import_preview.html:53 templates/staff/leave_list.html:37
+#: templates/staff/leave_opening.html:24 templates/staff/list.html:28
 msgid "Department"
 msgstr ""
 
@@ -4673,6 +4715,62 @@ msgstr ""
 msgid "The file is bigger than 5 MB. Split it into smaller files."
 msgstr ""
 
+#: apps/staff/forms.py:168 templates/staff/leave_detail.html:24
+msgid "Staff member"
+msgstr ""
+
+#: apps/staff/forms.py:169 templates/staff/_leave_results.html:5
+#: templates/staff/detail.html:77 templates/staff/detail.html:91
+#: templates/staff/leave_list.html:34 templates/staff/leave_opening.html:16
+#: templates/staff/leave_year.html:32
+msgid "Kind of leave"
+msgstr ""
+
+#: apps/staff/forms.py:170
+msgid "First day of leave"
+msgstr ""
+
+#: apps/staff/forms.py:171
+msgid "Last day of leave"
+msgstr ""
+
+#: apps/staff/forms.py:172
+msgid "Leave empty for a leave of one day. Write it as DD-MM-YYYY."
+msgstr ""
+
+#: apps/staff/forms.py:173
+msgid "Whole days or half a day"
+msgstr ""
+
+#: apps/staff/forms.py:174 templates/staff/leave_decide.html:14
+#: templates/staff/leave_detail.html:27
+msgid "Reason"
+msgstr ""
+
+#: apps/staff/forms.py:197
+msgid "Another kind of leave already has this code."
+msgstr ""
+
+#: apps/staff/forms.py:203
+msgid "Leave with no limit is not carried forward. Leave this empty."
+msgstr ""
+
+#: apps/staff/forms.py:205
+msgid "Use either days a year or most days for one leave, not both."
+msgstr ""
+
+#: apps/staff/forms.py:208
+msgid "Write whole or half days, for example 12 or 7.5."
+msgstr ""
+
+#: apps/staff/forms.py:216
+msgid "First day of the leave year"
+msgstr ""
+
+#: apps/staff/forms.py:217
+msgid "Usually 01-01 (January to December). Write it as DD-MM-YYYY."
+msgstr ""
+
 #: apps/staff/importer.py:56 apps/students/importer.py:161
 #, python-format
 msgid "%(column)s is too long (at most %(limit)s letters)"
@@ -4737,6 +4835,208 @@ msgstr ""
 msgid ""
 "Since the check, someone added staff with some of these staff numbers (for "
 "example %(number)s). Please upload the file again."
+msgstr ""
+
+#: apps/staff/leave.py:35
+msgid "Casual leave"
+msgstr ""
+
+#: apps/staff/leave.py:36
+msgid "Earned leave"
+msgstr ""
+
+#: apps/staff/leave.py:38
+msgid "Medical leave"
+msgstr ""
+
+#: apps/staff/leave.py:41
+msgid "Maternity leave"
+msgstr ""
+
+#: apps/staff/leave.py:43
+msgid "Leave without pay"
+msgstr ""
+
+#: apps/staff/leave.py:87
+msgid "The leave year is already set up."
+msgstr ""
+
+#: apps/staff/leave.py:163 templates/staff/leave_opening.html:10
+msgid "Set up the leave year first."
+msgstr ""
+
+#: apps/staff/leave.py:165
+#, python-format
+msgid "The new leave year can be started on or after %(d)s."
+msgstr ""
+
+#: apps/staff/leave.py:167
+msgid ""
+"First approve or refuse the leave of the old year that is still waiting."
+msgstr ""
+
+#: apps/staff/leave.py:169 templates/staff/leave_opening.html:12
+msgid "Add the kinds of leave first."
+msgstr ""
+
+#: apps/staff/leave.py:248
+msgid "Opening balances can only be typed for the current leave year."
+msgstr ""
+
+#: apps/staff/leave.py:252
+msgid ""
+"A balance changed while you were checking. Please type the balances again."
+msgstr ""
+
+#: apps/staff/leave.py:254
+#, python-format
+msgid "Balance set to %(n)s"
+msgstr ""
+
+#: apps/staff/leave.py:283 apps/staff/views_leave.py:80
+#: templates/staff/detail.html:74 templates/staff/leave_list.html:19
+msgid ""
+"The leave year is not set up yet. The head sets it up on Data tools → Leave "
+"year."
+msgstr ""
+
+#: apps/staff/leave.py:287
+msgid ""
+"A half day is for one day only: the first and last day must be the same."
+msgstr ""
+
+#: apps/staff/leave.py:289
+#, python-format
+msgid "%(kind)s cannot be taken for half a day."
+msgstr ""
+
+#: apps/staff/leave.py:291
+#, python-format
+msgid "%(kind)s is no longer in use."
+msgstr ""
+
+#: apps/staff/leave.py:293
+#, python-format
+msgid "%(kind)s is for permanent staff only."
+msgstr ""
+
+#: apps/staff/leave.py:295
+msgid ""
+"The new leave year has not been started yet. The head starts it on Data "
+"tools → Leave year."
+msgstr ""
+
+#: apps/staff/leave.py:297
+#, python-format
+msgid ""
+"The leave must be inside the current leave year (%(a)s to %(b)s). A leave "
+"that runs into the next year is added as two leaves, once the new leave year "
+"is started."
+msgstr ""
+
+#: apps/staff/leave.py:302
+#, python-format
+msgid "Leave from before %(d)s can no longer be added."
+msgstr ""
+
+#: apps/staff/leave.py:304 apps/staff/services.py:39
+msgid "This person has left the institute."
+msgstr ""
+
+#: apps/staff/leave.py:306
+#, python-format
+msgid "The leave starts before the joining date (%(d)s)."
+msgstr ""
+
+#: apps/staff/leave.py:310
+#, python-format
+msgid "%(name)s already has leave from %(a)s to %(b)s (%(status)s)."
+msgstr ""
+
+#: apps/staff/leave.py:317
+msgid "These days are all holidays or weekly days off, so no leave is needed."
+msgstr ""
+
+#: apps/staff/leave.py:322
+#, python-format
+msgid ""
+"Not enough %(kind)s left: %(left)s days left%(waiting)s, and this leave is "
+"%(days)s days. Take the rest as another kind of leave (for example leave "
+"without pay)."
+msgstr ""
+
+#: apps/staff/leave.py:325
+#, python-format
+msgid ", of which %(n)s are waiting for approval"
+msgstr ""
+
+#: apps/staff/leave.py:327
+#, python-format
+msgid ""
+"%(kind)s left before this leave: %(left)s days. After it: %(after)s days."
+msgstr ""
+
+#: apps/staff/leave.py:330
+#, python-format
+msgid "%(kind)s is at most %(n)s days for one leave."
+msgstr ""
+
+#: apps/staff/leave.py:333
+#, python-format
+msgid ""
+"More than %(n)s days in a row: a certificate is needed. Keep it in the staff "
+"file."
+msgstr ""
+
+#: apps/staff/leave.py:336
+msgid "This leave is not paid."
+msgstr ""
+
+#: apps/staff/leave.py:371
+#, python-format
+msgid "This leave is no longer waiting for approval (%(s)s)."
+msgstr ""
+
+#: apps/staff/leave.py:373
+msgid ""
+"This is your own leave. Nobody approves or refuses their own leave: the "
+"chairman decides the head's leave."
+msgstr ""
+
+#: apps/staff/leave.py:375
+msgid "This leave is too old to approve now. Cancel it and talk to the head."
+msgstr ""
+
+#: apps/staff/leave.py:391
+msgid "Please tick the box to confirm that this is not your own leave."
+msgstr ""
+
+#: apps/staff/leave.py:394
+#, python-format
+msgid ""
+"Not enough %(kind)s left for this leave. Refuse it, or cancel it and add it "
+"again as another kind."
+msgstr ""
+
+#: apps/staff/leave.py:419
+#, python-format
+msgid "Leave approved (%(kind)s)"
+msgstr ""
+
+#: apps/staff/leave.py:433
+msgid "Please write why the leave is refused."
+msgstr ""
+
+#: apps/staff/leave.py:444
+msgid "Only a leave that is waiting or approved can be cancelled."
+msgstr ""
+
+#: apps/staff/leave.py:446
+msgid "This leave has already started, so it cannot be cancelled."
+msgstr ""
+
+#: apps/staff/leave.py:457
+msgid "Please write why the leave is cancelled."
 msgstr ""
 
 #: apps/staff/models.py:23
@@ -4896,7 +5196,6 @@ msgid "Late"
 msgstr ""
 
 #: apps/staff/models.py:189 templates/staff/attendance_day.html:30
-#: templates/staff/attendance_day.html:54
 msgid "On leave"
 msgstr ""
 
@@ -4916,28 +5215,121 @@ msgstr ""
 msgid "From a file"
 msgstr ""
 
-#: apps/staff/services.py:36
-msgid "This person has left the institute."
+#: apps/staff/models.py:246
+msgid "For example: CL"
 msgstr ""
 
-#: apps/staff/services.py:44 apps/staff/views_attendance.py:89
+#: apps/staff/models.py:247
+msgid "For example: Casual leave"
+msgstr ""
+
+#: apps/staff/models.py:248
+msgid "days a year"
+msgstr ""
+
+#: apps/staff/models.py:249
+msgid "Leave empty for no limit (for example leave without pay)."
+msgstr ""
+
+#: apps/staff/models.py:250
+msgid "most days carried into the next year"
+msgstr ""
+
+#: apps/staff/models.py:252
+msgid ""
+"Leave empty if days left at the end of the year are not carried forward."
+msgstr ""
+
+#: apps/staff/models.py:254
+msgid "most days for one leave"
+msgstr ""
+
+#: apps/staff/models.py:255
+msgid ""
+"For leave that is not a yearly balance, for example maternity leave (182). "
+"Leave empty otherwise."
+msgstr ""
+
+#: apps/staff/models.py:256
+msgid "half days allowed"
+msgstr ""
+
+#: apps/staff/models.py:257 templates/staff/leave_kinds.html:28
+msgid "permanent staff only"
+msgstr ""
+
+#: apps/staff/models.py:258
+msgid "paid leave"
+msgstr ""
+
+#: apps/staff/models.py:260
+msgid "certificate needed for more than this many days in a row"
+msgstr ""
+
+#: apps/staff/models.py:261
+msgid ""
+"For example 3 for medical leave. Leave empty if no certificate is needed."
+msgstr ""
+
+#: apps/staff/models.py:307
+msgid "Whole days"
+msgstr ""
+
+#: apps/staff/models.py:308
+msgid "Half day: first half"
+msgstr ""
+
+#: apps/staff/models.py:309
+msgid "Half day: second half"
+msgstr ""
+
+#: apps/staff/models.py:318
+msgid "reason"
+msgstr ""
+
+#: apps/staff/models.py:349 templates/staff/detail.html:77
+msgid "Opening balance"
+msgstr ""
+
+#: apps/staff/models.py:350
+msgid "Days for the year"
+msgstr ""
+
+#: apps/staff/models.py:351
+msgid "Share for joining during the year"
+msgstr ""
+
+#: apps/staff/models.py:352
+msgid "Carried forward from last year"
+msgstr ""
+
+#: apps/staff/models.py:353
+msgid "Leave taken"
+msgstr ""
+
+#: apps/staff/models.py:354
+msgid "Leave cancelled: days given back"
+msgstr ""
+
+#: apps/staff/services.py:47 apps/staff/views_attendance.py:89
+#: apps/staff/views_leave.py:355
 msgid "Nothing was changed."
 msgstr ""
 
-#: apps/staff/services.py:56
+#: apps/staff/services.py:59
 msgid "This person has already left the institute."
 msgstr ""
 
-#: apps/staff/services.py:58
+#: apps/staff/services.py:61
 #, python-format
 msgid "The date left cannot be before the joining date (%(d)s)."
 msgstr ""
 
-#: apps/staff/services.py:71
+#: apps/staff/services.py:74
 msgid "This person is already working here."
 msgstr ""
 
-#: apps/staff/services.py:73
+#: apps/staff/services.py:76
 #, python-format
 msgid "The new joining date must be after the date they left (%(d)s)."
 msgstr ""
@@ -4959,207 +5351,217 @@ msgstr ""
 msgid "Attendance"
 msgstr ""
 
-#: apps/staff/views.py:63 templates/scholarships/detail.html:119
-#: templates/staff/detail.html:69
+#: apps/staff/views.py:63 templates/home.html:72
+#: templates/staff/_attendance_month_results.html:10
+#: templates/staff/detail.html:70 templates/staff/leave_detail.html:4
+#: templates/staff/leave_detail.html:7 templates/staff/leave_list.html:4
+#: templates/staff/leave_list.html:7 templates/staff/leave_list.html:10
+#: templates/staff/leave_year.html:46 templates/staff/list.html:11
+msgid "Leave"
+msgstr ""
+
+#: apps/staff/views.py:64 templates/scholarships/detail.html:119
+#: templates/staff/detail.html:107
 msgid "History"
 msgstr ""
 
-#: apps/staff/views.py:92 templates/staff/list.html:10
+#: apps/staff/views.py:97 templates/staff/list.html:12
 msgid "Add a staff member"
 msgstr ""
 
-#: apps/staff/views.py:92
+#: apps/staff/views.py:97
 msgid "Save the staff member"
 msgstr ""
 
-#: apps/staff/views.py:93
+#: apps/staff/views.py:98
 msgid "Save and add the next staff member"
 msgstr ""
 
-#: apps/staff/views.py:94
+#: apps/staff/views.py:99
 msgid "Only what is needed. No Aadhaar number and no bank details."
 msgstr ""
 
-#: apps/staff/views.py:105 apps/students/views.py:202
+#: apps/staff/views.py:110 apps/students/views.py:202
 #: apps/students/views.py:325
 #, python-format
 msgid "%(name)s was added."
 msgstr ""
 
-#: apps/staff/views.py:114 apps/students/views.py:210
+#: apps/staff/views.py:119 apps/students/views.py:210
 #: apps/students/views.py:220 apps/students/views.py:341
 #: apps/students/views.py:353
 #, python-format
 msgid "Change details: %(name)s"
 msgstr ""
 
-#: apps/staff/views.py:115 apps/students/views.py:210
+#: apps/staff/views.py:120 apps/students/views.py:210
 #: apps/students/views.py:220
 msgid "Save changes"
 msgstr ""
 
-#: apps/staff/views.py:116
+#: apps/staff/views.py:121
 msgid "Department, designation and kind of job are changed with “Change job”."
 msgstr ""
 
-#: apps/staff/views.py:134 apps/students/views.py:218
+#: apps/staff/views.py:139 apps/students/views.py:218
 #: apps/students/views.py:351
 msgid "The changes were saved."
 msgstr ""
 
-#: apps/staff/views.py:145
+#: apps/staff/views.py:150
 #, python-format
 msgid "Change job: %(name)s"
 msgstr ""
 
-#: apps/staff/views.py:146
+#: apps/staff/views.py:151
 #, python-format
 msgid "Now: %(job)s"
 msgstr ""
 
-#: apps/staff/views.py:167
+#: apps/staff/views.py:172
 msgid "The job was changed."
 msgstr ""
 
-#: apps/staff/views.py:170
+#: apps/staff/views.py:175
 msgid "Yes, change the job"
 msgstr ""
 
-#: apps/staff/views.py:171
+#: apps/staff/views.py:176
 #, python-format
 msgid "From: %(job)s"
 msgstr ""
 
-#: apps/staff/views.py:172
+#: apps/staff/views.py:177
 #, python-format
 msgid "To: %(job)s, from %(d)s"
 msgstr ""
 
-#: apps/staff/views.py:178 templates/staff/detail.html:11
+#: apps/staff/views.py:183 templates/staff/detail.html:11
 msgid "no designation"
 msgstr ""
 
-#: apps/staff/views.py:178 templates/staff/detail.html:11
+#: apps/staff/views.py:183 templates/staff/detail.html:11
 msgid "no department"
 msgstr ""
 
-#: apps/staff/views.py:191
+#: apps/staff/views.py:196
 #, python-format
 msgid "Joined again: %(name)s"
 msgstr ""
 
-#: apps/staff/views.py:191
+#: apps/staff/views.py:196
 #, python-format
 msgid "Left the institute: %(name)s"
 msgstr ""
 
-#: apps/staff/views.py:196 templates/staff/detail.html:33
+#: apps/staff/views.py:201 templates/staff/detail.html:33
 msgid "Date left"
 msgstr ""
 
-#: apps/staff/views.py:215
+#: apps/staff/views.py:220 apps/staff/views_leave.py:268
 msgid "Saved."
 msgstr ""
 
-#: apps/staff/views.py:218
+#: apps/staff/views.py:223
 #, python-format
 msgid "%(name)s joins again on %(d)s."
 msgstr ""
 
-#: apps/staff/views.py:218 templates/academics/promote_check.html:30
+#: apps/staff/views.py:223 templates/academics/promote_check.html:30
 #: templates/staff/attendance_check.html:26
+#: templates/staff/leave_opening_check.html:17
 msgid "Yes, save"
 msgstr ""
 
-#: apps/staff/views.py:220
+#: apps/staff/views.py:225
 #, python-format
 msgid "%(name)s left the institute on %(d)s."
 msgstr ""
 
-#: apps/staff/views.py:221
+#: apps/staff/views.py:226
 msgid "They will no longer be on the attendance list after that day."
 msgstr ""
 
-#: apps/staff/views.py:222
+#: apps/staff/views.py:227
 msgid "Yes, they left"
 msgstr ""
 
-#: apps/staff/views.py:256
+#: apps/staff/views.py:261
 #, python-format
 msgid "“%(name)s” is already on the list."
 msgstr ""
 
-#: apps/staff/views.py:260
+#: apps/staff/views.py:265
 #, python-format
 msgid "“%(name)s” was added."
 msgstr ""
 
-#: apps/staff/views.py:276
+#: apps/staff/views.py:281
 #, python-format
 msgid "%(n)s holiday in %(y)s"
 msgid_plural "%(n)s holidays in %(y)s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: apps/staff/views.py:277
+#: apps/staff/views.py:282
 #, python-format
 msgid "Holidays %(year)s"
 msgstr ""
 
-#: apps/staff/views.py:288
+#: apps/staff/views.py:293
 #, python-format
 msgid "%(name)s on %(d)s was added."
 msgstr ""
 
-#: apps/staff/views.py:297
+#: apps/staff/views.py:302
 #, python-format
 msgid "Remove the holiday %(name)s on %(d)s?"
 msgstr ""
 
-#: apps/staff/views.py:298
+#: apps/staff/views.py:303
 msgid ""
 "That day becomes a normal working day again (unless it is a weekly day off)."
 msgstr ""
 
-#: apps/staff/views.py:299
+#: apps/staff/views.py:304
 msgid "Yes, remove the holiday"
 msgstr ""
 
-#: apps/staff/views.py:307
+#: apps/staff/views.py:312
 msgid "The holiday was removed."
 msgstr ""
 
-#: apps/staff/views.py:326
+#: apps/staff/views.py:331
 #, python-format
 msgid ""
 "%(n)s holidays were copied. Festival dates move every year: check each date "
 "now."
 msgstr ""
 
-#: apps/staff/views.py:359
+#: apps/staff/views.py:364
 msgid "The working days were saved."
 msgstr ""
 
-#: apps/staff/views.py:361
+#: apps/staff/views.py:366
 msgid "Yes, save the working days"
 msgstr ""
 
-#: apps/staff/views.py:362
+#: apps/staff/views.py:367
 #, python-format
 msgid "Working days from %(d)s: %(days)s."
 msgstr ""
 
-#: apps/staff/views.py:364
+#: apps/staff/views.py:369
 #, python-format
 msgid "Days before %(d)s keep the old rule."
 msgstr ""
 
-#: apps/staff/views.py:429
+#: apps/staff/views.py:434
 #, python-format
 msgid "%(count)s staff from %(file)s were saved."
 msgstr ""
 
-#: apps/staff/views.py:444 apps/students/views.py:468
+#: apps/staff/views.py:449 apps/students/views.py:468
 msgid "This file's lines are no longer kept."
 msgstr ""
 
@@ -5204,6 +5606,168 @@ msgstr[1] ""
 #: apps/staff/views_attendance.py:123
 #, python-format
 msgid "Monthly attendance sheet: %(m)s"
+msgstr ""
+
+#: apps/staff/views_leave.py:30
+#, python-format
+msgid "%(a)s to %(b)s"
+msgstr ""
+
+#: apps/staff/views_leave.py:60
+#, python-format
+msgid "%(n)s leave found"
+msgid_plural "%(n)s leaves found"
+msgstr[0] ""
+msgstr[1] ""
+
+#: apps/staff/views_leave.py:68
+msgid ""
+"Holidays and weekly days off inside the leave are not counted. The head or "
+"the chairman approves it afterwards."
+msgstr ""
+
+#: apps/staff/views_leave.py:70
+#, python-format
+msgid "Leave year: %(y)s."
+msgstr ""
+
+#: apps/staff/views_leave.py:72 templates/staff/detail.html:71
+#: templates/staff/leave_list.html:14
+msgid "Add leave"
+msgstr ""
+
+#: apps/staff/views_leave.py:101
+msgid "The leave was added. It is waiting for approval."
+msgstr ""
+
+#: apps/staff/views_leave.py:104
+#, python-format
+msgid "%(name)s: %(kind)s"
+msgstr ""
+
+#: apps/staff/views_leave.py:105
+#, python-format
+msgid "When: %(w)s"
+msgstr ""
+
+#: apps/staff/views_leave.py:106
+#, python-format
+msgid "Leave days: %(n)s (holidays and weekly days off are not counted)"
+msgstr ""
+
+#: apps/staff/views_leave.py:108
+#, python-format
+msgid "Reason: %(r)s"
+msgstr ""
+
+#: apps/staff/views_leave.py:110
+msgid "Yes, add the leave"
+msgstr ""
+
+#: apps/staff/views_leave.py:155
+msgid "The leave was approved. Attendance shows it as leave."
+msgstr ""
+
+#: apps/staff/views_leave.py:162
+#, python-format
+msgid "%(name)s: %(kind)s, %(when)s (%(n)s days)"
+msgstr ""
+
+#: apps/staff/views_leave.py:173 apps/staff/views_leave.py:186
+msgid "Refuse the leave"
+msgstr ""
+
+#: apps/staff/views_leave.py:184
+msgid "The leave was refused."
+msgstr ""
+
+#: apps/staff/views_leave.py:198 templates/staff/leave_detail.html:18
+msgid "Cancel the leave"
+msgstr ""
+
+#: apps/staff/views_leave.py:217
+msgid "The leave was cancelled."
+msgstr ""
+
+#: apps/staff/views_leave.py:237
+msgid "Add the usual kinds of leave?"
+msgstr ""
+
+#: apps/staff/views_leave.py:238
+msgid ""
+"Casual leave 12 days, earned leave 15 days (permanent staff, at most 45 "
+"carried forward), medical leave 10 days (at most 30 carried forward), "
+"maternity leave (at most 182 days for one leave), leave without pay."
+msgstr ""
+
+#: apps/staff/views_leave.py:241
+msgid ""
+"You can change each one afterwards. Maternity leave: the CA or a lawyer must "
+"confirm the current rules."
+msgstr ""
+
+#: apps/staff/views_leave.py:242
+msgid "Yes, add them"
+msgstr ""
+
+#: apps/staff/views_leave.py:245
+#, python-format
+msgid "%(n)s kinds of leave were added."
+msgstr ""
+
+#: apps/staff/views_leave.py:252
+#, python-format
+msgid "Change: %(k)s"
+msgstr ""
+
+#: apps/staff/views_leave.py:252 templates/staff/leave_kinds.html:10
+msgid "Add a kind of leave"
+msgstr ""
+
+#: apps/staff/views_leave.py:254
+msgid ""
+"A change to the days a year applies from the next leave year. Balances "
+"already given are not changed."
+msgstr ""
+
+#: apps/staff/views_leave.py:295
+msgid "The leave year was set up. Now type each person's opening balances."
+msgstr ""
+
+#: apps/staff/views_leave.py:298
+#, python-format
+msgid "Set up the leave year %(a)s to %(b)s?"
+msgstr ""
+
+#: apps/staff/views_leave.py:299
+msgid ""
+"No days are given now. Afterwards, type the days each person has left on "
+"“Opening leave balances”."
+msgstr ""
+
+#: apps/staff/views_leave.py:300
+msgid ""
+"Every later leave year starts on the same date, with “Start the new leave "
+"year”."
+msgstr ""
+
+#: apps/staff/views_leave.py:301
+msgid "Yes, set it up"
+msgstr ""
+
+#: apps/staff/views_leave.py:308
+#, python-format
+msgid "The leave year %(y)s was started."
+msgstr ""
+
+#: apps/staff/views_leave.py:347
+#, python-format
+msgid "%(name)s: write whole or half days, for example 12 or 7.5."
+msgstr ""
+
+#: apps/staff/views_leave.py:362
+#, python-format
+msgid "%(n)s balances were saved."
 msgstr ""
 
 #: apps/students/forms.py:51
@@ -5570,7 +6134,7 @@ msgstr ""
 msgid "No access"
 msgstr ""
 
-#: templates/403.html:4 templates/404.html:4
+#: templates/403.html:4 templates/404.html:4 templates/_live_results.html:4
 #: templates/academics/class_edit.html:4 templates/academics/classes.html:4
 #: templates/academics/convert.html:4 templates/academics/convert_check.html:4
 #: templates/academics/promote.html:4 templates/academics/promote_check.html:4
@@ -5596,10 +6160,15 @@ msgstr ""
 #: templates/scholarships/confirm.html:4
 #: templates/scholarships/import_preview.html:4
 #: templates/scholarships/import_start.html:4
-#: templates/scholarships/list.html:4 templates/scholarships/schemes.html:4
-#: templates/scholarships/undertaking.html:4 templates/staff/departments.html:4
+#: templates/scholarships/list.html:4 templates/scholarships/pay_back.html:4
+#: templates/scholarships/schemes.html:4
+#: templates/scholarships/undertaking.html:4
+#: templates/staff/attendance_month.html:4 templates/staff/departments.html:4
 #: templates/staff/holidays.html:4 templates/staff/import_preview.html:4
-#: templates/staff/import_start.html:4 templates/staff/list.html:4
+#: templates/staff/import_start.html:4 templates/staff/leave_decide.html:4
+#: templates/staff/leave_detail.html:4 templates/staff/leave_kinds.html:4
+#: templates/staff/leave_list.html:4 templates/staff/leave_opening.html:4
+#: templates/staff/leave_year.html:4 templates/staff/list.html:4
 #: templates/staff/working_days.html:4 templates/students/import_preview.html:4
 #: templates/students/import_start.html:4 templates/students/list.html:4
 msgid "Institute Platform"
@@ -5738,11 +6307,12 @@ msgstr ""
 #: templates/base.html:59 templates/core/data_tools.html:4
 #: templates/core/data_tools.html:7 templates/documents/bulk_start.html:7
 #: templates/documents/types.html:7 templates/fees/setup.html:7
-#: templates/finance/accounts.html:7 templates/home.html:80
+#: templates/finance/accounts.html:7 templates/home.html:81
 #: templates/scholarships/import_start.html:7
 #: templates/staff/departments.html:7 templates/staff/holidays.html:7
-#: templates/staff/import_start.html:7 templates/staff/working_days.html:7
-#: templates/students/import_start.html:7
+#: templates/staff/import_start.html:7 templates/staff/leave_kinds.html:7
+#: templates/staff/leave_opening.html:7 templates/staff/leave_year.html:7
+#: templates/staff/working_days.html:7 templates/students/import_start.html:7
 msgid "Data tools"
 msgstr ""
 
@@ -5753,7 +6323,7 @@ msgstr ""
 
 #: templates/academics/classes.html:14 templates/documents/types.html:22
 #: templates/fees/setup.html:45 templates/finance/accounts.html:15
-#: templates/scholarships/schemes.html:14
+#: templates/scholarships/schemes.html:14 templates/staff/leave_kinds.html:22
 msgid "In use"
 msgstr ""
 
@@ -5765,21 +6335,23 @@ msgstr ""
 #: templates/documents/types.html:30 templates/documents/types.html:31
 #: templates/fees/setup.html:49 templates/fees/setup.html:100
 #: templates/finance/accounts.html:20 templates/scholarships/schemes.html:19
-#: templates/scholarships/schemes.html:20
+#: templates/scholarships/schemes.html:20 templates/staff/leave_kinds.html:29
 msgid "Yes"
 msgstr ""
 
 #: templates/academics/classes.html:22 templates/documents/types.html:31
 #: templates/fees/setup.html:49 templates/finance/accounts.html:20
 #: templates/scholarships/schemes.html:19
-#: templates/scholarships/schemes.html:20
+#: templates/scholarships/schemes.html:20 templates/staff/leave_kinds.html:27
+#: templates/staff/leave_kinds.html:29
 msgid "No"
 msgstr ""
 
 #: templates/academics/classes.html:23 templates/academics/years.html:25
 #: templates/documents/types.html:32 templates/fees/setup.html:50
 #: templates/fees/setup.html:79 templates/finance/accounts.html:21
-#: templates/scholarships/schemes.html:21 templates/students/detail.html:65
+#: templates/scholarships/schemes.html:21 templates/staff/leave_kinds.html:30
+#: templates/students/detail.html:65
 msgid "Change"
 msgstr ""
 
@@ -6026,7 +6598,7 @@ msgstr ""
 msgid "You are working in:"
 msgstr ""
 
-#: templates/base.html:24 templates/home.html:83
+#: templates/base.html:24 templates/home.html:84
 msgid "Change institute"
 msgstr ""
 
@@ -6049,14 +6621,15 @@ msgid "Dashboard"
 msgstr ""
 
 #: templates/base.html:50 templates/home.html:71 templates/staff/detail.html:4
-#: templates/staff/detail.html:7 templates/staff/list.html:4
-#: templates/staff/list.html:7 templates/staff/list.html:9
+#: templates/staff/detail.html:7 templates/staff/leave_year.html:32
+#: templates/staff/list.html:4 templates/staff/list.html:7
+#: templates/staff/list.html:9
 msgid "Staff"
 msgstr ""
 
 #: templates/base.html:56 templates/exams/detail.html:4
 #: templates/exams/detail.html:7 templates/exams/list.html:4
-#: templates/exams/list.html:8 templates/home.html:77
+#: templates/exams/list.html:8 templates/home.html:78
 msgid "Exams"
 msgstr ""
 
@@ -6071,6 +6644,7 @@ msgstr ""
 
 #: templates/confirm.html:15 templates/core/access_remove.html:15
 #: templates/fees/charge_check.html:35 templates/finance/move_extra.html:18
+#: templates/staff/leave_decide.html:36
 msgid "No, go back"
 msgstr ""
 
@@ -6100,8 +6674,9 @@ msgstr ""
 
 #: templates/core/_access_results.html:22
 #: templates/core/_access_results.html:25
-#: templates/scholarships/detail.html:126 templates/staff/detail.html:75
-#: templates/students/detail.html:87 templates/students/detail.html:103
+#: templates/scholarships/detail.html:126 templates/staff/detail.html:101
+#: templates/staff/detail.html:113 templates/students/detail.html:87
+#: templates/students/detail.html:103
 msgid "the system"
 msgstr ""
 
@@ -6157,7 +6732,8 @@ msgstr ""
 #: templates/finance/collections.html:16 templates/finance/today.html:14
 #: templates/scholarships/list.html:58 templates/staff/attendance_month.html:17
 #: templates/staff/detail.html:49 templates/staff/holidays.html:13
-#: templates/staff/list.html:28 templates/students/list.html:44
+#: templates/staff/leave_list.html:40 templates/staff/leave_opening.html:17
+#: templates/staff/list.html:31 templates/students/list.html:44
 msgid "Show"
 msgstr ""
 
@@ -6504,7 +7080,8 @@ msgid "Copy %(n)s"
 msgstr ""
 
 #: templates/documents/_tab.html:45 templates/documents/history.html:30
-#: templates/exams/detail.html:76
+#: templates/exams/detail.html:76 templates/staff/_leave_results.html:11
+#: templates/staff/detail.html:94
 msgid "Open"
 msgstr ""
 
@@ -6719,7 +7296,9 @@ msgstr ""
 
 #: templates/documents/bulk_start.html:39 templates/documents/history.html:43
 #: templates/finance/cash_close.html:16 templates/finance/cash_closes.html:13
-#: templates/staff/import_start.html:40 templates/students/import_start.html:40
+#: templates/staff/_leave_results.html:5 templates/staff/detail.html:91
+#: templates/staff/import_start.html:40 templates/staff/leave_decide.html:12
+#: templates/staff/leave_detail.html:25 templates/students/import_start.html:40
 msgid "When"
 msgstr ""
 
@@ -6729,7 +7308,8 @@ msgid "Result"
 msgstr ""
 
 #: templates/documents/form.html:7 templates/form_page.html:7
-#: templates/scholarships/undertaking.html:7 templates/students/form.html:7
+#: templates/scholarships/undertaking.html:7
+#: templates/staff/leave_decide.html:7 templates/students/form.html:7
 msgid "Back"
 msgstr ""
 
@@ -7038,6 +7618,7 @@ msgstr[1] ""
 #: templates/fees/concession_decide.html:4
 #: templates/finance/_refund_table.html:12
 #: templates/finance/refund_decide.html:4
+#: templates/staff/_leave_results.html:11
 msgid "Approve or refuse"
 msgstr ""
 
@@ -7282,6 +7863,7 @@ msgstr ""
 #: templates/finance/deposit_check.html:18
 #: templates/scholarships/confirm.html:19
 #: templates/staff/attendance_check.html:27
+#: templates/staff/leave_opening_check.html:18
 msgid "No, change the details"
 msgstr ""
 
@@ -7427,7 +8009,7 @@ msgid "Yes, approve the concession"
 msgstr ""
 
 #: templates/fees/concession_decide.html:27
-#: templates/finance/refund_decide.html:27
+#: templates/finance/refund_decide.html:27 templates/staff/leave_detail.html:16
 msgid "Refuse"
 msgstr ""
 
@@ -8270,7 +8852,7 @@ msgstr ""
 msgid "Yes, approve the refund"
 msgstr ""
 
-#: templates/finance/refund_note.html:25
+#: templates/finance/refund_note.html:25 templates/staff/leave_detail.html:30
 msgid "Approved by"
 msgstr ""
 
@@ -8396,43 +8978,58 @@ msgstr ""
 msgid "Find a staff member, add or change a record."
 msgstr ""
 
-#: templates/home.html:74
+#: templates/home.html:72
+#, python-format
+msgid "Leave: %(n)s waiting for approval"
+msgid_plural "Leave: %(n)s waiting for approval"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/home.html:72
+msgid "Approve or refuse leave, and see who is on leave."
+msgstr ""
+
+#: templates/home.html:72
+msgid "Add leave and see who is on leave."
+msgstr ""
+
+#: templates/home.html:75
 msgid "Applications, payment records and paying back."
 msgstr ""
 
-#: templates/home.html:77
+#: templates/home.html:78
 msgid "University exams and attendance."
 msgstr ""
 
-#: templates/home.html:80
+#: templates/home.html:81
 msgid ""
 "Add many students or documents at once, documents we collect, who can use "
 "the portal."
 msgstr ""
 
-#: templates/home.html:83
+#: templates/home.html:84
 msgid "Work in another institute of the group."
 msgstr ""
 
-#: templates/home.html:86
+#: templates/home.html:87
 msgid "Fee payments, staff and payroll will appear here as each part is built."
 msgstr ""
 
-#: templates/home.html:88
+#: templates/home.html:89
 msgid ""
 "You manage who can use the portal in every group. You don't see student, fee "
 "or salary information."
 msgstr ""
 
-#: templates/home.html:90
+#: templates/home.html:91
 msgid "Give or remove access."
 msgstr ""
 
-#: templates/home.html:94
+#: templates/home.html:95
 msgid "No institute yet"
 msgstr ""
 
-#: templates/home.html:95
+#: templates/home.html:96
 msgid ""
 "You haven't been given a role at any institute yet. Ask the system "
 "administrator to give you access."
@@ -8748,13 +9345,13 @@ msgstr ""
 msgid "Name or admission number"
 msgstr ""
 
-#: templates/scholarships/list.html:24 templates/staff/list.html:17
-#: templates/students/list.html:20
+#: templates/scholarships/list.html:24 templates/staff/leave_list.html:26
+#: templates/staff/list.html:20 templates/students/list.html:20
 msgid "Search"
 msgstr ""
 
-#: templates/scholarships/list.html:26 templates/staff/list.html:19
-#: templates/students/list.html:22
+#: templates/scholarships/list.html:26 templates/staff/leave_list.html:28
+#: templates/staff/list.html:22 templates/students/list.html:22
 msgid "The list changes as you type. You can also press Search."
 msgstr ""
 
@@ -8766,8 +9363,8 @@ msgstr ""
 msgid "All years"
 msgstr ""
 
-#: templates/scholarships/list.html:59 templates/staff/list.html:29
-#: templates/students/list.html:45
+#: templates/scholarships/list.html:59 templates/staff/leave_list.html:41
+#: templates/staff/list.html:32 templates/students/list.html:45
 msgid "Clear the search"
 msgstr ""
 
@@ -8845,10 +9442,6 @@ msgstr ""
 msgid "Half days"
 msgstr ""
 
-#: templates/staff/_attendance_month_results.html:10
-msgid "Leave"
-msgstr ""
-
 #: templates/staff/_attendance_month_results.html:19
 msgid "No staff on the roll in this month."
 msgstr ""
@@ -8887,6 +9480,14 @@ msgstr ""
 msgid "Festival dates move every year: check each date after copying."
 msgstr ""
 
+#: templates/staff/_leave_results.html:6 templates/staff/detail.html:91
+msgid "Days"
+msgstr ""
+
+#: templates/staff/_leave_results.html:13
+msgid "No leave matches your search."
+msgstr ""
+
 #: templates/staff/_name_list.html:6
 msgid "not in use"
 msgstr ""
@@ -8900,7 +9501,7 @@ msgid "Use again"
 msgstr ""
 
 #: templates/staff/_results.html:10 templates/staff/detail.html:11
-#: templates/staff/import_preview.html:53
+#: templates/staff/import_preview.html:53 templates/staff/leave_opening.html:24
 msgid "Staff number"
 msgstr ""
 
@@ -8966,6 +9567,10 @@ msgid_plural "Mark everyone present (%(n)s people not marked yet)"
 msgstr[0] ""
 msgstr[1] ""
 
+#: templates/staff/attendance_day.html:54
+msgid "from an approved leave"
+msgstr ""
+
 #: templates/staff/attendance_day.html:57
 #, python-format
 msgid "Attendance of %(n)s"
@@ -8989,7 +9594,8 @@ msgstr ""
 msgid "Daily attendance"
 msgstr ""
 
-#: templates/staff/attendance_month.html:15 templates/staff/list.html:26
+#: templates/staff/attendance_month.html:15 templates/staff/leave_list.html:38
+#: templates/staff/list.html:29
 msgid "All departments"
 msgstr ""
 
@@ -9061,12 +9667,53 @@ msgstr ""
 msgid "Changes to earlier days"
 msgstr ""
 
-#: templates/staff/detail.html:72
+#: templates/staff/detail.html:70
+#, python-format
+msgid "Leave in %(y)s"
+msgstr ""
+
+#: templates/staff/detail.html:77
+msgid "Given this year"
+msgstr ""
+
+#: templates/staff/detail.html:77 templates/staff/leave_kinds.html:21
+msgid "Carried forward"
+msgstr ""
+
+#: templates/staff/detail.html:78
+msgid "Taken"
+msgstr ""
+
+#: templates/staff/detail.html:78
+msgid "Left"
+msgstr ""
+
+#: templates/staff/detail.html:83 templates/staff/leave_kinds.html:26
+msgid "No limit"
+msgstr ""
+
+#: templates/staff/detail.html:86 templates/staff/leave_year.html:24
+msgid "There are no kinds of leave yet."
+msgstr ""
+
+#: templates/staff/detail.html:89
+msgid "Leave this year"
+msgstr ""
+
+#: templates/staff/detail.html:95
+msgid "No leave this year."
+msgstr ""
+
+#: templates/staff/detail.html:99
+msgid "Days given and balances typed"
+msgstr ""
+
+#: templates/staff/detail.html:110
 #, python-format
 msgid "from %(d)s"
 msgstr ""
 
-#: templates/staff/detail.html:75 templates/students/detail.html:87
+#: templates/staff/detail.html:113 templates/students/detail.html:87
 #: templates/students/detail.html:103
 #, python-format
 msgid "by %(who)s on %(when)s"
@@ -9146,15 +9793,290 @@ msgstr ""
 msgid "Lines"
 msgstr ""
 
-#: templates/staff/list.html:14
+#: templates/staff/leave_decide.html:4
+msgid "Approve the leave"
+msgstr ""
+
+#: templates/staff/leave_decide.html:9
+msgid "Approve the leave?"
+msgstr ""
+
+#: templates/staff/leave_decide.html:13
+#, python-format
+msgid "Leave days: %(n)s"
+msgstr ""
+
+#: templates/staff/leave_decide.html:15
+#, python-format
+msgid "%(k)s left before approving: %(n)s days"
+msgstr ""
+
+#: templates/staff/leave_decide.html:16
+msgid "Attendance will show these days as leave."
+msgstr ""
+
+#: templates/staff/leave_decide.html:26
+msgid "Your login is not linked to a staff record of this institute."
+msgstr ""
+
+#: templates/staff/leave_decide.html:27
+msgid ""
+"So the portal cannot check that this is not your own leave. Nobody approves "
+"their own leave: the chairman approves the head's leave."
+msgstr ""
+
+#: templates/staff/leave_decide.html:28
+msgid ""
+"HR can link your login on your staff record (Change details → Portal login)."
+msgstr ""
+
+#: templates/staff/leave_decide.html:31
+msgid "I confirm this is not my own leave."
+msgstr ""
+
+#: templates/staff/leave_decide.html:35
+msgid "Yes, approve the leave"
+msgstr ""
+
+#: templates/staff/leave_detail.html:15
+msgid "Approve"
+msgstr ""
+
+#: templates/staff/leave_detail.html:26
+msgid "Leave days"
+msgstr ""
+
+#: templates/staff/leave_detail.html:26
+msgid "holidays and weekly days off are not counted"
+msgstr ""
+
+#: templates/staff/leave_detail.html:28
+msgid "Added by"
+msgstr ""
+
+#: templates/staff/leave_detail.html:30
+msgid "Refused by"
+msgstr ""
+
+#: templates/staff/leave_detail.html:32
+msgid ""
+"Their login was not linked to a staff record; they confirmed it was not "
+"their own leave."
+msgstr ""
+
+#: templates/staff/leave_detail.html:34
+msgid "Cancelled by"
+msgstr ""
+
+#: templates/staff/leave_detail.html:36
+#, python-format
+msgid "%(k)s left now"
+msgstr ""
+
+#: templates/staff/leave_detail.html:37
+#, python-format
+msgid "%(n)s days waiting for approval"
+msgstr ""
+
+#: templates/staff/leave_kinds.html:12
+msgid ""
+"A change to the days a year applies from the next leave year. Holidays and "
+"weekly days off inside a leave are not counted."
+msgstr ""
+
+#: templates/staff/leave_kinds.html:15
+msgid ""
+"No kinds of leave yet. Start with the usual ones and change them if needed."
+msgstr ""
+
+#: templates/staff/leave_kinds.html:16
+msgid "Add the usual kinds of leave"
+msgstr ""
+
+#: templates/staff/leave_kinds.html:21
+msgid "Code"
+msgstr ""
+
+#: templates/staff/leave_kinds.html:21
+msgid "Days a year"
+msgstr ""
+
+#: templates/staff/leave_kinds.html:22
+msgid "Rules"
+msgstr ""
+
+#: templates/staff/leave_kinds.html:26
+#, python-format
+msgid "No yearly balance; at most %(n)s for one leave"
+msgstr ""
+
+#: templates/staff/leave_kinds.html:27
+#, python-format
+msgid "Yes, at most %(n)s"
+msgstr ""
+
+#: templates/staff/leave_kinds.html:28
+msgid "Half days allowed"
+msgstr ""
+
+#: templates/staff/leave_kinds.html:28
+msgid "Whole days only"
+msgstr ""
+
+#: templates/staff/leave_kinds.html:28
+msgid "not paid"
+msgstr ""
+
+#: templates/staff/leave_kinds.html:28
+#, python-format
+msgid "certificate for more than %(n)s days"
+msgstr ""
+
+#: templates/staff/leave_kinds.html:36
+msgid ""
+"Maternity leave: the CA or a lawyer must confirm the current rules before "
+"real use."
+msgstr ""
+
+#: templates/staff/leave_list.html:11
+#, python-format
+msgid "Leave year %(y)s"
+msgstr ""
+
+#: templates/staff/leave_list.html:23 templates/staff/list.html:17
 msgid "Find a staff member"
 msgstr ""
 
-#: templates/staff/list.html:16
+#: templates/staff/leave_list.html:25
+msgid "Name or staff number"
+msgstr ""
+
+#: templates/staff/leave_list.html:33
+msgid "All leave"
+msgstr ""
+
+#: templates/staff/leave_list.html:35
+msgid "All kinds"
+msgstr ""
+
+#: templates/staff/leave_opening.html:14
+#, python-format
+msgid ""
+"Type the days each person still has today (leave year %(y)s), from the paper "
+"register. Only the lines you change are saved, after a check page. Every "
+"change is kept."
+msgstr ""
+
+#: templates/staff/leave_opening.html:24
+#, python-format
+msgid "%(k)s days left"
+msgstr ""
+
+#: templates/staff/leave_opening.html:29
+#, python-format
+msgid "Days left for %(n)s"
+msgstr ""
+
+#: templates/staff/leave_opening.html:30
+msgid "No working staff can take this kind of leave."
+msgstr ""
+
+#: templates/staff/leave_opening_check.html:9
+#, python-format
+msgid "%(n)s balance of %(k)s changes:"
+msgid_plural "%(n)s balances of %(k)s change:"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/staff/leave_year.html:12
+msgid "Set up the leave year"
+msgstr ""
+
+#: templates/staff/leave_year.html:13
+msgid ""
+"Choose the first day of the current leave year. Most institutes use January "
+"to December."
+msgstr ""
+
+#: templates/staff/leave_year.html:23
+#, python-format
+msgid "Current leave year: %(a)s to %(b)s"
+msgstr ""
+
+#: templates/staff/leave_year.html:27
+msgid "Start the new leave year"
+msgstr ""
+
+#: templates/staff/leave_year.html:28
+#, python-format
+msgid "The new leave year runs from %(a)s to %(b)s."
+msgstr ""
+
+#: templates/staff/leave_year.html:29
+msgid "What will happen:"
+msgstr ""
+
+#: templates/staff/leave_year.html:32
+msgid "Days given in all"
+msgstr ""
+
+#: templates/staff/leave_year.html:32
+msgid "Days carried forward in all"
+msgstr ""
+
+#: templates/staff/leave_year.html:36
+msgid "There are no kinds of leave with days a year."
+msgstr ""
+
+#: templates/staff/leave_year.html:41
+msgid ""
+"Each working staff member gets the days a year of each kind of leave they "
+"can take. Staff who join later in the year get a share."
+msgstr ""
+
+#: templates/staff/leave_year.html:42
+msgid ""
+"Days left at the end of the year are carried forward only for kinds of leave "
+"that allow it, up to the most days set for that kind. Other days left are "
+"not carried forward."
+msgstr ""
+
+#: templates/staff/leave_year.html:43
+msgid "Leave without pay has no balance."
+msgstr ""
+
+#: templates/staff/leave_year.html:46
+#, python-format
+msgid ""
+"%(n)s leave of the old year is still waiting. Approve or refuse it first."
+msgid_plural ""
+"%(n)s leaves of the old year are still waiting. Approve or refuse them first."
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/staff/leave_year.html:48
+#, python-format
+msgid "This can be done on or after %(d)s."
+msgstr ""
+
+#: templates/staff/leave_year.html:52
+msgid "This is done once a year and cannot be undone."
+msgstr ""
+
+#: templates/staff/leave_year.html:53
+#, python-format
+msgid "Yes, start the new leave year from %(a)s"
+msgstr ""
+
+#: templates/staff/leave_year.html:59
+msgid "Earlier leave years"
+msgstr ""
+
+#: templates/staff/list.html:19
 msgid "Name, staff number or phone number"
 msgstr ""
 
-#: templates/staff/list.html:24
+#: templates/staff/list.html:27
 msgid "Everyone"
 msgstr ""
 

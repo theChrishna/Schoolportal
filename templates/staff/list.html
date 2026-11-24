@@ -7,7 +7,10 @@
   <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong> — {% translate "Staff" %}</div>
   <div class="page-header no-print">
     <h1>{% translate "Staff" %}</h1>
-    {% if can_edit %}<a class="button button-inline" href="{% url 'staff:create' %}">{% translate "Add a staff member" %}</a>{% endif %}
+    <div class="button-row">
+      <a class="button-small" href="{% url 'staff:leave_list' %}">{% translate "Leave" %}</a>
+      {% if can_edit %}<a class="button button-inline" href="{% url 'staff:create' %}">{% translate "Add a staff member" %}</a>{% endif %}
+    </div>
   </div>
   <form method="get" action="{% url 'staff:list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">

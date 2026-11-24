@@ -48,7 +48,7 @@ class LiveListsTests(LiveCase):
         from apps.documents.models import DocumentType
         from apps.scholarships.models import Application, ExamCondition, Scheme
         from apps.scholarships.status import ConditionStatus
-        from apps.staff.models import Holiday, StaffMember
+        from apps.staff.models import Holiday, Leave, LeaveType, LeaveYear, StaffMember
         from apps.students.models import Guardian, StudentGuardian
 
         cls.w = World()
@@ -65,8 +65,13 @@ class LiveListsTests(LiveCase):
                 student = make_student(admission_number=number, full_name=f"{word} Student", class_name="BA Year 1")
                 father = Guardian.objects.create(full_name=f"{word} Father", phone="9000000001")
                 StudentGuardian.objects.create(student=student, guardian=father, relation="father")
-                StaffMember.objects.create(staff_number=f"{word[:2]}-1", full_name=f"{word} Staff",
-                                           joining_date=datetime.date(2026, 1, 1))
+                staff = StaffMember.objects.create(staff_number=f"{word[:2]}-1", full_name=f"{word} Staff",
+                                                   joining_date=datetime.date(2026, 1, 1))
+                leave_year = LeaveYear.objects.create(start_date=datetime.date(2026, 1, 1), end_date=datetime.date(2026, 12, 31),
+                                                      is_current=True)
+                Leave.objects.create(staff=staff, leave_type=LeaveType.objects.create(code="CL", name="Casual leave"),
+                                     leave_year=leave_year, start=datetime.date(2026, 11, 2), end=datetime.date(2026, 11, 2),
+                                     days=1)
                 Holiday.objects.create(day=datetime.date(2026, 8, 15), name=f"{word} Holiday")
                 DocumentType.objects.create(name=f"{word} Paper", code=f"{word[:3].upper()}P", category="admission",
                                             is_required=True)
@@ -98,6 +103,13 @@ class LiveListsTests(LiveCase):
         self.assertContains(response, 'data-keep-scroll')  # the sheet keeps its sideways scroll position
         self.assertContains(response, "<title>Monthly attendance sheet: October 2026 · Institute Platform</title>")
         self.assertRefused(self.cashier, url, month="2026-10")
+
+    def test_leave_list(self):
+        url = reverse("staff:leave_list")
+        self.check(self.w.hr_a, url, "Ourinst Staff", q="inst", status="waiting")
+        self.check(self.w.head_a, url, "Ourinst Staff", status="all")
+        self.assertRefused(self.cashier, url, q="inst")
+        self.assertRefused(self.registrar, url, status="all")
 
     def test_holidays(self):
         url = reverse("staff:holidays")

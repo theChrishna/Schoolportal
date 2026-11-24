@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, views_attendance
+from . import views, views_attendance, views_leave
 
 app_name = "staff"
 
@@ -25,4 +25,15 @@ urlpatterns = [
     path("import/<int:pk>/checked.xlsx", views.ImportReportView.as_view(), name="import_report"),
     path("attendance/", views_attendance.AttendanceDayView.as_view(), name="attendance"),
     path("attendance/month/", views_attendance.MonthSheetView.as_view(), name="attendance_month"),
+    path("leave/", views_leave.LeaveListView.as_view(), name="leave_list"),
+    path("leave/new/", views_leave.LeaveAddView.as_view(), name="leave_add"),
+    path("leave/<int:pk>/", views_leave.LeaveDetailView.as_view(), name="leave_detail"),
+    path("leave/<int:pk>/approve/", views_leave.LeaveApproveView.as_view(), name="leave_approve"),
+    path("leave/<int:pk>/refuse/", views_leave.LeaveRefuseView.as_view(), name="leave_refuse"),
+    path("leave/<int:pk>/cancel/", views_leave.LeaveCancelView.as_view(), name="leave_cancel"),
+    path("leave/kinds/", views_leave.LeaveKindsView.as_view(), name="leave_kinds"),
+    path("leave/kinds/new/", views_leave.LeaveKindEditView.as_view(), name="leave_kind_add"),
+    path("leave/kinds/<int:pk>/", views_leave.LeaveKindEditView.as_view(), name="leave_kind_edit"),
+    path("leave/year/", views_leave.LeaveYearView.as_view(), name="leave_year"),
+    path("leave/opening-balances/", views_leave.OpeningBalancesView.as_view(), name="leave_opening"),
 ]

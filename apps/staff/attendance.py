@@ -3,7 +3,7 @@ Daily staff attendance and the monthly sheet. Every write goes through here (wit
 
 - Everyone starts as "Not marked". "Mark everyone present" marks only those not marked yet.
 - Then only the exceptions are changed. "On leave" is never marked by hand: it comes from an
-  approved leave (step 12c).
+  approved leave (leave.py), and marks from a leave (also a half-day leave) are not changed here.
 - Today can be changed freely. An earlier day (this month or last month) needs a reason when a mark
   changes, and each change is kept in AttendanceChange. Older days can no longer be changed.
 - On a holiday or weekly day off no attendance is needed, but staff on duty can still be marked.
@@ -100,7 +100,7 @@ def plan_changes(day, wanted):
         if s.pk not in wanted:
             continue
         status, note = wanted[s.pk]
-        if mark and mark.status == AttendanceStatus.ON_LEAVE:
+        if mark and (mark.status == AttendanceStatus.ON_LEAVE or mark.source == StaffAttendance.Source.LEAVE):
             continue  # comes from an approved leave
         if status not in BY_HAND:
             continue
@@ -128,7 +128,7 @@ def save_changes(*, request, day, changes, reason=""):
         if mark is None:
             StaffAttendance.objects.create(staff=c["staff"], day=day, status=c["new"], note=c["note"], marked_by=request.user)
             continue
-        if mark.status == AttendanceStatus.ON_LEAVE:
+        if mark.status == AttendanceStatus.ON_LEAVE or mark.source == StaffAttendance.Source.LEAVE:
             continue
         if mark.status != c["new"] and day < timezone.localdate():
             AttendanceChange.objects.create(staff=c["staff"], day=day, from_status=mark.status, to_status=c["new"],

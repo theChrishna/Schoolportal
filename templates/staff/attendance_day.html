@@ -51,7 +51,7 @@
                 <td><strong>{{ line.staff.full_name }}</strong><br><span class="muted">{{ line.staff.designation|default:"" }}</span></td>
                 <td>{{ line.staff.department|default:"—" }}</td>
                 <td>
-                  {% if line.mark.status == "on_leave" %}<strong>{% translate "On leave" %}</strong>
+                  {% if line.mark.source == "leave" or line.mark.status == "on_leave" %}<strong>{{ line.mark.get_status_display }}</strong> ({% translate "from an approved leave" %})
                   {% elif refusal %}{{ line.mark.get_status_display|default:_("Not marked") }}
                   {% else %}
                     <select name="status_{{ line.staff.pk }}" aria-label="{% blocktranslate with n=line.staff.full_name %}Attendance of {{ n }}{% endblocktranslate %}">
@@ -60,7 +60,7 @@
                     </select>
                   {% endif %}
                 </td>
-                <td>{% if refusal or line.mark.status == "on_leave" %}{{ line.note|default:"" }}{% else %}<input type="text" name="note_{{ line.staff.pk }}" value="{{ line.note }}" maxlength="200" aria-label="{% translate 'Note' %}">{% endif %}</td>
+                <td>{% if refusal or line.mark.source == "leave" or line.mark.status == "on_leave" %}{{ line.note|default:"" }}{% else %}<input type="text" name="note_{{ line.staff.pk }}" value="{{ line.note }}" maxlength="200" aria-label="{% translate 'Note' %}">{% endif %}</td>
               </tr>
             {% empty %}
               <tr><td colspan="4" class="muted">{% translate "No staff on the roll for this day." %}</td></tr>

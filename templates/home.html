@@ -69,6 +69,7 @@
       {% if "staff.view" in request.tenant.perms %}
         <li><a class="tile" href="{% url 'staff:attendance_month' %}"><strong>{% translate "Monthly attendance sheet" %}</strong><span>{% translate "Every staff member, every day of the month. Printable." %}</span></a></li>
         <li><a class="tile" href="{% url 'staff:list' %}"><strong>{% translate "Staff" %}</strong><span>{% translate "Find a staff member, add or change a record." %}</span></a></li>
+        <li><a class="tile" href="{% url 'staff:leave_list' %}"><strong>{% if leave_waiting %}{% blocktranslate count n=leave_waiting %}Leave: {{ n }} waiting for approval{% plural %}Leave: {{ n }} waiting for approval{% endblocktranslate %}{% else %}{% translate "Leave" %}{% endif %}</strong><span>{% if "staff.leave_approve" in request.tenant.perms %}{% translate "Approve or refuse leave, and see who is on leave." %}{% else %}{% translate "Add leave and see who is on leave." %}{% endif %}</span></a></li>
       {% endif %}
       {% if "scholarships.view" in request.tenant.perms %}
         <li><a class="tile" href="{% url 'scholarships:list' %}"><strong>{% translate "Scholarships" %}</strong><span>{% translate "Applications, payment records and paying back." %}</span></a></li>

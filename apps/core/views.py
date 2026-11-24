@@ -47,6 +47,10 @@ class HomeView(LoginRequiredMixin, TemplateView):
 
             if can_see_combined(self.request.user):
                 ctx["combined"] = combined_figures(self.request, "home")
+        if institute and self.request.tenant.can(Perm.STAFF_VIEW):
+            from apps.staff.leave import waiting_count
+
+            ctx["leave_waiting"] = waiting_count()
         if institute and self.request.tenant.can(Perm.FEES_APPROVE):
             from apps.fees.models import Concession
 
@@ -272,6 +276,12 @@ def data_tools_for(request):
         if tenant.can(Perm.STAFF_SETUP):
             tools.append(("staff:working_days", _("Working days of the week"),
                           _("Which days are working days, and the Saturday rule.")))
+            tools.append(("staff:leave_kinds", _("Kinds of leave"),
+                          _("Casual, earned, medical leave and others: days a year and the rules of each.")))
+            tools.append(("staff:leave_year", _("Leave year"),
+                          _("Set up the leave year, and start the new leave year once a year.")))
+            tools.append(("staff:leave_opening", _("Opening leave balances"),
+                          _("For starting out: the days of leave each person still has.")))
         if tenant.can(Perm.FINANCE_SETUP):
             tools.append(("finance:receipt_details", _("Details printed on receipts"),
                           _("The institute's legal name, address and phone number at the top of each receipt.")))

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Leave" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong> — {% translate "Leave" %}</div>
+  <div class="page-header">
+    <div>
+      <h1>{% translate "Leave" %}</h1>
+      {% if year %}<p class="muted">{% blocktranslate with y=year %}Leave year {{ y }}{% endblocktranslate %}</p>{% endif %}
+    </div>
+    <div class="button-row no-print">
+      {% if can_add and year %}<a class="button button-inline" href="{% url 'staff:leave_add' %}">{% translate "Add leave" %}</a>{% endif %}
+      {% include "_print_button.html" %}
+    </div>
+  </div>
+  {% if not year %}
+    <p class="alert">{% translate "The leave year is not set up yet. The head sets it up on Data tools → Leave year." %}</p>
+  {% endif %}
+  <form method="get" action="{% url 'staff:leave_list' %}" class="no-print" {% include "_live_form.html" %}>
+    <div class="search-box">
+      <label for="leave-search">{% translate "Find a staff member" %}</label>
+      <div class="search-row">
+        <input type="search" id="leave-search" name="q" value="{{ q }}" autocomplete="off" placeholder="{% translate 'Name or staff number' %}">
+        <button type="submit" class="button">{% translate "Search" %}</button>
+      </div>
+      <p class="help">{% translate "The list changes as you type. You can also press Search." %}</p>
+    </div>
+    <div class="filters">
+      <label>{% translate "Status" %}
+        <select name="status">{% for value, label in statuses %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          <option value="all" {% if status == "all" %}selected{% endif %}>{% translate "All leave" %}</option></select></label>
+      <label>{% translate "Kind of leave" %}
+        <select name="kind"><option value="">{% translate "All kinds" %}</option>
+          {% for k in kinds %}<option value="{{ k.pk }}" {% if k.pk|stringformat:"s" == kind %}selected{% endif %}>{{ k.name }}</option>{% endfor %}</select></label>
+      <label>{% translate "Department" %}
+        <select name="department"><option value="">{% translate "All departments" %}</option>
+          {% for d in departments %}<option value="{{ d.pk }}" {% if d.pk|stringformat:"s" == department %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></label>
+      <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
+      <a class="button-link" href="{% url 'staff:leave_list' %}">{% translate "Clear the search" %}</a>
+    </div>
+  </form>
+  {% include "_live_list.html" with has_search=True %}
+{% endblock %}
