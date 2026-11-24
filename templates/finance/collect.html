@@ -19,8 +19,12 @@
   {% if not lines %}
     <p class="alert">{% translate "This student owes nothing. There is nothing to collect." %}</p>
   {% else %}
+  {% if after_admission %}
+    <p class="no-print"><a href="{% url 'students:detail' student.pk %}">{% translate "Not now: open the student's page" %}</a></p>
+  {% endif %}
   <form method="post" novalidate id="collect-form">
     {% csrf_token %}
+    {% if after_admission %}<input type="hidden" name="after" value="admission">{% endif %}
     {% for e in form.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
 
     <section class="card">

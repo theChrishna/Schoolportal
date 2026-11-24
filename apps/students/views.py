@@ -277,6 +277,10 @@ class StudentCreateView(EditStudents, View):
             if student.admission_date:
                 keep["admission_date"] = student.admission_date.strftime("%d-%m-%Y")
             return redirect(f"{reverse('students:create')}?{urlencode({k: v for k, v in keep.items() if v})}")
+        if request.tenant.can(Perm.FEES_COLLECT) and student.charges.exists():
+            # The first deposit is a normal receipt at Collect fees, never a record without one. Not taking it now is fine.
+            messages.success(request, done + " " + _("Take the first payment now, or open the student's page."))
+            return redirect(f"{reverse('finance:collect', args=[student.pk])}?after=admission")
         messages.success(request, done)
         return redirect("students:detail", pk=student.pk)
 

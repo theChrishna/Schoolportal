@@ -131,9 +131,11 @@ class CollectView(Collect, View):
             except services.NotAllowed as exc:
                 form.add_error(None, str(exc))
                 return self._page(request, student, form)
-            return redirect(f"{reverse('finance:receipt', args=[receipt.pk])}?new=1")
+            after = "&after=admission" if request.POST.get("after") == "admission" else ""
+            return redirect(f"{reverse('finance:receipt', args=[receipt.pk])}?new=1{after}")
         return render(request, "finance/collect_check.html", {
             "student": student, "form": form, "plan": plan, "received_on": received_on, "chosen": chosen,
+            "after_admission": request.POST.get("after") == "admission",
             "kind_label": dict(Payment.Kind.choices)[d["kind"]]})
 
 
@@ -169,6 +171,7 @@ class ReceiptView(InstitutePermissionRequiredMixin, View):
         receipt = _receipt_or_404(request, pk)
         ctx = _receipt_context(request, receipt)
         ctx["new"] = request.GET.get("new") == "1"
+        ctx["after_admission"] = request.GET.get("after") == "admission"  # the first payment of a new admission
         ctx["printed_before"] = receipt.prints.exists()
         return render(request, "finance/receipt.html", ctx)
 

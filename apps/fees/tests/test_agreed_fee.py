@@ -573,3 +573,40 @@ class ThreeFiguresTests(AgreedBase):
         self.assertContains(page, "<span>Balance</span><strong>₹20,000.00</strong>", html=False)  # the fee structure meanwhile
         self.assertContains(page, "If it is approved, the balance becomes ₹15,000.00.")
         self.assertContains(page, "take only what the family agreed to pay")
+
+
+class FirstDepositTests(AgreedBase):
+    """After saving an admission, a person who collects fees goes to Collect fees; the deposit is a normal receipt."""
+
+    def test_the_head_goes_to_collect_fees_and_the_deposit_is_a_normal_receipt(self):
+        from apps.finance.models import Payment, Receipt
+
+        response = self.admit()
+        student = self.student()
+        collect_url = f"{reverse('finance:collect', args=[student.pk])}?after=admission"
+        self.assertRedirects(response, collect_url, fetch_redirect_response=False)
+        page = self.client.get(collect_url)
+        self.assertContains(page, "Take the first payment now, or open the student&#x27;s page.")
+        self.assertContains(page, "Not now: open the student's page")
+        self.assertContains(page, '<input type="hidden" name="after" value="admission">')
+        check = self.client.post(reverse("finance:collect", args=[student.pk]),
+                                 {"kind": "cash", "paid_by": "Fake Parent", "step": "check", "amount": "5000", "after": "admission"})
+        self.assertContains(check, '<input type="hidden" name="after" value="admission">')
+        saved = self.client.post(reverse("finance:collect", args=[student.pk]),
+                                 {"kind": "cash", "paid_by": "Fake Parent", "step": "save", "amount": "5000", "after": "admission"})
+        with tenant_scope(self.w.a):
+            receipt = Receipt.objects.get(payment__student=student)
+            self.assertEqual((receipt.payment.amount, receipt.payment.kind, receipt.payment.collected_by),
+                             (D("5000"), Payment.Kind.CASH, self.w.head_a))
+        self.assertRedirects(saved, f"{reverse('finance:receipt', args=[receipt.pk])}?new=1&after=admission",
+                             fetch_redirect_response=False)
+        self.assertContains(self.client.get(saved["Location"]), "Add the next student")
+        self.assertEqual(self.owed(student)["balance"], D("15000"))
+
+    def test_without_a_deposit_the_admission_is_saved_and_others_go_to_the_student(self):
+        self.admit(step="save", number="A-100")  # no payment taken: nothing else needed
+        self.assertEqual(self.owed(self.student())["paid"], D("0"))
+        response = self.admit(self.registrar, number="A-101")  # the registrar does not collect fees
+        self.assertRedirects(response, reverse("students:detail", args=[self.student("A-101").pk]))
+        response = self.admit(then="next", number="A-102")  # "Save and add the next student" still opens the next form
+        self.assertTrue(response["Location"].startswith(reverse("students:create")))
