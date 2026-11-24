@@ -133,9 +133,9 @@ The full-access banner stays above everything, full width.
 | Topic | Reference (Kumo) | Ours |
 |---|---|---|
 | Feeling | Calm, flat, grey-on-white, one strong accent, very little decoration | The same calm, but bigger and plainer: large text, plain words, one main action per screen |
-| Base text | 14 px; 12 and 13 px for small text; 16 px large | **18 px** body; nothing under **16 px** |
-| Text sizes | 12 / 13 / 14 / 16; page title about 30 | **16 / 18 / 20 / 23.4 / 31.5** (0.889 / 1 / 1.111 / 1.3 / 1.75rem) |
-| Line height | 1.5 | 1.55 body, 1.25 headings |
+| Base text | 14 px; 12 and 13 px for small text; 16 px large | **18 px** body; nothing under **18 px** (section 9) |
+| Text sizes | 12 / 13 / 14 / 16; page title 30 | **18 / 20 / 24 / 32 / 36** (section 9) |
+| Line height | 1.5 | 1.55 body, 1.3 tight, 1.2 title; Hindi taller (section 9) |
 | Spacing | 4 px steps (Tailwind) | 0.25rem steps of our 18 px: **4.5 / 9 / 13.5 / 18 / 27 / 36 / 54 px** |
 | Corners | 2 / 6 / 8 / 12 px | **6** (status pills) / **8** (fields, buttons) / **10** (cards, tables) |
 | Lines | 1 px at 10% black | 1 px `--line` for decoration; **2 px `--field-border`** on controls |
@@ -340,6 +340,35 @@ Today's `:root` (left) → proposed (right). Names stay the same where they exis
 ```
 
 The status rule families (`.status-*`, `.app-*`, `.cond-*`, `.doc-*`, `.message-*`) would then use these tokens instead of their own copies of the same colours.
+
+## 9. Typography (approved 24-11-2026, built on branch `new-typography`)
+
+### 9.1 What the reference uses
+Kumo (MIT) ships no font of its own: its components use a `font-heading` class that each product defines, and its documentation site sets **Inter** for everything, with letter-spacing −0.01em, line height 1.5 and Inter's open 4, 6 and 9 (`cv02`–`cv04`). Sizes: 12 / 13 / 14 (body) / 16 px, page title 30 px semibold and slightly tight; labels and buttons medium (500), headings and table headers semibold (600); `tabular-nums` for counts. The live dashboard could not be measured (not signed in), so a different heading font there cannot be ruled out.
+
+### 9.2 Our fonts
+| | Font | Licence | Why |
+|---|---|---|---|
+| English, numbers, ₹ | **Inter 4.1** | SIL OFL 1.1 (free in a product, self-hosting and subsetting allowed, no reserved name) | The reference's own font; large lowercase for easy reading; real ₹ and minus sign; equal-width digits; open 4/6/9 and a tailed l (`cv05`) so l, I and 1 never look alike in admission numbers |
+| Hindi | **Noto Sans Devanagari 2.007** | SIL OFL 1.1 | Complete Hindi with all joined letters; drawn to sit with Latin; scaled to 102% so it keeps Noto's own Latin/Hindi size relation next to Inter (Inter's lowercase is 1.9% taller than Noto's Latin) |
+
+Files, sources, checksums and the build command: `static/fonts/README.md`. 117 KB in two variable WOFF2 files (weights 400–700), was 197 KB in six. `font-display: swap` with a size-matched Arial stand-in; Inter preloaded, Hindi loaded only when Hindi is shown.
+
+### 9.3 Scale: the reference's 14 px body is our 18 px
+| Role | Reference | Ours | Weight | Line height | Letter-spacing |
+|---|---|---|---|---|---|
+| Page title | 30 px, semibold, tight | **36 px** (2.0× body; the reference is 2.14×, a little less for long Indian names) | 600 | 1.2 (Hindi 1.4) | −0.02em (Hindi 0) |
+| Section title | 16–24 px | **24 px** | 600 | 1.3 (Hindi 1.5) | −0.01em (Hindi 0) |
+| Sub-heading | 16 px | **20 px** | 600 | 1.3 | |
+| Body | 14 px | **18 px** | 400 | 1.55 (Hindi 1.65) | −0.01em (Hindi 0) |
+| Labels, menu items | 14 px medium | **18 px** | 500 | 1.3 (Hindi 1.5) | |
+| Buttons, table headers | 14 px semibold | **18 px** | 600 | | |
+| Help, status, badges | 12–13 px | **18 px**, quieter colour | 400–600 | | |
+| Big figures | | **32 px** | 700 | | equal-width digits |
+| Code, short codes | system monospace | **18 px** system monospace | 400 | | 0 |
+
+### 9.4 Money and numbers
+Equal-width digits in every table and figure; money columns right-aligned, header included (`th.money`, `td.money`); `|inr` shows ₹ with Indian grouping and the real minus sign (−₹500.00) on screen only; exports and calculations keep plain numbers with the ordinary hyphen-minus.
 
 ## 8. Decisions (24-11-2026)
 
