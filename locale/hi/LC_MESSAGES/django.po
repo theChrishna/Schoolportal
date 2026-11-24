@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 13:50+0530\n"
+"POT-Creation-Date: 2026-11-24 13:52+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -681,8 +681,8 @@ msgid "Scholarships"
 msgstr ""
 
 #: apps/core/navigation.py:64 templates/exams/detail.html:4
-#: templates/exams/detail.html:7 templates/exams/list.html:4
-#: templates/exams/list.html:8 templates/home.html:80
+#: templates/exams/detail.html:8 templates/exams/list.html:4
+#: templates/exams/list.html:7 templates/home.html:80
 msgid "Exams"
 msgstr ""
 
@@ -1568,7 +1568,7 @@ msgstr[1] ""
 
 #: apps/exams/forms.py:12 apps/fees/forms.py:32 apps/scholarships/forms.py:56
 #: apps/scholarships/views.py:111 templates/dashboards/_top.html:23
-#: templates/exams/detail.html:11 templates/exams/list.html:14
+#: templates/exams/detail.html:9 templates/exams/list.html:13
 #: templates/fees/_tab.html:12 templates/fees/agreed_list.html:22
 #: templates/fees/charge.html:14 templates/fees/concessions.html:10
 #: templates/fees/due.html:19 templates/fees/setup.html:12
@@ -1708,12 +1708,12 @@ msgid "Another sheet: absent students added"
 msgstr ""
 
 #: apps/exams/models.py:87 apps/scholarships/status.py:64
-#: templates/exams/detail.html:26
+#: templates/exams/detail.html:22
 msgid "Took the exam"
 msgstr ""
 
 #: apps/exams/models.py:88 apps/scholarships/status.py:65
-#: templates/exams/detail.html:26 templates/exams/more_absent_check.html:21
+#: templates/exams/detail.html:22 templates/exams/more_absent_check.html:21
 #: templates/scholarships/absent.html:4 templates/scholarships/list.html:10
 msgid "Absent from exam"
 msgstr ""
@@ -2674,8 +2674,8 @@ msgstr ""
 #: templates/dashboards/_students_body.html:22
 #: templates/documents/_missing_results.html:8
 #: templates/documents/missing.html:14 templates/exams/attendance_check.html:19
-#: templates/exams/blank_sheet.html:12 templates/exams/detail.html:26
-#: templates/exams/detail.html:50 templates/exams/more_absent_check.html:17
+#: templates/exams/blank_sheet.html:12 templates/exams/detail.html:22
+#: templates/exams/detail.html:46 templates/exams/more_absent_check.html:17
 #: templates/fees/_due_results.html:15 templates/fees/charge.html:16
 #: templates/fees/due.html:20 templates/fees/late_fines.html:23
 #: templates/fees/setup.html:92 templates/finance/collect_search.html:21
@@ -2698,7 +2698,7 @@ msgstr ""
 #: templates/academics/promote.html:42
 #: templates/documents/_missing_results.html:8
 #: templates/documents/history.html:12 templates/exams/attendance_check.html:19
-#: templates/exams/blank_sheet.html:15 templates/exams/detail.html:50
+#: templates/exams/blank_sheet.html:15 templates/exams/detail.html:46
 #: templates/exams/more_absent_check.html:17
 #: templates/fees/_due_results.html:15 templates/fees/optional.html:18
 #: templates/fees/statement.html:16 templates/finance/_student_head.html:3
@@ -2713,7 +2713,7 @@ msgstr ""
 #: apps/staff/forms.py:110 templates/academics/promote.html:42
 #: templates/documents/_missing_results.html:8
 #: templates/documents/types.html:22 templates/exams/attendance_check.html:19
-#: templates/exams/blank_sheet.html:15 templates/exams/detail.html:50
+#: templates/exams/blank_sheet.html:15 templates/exams/detail.html:46
 #: templates/exams/more_absent_check.html:17
 #: templates/fees/_due_results.html:15 templates/fees/late_fines.html:23
 #: templates/fees/optional.html:18 templates/fees/plan_edit.html:23
@@ -4070,7 +4070,7 @@ msgid "Write the receipt or reference number, or choose a proof document."
 msgstr ""
 
 #: apps/scholarships/forms.py:154 apps/scholarships/models.py:159
-#: apps/scholarships/views.py:112 templates/exams/list.html:14
+#: apps/scholarships/views.py:112 templates/exams/list.html:13
 #: templates/scholarships/_results.html:18
 #: templates/scholarships/absent.html:14 templates/scholarships/exams.html:13
 msgid "Exam"
@@ -5714,7 +5714,7 @@ msgstr[1] ""
 msgid "Details"
 msgstr ""
 
-#: apps/staff/views.py:63 templates/exams/detail.html:26
+#: apps/staff/views.py:63 templates/exams/detail.html:22
 #: templates/staff/attendance_day.html:46
 msgid "Attendance"
 msgstr ""
@@ -7476,13 +7476,13 @@ msgid "Copy %(n)s"
 msgstr ""
 
 #: templates/documents/_tab.html:45 templates/documents/history.html:30
-#: templates/exams/detail.html:76 templates/staff/_leave_results.html:11
+#: templates/exams/detail.html:72 templates/staff/_leave_results.html:11
 #: templates/staff/detail.html:89
 msgid "Open"
 msgstr ""
 
 #: templates/documents/_tab.html:45 templates/documents/history.html:30
-#: templates/exams/detail.html:77
+#: templates/exams/detail.html:73
 msgid "To come back, press the Back button of your browser."
 msgstr ""
 
@@ -7811,7 +7811,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/exams/attendance_check.html:11 templates/exams/list.html:14
+#: templates/exams/attendance_check.html:11 templates/exams/list.html:13
 #: templates/exams/more_absent_check.html:11
 msgid "Classes"
 msgstr ""
@@ -7821,7 +7821,7 @@ msgstr ""
 msgid "Sheet"
 msgstr ""
 
-#: templates/exams/attendance_check.html:24 templates/exams/detail.html:59
+#: templates/exams/attendance_check.html:24 templates/exams/detail.html:55
 msgid "Nobody is marked absent."
 msgstr ""
 
@@ -7841,18 +7841,18 @@ msgstr ""
 msgid "Enter attendance"
 msgstr ""
 
-#: templates/exams/attendance_entry.html:9 templates/exams/detail.html:15
+#: templates/exams/attendance_entry.html:7 templates/exams/detail.html:12
 msgid "Enter attendance from a sheet"
 msgstr ""
 
-#: templates/exams/attendance_entry.html:10
+#: templates/exams/attendance_entry.html:9
 msgid ""
 "Look at the paper sheet. Type only the students marked absent. On the next "
 "screen you see their names and can check them against the sheet. Nothing is "
 "saved before you confirm."
 msgstr ""
 
-#: templates/exams/attendance_entry.html:23 templates/exams/more_absent.html:23
+#: templates/exams/attendance_entry.html:22 templates/exams/more_absent.html:22
 msgid "Next: check the names"
 msgstr ""
 
@@ -7886,89 +7886,89 @@ msgstr ""
 msgid "Signature of the invigilator"
 msgstr ""
 
-#: templates/exams/detail.html:16 templates/exams/more_absent.html:4
-#: templates/exams/more_absent.html:9
+#: templates/exams/detail.html:13 templates/exams/more_absent.html:4
+#: templates/exams/more_absent.html:7
 msgid "Add absent students from another sheet"
 msgstr ""
 
-#: templates/exams/detail.html:17
+#: templates/exams/detail.html:14
 msgid "Change the exam"
 msgstr ""
 
-#: templates/exams/detail.html:23
+#: templates/exams/detail.html:19
 msgid "Attendance by class"
 msgstr ""
 
-#: templates/exams/detail.html:31
+#: templates/exams/detail.html:27
 msgid "Entered"
 msgstr ""
 
-#: templates/exams/detail.html:31
+#: templates/exams/detail.html:27
 msgid "Not entered yet"
 msgstr ""
 
-#: templates/exams/detail.html:34
+#: templates/exams/detail.html:30
 msgid "Print a blank attendance sheet"
 msgstr ""
 
-#: templates/exams/detail.html:44
+#: templates/exams/detail.html:40
 msgid "Students absent from the exam"
 msgstr ""
 
-#: templates/exams/detail.html:54
+#: templates/exams/detail.html:50
 msgid "Correct this mark"
 msgstr ""
 
-#: templates/exams/detail.html:62
+#: templates/exams/detail.html:58
 msgid "Correct the mark of another student: admission number"
 msgstr ""
 
-#: templates/exams/detail.html:65 templates/finance/collect_search.html:13
+#: templates/exams/detail.html:61 templates/finance/collect_search.html:13
 msgid "Find"
 msgstr ""
 
-#: templates/exams/detail.html:71
+#: templates/exams/detail.html:67
 msgid "Attendance sheets (scans or photos)"
 msgstr ""
 
-#: templates/exams/detail.html:72
+#: templates/exams/detail.html:68
 msgid ""
 "Keep a scan or photo of each paper sheet here. Only people who may see exams "
 "can open them, and every opening is logged."
 msgstr ""
 
-#: templates/exams/detail.html:89
+#: templates/exams/detail.html:85
 msgid "Add the sheet"
 msgstr ""
 
-#: templates/exams/detail.html:96
+#: templates/exams/detail.html:92
 msgid "Who entered the attendance"
 msgstr ""
 
-#: templates/exams/detail.html:99
+#: templates/exams/detail.html:95
 #, python-format
 msgid "%(absent)s absent, %(appeared)s took the exam"
 msgstr ""
 
-#: templates/exams/detail.html:100
+#: templates/exams/detail.html:96
 msgid "from the sheet"
 msgstr ""
 
-#: templates/exams/list.html:11
+#: templates/exams/list.html:8
 msgid ""
 "Main university exams. Attendance is entered from the printed attendance "
 "sheet."
 msgstr ""
 
-#: templates/exams/list.html:14
+#: templates/exams/list.html:13
 msgid "Dates"
 msgstr ""
 
-#: templates/exams/list.html:24
+#: templates/exams/list.html:23
 msgid "No exams added yet."
 msgstr ""
 
-#: templates/exams/more_absent.html:10
+#: templates/exams/more_absent.html:9
 msgid ""
 "For a class that is already entered, for example the sheet of another day or "
 "paper. Type only the students marked absent on this sheet. A student absent "

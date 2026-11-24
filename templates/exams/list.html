@@ -1,14 +1,13 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{% translate "Exams" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
-  <div class="page-header">
-    <h1>{% translate "Exams" %}</h1>
-    {% if can_edit %}<a class="button button-inline" href="{% url 'exams:create' %}">{% translate "Add an exam" %}</a>{% endif %}
-  </div>
-  <p class="muted">{% translate "Main university exams. Attendance is entered from the printed attendance sheet." %}</p>
+  {% page_title _("Exams") %}
+    {% lead %}{% translate "Main university exams. Attendance is entered from the printed attendance sheet." %}
+    {% actions %}{% if can_edit %}<a class="button button-inline" href="{% url 'exams:create' %}">{% translate "Add an exam" %}</a>{% endif %}
+  {% endpage_title %}
   <div class="table-wrap">
     <table class="table">
       <thead><tr><th>{% translate "Exam" %}</th><th>{% translate "Academic year" %}</th><th>{% translate "Dates" %}</th><th>{% translate "Classes" %}</th></tr></thead>

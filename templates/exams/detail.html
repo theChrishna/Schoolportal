@@ -1,22 +1,18 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n page %}
 
 {% block title %}{{ exam.name }} · {% translate "Exams" %}{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'exams:list' %}">← {% translate "Exams" %}</a></p>
-  <div class="page-header">
-    <div>
-      <h1>{{ exam.name }}</h1>
-      <p class="muted">{% translate "Academic year" %} {{ exam.academic_year }} ·
-        {{ exam.start_date|date:"d-m-Y" }}{% if exam.end_date and exam.end_date != exam.start_date %} – {{ exam.end_date|date:"d-m-Y" }}{% endif %}</p>
-    </div>
-    <div class="button-row">
+  {% url 'exams:list' as back_url %}
+  {% page_title exam.name back=back_url back_label=_("Exams") %}
+    {% lead %}{% translate "Academic year" %} {{ exam.academic_year }} ·
+      {{ exam.start_date|date:"d-m-Y" }}{% if exam.end_date and exam.end_date != exam.start_date %} – {{ exam.end_date|date:"d-m-Y" }}{% endif %}
+    {% actions %}
       {% if can_edit and classes_left %}<a class="button button-inline" href="{% url 'exams:attendance' exam.pk %}">{% translate "Enter attendance from a sheet" %}</a>{% endif %}
       {% if can_edit and entries %}<a class="button-small" href="{% url 'exams:more_absent' exam.pk %}">{% translate "Add absent students from another sheet" %}</a>{% endif %}
       {% if can_edit %}<a class="button-small" href="{% url 'exams:edit' exam.pk %}">{% translate "Change the exam" %}</a>{% endif %}
-    </div>
-  </div>
+  {% endpage_title %}
   {% if exam.notes %}<p class="muted">{{ exam.notes|linebreaksbr }}</p>{% endif %}
 
   <section class="card">
