@@ -16,6 +16,9 @@ class Group(models.Model):
     name = models.CharField(max_length=200)
     slug = models.SlugField(max_length=60, unique=True)
     is_active = models.BooleanField(default=True)
+    # True only for FAKE demo groups (set by seed_dev_data, read-only in the Django admin). The platform admin's
+    # full access mode (PLATFORM_ADMIN_FULL_ACCESS) works only in groups marked as demo.
+    is_demo = models.BooleanField(default=False, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -201,6 +204,8 @@ class AuditEvent(models.Model):
     target_repr = models.CharField(max_length=200, blank=True)
     changes = models.JSONField(default=dict, blank=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
+    # The person acted in the platform admin's full access mode (PLATFORM_ADMIN_FULL_ACCESS).
+    full_access = models.BooleanField(default=False)
 
     objects = AuditEventQuerySet.as_manager()
 

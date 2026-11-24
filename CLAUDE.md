@@ -64,6 +64,8 @@ Everything runs in Docker (Python 3.13, PostgreSQL 17, SeaweedFS for private S3-
 - `apps/core`: Group, Institute, Membership (role at a scope), AuditEvent.
   - Roles and permissions: edit `apps/core/roles.py` only.
   - Checks: `apps/core/access.py` (`can(user, perm, institute)`); views use `InstitutePermissionRequiredMixin` with `permission_required = Perm.X`.
+  - Platform admin full access mode (draft, changed by choice; `docs/roles-and-tenancy.md`): `PLATFORM_ADMIN_FULL_ACCESS` + `PLATFORM_ADMIN_FULL_ACCESS_GROUPS` (off and empty unless the environment sets them; on for `demo` in `.env.example`). The platform admin then holds the chairman role in the named groups, only if they are marked `Group.is_demo` (set by `seed_dev_data`). Audit entries get `full_access=True`; a banner shows on every page; Data tools and `manage.py check` warn (`apps/core/full_access.py`). The old rule "no routine access to salary or sensitive student data" is a draft, changed by choice.
+  - Rules that need a different person (agreed fee, cash count, own leave): `apps/core/same_person.py`. Everyone is held to them; only the platform admin in full access mode may go past one with the tick box "I confirm I am doing this on purpose", logged as `same_person_rule_overridden`. New rules of this kind use the same module.
   - Every business table inherits `TenantModel` (`apps/core/tenancy.py`). `Model.objects` is filtered to the active institute and raises `NoTenantSelected` if none; `Model.unscoped` only when deliberate. Outside requests use `with tenant_scope(institute):`.
   - Audit: write only through `apps.core.audit.record(...)`.
   - Tests use a test-only `Note(TenantModel)` in `apps/core/tests/testapp` (installed only for `manage.py test`).

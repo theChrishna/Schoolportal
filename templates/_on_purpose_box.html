@@ -1,0 +1,8 @@
+{% load i18n %}
+{# Different-person rule: the platform admin in full access mode may go past it (apps/core/same_person.py). #}
+<div class="on-purpose-box" role="group" aria-labelledby="on-purpose-title">
+  <p id="on-purpose-title"><strong>{% translate "This needs a different person." %}</strong> {% translate "You are in full access mode, so you may still do it yourself. It is written to the activity log." %}</p>
+  <div class="field field-checkbox">
+    <label><input type="checkbox" name="on_purpose" value="1" class="big-checkbox"> {% translate "I confirm I am doing this on purpose" %}</label>
+  </div>
+</div>

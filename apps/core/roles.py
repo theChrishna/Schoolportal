@@ -133,7 +133,8 @@ DATA_TOOL_PERMISSIONS = frozenset({
 })
 
 ROLE_PERMISSIONS = {
-    # Configures and maintains the platform. No student, fee or salary data.
+    # Configures and maintains the platform. No student, fee or salary data, except in full access mode
+    # (PLATFORM_ADMIN_FULL_ACCESS, apps/core/access.py; draft, changed by choice).
     Role.PLATFORM_ADMIN: frozenset({
         Perm.ACCESS_VIEW,
         Perm.ACCESS_MANAGE,

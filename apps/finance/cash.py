@@ -16,7 +16,7 @@ from django.db.models import Count, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.core import audit
+from apps.core import audit, same_person
 from apps.core.templatetags.display import inr
 
 from .models import CashClose, Deposit, LedgerEntry, MoneyAccount, Payment, Refund
@@ -77,18 +77,26 @@ def hand_over(*, request, handed_over, note=""):
     return close
 
 
-def count_refusal(close, user):
+def own_close(close, user):
+    """Different-person rule (apps/core/same_person.py CASH_COUNT): this person handed the cash over."""
+    return close.handed_by_id == user.pk
+
+
+def count_refusal(close, user, on_purpose=False):
+    """Why this person cannot count this cash, or None. `on_purpose`: see apps/core/same_person.py."""
     if close.status != CashClose.Status.SUBMITTED:
         return _("This cash has already been counted.")
-    if close.handed_by_id == user.pk:
-        return _("You handed over this cash, so someone else must count it: the head, the chairman or another accountant.")
+    if own_close(close, user):
+        return same_person.refusal(user, _(
+            "You handed over this cash, so someone else must count it: the head, the chairman or another accountant."),
+            on_purpose=on_purpose)
     return None
 
 
 @transaction.atomic
-def count(*, request, close, counted, note=""):
+def count(*, request, close, counted, note="", on_purpose=False):
     close = CashClose.objects.select_for_update().get(pk=close.pk)
-    refusal = count_refusal(close, request.user)
+    refusal = count_refusal(close, request.user, on_purpose)
     if refusal:
         raise NotAllowed(refusal)
     if counted is None or counted < 0:
@@ -106,6 +114,8 @@ def count(*, request, close, counted, note=""):
     audit.record("cash_counted", request=request, changes={
         "close": close.pk, "expected": str(close.expected), "counted": str(counted), "difference": str(difference),
         "note": note[:200]})
+    if own_close(close, request.user):
+        same_person.record(request, same_person.CASH_COUNT, close, close=close.pk)
     return close
 
 

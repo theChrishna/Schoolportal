@@ -20,7 +20,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
-from apps.core import audit
+from apps.core import audit, same_person
 
 from . import attendance, calendar
 from .models import (AttendanceChange, AttendanceStatus, Holiday, JobKind, Leave, LeaveEntry, LeaveType, LeaveYear,
@@ -365,12 +365,16 @@ def own_leave(user, leave):
     return None
 
 
-def decision_refusal(user, leave, today=None):
-    """Why this person cannot approve or refuse this leave now, or None."""
+def decision_refusal(user, leave, today=None, on_purpose=False):
+    """Why this person cannot approve or refuse this leave now, or None. `on_purpose`: see apps/core/same_person.py."""
     if leave.status != Leave.Status.WAITING:
         return _("This leave is no longer waiting for approval (%(s)s).") % {"s": leave.get_status_display()}
-    if own_leave(user, leave) == OWN:
-        return _("This is your own leave. Nobody approves or refuses their own leave: the chairman decides the head's leave.")
+    if own_leave(user, leave) == OWN:  # different-person rule OWN_LEAVE
+        refusal = same_person.refusal(user, _(
+            "This is your own leave. Nobody approves or refuses their own leave: the chairman decides the head's leave."),
+            on_purpose=on_purpose)
+        if refusal:
+            return refusal
     if leave.start < attendance.change_window(today):
         return _("This leave is too old to approve now. Cancel it and talk to the head.")
     return None
@@ -381,9 +385,9 @@ def _lock(leave):
 
 
 @transaction.atomic
-def approve(*, request, leave, not_own_confirmed=False):
+def approve(*, request, leave, not_own_confirmed=False, on_purpose=False):
     leave = _lock(leave)
-    refusal = decision_refusal(request.user, leave)
+    refusal = decision_refusal(request.user, leave, on_purpose=on_purpose)
     if refusal:
         raise NotAllowed(refusal)
     who = own_leave(request.user, leave)
@@ -401,6 +405,8 @@ def approve(*, request, leave, not_own_confirmed=False):
     _mark_attendance(request, leave)
     audit.record("leave_approved", request=request, target=leave, changes={
         "kind": t.code, "days": str(leave.days), "approver_linked": who != NOT_LINKED})
+    if who == OWN:
+        same_person.record(request, same_person.OWN_LEAVE, leave, decision="approved")
     return leave
 
 
@@ -424,9 +430,9 @@ def _mark_attendance(request, leave):
 
 
 @transaction.atomic
-def refuse(*, request, leave, note):
+def refuse(*, request, leave, note, on_purpose=False):
     leave = _lock(leave)
-    refusal = decision_refusal(request.user, leave)
+    refusal = decision_refusal(request.user, leave, on_purpose=on_purpose)
     if refusal:
         raise NotAllowed(refusal)
     if not note.strip():
@@ -436,6 +442,8 @@ def refuse(*, request, leave, note):
     leave.approver_not_linked = own_leave(request.user, leave) == NOT_LINKED
     leave.save()
     audit.record("leave_refused", request=request, target=leave, changes={"kind": leave.leave_type.code})
+    if own_leave(request.user, leave) == OWN:
+        same_person.record(request, same_person.OWN_LEAVE, leave, decision="refused")
 
 
 def cancel_refusal(leave, today=None):

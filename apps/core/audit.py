@@ -5,6 +5,7 @@ The audit log is written through one function: record().
     audit.record("access_granted", request=request, target=membership, changes={...})
 """
 
+from . import access
 from .models import AuditEvent
 from .tenancy import get_current_institute
 
@@ -37,6 +38,8 @@ def record(
       Pass institute=None for actions not tied to an institute.
     - target: any model instance the action was about.
     - changes: a small JSON-able dict. Never put passwords or sensitive personal data here.
+
+    Entries by the platform admin in full access mode are marked `full_access=True`.
     """
     if request is not None and actor is None:
         user = getattr(request, "user", None)
@@ -65,4 +68,5 @@ def record(
         target_repr=target_repr,
         changes=changes or {},
         ip_address=_client_ip(request) if request is not None else None,
+        full_access=actor is not None and access.in_full_access_mode(actor),
     )
