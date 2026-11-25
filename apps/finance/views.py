@@ -63,11 +63,24 @@ class CollectView(Collect, View):
         today = timezone.localdate()
         from apps.fees.models import FeeAgreement
 
-        # A fee agreed at admission that is still waiting: the cashier should not press for the full standard fee.
+        from apps.academics.services import current_year
+        from apps.fees import agreements
+        from apps.fees.accounts import summary
+
+        # Total payable, paid so far and balance for the current year (the Fees tab's figures). A total agreed at
+        # admission that is still waiting: the cashier sees the balance if it is approved, and does not press for
+        # the full fee structure.
+        year = current_year()
+        year_summary = summary(student, year) if year else None
         agreed_waiting = (FeeAgreement.objects.filter(student=student, status=FeeAgreement.Status.WAITING)
                           .select_related("year").first())
+        balance_if = None
+        if agreed_waiting is not None and agreed_waiting.year == year and year_summary is not None:
+            balance_if = agreements.balance_if_approved(student, year, agreed_waiting, year_summary["balance"])
         return render(request, "finance/collect.html", {
             "student": student, "form": form, "lines": lines, **extra, "agreed_waiting": agreed_waiting,
+            "year": year, "year_summary": year_summary, "balance_if_approved": balance_if,
+            "after_admission": request.GET.get("after") == "admission" or request.POST.get("after") == "admission",
             "due_now": sum((l["owed"] for l in lines if l["due_date"] <= today), Decimal(0)),
             "not_yet_due": sum((l["owed"] for l in lines if l["due_date"] > today), Decimal(0)),
             "owed": sum((l["owed"] for l in lines), Decimal(0)),
@@ -118,9 +131,11 @@ class CollectView(Collect, View):
             except services.NotAllowed as exc:
                 form.add_error(None, str(exc))
                 return self._page(request, student, form)
-            return redirect(f"{reverse('finance:receipt', args=[receipt.pk])}?new=1")
+            after = "&after=admission" if request.POST.get("after") == "admission" else ""
+            return redirect(f"{reverse('finance:receipt', args=[receipt.pk])}?new=1{after}")
         return render(request, "finance/collect_check.html", {
             "student": student, "form": form, "plan": plan, "received_on": received_on, "chosen": chosen,
+            "after_admission": request.POST.get("after") == "admission",
             "kind_label": dict(Payment.Kind.choices)[d["kind"]]})
 
 
@@ -156,6 +171,7 @@ class ReceiptView(InstitutePermissionRequiredMixin, View):
         receipt = _receipt_or_404(request, pk)
         ctx = _receipt_context(request, receipt)
         ctx["new"] = request.GET.get("new") == "1"
+        ctx["after_admission"] = request.GET.get("after") == "admission"  # the first payment of a new admission
         ctx["printed_before"] = receipt.prints.exists()
         return render(request, "finance/receipt.html", ctx)
 

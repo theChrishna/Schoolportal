@@ -27,6 +27,7 @@
     {% endif %}
 
     {% if fee_lines %}
+    {% include "fees/_three_figures.html" with s=fee_summary %}
     <dl class="details money-summary">
       <dt>{% translate "Fees for the year" %}</dt><dd class="money">{{ fee_summary.fees|inr }}</dd>
       {% if fee_summary.concessions %}<dt>{% translate "Concessions" %}</dt><dd class="money">{{ fee_summary.concessions|inr }}</dd>{% endif %}

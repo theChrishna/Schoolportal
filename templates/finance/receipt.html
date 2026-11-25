@@ -23,7 +23,9 @@
             {% if printed_before %}{% translate "Print again (duplicate copy)" %}{% else %}{% translate "Print the receipt" %}{% endif %}</button>
         </form>
       {% endif %}
-      {% if "fees.collect" in request.tenant.perms %}
+      {% if after_admission and "students.edit" in request.tenant.perms %}
+        <a class="button-small" href="{% url 'students:create' %}">{% translate "Add the next student" %}</a>
+      {% elif "fees.collect" in request.tenant.perms %}
         <a class="button-small" href="{% url 'finance:collect_search' %}" {% if printing %}autofocus{% endif %}>{% translate "Collect from the next student" %}</a>
       {% endif %}
       <a class="button-link" href="{% url 'students:detail' student.pk %}?tab=fees">{% translate "Back to the student" %}</a>

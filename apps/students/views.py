@@ -179,18 +179,41 @@ def _raw_class(value):
         return None
 
 
-def _fees_form(request, data, class_value, initial_takes=()):
-    from apps.fees.forms import AgreedFeeForm
+def _raw_date(value):
+    """The date typed in the form (DD-MM-YYYY), before the form is checked, or None."""
+    from django.core.exceptions import ValidationError
 
-    return AgreedFeeForm(data, year=current_year(), school_class=_raw_class(class_value),
-                         can_agree=request.tenant.can(Perm.FEES_AGREE), takes=None if data is not None else set(initial_takes))
+    from apps.core.fields import DateDMYField
+
+    try:
+        return DateDMYField(required=False).clean(value or "")
+    except ValidationError:
+        return None
+
+
+def _joined(year, admission_date):
+    from types import SimpleNamespace
+
+    from apps.fees.services import joining_date
+
+    return joining_date(SimpleNamespace(admission_date=admission_date), year) if year else None
+
+
+def _fees_form(request, data, class_value, admission_date=None, initial_takes=()):
+    from apps.fees.forms import AgreedTotalForm
+
+    year = current_year()
+    return AgreedTotalForm(data, year=year, school_class=_raw_class(class_value), joined=_joined(year, admission_date),
+                           can_agree=request.tenant.can(Perm.FEES_AGREE),
+                           takes=None if data is not None else set(initial_takes))
 
 
 class StudentCreateView(EditStudents, View):
     """
-    Add a student (a new admission): details, class for the current year, the fee for the year (with an agreed fee for
-    people with fees.agree), and a first parent or guardian. A different agreed fee gets a short check page first.
-    "Save and add the next student" keeps class, section and admission date.
+    Add a student (a new admission): details, class for the current year, the fee for the year ("Same as the fee
+    structure", or one agreed total for people with fees.agree), and a first parent or guardian. An agreed total gets a
+    short check page first. After saving, a person who collects fees goes straight to Collect fees for the first
+    payment. "Save and add the next student" keeps class, section and admission date.
     """
 
     KEEP = ("class_choice", "admission_date")
@@ -205,82 +228,86 @@ class StudentCreateView(EditStudents, View):
 
     def get(self, request):
         initial = {k: request.GET[k][:50] for k in self.KEEP if request.GET.get(k)}
-        return self._page(request, NewStudentForm(initial=initial), _fees_form(request, None, initial.get("class_choice")))
+        return self._page(request, NewStudentForm(initial=initial),
+                          _fees_form(request, None, initial.get("class_choice"), _raw_date(initial.get("admission_date"))))
 
     def post(self, request):
-        from types import SimpleNamespace
-
         from apps.fees import agreements
         from apps.fees.admission import admit
+        from apps.fees.models import FeeAgreement
         from apps.fees.services import NotAllowed as FeesNotAllowed
-        from apps.fees.services import joining_date
 
         form = NewStudentForm(request.POST)
-        fees = _fees_form(request, request.POST, request.POST.get("class_choice"))
+        fees = _fees_form(request, request.POST, request.POST.get("class_choice"), _raw_date(request.POST.get("admission_date")))
         valid = form.is_valid()
         valid = fees.is_valid() and valid
         if not valid or request.POST.get("step") == "edit":
             return self._page(request, form, fees)
         school_class, section = form.cleaned_data["class_choice"]
         year = current_year()
-        lines = fees.lines()
-        t = agreements.totals(lines)
         how = form.cleaned_data["admission_type"]
-        if t["differs"] and request.POST.get("step") != "save":
-            joined = joining_date(SimpleNamespace(admission_date=form.cleaned_data.get("admission_date")), year)
+        if fees.basis == FeeAgreement.Basis.AGREED and request.POST.get("step") != "save":
+            joined = _joined(year, form.cleaned_data.get("admission_date"))
+            p = agreements.plan(year=year, school_class=school_class, takes=fees.takes, joined=joined, basis=fees.basis,
+                                total=fees.agreed_total, by_kind=fees.by_kind)
             hidden = [(k, v) for k in request.POST for v in request.POST.getlist(k) if k not in ("csrfmiddlewaretoken", "step")]
+            d = fees.cleaned_data
+            reason = f"{dict(fees.fields['reason_kind'].choices)[d['reason_kind']]}: {d['reason']}" if d.get("reason") else ""
             return render(request, "students/admission_check.html", {
                 "hidden": hidden, "name": form.cleaned_data["full_name"], "number": form.cleaned_data["admission_number"],
                 "class_name": section or school_class, "how": dict(form.fields["admission_type"].choices)[how],
-                "reason": f"{dict(fees.fields['reason_kind'].choices)[fees.cleaned_data['reason_kind']]}: {fees.cleaned_data['reason']}",
-                **agreements.check_context(lines=lines, year=year, joined=joined, how=how)})
+                "reason": reason, **agreements.check_context(plan=p, year=year, how=how, joined=joined)})
         data = {f: form.cleaned_data[f] for f in StudentForm.Meta.fields + ["status"]}
         try:
             student, agreement = admit(request=request, data=data, guardian=form.guardian_data(), school_class=school_class,
-                                       section=section, how=how, year=year, takes=fees.takes_heads(), lines=lines,
+                                       section=section, how=how, year=year, takes=fees.takes_heads(), basis=fees.basis,
+                                       total=fees.agreed_total, by_kind=fees.by_kind,
                                        reason_kind=fees.cleaned_data.get("reason_kind", ""),
                                        reason=fees.cleaned_data.get("reason", ""))
         except (AcademicsNotAllowed, FeesNotAllowed) as exc:
             form.add_error(None, str(exc))
             return self._page(request, form, fees)
         done = _("%(name)s was added.") % {"name": student.full_name}
-        if agreement is not None:
-            done += " " + (_("The agreed fee is waiting for approval; until then the standard fee is owed.")
-                           if agreement.status == agreement.Status.WAITING else _("The agreed fee took effect."))
+        if agreement is not None and not agreement.at_structure:
+            done += " " + (_("The agreed total is waiting for approval; until then the fee structure is owed.")
+                           if agreement.status == agreement.Status.WAITING else _("The agreed total took effect."))
         if request.POST.get("then") == "next":
             messages.success(request, done + " " + _("Now add the next student."))
             keep = {"class_choice": request.POST.get("class_choice", "")}
             if student.admission_date:
                 keep["admission_date"] = student.admission_date.strftime("%d-%m-%Y")
             return redirect(f"{reverse('students:create')}?{urlencode({k: v for k, v in keep.items() if v})}")
+        if request.tenant.can(Perm.FEES_COLLECT) and student.charges.exists():
+            # The first deposit is a normal receipt at Collect fees, never a record without one. Not taking it now is fine.
+            messages.success(request, done + " " + _("Take the first payment now, or open the student's page."))
+            return redirect(f"{reverse('finance:collect', args=[student.pk])}?after=admission")
         messages.success(request, done)
         return redirect("students:detail", pk=student.pk)
 
 
 class AdmissionFeesView(EditStudents, View):
     """
-    The fee part of "Add a student", worked out again when the class or an optional fee changes (nothing is saved).
-    It is shown as a fresh form (typed amounts and reason kept): no error messages while the person is still typing.
+    The fee part of "Add a student", worked out again when the class, the date of admission or an optional fee
+    changes (nothing is saved). It is shown as a fresh form, with what was typed kept: no error messages while the
+    person is still typing. A ticked "Same as the fee structure" follows the new standard total; a typed total equal
+    to it ticks the box again.
     """
 
     def post(self, request):
-        from decimal import Decimal, InvalidOperation
-
         from apps.fees.agreements import fee_part
-        from apps.fees.forms import AgreedFeeForm
+        from apps.fees.forms import AgreedTotalForm
 
-        typed = AgreedFeeForm(request.POST, year=current_year(), school_class=_raw_class(request.POST.get("class_choice")),
-                              can_agree=request.tenant.can(Perm.FEES_AGREE))
-        start = {}
-        for line in typed.standard:
-            raw = request.POST.get(f"agreed_{line['head'].pk}", "").replace(",", "").strip()
-            try:
-                start[line["head"].pk] = Decimal(raw) if raw else line["standard"]
-            except InvalidOperation:
-                start[line["head"].pk] = line["standard"]
-        fees = AgreedFeeForm(None, year=typed.year, school_class=typed.school_class, can_agree=typed.can_agree,
-                             takes=typed.takes, start=start,
-                             initial={"reason_kind": request.POST.get("reason_kind", ""), "reason": request.POST.get("reason", "")})
+        year = current_year()
+        typed_form = AgreedTotalForm(request.POST, year=year, school_class=_raw_class(request.POST.get("class_choice")),
+                                     joined=_joined(year, _raw_date(request.POST.get("admission_date"))),
+                                     can_agree=request.tenant.can(Perm.FEES_AGREE))
+        typed = typed_form.typed()
+        same = typed["same"] or (not typed["advanced"] and typed["total"] == typed_form.standard_total)
+        by_kind = {k: v for k, v in typed["by_kind"].items() if v is not None}
+        fees = AgreedTotalForm(None, year=year, school_class=typed_form.school_class, joined=typed_form.joined,
+                               can_agree=typed_form.can_agree, takes=typed_form.takes,
+                               start={"same": same, "total": typed["total"], "advanced": typed["advanced"], "by_kind": by_kind},
+                               initial={"reason_kind": request.POST.get("reason_kind", ""), "reason": request.POST.get("reason", "")})
         return render(request, "fees/_admission_fees.html", fee_part(fees))
 
 

@@ -7,10 +7,11 @@
   {% url 'core:data_tools' as back_url %}
   {% page_title _("Rules for agreed fees") back=back_url back_label=_("Setup") %}{% endpage_title %}
   <section class="card">
-    <p class="big-line">{% blocktranslate with l=now|inr %}Now: a fee agreed at admission up to {{ l }} less (for one student in a year) takes effect at once.{% endblocktranslate %}</p>
-    <p>{% translate "More than that, or any fee higher than the standard, waits for the head or the chairman, never the person who agreed it. Until it is approved the standard fee is owed." %}</p>
-    <p class="muted">{% translate "This is a draft setting until the chairman decides (₹0 = every lower fee waits). Who may agree a fee is set with the roles." %}</p>
-    {% if rules %}<ul class="history">{% for r in rules %}<li>{% blocktranslate with d=r.effective_from|date:"d-m-Y" l=r.approve_up_to|inr %}From {{ d }}: up to {{ l }} less{% endblocktranslate %} <span class="muted">· {{ r.created_by.email|default:"—" }}</span></li>{% endfor %}</ul>{% endif %}
+    <p class="big-line">{% blocktranslate with l=now.0|inr %}Now: a total agreed at admission up to {{ l }} less than the fee structure (for one student in a year) takes effect at once.{% endblocktranslate %}
+      {% if now.1 %}{% blocktranslate with h=now.1|inr %}A higher total up to {{ h }} more takes effect at once.{% endblocktranslate %}{% else %}{% translate "A higher total always waits." %}{% endif %}</p>
+    <p>{% translate "Beyond that it waits for the head or the chairman, never the person who agreed it. Until it is approved the fee structure is owed." %}</p>
+    <p class="muted">{% translate "This is a draft setting until the chairman decides (₹0 = every lower total waits). Who may agree a fee is set with the roles." %}</p>
+    {% if rules %}<ul class="history">{% for r in rules %}<li>{% blocktranslate with d=r.effective_from|date:"d-m-Y" l=r.approve_up_to|inr h=r.higher_up_to|inr %}From {{ d }}: up to {{ l }} less, up to {{ h }} more{% endblocktranslate %} <span class="muted">· {{ r.created_by.email|default:"—" }}</span></li>{% endfor %}</ul>{% endif %}
   </section>
   <section class="card form-card">
     <h2>{% translate "Change the limit from a date" %}</h2>

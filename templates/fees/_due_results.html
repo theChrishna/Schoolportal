@@ -12,15 +12,15 @@
 </div>
 <div class="table-wrap">
   <table class="table">
-    <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Phone number" %}</th><th class="money">{% translate "Owed by this date" %}</th><th class="money">{% translate "Still to pay for the year" %}</th><th class="money">{% translate "Paid this year" %}</th></tr></thead>
+    <thead><tr><th>{% translate "Class" %}</th><th>{% translate "Name" %}</th><th>{% translate "Admission number" %}</th><th>{% translate "Phone number" %}</th><th class="money">{% translate "Total payable" %}</th><th class="money">{% translate "Paid so far" %}</th><th class="money">{% translate "Balance" %}</th><th class="money">{% translate "Owed by this date" %}</th></tr></thead>
     <tbody>
       {% for s in rows %}
         <tr><td>{{ s.cur_class|default:"—" }}{% if s.cur_section %} – {{ s.cur_section }}{% endif %}</td>
           <td><a href="{% url 'students:detail' s.pk %}?tab=fees&year={{ year.pk }}">{{ s.full_name }}</a></td>
           <td>{{ s.admission_number|id_number }}</td><td>{{ s.phone|default:"—" }}</td>
-          <td class="money"><strong>{{ s.due|inr }}</strong></td><td class="money">{{ s.year_total|inr }}</td><td class="money">{{ s.paid_total|inr }}</td></tr>
+          <td class="money">{{ s.payable|inr }}</td><td class="money">{{ s.paid_total|inr }}</td><td class="money">{{ s.balance|inr }}</td><td class="money"><strong>{{ s.due|inr }}</strong></td></tr>
       {% empty %}
-        <tr><td colspan="7" class="muted">{% translate "Nobody owes anything by this date." %}</td></tr>
+        <tr><td colspan="8" class="muted">{% translate "Nobody owes anything by this date." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

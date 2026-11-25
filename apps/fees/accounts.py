@@ -42,13 +42,18 @@ def total(qs):
 
 def summary(student, year, today=None):
     """
+    payable: the total payable for the year (every fee, correction, agreed extra and late fine, less concessions and
+    cancelled instalments); paid: paid so far; balance = payable − paid (below ₹0: paid more than owed).
     owed: still to pay (lines with something left to pay); due_now / not_yet_due split it by the last
     day to pay; extra: paid more than owed (lines paid for more than they now cost).
     """
     today = today or timezone.localdate()
     qs = Charge.objects.filter(student=student, year=year)
     all_lines = lines(student, year, today)
+    payable = total(qs)
+    paid = sum((line["paid"] for line in all_lines), ZERO)
     return {
+        "payable": payable, "balance": payable - paid, "paid_more": max(paid - payable, ZERO),
         "fees": total(qs.filter(kind__in=FEE_KINDS)),
         "concessions": total(qs.filter(kind=Charge.Kind.CONCESSION)),
         "cancelled": total(qs.filter(kind=Charge.Kind.CANCELLED)),
@@ -129,7 +134,8 @@ def line_balances(year, student_ids=None):
 
 def student_balances(year, by=None, today=None, student_ids=None):
     """
-    {student id: {"owed", "due", "overdue", "extra", "paid"}} for the year, from line_balances():
+    {student id: {"payable", "paid", "balance", "owed", "due", "overdue", "extra"}} for the year, from line_balances():
+    payable = every charge of the year, balance = payable − paid (as summary()),
     owed = still to pay (lines with something left), due = owed on lines due by `by` (default today),
     overdue = owed on lines whose last day to pay has passed, extra = paid more than owed.
     Matches the Fees tab (summary()) for every student.
@@ -138,8 +144,11 @@ def student_balances(year, by=None, today=None, student_ids=None):
     by = by or today
     out = {}
     for line in line_balances(year, student_ids):
-        b = out.setdefault(line["student_id"], {"owed": ZERO, "due": ZERO, "overdue": ZERO, "extra": ZERO, "paid": ZERO})
+        b = out.setdefault(line["student_id"], {"owed": ZERO, "due": ZERO, "overdue": ZERO, "extra": ZERO, "paid": ZERO,
+                                                "payable": ZERO, "balance": ZERO})
         b["paid"] += line["paid"]
+        b["payable"] += line["charged"]
+        b["balance"] += line["owed"]
         if line["owed"] > 0:
             b["owed"] += line["owed"]
             if line["due_date"] <= by:
@@ -175,15 +184,31 @@ def _fee_lines(student, year):
 
 def concession_targets(student, year):
     """{(rate_id, instalment_id): (target concession (<= 0), concession)} from the approved concessions."""
+    from .models import FeeAgreement, FeeAgreementLine
+
     approved = list(Concession.objects.filter(student=student, year=year, status=Concession.Status.APPROVED))
     fee_lines = _fee_lines(student, year)
     rates = {r.pk: r for r in FeeRate.objects.filter(pk__in={k[0] for k in fee_lines}).prefetch_related("plan__instalments")}
+    # An agreed total in force stores the agreed amount of every instalment (apps/fees/agreements.py): the reduction of
+    # an instalment is its fee less that amount, so the total stays as agreed even if the fee is corrected later.
+    agreement = FeeAgreement.objects.filter(student=student, year=year, status=FeeAgreement.Status.APPROVED,
+                                            basis=FeeAgreement.Basis.AGREED).exclude(split=FeeAgreement.Split.OLDER).first()
+    agreed_amounts = {}
+    if agreement is not None:
+        agreed_amounts = {(line.rate_id, line.instalment_id): line.agreed
+                          for line in FeeAgreementLine.objects.filter(agreement=agreement, instalment__isnull=False)}
     targets = {}
     for (rate_id, instalment_id), fee in fee_lines.items():
         rate, off, used = rates[rate_id], ZERO, None
+        agreed = agreed_amounts.get((rate_id, instalment_id))
+        if agreed is not None and fee - agreed > 0:
+            off = fee - agreed
+            used = next((c for c in approved if c.agreement_id == agreement.pk and c.head_id == rate.head_id), None)
         for c in approved:
             if c.head_id and c.head_id != rate.head_id:
                 continue
+            if agreement is not None and c.agreement_id == agreement.pk:
+                continue  # worked out above, from the stored amounts
             if c.percent is not None:
                 part = (fee * c.percent / 100).quantize(RUPEE, rounding=ROUND_HALF_UP)
             else:

@@ -42,6 +42,7 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
 ## Fees agreed at admission: questions for the chairman (draft settings in use)
 Built with these draft answers. Each can be changed later without new code (roles in `apps/core/roles.py`, the limit on Setup → Rules for agreed fees).
 - [ ] **Who may agree a lower fee:** draft = head, chairman and accountant (`fees.agree`). The registrar sees the standard fee only.
+- [ ] **A higher total at once:** draft = ₹0 (`higher_up_to`: every total above the fee structure waits), so a typing slip is always seen. Can be raised on Setup → Rules for agreed fees.
 - [ ] **The approval limit:** draft = ₹0 (every lower fee waits for approval). Above the limit a different person must approve (the head's own agreed fee goes to the chairman). The demo institute uses ₹3,000 for the demo only.
 - [ ] **First year only or every year:** draft = the year of admission only (an agreed fee belongs to one academic year). Carrying it over at "Move students to the next year" can be added if wanted.
 - [ ] **Admission or registration fee:** draft = set it up as an optional fee ("Only students who take it") and tick it at admission; no refunds of it are built.

@@ -1,14 +1,15 @@
 {% extends "base.html" %}
-{% load i18n static assets page %}
+{% load i18n static assets page display %}
 
-{% block title %}{% translate "Agreed fee" %}: {{ student.full_name }} · {% translate "Institute Platform" %}{% endblock %}
+{% block title %}{% translate "Change the agreed total" %}: {{ student.full_name }} · {% translate "Institute Platform" %}{% endblock %}
 {% block extra_head %}<script src="{% fresh_static 'js/fees.js' %}" defer></script>{% endblock %}
 
 {% block content %}
-  {% blocktranslate with n=student.full_name y=year.name asvar heading %}Agreed fee: {{ n }}, {{ y }}{% endblocktranslate %}
+  {% blocktranslate with n=student.full_name y=year.name asvar heading %}Change the agreed total: {{ n }}, {{ y }}{% endblocktranslate %}
   {% page_title heading back=back_url %}{% endpage_title %}
   <section class="card form-card">
-    <p>{% translate "Type the fee agreed with the family for each kind of fee. A change replaces the agreed fee in force once it takes effect; nothing earlier is changed." %}</p>
+    <p>{% if current and not current.at_structure %}{% blocktranslate with t=current.total_agreed|inr %}The total in force is {{ t }}.{% endblocktranslate %}{% else %}{% translate "The fee structure applies now." %}{% endif %}
+      {% translate "Type the new total agreed with the family for the year. It replaces the total in force once it takes effect; nothing earlier is changed." %}</p>
     {% for e in fees.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
     <form method="post" novalidate>
       {% csrf_token %}

@@ -422,14 +422,13 @@ class DueListView(InstitutePermissionRequiredMixin, View):
         rows = list(students[:5000])
         for s in rows:
             b = balances[s.pk]
-            s.due, s.year_total, s.paid_total = b["due"], b["owed"], b["paid"]
+            s.due, s.payable, s.paid_total, s.balance = b["due"], b["payable"], b["paid"], b["balance"]
         total = sum((s.due for s in rows), Decimal(0))
         if request.GET.get("download") == "xlsx":
-            headers = [_("Class"), _("Section"), _("Admission number"), _("Name"), _("Phone number"),
-                       _("Owed by %(date)s") % {"date": by.strftime("%d-%m-%Y")}, _("Still to pay for the year"),
-                       _("Paid this year")]
-            data = [[s.cur_class or "", s.cur_section or "", s.admission_number, s.full_name, s.phone, s.due, s.year_total,
-                     s.paid_total]
+            headers = [_("Class"), _("Section"), _("Admission number"), _("Name"), _("Phone number"), _("Total payable"),
+                       _("Paid so far"), _("Balance"), _("Owed by %(date)s") % {"date": by.strftime("%d-%m-%Y")}]
+            data = [[s.cur_class or "", s.cur_section or "", s.admission_number, s.full_name, s.phone, s.payable,
+                     s.paid_total, s.balance, s.due]
                     for s in rows]
             response = HttpResponse(to_xlsx([str(h) for h in headers], data, sheet_title="Fees due"),
                                     content_type=XLSX_CONTENT_TYPE)

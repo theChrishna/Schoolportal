@@ -352,6 +352,15 @@ main:focus { outline: none; }  /* the skip link moves focus here; the page itsel
 .field-checkbox .help, .field-checkbox .field-error { order: 3; flex-basis: 100%; margin: 0; }
 .field-checkbox label { margin: 0; order: 2; font-weight: var(--weight-medium); }
 .field-checkbox input { width: 1.5rem; height: 1.5rem; min-height: 0; }
+/* A large tick box with its words beside it: the whole row (44px) can be clicked (the agreed total, fees/_admission_fees.html). */
+.big-check > label { display: inline-flex; align-items: center; gap: 0.75rem; min-height: var(--target); cursor: pointer;
+  font-weight: var(--weight-medium); }
+.big-check > label > input[type="checkbox"] { width: 1.6rem; height: 1.6rem; min-height: 0; margin: 0; flex: none; }
+.big-check > label > input[type="checkbox"]:disabled { cursor: not-allowed; }
+.field input[readonly] { background: var(--surface-muted); color: var(--text); }
+.agreed-total, .by-kind { margin-top: 0.75rem; }
+.check-card { max-width: 60rem; }  /* the check page of an agreed total: wide enough for the split table */
+.split-table td .muted { font-size: inherit; }
 .required { color: var(--muted); font-weight: 400; }
 .help { color: var(--muted); font-size: 1rem; margin: 0.35rem 0 0; }
 .field-error { color: var(--danger-text); font-weight: 600; margin: 0.35rem 0 0; }

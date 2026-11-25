@@ -1,0 +1,12 @@
+{% load i18n display %}
+{# Total payable, paid so far and balance for one student and year (apps/fees/accounts.py summary). Fees tab and Collect fees. #}
+<div class="big-figures three-figures">
+  <div class="big-figure"><span>{% translate "Total payable" %}</span><strong>{{ s.payable|inr }}</strong></div>
+  <div class="big-figure"><span>{% translate "Paid so far" %}</span><strong>{{ s.paid|inr }}</strong></div>
+  <div class="big-figure"><span>{% if s.balance < 0 %}{% translate "Paid more than owed" %}{% else %}{% translate "Balance" %}{% endif %}</span><strong>{% if s.balance < 0 %}{{ s.paid_more|inr }}{% else %}{{ s.balance|inr }}{% endif %}</strong></div>
+</div>
+{% if waiting %}
+  <p class="alert">{% blocktranslate with g=waiting.total_agreed|inr when=waiting.agreed_at|date:"d-m-Y" %}Agreed total {{ g }} is waiting for approval since {{ when }}.{% endblocktranslate %}
+    {% if balance_if_approved is not None %}{% blocktranslate with b=balance_if_approved|inr %}If it is approved, the balance becomes {{ b }}.{% endblocktranslate %}{% endif %}
+    {% translate "Until then the fee in force is owed: take only what the family agreed to pay." %}</p>
+{% endif %}
