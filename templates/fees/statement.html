@@ -10,6 +10,8 @@
     {% include "_print_button.html" %}
     <a class="button-link" href="{% url 'students:detail' student.pk %}?tab=fees&year={{ year.pk }}">{% translate "Back to the student" %}</a>
   </div>
+  {# Paper: white on screen too, also in dark mode (static/css/site.css .paper). #}
+  <div class="paper statement-paper">
   <div class="print-header">
     <strong>{{ request.tenant.institute.name }}</strong><br>
     {% blocktranslate with y=year.name d=today|date:"d-m-Y" %}Fee statement {{ y }}, printed on {{ d }}{% endblocktranslate %}
@@ -43,4 +45,5 @@
         <td class="money">{{ r.payment.amount|inr }}</td><td>{% if r.is_cancelled %}{% translate "Cancelled" %}{% else %}{{ r.payment.get_status_display }}{% endif %}</td></tr>{% endfor %}</tbody>
     </table>
   {% endif %}
+  </div>
 {% endblock %}

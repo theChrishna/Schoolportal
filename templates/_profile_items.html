@@ -18,7 +18,7 @@
             {% csrf_token %}
             {% if item.return_here %}<input type="hidden" name="next" value="{{ request.get_full_path }}">{% endif %}
             {# Each language in its own words, so people can always find their way back: "English", "हिन्दी". #}
-            {% for c in item.choices %}<button type="submit" name="{{ item.field }}" value="{{ c.value }}" lang="{{ c.lang }}" class="profile-lang{% if c.current %} is-current{% endif %}"{% if c.current %} aria-current="true"{% endif %}>{% if c.current %}{% icon "check" %} {% endif %}{{ c.label }}</button>{% endfor %}
+            {% for c in item.choices %}<button type="submit" name="{{ item.field }}" value="{{ c.value }}"{% if c.lang %} lang="{{ c.lang }}"{% endif %} class="profile-lang{% if c.current %} is-current{% endif %}"{% if c.current %} aria-current="true"{% endif %}>{% if c.current %}{% icon "check" %} {% endif %}{{ c.label }}</button>{% endfor %}
           </form>
         </div>
       {% endif %}

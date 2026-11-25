@@ -45,6 +45,7 @@ ICONS = frozenset({
     "panel-left-close",      # Make the menu narrow
     "panel-left-open",       # Make the menu wide / show the narrow menu
     "circle-user",           # the profile button
+    "sun-moon",              # Appearance (light or dark)
     # Top bar
     "menu", "arrow-left-right", "key-round", "languages", "log-out",
     # Actions

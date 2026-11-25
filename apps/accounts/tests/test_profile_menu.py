@@ -42,10 +42,10 @@ class Base(TestCase):
 
 class ItemTests(Base):
     def test_each_item_appears_for_the_right_person(self):
-        self.assertEqual(self.keys(self.w.head_a), ["language", "password", "menu_narrow", "sign_out"])
+        self.assertEqual(self.keys(self.w.head_a), ["language", "appearance", "password", "menu_narrow", "sign_out"])
         self.client.post(reverse("accounts:menu"), {"narrow": "1", "next": "/"})
-        self.assertEqual(self.keys(self.w.head_a), ["language", "password", "menu_wide", "sign_out"])
-        self.assertEqual(self.keys(self.w.hr_a), ["language", "password", "menu_narrow", "sign_out"])  # unaffected
+        self.assertEqual(self.keys(self.w.head_a), ["language", "appearance", "password", "menu_wide", "sign_out"])
+        self.assertEqual(self.keys(self.w.hr_a), ["language", "appearance", "password", "menu_narrow", "sign_out"])  # unaffected
 
     def test_the_language_item_needs_more_than_one_language(self):
         with override_settings(LANGUAGES=[("en", "English")]):
@@ -71,7 +71,7 @@ class ItemTests(Base):
             self.assertIn(item.kind, ("link", "post", "choice"))
         html = self.get(self.w.head_a).content.decode()
         page = self.client.get(reverse("accounts:me")).content.decode()
-        for key in ("language", "password", "menu_narrow", "sign_out"):
+        for key in ("language", "appearance", "password", "menu_narrow", "sign_out"):
             self.assertIn(f'data-item="{key}"', panel(html))
             self.assertIn(f'data-item="{key}"', page)
 

@@ -9,7 +9,7 @@ in both. To add an item, add one line to ITEMS, for example:
 
 Kinds:  "link"    a link to a page;
         "post"    a button that sends one small form (a change, or signing out);
-        "choice"  one button for each possible value (the language).
+        "choice"  one button for each possible value (the language, the appearance).
 Nothing here reads another institute's data: the role line uses only the institute the person is working in.
 """
 
@@ -20,6 +20,7 @@ from django.utils.functional import SimpleLazyObject
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
+from apps.accounts.appearance import theme_choices
 from apps.core import access
 from apps.core.roles import Role
 
@@ -68,6 +69,9 @@ class Item:
 ITEMS = (
     Item("language", _("Language"), "accounts:language", "languages", kind="choice", visible=has_several_languages,
          field="language", choices=language_choices, return_here=True, hint=_("The words on every screen.")),
+    Item("appearance", _("Appearance"), "accounts:appearance", "sun-moon", kind="choice", field="theme",
+         choices=theme_choices,
+         return_here=True, hint=_("Light, dark, or the same as this computer. Printing is always light.")),
     Item("password", _("Change my password"), "accounts:change_password", "key-round",
          hint=_("Choose a password that only you know.")),
     Item("menu_narrow", _("Make the menu narrow"), "accounts:menu", "panel-left-close", kind="post",

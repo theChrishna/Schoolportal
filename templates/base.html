@@ -1,9 +1,11 @@
 {% load static i18n assets icons %}<!doctype html>
 {% get_current_language as LANGUAGE_CODE %}
-<html lang="{{ LANGUAGE_CODE }}">
+{# Appearance (apps/accounts/appearance.py): light unless the person chose otherwise; "Match my computer" is decided by js/theme.js. #}
+<html lang="{{ LANGUAGE_CODE }}" data-theme="{% if user.is_authenticated and user.theme == 'dark' %}dark{% else %}light{% endif %}"{% if user.is_authenticated and user.theme == 'system' %} data-theme-choice="system"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if user.is_authenticated and user.theme == 'system' %}<script src="{% fresh_static 'js/theme.js' %}"></script>{% endif %}
   <title>{% block title %}{% translate "Institute Platform" %}{% endblock %}</title>
   {# The English font is needed on every page: fetch it with the stylesheet. Hindi loads only when Hindi text is shown. #}
   <link rel="preload" href="{% static 'fonts/inter-4.1/Inter-latin.var.woff2' %}" as="font" type="font/woff2" crossorigin>
