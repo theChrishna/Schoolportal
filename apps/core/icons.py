@@ -44,6 +44,7 @@ ICONS = frozenset({
     "file-check",            # Cheques and DDs
     "panel-left-close",      # Make the menu narrow
     "panel-left-open",       # Make the menu wide / show the narrow menu
+    "circle-user",           # the profile button
     # Top bar
     "menu", "arrow-left-right", "key-round", "languages", "log-out",
     # Actions

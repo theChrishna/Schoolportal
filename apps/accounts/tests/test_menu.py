@@ -71,7 +71,7 @@ class MenuStyleTests(TestCase):
         self.assertNotRegex(CSS[:CSS.index("@media (min-width: 1101px) {")], r"\.menu-narrow \.sidebar \{")
 
     def test_words_are_hidden_from_sight_only_never_removed(self):
-        self.assertIn(":is(.nav-link > span, .brand, .user-email) {\n    position: absolute; width: 1px; height: 1px;"
+        self.assertIn(":is(.nav-link > span, .brand) {\n    position: absolute; width: 1px; height: 1px;"
                       " overflow: hidden; clip: rect(0 0 0 0);", CSS)
         self.assertNotRegex(CSS, r"menu-narrow[^{]*nav-link > span[^{]*\{[^}]*display:\s*none")
 

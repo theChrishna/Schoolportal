@@ -53,6 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function setOpen(open) {
     stopTimers();
     if (open && !wide.matches) { return; }
+    if (open) { document.dispatchEvent(new CustomEvent("menus:open", { detail: "rail" })); }
     menu.classList.toggle("is-expanded", open);
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
     // The words may wrap only once the menu is fully open (at once if motion is reduced).
@@ -97,4 +98,34 @@ document.addEventListener("DOMContentLoaded", function () {
     setTimeout(function () { quiet = pointerInside; }, 0);
   });
   wide.addEventListener("change", function () { if (!wide.matches) { setOpen(false); } });
+  document.addEventListener("menus:open", function (event) { if (event.detail !== "rail" && isOpen()) { setOpen(false); } });
+});
+
+/*
+ * The profile menu (top right). A click opens a panel under the top bar; it closes on Escape (focus goes back to the
+ * button), on a click elsewhere, and when the keyboard moves out of it. Opening it closes the narrow sidebar, and the
+ * reverse. It is a plain disclosure: Tab goes through the items. Without scripts the button is a link to "My account".
+ */
+document.addEventListener("DOMContentLoaded", function () {
+  var button = document.querySelector(".profile-button");
+  var panel = document.getElementById("profile-panel");
+  if (!button || !panel) { return; }
+  button.hidden = false;
+  function isOpen() { return !panel.hidden; }
+  function setOpen(open) {
+    if (open) { document.dispatchEvent(new CustomEvent("menus:open", { detail: "profile" })); }
+    panel.hidden = !open;
+    button.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  button.addEventListener("click", function () { setOpen(!isOpen()); });
+  document.addEventListener("pointerdown", function (event) {
+    if (isOpen() && !panel.contains(event.target) && !button.contains(event.target)) { setOpen(false); }
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && isOpen()) { setOpen(false); button.focus(); }
+  });
+  document.addEventListener("focusin", function (event) {
+    if (isOpen() && !panel.contains(event.target) && !button.contains(event.target)) { setOpen(false); }
+  });
+  document.addEventListener("menus:open", function (event) { if (event.detail !== "profile" && isOpen()) { setOpen(false); } });
 });

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n page %}
+
+{% block title %}{% translate "My account" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  {% page_title _("My account") %}
+    {% lead %}{% translate "Who you are signed in as, and the settings that belong to you." %}
+  {% endpage_title %}
+
+  <section class="card form-card">
+    <dl class="details my-details">
+      <dt>{% translate "Name" %}</dt><dd>{{ profile.name }}</dd>
+      <dt>{% translate "Email address" %}</dt><dd>{{ profile.email }}</dd>
+      {% if profile.role_line %}<dt>{% translate "Your role" %}</dt><dd>{{ profile.role_line }}</dd>{% endif %}
+    </dl>
+  </section>
+
+  <section class="card form-card profile-page">
+    {% include "_profile_items.html" with variant="page" %}
+  </section>
+{% endblock %}

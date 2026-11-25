@@ -150,13 +150,13 @@ code, kbd, pre { font-family: var(--font-mono); letter-spacing: 0; }
   padding: 0.5rem var(--gutter);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
+  position: relative;  /* the profile panel opens under the top bar */
 }
 .topbar-left, .account-menu { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1.1rem; min-width: 0; }
 .account-menu > a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: var(--target); font-weight: 600; text-decoration: none; }
 .account-menu > a:hover { text-decoration: underline; }
 .account-menu form { margin: 0; }
 .account-menu .button-link { display: inline-flex; align-items: center; gap: 0.4rem; }
-.user-email { color: var(--muted); }
 .brand { display: inline-flex; align-items: center; min-height: var(--target); font-weight: var(--weight-bold); font-size: var(--text-h3); color: var(--text); text-decoration: none; }
 .working-in { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 .working-in strong { font-weight: var(--weight-semibold); }
@@ -188,15 +188,68 @@ code, kbd, pre { font-family: var(--font-mono); letter-spacing: 0; }
 .nav-link.is-current { background: var(--accent-tint); color: var(--accent); font-weight: var(--weight-semibold); }
 .nav-link.is-current .icon, .nav-link.is-open .icon { color: var(--accent); }
 .nav-link.is-strong { font-weight: var(--weight-semibold); }
-.sidebar-account { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
-.sidebar-account .user-email { margin: 0 0 0.25rem; padding: 0 0.75rem; overflow-wrap: anywhere; }
 .nav-sub { list-style: none; margin: 0.15rem 0 0.35rem; padding: 0 0 0 1.75rem; display: grid; gap: 0.15rem; }
 
 .site-footer { grid-area: foot; padding: 1rem var(--gutter) 1.5rem; border-top: 1px solid var(--border); color: var(--muted); }
 
+/* The profile menu, top right (apps/accounts/profile.py; templates/base.html, static/js/menu.js). Without scripts the
+   link goes to the My account page; with scripts the button opens the panel under the top bar. A click, not hover. */
+.profile { position: relative; }
+/* The button is the profile icon (the person's name is in its accessible name and at the top of the panel). */
+.profile-link, .profile-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: var(--target); min-width: var(--target); padding: 0; cursor: pointer;
+}
+.profile-link .icon, .profile-button .icon { width: 1.6rem; height: 1.6rem; vertical-align: 0; }
+.profile-button[aria-expanded="true"] { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+.js .profile-link { display: none; }
+.js .profile-button { display: inline-flex; }
+.profile-panel {
+  position: absolute; z-index: 60; top: calc(100% + 0.5rem); right: 0; width: 24rem; max-width: calc(100vw - 2rem);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(21, 25, 31, 0.2);
+}
+.profile-panel[hidden] { display: none; }
+.profile-head { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+.profile-head p { margin: 0; overflow-wrap: anywhere; }
+.profile-head-name { font-size: var(--text-h3); font-weight: var(--weight-semibold); }
+.profile-head-line { color: var(--muted); }
+.profile-list { list-style: none; margin: 0; padding: 0.5rem; display: grid; gap: 0.15rem; }
+.profile-item form { margin: 0; }
+.profile-action {
+  display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: var(--target);
+  padding: 0.4rem 0.75rem; border: 0; border-radius: 8px; background: none; cursor: pointer;
+  font: inherit; font-weight: var(--weight-medium); line-height: var(--leading-tight); text-align: left;
+  color: var(--text); text-decoration: none;
+}
+.profile-action .icon, .profile-choice-label .icon { color: var(--muted); }
+.profile-action:hover { background: var(--surface-muted); color: var(--text); }
+.profile-choice { padding: 0.4rem 0.75rem; display: grid; gap: 0.4rem; }
+.profile-choice-label { display: flex; align-items: center; gap: 0.75rem; font-weight: var(--weight-medium); }
+.profile-choice-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.profile-lang {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: var(--target); padding: 0.4rem 1rem;
+  font: inherit; font-weight: var(--weight-semibold); color: var(--text); cursor: pointer;
+  background: var(--surface); border: 2px solid var(--field-border); border-radius: 8px;
+}
+.profile-lang:hover { border-color: var(--accent); }
+.profile-lang.is-current { background: var(--accent-tint); border-color: var(--accent); color: var(--accent); }
+.profile-hint { margin: 0.1rem 0.75rem 0.6rem 3.1rem; color: var(--muted); }  /* My account page only */
+.my-details dd { min-width: 0; overflow-wrap: anywhere; }  /* a long email wraps instead of widening the page */
+@media (max-width: 700px) { .details.my-details { grid-template-columns: 1fr; gap: 0.1rem 0; } .my-details dd { margin-bottom: 0.6rem; } }
+.profile-page .profile-list { padding: 0; gap: 0.5rem; }
+.profile-page .profile-item { padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); }
+.profile-page .profile-item:last-child { border-bottom: 0; }
+/* Narrow windows (below 700px, which includes 200% zoom): the panel is a simple full-width panel under the top bar,
+   with taller rows. */
+@media (max-width: 700px) {
+  .profile { position: static; }
+  .profile-panel { top: 100%; left: 0; right: 0; width: auto; max-width: none; border-radius: 0 0 10px 10px; margin-top: 0; }
+  .profile-action, .profile-lang { min-height: 3.25rem; }
+}
+
 /* Buttons that look like menu items: "Show the menu" (narrow menu) and the menu width choice. */
 button.nav-link { width: 100%; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
-.menu-width-form { margin: 0; }
 .rail-toggle[hidden] { display: none; }
 
 /* The narrow menu (User.narrow_menu, off by default; static/js/menu.js). Wide screens with scripts only: without
@@ -212,7 +265,7 @@ button.nav-link { width: 100%; background: none; border: 0; font: inherit; text-
   .js .menu-narrow .sidebar.is-expanded { width: var(--sidebar-width); box-shadow: 0 10px 30px rgba(21, 25, 31, 0.2); }
   .js .menu-narrow .sidebar:not(.is-expanded) .nav-link { justify-content: center; gap: 0; padding-left: 0; padding-right: 0; }
   .js .menu-narrow .sidebar:not(.is-expanded) .nav-sub { padding-left: 0; }
-  .js .menu-narrow .sidebar:not(.is-expanded) :is(.nav-link > span, .brand, .user-email) {
+  .js .menu-narrow .sidebar:not(.is-expanded) :is(.nav-link > span, .brand) {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0;
   }
   /* The words fade in as the menu widens; they stay on one line until it is fully open, so nothing jumps. */
@@ -221,7 +274,7 @@ button.nav-link { width: 100%; background: none; border: 0; font: inherit; text-
   .js .menu-narrow .rail-toggle { display: flex; }
 }
 @media (max-width: 1100px) {
-  .menu-width-form, .rail-toggle { display: none; }  /* small screens use the Menu button */
+  .rail-toggle, .profile-item.wide-only { display: none; }  /* small screens use the Menu button; no narrow menu */
 }
 /* "Reduce motion" on the computer: the narrow menu opens and closes at once. */
 @media (prefers-reduced-motion: reduce) {

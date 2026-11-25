@@ -1,0 +1,28 @@
+{% load i18n icons %}{# The profile items (apps/accounts/profile.py), for the panel (variant "panel") and the My account page (variant "page"). #}
+<ul class="profile-list">
+  {% for item in profile_items %}
+    <li class="profile-item{% if item.wide_only %} wide-only{% endif %}" data-item="{{ item.key }}">
+      {% if item.kind == "link" %}
+        <a class="profile-action" href="{{ item.url }}">{% icon item.icon %}<span>{{ item.label }}</span></a>
+      {% elif item.kind == "post" %}
+        <form method="post" action="{{ item.url }}">
+          {% csrf_token %}
+          {% if item.return_here %}<input type="hidden" name="next" value="{{ request.get_full_path }}">{% endif %}
+          {% for name, value in item.post %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+          <button type="submit" class="profile-action">{% icon item.icon %}<span>{{ item.label }}</span></button>
+        </form>
+      {% else %}
+        <div class="profile-choice">
+          <span class="profile-choice-label">{% icon item.icon %}<span>{{ item.label }}</span></span>
+          <form method="post" action="{{ item.url }}" class="profile-choice-buttons">
+            {% csrf_token %}
+            {% if item.return_here %}<input type="hidden" name="next" value="{{ request.get_full_path }}">{% endif %}
+            {# Each language in its own words, so people can always find their way back: "English", "हिन्दी". #}
+            {% for c in item.choices %}<button type="submit" name="{{ item.field }}" value="{{ c.value }}" lang="{{ c.lang }}" class="profile-lang{% if c.current %} is-current{% endif %}"{% if c.current %} aria-current="true"{% endif %}>{% if c.current %}{% icon "check" %} {% endif %}{{ c.label }}</button>{% endfor %}
+          </form>
+        </div>
+      {% endif %}
+      {% if variant == "page" and item.hint %}<p class="profile-hint">{{ item.hint }}</p>{% endif %}
+    </li>
+  {% endfor %}
+</ul>
