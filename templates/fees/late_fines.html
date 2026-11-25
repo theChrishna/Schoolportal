@@ -10,7 +10,10 @@
     {% actions %}{% include "_print_button.html" %}
   {% endpage_title %}
   {% if not rule %}
-    <p class="alert">{% translate "There is no late fine rule for this year. The chairman or head sets it on Setup → Fee structure." %}</p>
+    {% if year %}{% url 'fees:late_fine_rule' year.pk as rule_url %}{% endif %}
+    {% empty_state url=rule_url label=_("Set the late fine") perm="fees.setup" %}
+      {% translate "There is no late fine for this year, so there is nothing to confirm. The chairman or the head sets it, if the institute charges one." %}
+    {% endempty_state %}
   {% else %}
     <p>{% blocktranslate with a=rule.amount|inr d=rule.grace_days cap=rule.cap|inr %}{{ a }} for each instalment still owed {{ d }} days after its last day to pay, at most {{ cap }} for one student in the year.{% endblocktranslate %}</p>
     <p>{% translate "These fines are only suggested. Untick any you do not want, then check and confirm." %}</p>
@@ -34,7 +37,7 @@
         <button type="submit" name="step" value="check" class="button button-inline no-print">{% translate "Check" %}</button>
       </form>
     {% else %}
-      <p class="muted">{% translate "No late fines to suggest today." %}</p>
+      {% empty_state %}{% translate "No late fines to suggest today: nobody is late enough with an instalment." %}{% endempty_state %}
     {% endif %}
   {% endif %}
 {% endblock %}

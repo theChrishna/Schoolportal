@@ -1,11 +1,15 @@
 {% extends "base.html" %}
-{% load i18n display page %}
+{% load i18n display page money_pages %}
 
 {% block title %}{% translate "Pay into the bank" %} · {% translate "Institute Platform" %}{% endblock %}
 
 {% block content %}
   {% url 'finance:cash_closes' as back_url %}
   {% page_title _("Pay counted cash into the bank") back=back_url back_label=_("Count cash and pay it into the bank") %}{% endpage_title %}
+  {% no_money_yet as nothing_yet_money %}
+  {% if nothing_yet_money %}
+    {% include "finance/_no_money_yet.html" %}
+  {% else %}
   <section class="card form-card">
     {% for e in form.non_field_errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
     {% if closes %}
@@ -24,4 +28,5 @@
       <p class="muted">{% translate "There is no counted cash waiting to go to the bank." %}</p>
     {% endif %}
   </section>
+  {% endif %}
 {% endblock %}

@@ -1,0 +1,5 @@
+{% load i18n page %}{# Every money page before the first fee is collected (apps/finance/templatetags/money_pages.py). #}
+{% url 'finance:collect_search' as collect_url %}
+{% empty_state url=collect_url label=_("Collect fees") perm="fees.collect" %}
+  {% translate "No fees have been collected yet. Receipts, cash handed over, cheques waiting to clear, refunds and money paid into the bank appear here once the first fee is collected." %}
+{% endempty_state %}

@@ -21,6 +21,7 @@ from apps.core.live import live_list
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm
 from apps.core.templatetags.display import inr
+from apps.core.onboarding import basics_missing
 from apps.students.models import Student
 from apps.students.status import StudentStatus
 
@@ -192,7 +193,8 @@ class ConcessionListView(InstitutePermissionRequiredMixin, View):
             "agreed_waiting": agreements.waiting_count(year)},
             found=ngettext("%(n)s concession waiting for approval", "%(n)s concessions waiting for approval", len(waiting))
             % {"n": len(waiting)},
-            heading=_("Concessions %(year)s") % {"year": year.name} if year else _("Concessions"))
+            heading=_("Concessions %(year)s") % {"year": year.name} if year else _("Concessions"),
+            nothing_yet=not qs.exists())
 
 
 class ConcessionDecideView(InstitutePermissionRequiredMixin, View):
@@ -403,7 +405,8 @@ class DueListView(InstitutePermissionRequiredMixin, View):
     def get(self, request):
         year = _year_for(request)
         if year is None:
-            return live_list(request, "fees/due.html", "fees/_due_results.html", {"year": None})
+            return live_list(request, "fees/due.html", "fees/_due_results.html", {"year": None,
+                                                                                  "basics_missing": basics_missing()})
         by = _date(request.GET.get("by", "")) or timezone.localdate()
         class_id, section_id = request.GET.get("class", ""), request.GET.get("section", "")
 
@@ -445,4 +448,5 @@ class DueListView(InstitutePermissionRequiredMixin, View):
             "class_label": SchoolClass.objects.filter(pk=class_id).first() if class_id.isdigit() else None,
         }, found=ngettext("%(n)s student owes %(t)s in all.", "%(n)s students owe %(t)s in all.", len(rows))
             % {"n": len(rows), "t": inr(total)},
-            heading=_("Fees due by %(d)s") % {"d": by_text})
+            heading=_("Fees due by %(d)s") % {"d": by_text},
+            nothing_yet=not Charge.objects.filter(year=year).exists())  # no fees charged at all for the year

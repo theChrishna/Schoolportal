@@ -1,7 +1,12 @@
-{% load i18n display %}
+{% load i18n display page %}
 {# The results part of the fees due list. The full page includes it; a filter change gets only this. #}
 {% if not year %}
 <p class="alert">{% translate "There is no current academic year yet." %}</p>
+{% elif nothing_yet %}
+  {% url 'fees:setup' as setup_url %}
+  {% empty_state url=setup_url label=_("Open the fee structure") perm="fees.setup" %}
+    {% blocktranslate with y=year.name %}No fees are charged for {{ y }} yet, so nobody owes anything. Fees are charged when a student is added, or for everyone at once from the fee structure (“Create the fee charges”).{% endblocktranslate %}
+  {% endempty_state %}
 {% else %}
 <div class="print-only print-header"><strong>{{ request.tenant.institute.name }}</strong><br>
   {% blocktranslate with y=year.name d=by|date:"d-m-Y" %}Fees due by {{ d }} ({{ y }}){% endblocktranslate %}{% if class_label %} · {{ class_label.name }}{% endif %}</div>

@@ -200,6 +200,19 @@ EMPTY_LISTS = [
     ("students:list", "accountant", None),
     ("finance:collect_search", "cashier", None),
     ("finance:collect_search", "head", "students:create"),
+    ("fees:due", "head", "fees:setup"),
+    ("fees:due", "accountant", None),
+    ("fees:concessions", "head", None),
+    ("fees:agreed_list", "head", "students:create"),
+    ("fees:agreed_list", "accountant", None),
+    ("finance:collections", "cashier", "finance:collect_search"),
+    ("finance:collections", "head", "finance:collect_search"),
+    ("finance:today", "accountant", "finance:collect_search"),
+    ("finance:cheques", "accountant", "finance:collect_search"),
+    ("finance:refunds", "head", "finance:collect_search"),
+    ("finance:hand_over", "cashier", "finance:collect_search"),
+    ("finance:cash_closes", "accountant", "finance:collect_search"),
+    ("finance:deposit", "accountant", "finance:collect_search"),
 ]
 
 
@@ -252,6 +265,17 @@ class EmptyStateTests(TestCase):
                     self.assertIn(f'href="{reverse(action)}"', box)
                 else:
                     self.assertNotIn("<a ", box)  # nothing to offer someone who may not do it
+
+    def test_fees_and_late_fines_before_the_year_and_the_rule(self):
+        from django.urls import reverse
+
+        page = self.open("fees:due", "head")
+        self.assertContains(page, NOTHING_YET)
+        self.assertContains(page, f'href="{reverse("academics:years")}"')
+        self.add_year_and_classes()
+        page = self.open("fees:late_fines", "head")
+        self.assertContains(page, NOTHING_YET)
+        self.assertContains(page, "There is no late fine for this year")
 
     def test_the_student_list_asks_for_the_year_then_the_classes_first(self):
         from django.urls import reverse

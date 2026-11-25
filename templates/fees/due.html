@@ -6,7 +6,9 @@
 {% block content %}
   {% if not year %}
     {% page_title _("Fees due") %}{% endpage_title %}
-    <p class="alert">{% translate "There is no current academic year yet." %}</p>
+    {% empty_state url=basics_missing.url label=basics_missing.label perm="academics.setup" %}
+      {% translate "There is no current academic year yet, so no fees are due. The chairman or the head adds the year, the classes and the fee structure first." %}
+    {% endempty_state %}
   {% else %}
     <div class="no-print">{# the printed list has its own heading #}
       {% page_title heading heading_id="list-heading" %}

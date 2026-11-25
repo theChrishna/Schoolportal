@@ -13,7 +13,7 @@ from django.urls import reverse
 from apps.core.fields import DateDMYField, PhoneInput
 from apps.core.roles import Role
 from apps.core.tenancy import tenant_scope
-from apps.core.tests.helpers import World, grant, make_user, school_class, school_year
+from apps.core.tests.helpers import make_student, World, grant, make_user, school_class, school_year
 from apps.students.forms import GuardianForm, NewStudentForm, StudentForm
 from apps.students.services import normalize_phone
 
@@ -100,6 +100,15 @@ class PagesTests(TestCase):
             self.assertFalse(Student.objects.filter(admission_number="FMT-1").exists())
 
     def test_hand_written_date_boxes_of_live_filters_are_marked_too(self):
+        import datetime
+
+        from apps.finance import services
+        from apps.finance.models import MoneyAccount, Payment
+
+        with tenant_scope(self.w.a):  # the money pages show their filters once money has come in
+            Payment.objects.create(student=make_student(admission_number="FMT-P"), amount=100,
+                                   received_on=datetime.date(2026, 8, 1), collected_by=self.w.head_a,
+                                   account=services.system_account(MoneyAccount.Kind.CASH))
         self.client.force_login(self.w.head_a)
         for name, field in (("fees:due", "by"), ("finance:collections", "day"), ("finance:today", "day")):
             page = self.client.get(reverse(name)).content.decode()

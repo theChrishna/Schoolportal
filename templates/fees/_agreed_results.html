@@ -1,5 +1,11 @@
-{% load i18n display %}
+{% load i18n display page %}
 {# The results part of "Fees agreed at admission". #}
+{% if nothing_yet %}
+  {% url 'students:create' as add_url %}
+  {% empty_state url=add_url label=_("Add a student") perm="students.edit" %}
+    {% if basis == "structure" %}{% translate "No admissions at the fee structure in this year yet. One is recorded each time a student is added with “Same as the fee structure”." %}{% else %}{% translate "No fees agreed at admission in this year yet. One is recorded when a student is added with an agreed total instead of the fee structure." %}{% endif %}
+  {% endempty_state %}
+{% else %}
 <div class="table-wrap">
   <table class="table">
     <thead><tr><th>{% translate "Student" %}</th><th class="money">{% translate "Fee structure" %}</th><th class="money">{% translate "Total fee agreed" %}</th><th>{% translate "Difference" %}</th>
@@ -13,8 +19,9 @@
           <td>{{ a.agreed_by.email|default:"—" }}<br><span class="muted">{{ a.agreed_at|date:"d-m-Y" }}</span></td>
           <td>{% if a.status == "approved" %}{% if a.needs_approval %}{{ a.decided_by.email|default:"—" }}<br><span class="muted">{{ a.decided_at|date:"d-m-Y" }}</span>{% else %}{% translate "At once (within the limit)" %}{% endif %}{% elif a.status == "refused" %}{{ a.decided_by.email|default:"—" }}{% else %}—{% endif %}</td></tr>
       {% empty %}
-        <tr><td colspan="8" class="muted">{% translate "No agreed fees match." %}</td></tr>
+        <tr><td colspan="8">{% no_match _("No agreed fees match.") %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
+{% endif %}

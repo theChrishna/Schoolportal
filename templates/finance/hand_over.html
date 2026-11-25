@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n display page %}
+{% load i18n display page money_pages %}
 
 {% block title %}{% translate "Hand over my cash" %} · {% translate "Institute Platform" %}{% endblock %}
 
@@ -7,6 +7,10 @@
   {% page_title _("Hand over my cash") %}
     {% lead %}{% translate "This lists everything you collected and have not handed over yet. Count the cash in your hand, write the total, and give it to the accountant with the cheques and DDs." %}
   {% endpage_title %}
+  {% no_money_yet as nothing_yet_money %}
+  {% if nothing_yet_money %}
+    {% include "finance/_no_money_yet.html" %}
+  {% else %}
   <div class="big-figures">
     <div class="big-figure"><span>{% translate "Cash expected" %}</span><strong>{{ held.expected|inr }}</strong></div>
     {% if held.cheques %}<div class="big-figure"><span>{% blocktranslate count n=held.cheques|length %}{{ n }} cheque or DD{% plural %}{{ n }} cheques and DDs{% endblocktranslate %}</span><strong>{{ held.cheque_total|inr }}</strong></div>{% endif %}
@@ -34,5 +38,6 @@
     </section>
   {% else %}
     <p class="muted">{% translate "You have nothing to hand over: all your collections are already handed over." %}</p>
+  {% endif %}
   {% endif %}
 {% endblock %}
