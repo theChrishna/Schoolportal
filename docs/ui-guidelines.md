@@ -75,6 +75,17 @@ The people using this portal are mostly older office staff, the chairman and ins
 - Lists that refresh live: students, staff, scholarships, must pay back / paid back, fees due, concessions, collections, today's money, students with missing documents, who can use the portal, monthly attendance sheet, holidays, the Money / Students / Scholarships dashboards. Suggestions: Collect fees, Add a scholarship application.
 - Not live: cheques, refunds and hand-overs have no filters yet (see `docs/TODO.md`); "Move students to the next year" keeps its choose → check → save steps; the exam "find a mark to correct" box opens one record; daily staff attendance is a form; the chairman's "All institutes" view has no filters.
 
+## Empty lists
+- A list with **nothing in it yet** never shows an empty table or a page of zeros. It shows one box: one plain sentence that says why it is empty, and the **one next action** as a button ("Add a student", "Add the academic year"). The button shows only to people who may do it; others read who does it ("The chairman or the head adds these first").
+- When something must exist first, the box asks for that, in order: the academic year, then the classes (`apps.core.onboarding.basics_missing()`), the leave year, then the kinds of leave, a scholarship scheme before scholarships, and so on.
+- **Nothing yet is not "nothing matches".** When records exist but the search or filters leave none, the list says so and offers "Clear the search". Live lists are told apart by `live_list(..., nothing_yet=...)`, worked out before the search and filters.
+- While a list has nothing yet, its search box and filters are hidden: there is nothing to search.
+- Money pages show one box until the first fee is collected (`{% no_money_yet %}`, `apps/finance/templatetags/money_pages.py`); staff, attendance and leave until the first staff member is added (`{% no_staff_yet %}`, `apps/staff/templatetags/staff_pages.py`).
+- One shared piece, in `apps/core/templatetags/page.py`:
+  - `{% empty_state url=... label=_("...") perm="..." %}One sentence.{% endempty_state %}` (`templates/_empty.html`, marked `data-empty="nothing-yet"`). `perm` is a permission in the active institute (`platform:<perm>` for a platform one); left out, everyone who can see the page gets the button.
+  - `{% no_match %}` or `{% no_match _("No staff match your search.") %}` (`templates/_no_match.html`, `data-empty="no-match"`).
+- Tests: `apps/core/tests/test_empty_portal.py` (`EMPTY_LISTS`) opens each list empty as each role and checks the box and its button. Add a row when a new list is built.
+
 ## Formats
 - Dates are shown and typed as **DD-MM-YYYY** (e.g. 05-08-2007). Date fields accept 05-08-2007, 05/08/2007 and 05082007 (exactly 8 digits); never rely on the browser's date picker format.
 - **Fixed-format boxes** (`static/js/inputs.js`, marked with `data-format`): the person types only the digits and the box adds the hyphens.

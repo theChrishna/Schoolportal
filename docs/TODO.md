@@ -39,6 +39,11 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
   - [ ] Payments list (by date, how it was paid, status)
 - [ ] 14. DPDP: notices, consent, retention, breach process
 
+- [x] First run of a new organisation (`docs/first-run.md`): blank mode (a separate empty database), `create_platform_admin`, "Let's set up your organisation", the setup checklist, "Add a person", empty lists on every module, and a test that opens every page with no data.
+- [ ] Next: "Add an institute": a second and later institute in the same group (Setup, platform admin), reusing `onboarding.create_institute()`; each new institute then gets its own setup checklist.
+- [ ] Later: the chairman adds heads and office staff logins themselves (today only the platform admin adds people, on the Access page).
+- [ ] Later: email invitations replace temporary passwords, once email sending is set up (today "Add a person" shows a temporary password once, and the person changes it at the first sign-in).
+
 ## Fees agreed at admission: questions for the chairman (draft settings in use)
 Built with these draft answers. Each can be changed later without new code (roles in `apps/core/roles.py`, the limit on Setup → Rules for agreed fees).
 - [ ] **Who may agree a lower fee:** draft = head, chairman and accountant (`fees.agree`). The registrar sees the standard fee only.

@@ -11,6 +11,7 @@ We are in the building phase and the design is still changing, so some safeguard
 - [ ] Audit-log database trigger that blocks UPDATE and DELETE on `core_auditevent`, even from raw SQL.
 - [ ] Break-glass sessions for platform-admin access to sensitive data: reason required, short expiry, read-only, every request audited, visible to the chairman.
 - [ ] **Platform admin full access mode** (`PLATFORM_ADMIN_FULL_ACCESS`, draft, changed by choice; `docs/roles-and-tenancy.md`). Before real data, decide whether to switch it off and replace it with break-glass access (the item above). Also decide whether the tick box that lets the platform admin go past rules that need a different person (`apps/core/same_person.py`) stays.
+- [ ] **Blank mode must never be enabled in production** (`PORTAL_MODE=blank`, `docs/first-run.md`). It already refuses to start without DEBUG; before go-live, also remove `PORTAL_MODE` from production settings and check that the production database carries no "blank" mark. Decide too whether the database mark (`core.DatabaseMark`, demo / blank) stays, and that a production database is never marked demo.
 - [ ] **Django admin is a side door.** It skips the activity log (except core records) and the append-only rules (money records, history tables). Before real data, restrict it to the platform admin only, make it read-only for money and student records, or switch it off.
 - [ ] Hash or mask the email address stored in failed-login audit entries.
 - [ ] Full role × permission test matrix, generated from `apps/core/roles.py`.
