@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page staff_pages %}
 
 {% block title %}{% translate "Staff attendance" %} {{ day|date:"d-m-Y" }}{% endblock %}
 
@@ -14,6 +14,10 @@
       <a class="button-small" href="{% url 'staff:attendance_month' %}?month={{ day|date:'Y-m' }}">{% translate "Monthly sheet" %}</a>
       {% include "_print_button.html" %}
   {% endpage_title %}
+  {% no_staff_yet as nothing_yet_staff %}
+  {% if nothing_yet_staff %}
+    {% include "staff/_no_staff_yet.html" %}
+  {% else %}
   {% for e in errors %}<p class="alert" role="alert">{{ e }}</p>{% endfor %}
   {% if refusal %}<p class="alert">{{ refusal }}</p>{% endif %}
 
@@ -72,5 +76,6 @@
         <button type="submit" name="step" value="check" class="button button-inline no-print">{% translate "Save the changes" %}</button>
       {% endif %}
     </form>
+  {% endif %}
   {% endif %}
 {% endblock %}

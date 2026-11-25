@@ -1,5 +1,13 @@
-{% load i18n display %}
+{% load i18n display page %}
 {# The results part of the leave list. The full page includes it; live search gets only this. #}
+{% if nothing_yet %}
+  {% if year and kinds %}
+    {% url 'staff:leave_add' as add_url %}
+    {% empty_state url=add_url label=_("Add leave") perm="staff.leave_enter" %}
+      {% translate "No leave in this leave year yet. When a staff member asks for leave, add it here; the head or the chairman approves it, and attendance is marked by itself." %}
+    {% endempty_state %}
+  {% endif %}
+{% else %}
 <div class="table-wrap">
   <table class="table">
     <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Department" %}</th><th>{% translate "Kind of leave" %}</th><th>{% translate "When" %}</th>
@@ -10,8 +18,9 @@
           <td>{{ l.leave_type.name }}</td><td>{{ l.when }}</td><td>{{ l.days|floatformat:"-1" }}</td><td>{{ l.get_status_display }}</td>
           <td class="no-print"><a href="{{ l.get_absolute_url }}">{% if can_decide and l.status == "waiting" %}{% translate "Approve or refuse" %}{% else %}{% translate "Open" %}{% endif %}</a></td></tr>
       {% empty %}
-        <tr><td colspan="7" class="muted">{% translate "No leave matches your search." %}</td></tr>
+        <tr><td colspan="7">{% no_match _("No leave matches your search.") %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
+{% endif %}

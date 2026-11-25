@@ -58,7 +58,8 @@ class LeaveListView(InstitutePermissionRequiredMixin, View):
             "leaves": leaves, "q": q, "status": status, "kind": kind, "department": department, "year": year,
             "statuses": Leave.Status.choices, "kinds": LeaveType.objects.all(), "departments": Department.objects.all(),
             "can_add": request.tenant.can(Perm.STAFF_LEAVE_ENTER), "can_decide": request.tenant.can(Perm.STAFF_LEAVE_APPROVE)},
-            found=ngettext("%(n)s leave found", "%(n)s leaves found", len(leaves)) % {"n": len(leaves)})
+            found=ngettext("%(n)s leave found", "%(n)s leaves found", len(leaves)) % {"n": len(leaves)},
+            nothing_yet=not (Leave.objects.filter(leave_year=year) if year else Leave.objects).exists())
 
 
 class LeaveAddView(InstitutePermissionRequiredMixin, View):

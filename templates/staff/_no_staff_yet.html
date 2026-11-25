@@ -1,0 +1,5 @@
+{% load i18n page %}{# Staff pages before anyone is on the staff list (apps/staff/templatetags/staff_pages.py). #}
+{% url 'staff:create' as add_url %}
+{% empty_state url=add_url label=_("Add a staff member") perm="staff.edit" %}
+  {% translate "No staff yet. Add each staff member here. An institute with many staff can move in the whole list at once from Setup. Attendance and leave start once staff are added." %}
+{% endempty_state %}

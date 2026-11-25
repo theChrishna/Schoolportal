@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page staff_pages %}
 
 {% block title %}{% if heading %}{{ heading }}{% else %}{% translate "Monthly attendance sheet" %} {{ first|date:"F Y" }}{% endif %} · {% translate "Institute Platform" %}{% endblock %}
 {% block extra_head %}<style>@page { size: A4 landscape; margin: 8mm; }</style>{% endblock %}
@@ -11,6 +11,10 @@
         {% if "staff.attendance" in request.tenant.perms %}<a class="button-small" href="{% url 'staff:attendance' %}">{% translate "Daily attendance" %}</a>{% endif %}
     {% endpage_title %}
   </div>
+  {% no_staff_yet as nothing_yet_staff %}
+  {% if nothing_yet_staff %}
+    {% include "staff/_no_staff_yet.html" %}
+  {% else %}
   <form method="get" action="{% url 'staff:attendance_month' %}" class="filters no-print" {% include "_live_form.html" %}>
     <label>{% translate "Month" %}<select name="month">{% for m in months %}<option value="{{ m|date:'Y-m' }}" {% if m|date:'Y-m' == first|date:'Y-m' %}selected{% endif %}>{{ m|date:"F Y" }}</option>{% endfor %}</select></label>
     <label>{% translate "Department" %}<select name="department"><option value="">{% translate "All departments" %}</option>
@@ -18,4 +22,5 @@
     <noscript><button type="submit" class="button-small">{% translate "Show" %}</button></noscript>
   </form>
   {% include "_live_list.html" %}
+  {% endif %}
 {% endblock %}

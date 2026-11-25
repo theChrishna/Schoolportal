@@ -1,4 +1,4 @@
-{% load i18n display %}
+{% load i18n display page %}
 {# The results part of the staff list. The full page includes it; live search gets only this. #}
 <div class="page-header">
   <p class="muted">{% if printing %}{{ found }}{% endif %}</p>
@@ -14,7 +14,7 @@
           <td>{{ s.designation|default:"—" }}</td><td>{{ s.department|default:"—" }}</td><td>{{ s.get_job_kind_display }}</td>
           <td>{{ s.phone|default:"—" }}</td><td>{{ s.get_status_display }}</td></tr>
       {% empty %}
-        <tr><td colspan="7" class="muted">{% translate "No staff match your search." %}</td></tr>
+        <tr><td colspan="7">{% no_match _("No staff match your search.") %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

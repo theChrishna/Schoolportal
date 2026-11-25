@@ -213,6 +213,11 @@ EMPTY_LISTS = [
     ("finance:hand_over", "cashier", "finance:collect_search"),
     ("finance:cash_closes", "accountant", "finance:collect_search"),
     ("finance:deposit", "accountant", "finance:collect_search"),
+    ("staff:list", "hr", "staff:create"),
+    ("staff:list", "head", "staff:create"),
+    ("staff:attendance", "hr", "staff:create"),
+    ("staff:attendance_month", "head", "staff:create"),
+    ("staff:leave_list", "head", "staff:create"),
 ]
 
 
@@ -276,6 +281,27 @@ class EmptyStateTests(TestCase):
         page = self.open("fees:late_fines", "head")
         self.assertContains(page, NOTHING_YET)
         self.assertContains(page, "There is no late fine for this year")
+
+    def test_the_leave_list_asks_for_the_leave_year_then_the_kinds_then_leave(self):
+        import datetime
+
+        from django.urls import reverse
+
+        from apps.staff.models import LeaveType, LeaveYear, StaffMember
+
+        with self.scope():
+            StaffMember.objects.create(staff_number="S-1", full_name="Fake Staff", joining_date=datetime.date(2026, 6, 1))
+        for step, action in ((None, "staff:leave_year"), ("year", "staff:leave_kinds"), ("kinds", "staff:leave_add")):
+            with self.subTest(step):
+                with self.scope():
+                    if step == "year":
+                        LeaveYear.objects.create(start_date=datetime.date(2026, 1, 1), end_date=datetime.date(2026, 12, 31),
+                                                 is_current=True)
+                    elif step == "kinds":
+                        LeaveType.objects.create(name="Casual leave", code="CL", days_per_year=12)
+                page = self.open("staff:leave_list", "head")
+                self.assertContains(page, NOTHING_YET, count=1)
+                self.assertContains(page, f'href="{reverse(action)}"')
 
     def test_the_student_list_asks_for_the_year_then_the_classes_first(self):
         from django.urls import reverse
