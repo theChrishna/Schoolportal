@@ -14,6 +14,7 @@
   {% endpage_title %}
   <p class="muted">{% translate "Records only: the portal does not collect, hold or send money." %}</p>
 
+  {% if not nothing_yet %}
   <form method="get" action="{% url 'scholarships:list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">
       <label for="scholarship-search">{% translate "Find a student" %}</label>
@@ -57,5 +58,6 @@
       <a class="button-link" href="{% url 'scholarships:list' %}">{% translate "Clear the search" %}</a>
     </div>
   </form>
+  {% endif %}
   {% include "_live_list.html" with has_search=True %}
 {% endblock %}

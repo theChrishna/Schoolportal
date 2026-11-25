@@ -5,5 +5,5 @@
 
 {% block content %}
   {% include "dashboards/_top.html" %}
-  {% include "_live_list.html" %}
+  {% if nothing_yet %}{% include "dashboards/_empty.html" %}{% else %}{% include "_live_list.html" %}{% endif %}
 {% endblock %}

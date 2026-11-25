@@ -218,6 +218,17 @@ EMPTY_LISTS = [
     ("staff:attendance", "hr", "staff:create"),
     ("staff:attendance_month", "head", "staff:create"),
     ("staff:leave_list", "head", "staff:create"),
+    ("scholarships:list", "head", "scholarships:scheme_create"),
+    ("scholarships:list", "accountant", None),
+    ("scholarships:schemes", "head", "scholarships:scheme_create"),
+    ("scholarships:pay_back", "head", None),
+    ("exams:list", "head", "exams:create"),
+    ("documents:missing", "head", "documents:types"),
+    ("documents:missing", "registrar", None),
+    ("dashboards:money", "head", "finance:collect_search"),
+    ("dashboards:students", "head", "students:create"),
+    ("dashboards:scholarships", "head", "scholarships:list"),
+    ("dashboards:combined", "chairman", None),
 ]
 
 

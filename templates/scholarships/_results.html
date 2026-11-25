@@ -1,6 +1,19 @@
-{% load i18n display %}
+{% load i18n display page %}
 {# The results part of the scholarship list. The full page includes it; live search gets only this. #}
 <h2 class="print-only">{% translate "Scholarships" %}</h2>
+{% if nothing_yet %}
+  {% if schemes %}
+    {% url 'scholarships:create' as add_url %}
+    {% empty_state url=add_url label=_("Add a scholarship") perm="scholarships.edit" %}
+      {% translate "No scholarships yet. Add each student's scholarship application here, or move in a whole list at once from Setup." %}
+    {% endempty_state %}
+  {% else %}
+    {% url 'scholarships:scheme_create' as add_url %}
+    {% empty_state url=add_url label=_("Add a scheme") perm="scholarships.edit" %}
+      {% translate "No scholarships yet. First add the schemes the students apply for, for example a state post-matric scholarship. Then add each student's application." %}
+    {% endempty_state %}
+  {% endif %}
+{% else %}
 <div class="page-header">
   <p class="muted">{% if print_mode %}{{ found }}{% endif %}</p>
   <div class="button-row no-print">
@@ -31,10 +44,11 @@
           <td class="money">{% if a.still_to_pay_back %}{{ a.still_to_pay_back|inr }}{% else %}—{% endif %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="8" class="muted">{% translate "No scholarships match." %}</td></tr>
+        <tr><td colspan="8">{% no_match _("No scholarships match.") %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 
 {% include "_live_pages.html" %}
+{% endif %}

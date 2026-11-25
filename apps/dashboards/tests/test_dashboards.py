@@ -131,6 +131,12 @@ class WhoSeesWhatTests(DashboardBase):
         self.assertEqual(students.context["s"]["studying"], 2)
 
     def test_accountant_sees_only_paying_back_on_the_scholarship_page(self):
+        from apps.academics.models import AcademicYear
+        from apps.scholarships.models import Application, Scheme
+
+        with tenant_scope(self.w.a):  # one scholarship, so the page shows its figures, not "nothing yet"
+            Application.objects.create(student=self.asha, scheme=Scheme.objects.create(name="Fake Scheme", code="FS"),
+                                       academic_year=AcademicYear.objects.get(is_current=True))
         self.client.force_login(self.w.accountant_both)
         self.client.post(reverse("core:select_institute"), {"institute": self.w.a.pk})
         page = self.client.get(reverse("dashboards:scholarships"))

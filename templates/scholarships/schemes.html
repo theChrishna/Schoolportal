@@ -8,6 +8,12 @@
   {% page_title _("Scholarship schemes") back=back_url back_label=_("Scholarships") %}
     {% actions %}{% if can_edit %}<a class="button button-inline" href="{% url 'scholarships:scheme_create' %}">{% translate "Add a scheme" %}</a>{% endif %}
   {% endpage_title %}
+  {% if not schemes %}
+    {% url 'scholarships:scheme_create' as add_url %}
+    {% empty_state url=add_url label=_("Add a scheme") perm="scholarships.edit" %}
+      {% translate "No schemes yet. A scheme is a kind of scholarship students apply for, with who gives the money and whether a university exam is needed." %}
+    {% endempty_state %}
+  {% else %}
   <div class="table-wrap">
     <table class="table">
       <thead><tr><th>{% translate "Scheme" %}</th><th>{% translate "Short code" %}</th><th>{% translate "Who gives the money" %}</th><th>{% translate "University exam needed" %}</th><th>{% translate "In use" %}</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
@@ -19,10 +25,9 @@
             <td>{% if s.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</td>
             {% if can_edit %}<td><a href="{% url 'scholarships:scheme_edit' s.pk %}">{% translate "Change" %}</a></td>{% endif %}
           </tr>
-        {% empty %}
-          <tr><td colspan="6" class="muted">{% translate "No schemes yet." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% endif %}
 {% endblock %}

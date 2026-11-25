@@ -8,6 +8,18 @@
     {% lead %}{% translate "Main university exams. Attendance is entered from the printed attendance sheet." %}
     {% actions %}{% if can_edit %}<a class="button button-inline" href="{% url 'exams:create' %}">{% translate "Add an exam" %}</a>{% endif %}
   {% endpage_title %}
+  {% if not exams %}
+    {% if basics_missing %}
+      {% empty_state url=basics_missing.url label=basics_missing.label perm="academics.setup" %}
+        {% translate "No exams yet." %} {{ basics_missing.what }} {% translate "An exam belongs to an academic year and its classes, so the chairman or the head adds these first." %}
+      {% endempty_state %}
+    {% else %}
+      {% url 'exams:create' as add_url %}
+      {% empty_state url=add_url label=_("Add an exam") perm="exams.edit" %}
+        {% translate "No exams yet. Add each main university exam with its dates and classes; attendance is then entered from the printed attendance sheet." %}
+      {% endempty_state %}
+    {% endif %}
+  {% else %}
   <div class="table-wrap">
     <table class="table">
       <thead><tr><th>{% translate "Exam" %}</th><th>{% translate "Academic year" %}</th><th>{% translate "Dates" %}</th><th>{% translate "Classes" %}</th></tr></thead>
@@ -19,10 +31,9 @@
             <td>{{ exam.start_date|date:"d-m-Y" }}{% if exam.end_date and exam.end_date != exam.start_date %} – {{ exam.end_date|date:"d-m-Y" }}{% endif %}</td>
             <td>{{ exam.class_names|join:", " }}</td>
           </tr>
-        {% empty %}
-          <tr><td colspan="4" class="muted">{% translate "No exams added yet." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% endif %}
 {% endblock %}

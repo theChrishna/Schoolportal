@@ -137,7 +137,7 @@ class ScholarshipListView(ViewScholarships, View):
             years=AcademicYear.objects.values_list("name", flat=True),
             can_edit=request.tenant.can(Perm.SCHOLARSHIPS_EDIT), **filters),
             found=ngettext("%(n)s scholarship found", "%(n)s scholarships found", total) % {"n": total},
-            allow_live=not print_mode)
+            allow_live=not print_mode, nothing_yet=not Application.objects.exists())
 
 
 # --- One application -------------------------------------------------------------------

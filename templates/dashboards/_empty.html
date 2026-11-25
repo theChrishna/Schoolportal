@@ -1,0 +1,23 @@
+{% load i18n page %}{# A dashboard with nothing to count yet (nothing_yet in apps/dashboards/views.py). #}
+{% if current == "dashboards:money" %}
+  {% url 'finance:collect_search' as collect_url %}
+  {% empty_state url=collect_url label=_("Collect fees") perm="fees.collect" %}
+    {% translate "No fees have been collected yet, so there is nothing to count. Money collected, still to pay and bank balances appear here once the first fee is collected." %}
+  {% endempty_state %}
+{% elif current == "dashboards:students" %}
+  {% if basics_missing %}
+    {% empty_state url=basics_missing.url label=basics_missing.label perm="academics.setup" %}
+      {% translate "No students yet." %} {{ basics_missing.what }} {% translate "The chairman or the head adds the year and the classes first, then students are added." %}
+    {% endempty_state %}
+  {% else %}
+    {% url 'students:create' as add_url %}
+    {% empty_state url=add_url label=_("Add a student") perm="students.edit" %}
+      {% translate "No students yet, so there is nothing to count. Students by class, admissions and those who left appear here once students are added." %}
+    {% endempty_state %}
+  {% endif %}
+{% else %}
+  {% url 'scholarships:list' as list_url %}
+  {% empty_state url=list_url label=_("Scholarships") perm="scholarships.edit" %}
+    {% translate "No scholarships yet, so there is nothing to count. Applications, money paid and paying back appear here once scholarships are added." %}
+  {% endempty_state %}
+{% endif %}
