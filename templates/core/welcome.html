@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n page %}
+
+{% block title %}{% translate "Let's set up your organisation" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  {% page_title _("Let's set up your organisation") %}
+    {% lead %}{% translate "The portal is empty. Start with the name of your organisation and its first institute. You can add more institutes later." %}
+  {% endpage_title %}
+  {% if blank_mode_warning %}{% include "core/_blank_mode_warning.html" %}{% endif %}
+
+  <section class="card form-card">
+    {% for form in forms %}{% if form.non_field_errors %}
+      <div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+    {% endif %}{% endfor %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <fieldset class="form-part">
+        <legend>{% translate "Your organisation" %}</legend>
+        {% include "core/_form_fields.html" with form=organisation_form %}
+      </fieldset>
+      <fieldset class="form-part">
+        <legend>{% translate "Your first institute" %}</legend>
+        {% include "core/_form_fields.html" with form=institute_form %}
+      </fieldset>
+      <button type="submit" class="button">{% translate "Set up the organisation" %}</button>
+    </form>
+  </section>
+  <p class="muted">{% translate "Next comes the setup checklist: the academic year, classes, fees and the rest, one step at a time." %}</p>
+{% endblock %}

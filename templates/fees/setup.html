@@ -18,7 +18,10 @@
   {% endpage_title %}
 
   {% if not year %}
-    <p class="alert">{% translate "Add an academic year first." %} <a href="{% url 'academics:years' %}">{% translate "Academic years" %}</a></p>
+    {% url 'academics:years' as years_url %}
+    {% empty_state url=years_url label=_("Add the academic year") perm="academics.setup" %}
+      {% translate "There is no current academic year yet. The fee structure belongs to a year, so add the year first, then the classes." %}
+    {% endempty_state %}
   {% else %}
     <section class="card">
       <h2>{% translate "Steps" %}</h2>

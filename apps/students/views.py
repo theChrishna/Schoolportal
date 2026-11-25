@@ -28,6 +28,7 @@ from apps.academics.models import SchoolClass, Section
 from apps.academics.services import NotAllowed as AcademicsNotAllowed
 from apps.academics.forms import ChangeClassForm
 from apps.academics.services import change_class, choice_value, current_year
+from apps.core.onboarding import basics_missing
 
 PAGE_SIZE = 50
 PRINT_LIMIT = 3000  # rows on one printable list
@@ -121,7 +122,9 @@ class StudentListView(ViewStudents, View):
             "classes": classes,
             "sections": sections,
             "can_edit": request.tenant.can(Perm.STUDENTS_EDIT),
-        }, found=ngettext("%(n)s student found", "%(n)s students found", total) % {"n": total}, allow_live=not print_mode)
+            "basics_missing": basics_missing(),
+        }, found=ngettext("%(n)s student found", "%(n)s students found", total) % {"n": total}, allow_live=not print_mode,
+            nothing_yet=not Student.objects.exists())
 
 
 class StudentDetailView(ViewStudents, View):

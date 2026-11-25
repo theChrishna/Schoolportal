@@ -20,15 +20,29 @@ from apps.core.tests.helpers import World
 CSS = (Path(settings.BASE_DIR) / "static" / "css" / "site.css").read_text()
 
 
+LIGHT = ":root, .paper {"
+DARK = ':root[data-theme="dark"] {'
+
+
+def block_of(start, css=CSS):
+    block = css[css.index(start):]
+    return block[:block.index("}")]
+
+
 def root_tokens():
-    block = CSS[CSS.index(":root {"):]
-    block = block[:block.index("}")]
-    return dict(re.findall(r"--([a-z-]+):\s*(#[0-9a-fA-F]{6})", block))
+    """The light colours (the default)."""
+    return dict(re.findall(r"--([a-z-]+):\s*(#[0-9a-fA-F]{6})", block_of(LIGHT)))
+
+
+def dark_tokens():
+    """Dark mode: the light colours with the dark values laid over them."""
+    return {**root_tokens(), **dict(re.findall(r"--([a-z-]+):\s*(#[0-9a-fA-F]{6})", block_of(DARK)))}
 
 
 def without_root_and_print(css):
-    root = css.index(":root {")
-    css = css[:root] + css[css.index("}", root) + 1:]
+    for start in (LIGHT, DARK):
+        at = css.index(start)
+        css = css[:at] + css[css.index("}", at) + 1:]
     out, i = [], 0
     while (j := css.find("@media print", i)) >= 0:
         out.append(css[i:j])
@@ -53,23 +67,34 @@ class ColourTests(SimpleTestCase):
     def test_no_colour_is_typed_outside_the_colour_settings(self):
         self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,6}\b", without_root_and_print(CSS)), [])
 
-    def test_text_and_edges_are_strong_enough(self):
-        t = root_tokens()
+    def test_text_and_edges_are_strong_enough_in_light_and_dark(self):
         text_pairs = [  # (foreground, background): 4.5:1 or more
             ("text", "bg"), ("text", "surface"), ("text", "surface-muted"), ("muted", "bg"), ("muted", "surface"),
             ("muted", "surface-muted"), ("placeholder", "surface"), ("accent", "surface"), ("accent", "bg"),
-            ("accent", "accent-tint"), ("on-accent", "accent"), ("on-accent", "accent-hover"),
-            ("on-accent", "danger-text"), ("ok-text", "ok-bg"), ("warn-text", "warn-bg"), ("danger-text", "danger-bg"),
-            ("info-text", "info-bg"), ("warn-text", "surface"), ("danger-text", "surface"),
+            ("accent", "accent-tint"), ("text", "accent-tint"), ("on-accent", "button"), ("on-accent", "button-hover"),
+            ("on-accent", "button-danger"), ("on-accent", "danger-hover"), ("ok-text", "ok-bg"), ("warn-text", "warn-bg"),
+            ("danger-text", "danger-bg"), ("info-text", "info-bg"), ("warn-text", "surface"), ("danger-text", "surface"),
+            ("ok-text", "surface"), ("info-text", "surface"), ("accent-hover", "surface"),
         ]
-        for fg, bg in text_pairs:
-            self.assertGreaterEqual(contrast(t[fg], t[bg]), 4.5, f"--{fg} on --{bg}")
         edge_pairs = [  # field edges and the focus ring: 3:1 or more
             ("field-border", "surface"), ("field-border", "bg"), ("accent", "surface"), ("accent", "bg"),
             ("ok-edge", "surface"), ("warn-edge", "surface"), ("danger-edge", "surface"), ("info-edge", "surface"),
         ]
-        for fg, bg in edge_pairs:
-            self.assertGreaterEqual(contrast(t[fg], t[bg]), 3.0, f"--{fg} against --{bg}")
+        for name, t in (("light", root_tokens()), ("dark", dark_tokens())):
+            for fg, bg in text_pairs:
+                self.assertGreaterEqual(contrast(t[fg], t[bg]), 4.5, f"{name}: --{fg} on --{bg}")
+            for fg, bg in edge_pairs:
+                self.assertGreaterEqual(contrast(t[fg], t[bg]), 3.0, f"{name}: --{fg} against --{bg}")
+
+    def test_every_colour_has_a_dark_value_and_dark_is_for_the_screen_only(self):
+        light = root_tokens()
+        dark = dict(re.findall(r"--([a-z-]+):\s*(#[0-9a-fA-F]{6})", block_of(DARK)))
+        self.assertEqual(set(light), set(dark), "Every colour setting needs a dark value (and nothing else).")
+        self.assertEqual(dark["bg"], "#030303")  # Cloudflare's dark page, decided 25-11-2026
+        before = CSS[:CSS.index(DARK)]
+        self.assertTrue(before.rstrip().endswith("@media screen {"), "Dark colours apply on screen only: paper is light.")
+        self.assertIn("color-scheme: dark;", block_of(DARK))
+        self.assertIn("color-scheme: light;", block_of(LIGHT))
 
     def test_the_accent_is_not_the_info_blue(self):
         t = root_tokens()

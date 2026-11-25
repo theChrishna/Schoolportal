@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n display page %}
+{% load i18n display page money_pages %}
 
 {% block title %}{% translate "Cheques and DDs waiting to clear" %} · {% translate "Institute Platform" %}{% endblock %}
 
@@ -7,6 +7,10 @@
   {% page_title _("Cheques and DDs waiting to clear") %}
     {% actions %}{% include "_print_button.html" %}
   {% endpage_title %}
+  {% no_money_yet as nothing_yet_money %}
+  {% if nothing_yet_money %}
+    {% include "finance/_no_money_yet.html" %}
+  {% else %}
   <p>{% blocktranslate count n=waiting|length with t=total|inr %}{{ n }} cheque or DD, {{ t }} in all.{% plural %}{{ n }} cheques and DDs, {{ t }} in all.{% endblocktranslate %}
      {% translate "When the bank statement shows it, mark it as cleared or bounced." %}</p>
   <div class="table-wrap">
@@ -36,5 +40,6 @@
           <td>{{ p.get_status_display }}{% if p.bounce_reason %}<br><span class="muted">{{ p.bounce_reason }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
       </table>
     </div>
+  {% endif %}
   {% endif %}
 {% endblock %}

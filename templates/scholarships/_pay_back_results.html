@@ -16,7 +16,7 @@
           {% if can_record and not show_paid %}<td class="row-actions"><a class="button-small" href="{% url 'scholarships:repayment' c.pk %}">{% translate "Record paying back" %}</a></td>{% endif %}
         </tr>
       {% empty %}
-        <tr><td colspan="7" class="muted">{% translate "Nobody here." %}</td></tr>
+        <tr><td colspan="7"><div class="empty-state" data-empty="nothing-yet"><p>{% if show_paid %}{% translate "Nobody has paid a scholarship back yet." %}{% else %}{% translate "Nobody has to pay a scholarship back. A student must pay back only when the university exam rule of their scheme is not met and a person confirms it." %}{% endif %}</p></div></td></tr>
       {% endfor %}
     </tbody>
   </table>

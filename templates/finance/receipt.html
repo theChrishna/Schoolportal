@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n display %}
 
-{% block title %}{% translate "Receipt" %} {{ receipt.display_number|id_number }}{% endblock %}
+{% block title %}{% translate "Receipt" %} {{ receipt.display_number }}{% endblock %}
 
 {% block extra_head %}
   <style>
@@ -34,7 +34,7 @@
   </div>
 
   {% if not details %}<p class="alert no-print">{% translate "The details printed on receipts are not filled in yet (Setup)." %}</p>{% endif %}
-  <article class="receipt">
+  <article class="receipt paper">
     {% if receipt.is_cancelled %}<p class="receipt-stamp">{% translate "CANCELLED" %}</p>
     {% elif payment.status == "bounced" %}<p class="receipt-stamp">{% translate "CHEQUE/DD BOUNCED" %}</p>{% endif %}
     <p class="receipt-copy" id="copy-mark" {% if not printed_before %}hidden{% endif %}>{% translate "Duplicate copy" %}</p>

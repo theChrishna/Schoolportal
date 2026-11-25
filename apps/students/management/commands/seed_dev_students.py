@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from apps.core import blank_mode
 from apps.core import audit
 from apps.core.models import Institute
 from apps.core.tenancy import tenant_scope
@@ -21,6 +22,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, per_institute, **options):
+        blank_mode.refuse_seeding("seed_dev_students")
         if not settings.DEBUG:
             raise CommandError("Fake data is for development only (DJANGO_DEBUG is off).")
         for seed, institute in enumerate(Institute.objects.filter(group__slug="demo"), start=1):

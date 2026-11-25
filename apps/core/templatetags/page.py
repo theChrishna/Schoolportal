@@ -76,3 +76,66 @@ def page_title(parser, token):
 def concat(*parts):
     """{% concat url "?year=" year.pk as back_url %}: join values into one string (for addresses with a query)."""
     return "".join(str(part) for part in parts)
+
+
+# --- Empty lists (docs/ui-guidelines.md "Empty lists") -----------------------------------------------------------
+#
+#     {% empty_state url=add_url label=_("Add a student") perm="students.edit" %}
+#       {% translate "No students yet. Add them one by one, or move in a whole list from Setup." %}
+#     {% endempty_state %}
+#
+#     {% no_match %}   or   {% no_match _("No staff match your search.") %}
+#
+# empty_state: the list has nothing at all yet. One plain sentence, and the ONE next action as a button, shown only
+# to people who may do it (perm: a permission in the active institute; "platform:<perm>" for a platform permission;
+# left out = everyone who can see the page). Rendered by templates/_empty.html, marked data-empty="nothing-yet".
+# no_match: there are records, but the search or filters left none; offers "Clear the search" (the page's own
+# address without the search). Rendered by templates/_no_match.html, marked data-empty="no-match".
+
+
+def _allowed(request, perm):
+    if not perm:
+        return True
+    if request is None:
+        return False
+    if perm.startswith("platform:"):
+        from apps.core.access import has_platform_perm
+
+        return has_platform_perm(request.user, perm.removeprefix("platform:"))
+    tenant = getattr(request, "tenant", None)
+    return tenant is not None and tenant.can(perm)
+
+
+class EmptyStateNode(template.Node):
+    def __init__(self, options, nodelist):
+        self.options, self.nodelist = options, nodelist
+
+    def render(self, context):
+        values = {name: value.resolve(context) for name, value in self.options.items()}
+        request = context.get("request")
+        show_action = bool(values.get("url")) and _allowed(request, values.get("perm") or "")
+        return render_to_string("_empty.html", {
+            "text": mark_safe(self.nodelist.render(context).strip()),
+            "url": values.get("url") if show_action else "",
+            "label": values.get("label") or "",
+        }, request=request)
+
+
+@register.tag
+def empty_state(parser, token):
+    options = {}
+    for bit in token.split_contents()[1:]:
+        name, sep, value = bit.partition("=")
+        if not sep or name not in ("url", "label", "perm"):
+            raise template.TemplateSyntaxError(f"{{% empty_state %}}: unknown option {bit!r}.")
+        options[name] = parser.compile_filter(value)
+    nodelist = parser.parse(("endempty_state",))
+    parser.delete_first_token()
+    return EmptyStateNode(options, nodelist)
+
+
+@register.simple_tag(takes_context=True)
+def no_match(context, text=""):
+    request = context.get("request")
+    return render_to_string("_no_match.html", {"text": text, "clear": request.path if request else ""},
+                            request=request)

@@ -7,7 +7,7 @@
     <tbody>
       {% for h in holidays %}<tr><td class="nowrap">{{ h.day|date:"d-m-Y" }}</td><td>{{ h.day|date:"l" }}</td><td>{{ h.name }}</td>
         <td class="no-print"><a class="danger-link" href="{% url 'staff:holiday_remove' h.pk %}">{% translate "Remove" %}</a></td></tr>
-      {% empty %}<tr><td colspan="4" class="muted">{% translate "No holidays for this year yet." %}</td></tr>{% endfor %}
+      {% empty %}<tr><td colspan="4"><div class="empty-state" data-empty="nothing-yet"><p>{% translate "No holidays for this year yet. Add them below, one date at a time. Attendance and leave skip these days." %}</p></div></td></tr>{% endfor %}
     </tbody>
   </table>
 </div>

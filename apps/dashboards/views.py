@@ -12,6 +12,10 @@ from django.views import View
 from apps.academics.models import AcademicYear
 from apps.core import access
 from apps.core.live import live_list
+from apps.core.onboarding import basics_missing
+from apps.finance.models import Payment
+from apps.scholarships.models import Application
+from apps.students.models import Student
 from apps.core.mixins import InstitutePermissionRequiredMixin
 from apps.core.roles import Perm, Role
 from apps.core.templatetags.display import inr
@@ -37,10 +41,14 @@ def _context(request, current, period=None, **extra):
             "live_wait": 600, **extra}
 
 
-def _page(request, template, body, ctx):
-    """A dashboard page, or for a live request (period, month or year changed) only its figures. Read-only."""
+def _page(request, template, body, ctx, *, nothing_yet=False):
+    """
+    A dashboard page, or for a live request (period, month or year changed) only its figures. Read-only.
+    nothing_yet: there is nothing at all to count yet (no fee collected, no student, no scholarship): the page shows
+    one box (templates/dashboards/_empty.html) instead of the period choice and a page of zeros.
+    """
     found = _("Figures as of %(t)s") % {"t": timezone.localtime(ctx["as_of"]).strftime("%d-%m-%Y %H:%M")}
-    return live_list(request, template, body, ctx, found=found)
+    return live_list(request, template, body, ctx, found=found, nothing_yet=nothing_yet)
 
 
 class DashboardHomeView(InstitutePermissionRequiredMixin, View):
@@ -71,7 +79,8 @@ class MoneyView(InstitutePermissionRequiredMixin, View):
             request, "dashboards:money", period, title=_("Money"), m=data, collections_url=collections_url,
             balances=figures.balances(), can_due_list=request.tenant.can(Perm.FEES_DUE_LIST),
             yesterday_text=data["yesterday"].strftime("%d-%m-%Y"),
-            year_end_query=("&by=" + period.year.end_date.strftime("%d-%m-%Y")) if period.year and period.year.dates_set else ""))
+            year_end_query=("&by=" + period.year.end_date.strftime("%d-%m-%Y")) if period.year and period.year.dates_set else ""),
+            nothing_yet=not Payment.objects.exists())
 
 
 class StudentsView(InstitutePermissionRequiredMixin, View):
@@ -80,7 +89,8 @@ class StudentsView(InstitutePermissionRequiredMixin, View):
     def get(self, request):
         period = figures.period_from({**request.GET.dict(), "period": "year"})
         return _page(request, "dashboards/students.html", "dashboards/_students_body.html", _context(
-            request, "dashboards:students", period, title=_("Students"), s=figures.students(period.year, request), year_only=True))
+            request, "dashboards:students", period, title=_("Students"), s=figures.students(period.year, request), year_only=True,
+            basics_missing=basics_missing()), nothing_yet=not Student.objects.exists())
 
 
 class ScholarshipsView(InstitutePermissionRequiredMixin, View):
@@ -91,7 +101,7 @@ class ScholarshipsView(InstitutePermissionRequiredMixin, View):
         full = request.tenant.can(Perm.SCHOLARSHIPS_EDIT)  # the accountant sees only "must pay back" and "paid back"
         return _page(request, "dashboards/scholarships.html", "dashboards/_scholarships_body.html", _context(
             request, "dashboards:scholarships", period, title=_("Scholarships"), sc=figures.scholarships(period.year, full=full), full=full,
-            year_only=True))
+            year_only=True), nothing_yet=not Application.objects.exists())
 
 
 def staff_today(today):

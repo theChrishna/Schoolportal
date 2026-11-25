@@ -9,6 +9,9 @@ PLATFORM_ADMIN_FULL_ACCESS is on, the platform admin holds the chairman role in 
 PLATFORM_ADMIN_FULL_ACCESS_GROUPS that is active and marked as demo (Group.is_demo). The chairman role already has
 every institute permission, with no document category limit, so this is the same as the chairman plus every
 institute role. Other groups stay invisible. With the setting off, nothing here changes.
+
+In blank mode (PORTAL_MODE=blank, docs/first-run.md) the names are not needed: full access covers every active
+group marked as demo in the blank database (the first group made there is marked as demo automatically).
 """
 
 from django.conf import settings
@@ -24,14 +27,23 @@ def active_memberships(user):
     return Membership.objects.active().filter(user=user).select_related("group", "institute")
 
 
+def _full_access_setting_on():
+    """The setting is on and covers something: named groups, or (blank mode only) every demo group."""
+    if not settings.PLATFORM_ADMIN_FULL_ACCESS:
+        return False
+    return bool(settings.PLATFORM_ADMIN_FULL_ACCESS_GROUPS) or getattr(settings, "BLANK_MODE", False)
+
+
 def _full_access_group_ids(memberships):
     """Ids of the groups where these memberships give full access mode (empty unless the setting is on)."""
-    if not settings.PLATFORM_ADMIN_FULL_ACCESS or not settings.PLATFORM_ADMIN_FULL_ACCESS_GROUPS:
+    if not _full_access_setting_on():
         return set()
     if not any(m.role == Role.PLATFORM_ADMIN for m in memberships):
         return set()
-    return set(Group.objects.filter(
-        slug__in=settings.PLATFORM_ADMIN_FULL_ACCESS_GROUPS, is_active=True, is_demo=True).values_list("pk", flat=True))
+    groups = Group.objects.filter(is_active=True, is_demo=True)
+    if not getattr(settings, "BLANK_MODE", False):
+        groups = groups.filter(slug__in=settings.PLATFORM_ADMIN_FULL_ACCESS_GROUPS)
+    return set(groups.values_list("pk", flat=True))
 
 
 def full_access_groups(user):
@@ -41,7 +53,7 @@ def full_access_groups(user):
 
 def in_full_access_mode(user):
     """True if this person works in full access mode in at least one group (no database query when it is off)."""
-    if not settings.PLATFORM_ADMIN_FULL_ACCESS or not settings.PLATFORM_ADMIN_FULL_ACCESS_GROUPS:
+    if not _full_access_setting_on():
         return False
     return bool(_full_access_group_ids(list(active_memberships(user))))
 

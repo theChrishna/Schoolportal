@@ -24,6 +24,8 @@
       {% endfor %}
     </ul>
   {% else %}
-    <p>{% translate "You don't have access to any institute yet." %}</p>
+    {% empty_state %}
+      {% translate "You don't have access to any institute yet. Ask the system administrator to give you access." %}
+    {% endempty_state %}
   {% endif %}
 {% endblock %}

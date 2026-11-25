@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n display page %}
+{% load i18n display page money_pages %}
 
 {% block title %}{% translate "Count cash and pay it into the bank" %} · {% translate "Institute Platform" %}{% endblock %}
 
@@ -7,6 +7,10 @@
   {% page_title _("Count cash and pay it into the bank") %}
     {% actions %}{% include "_print_button.html" %}
   {% endpage_title %}
+  {% no_money_yet as nothing_yet_money %}
+  {% if nothing_yet_money %}
+    {% include "finance/_no_money_yet.html" %}
+  {% else %}
   <section class="card">
     <h2>1. {% translate "Handed over, waiting to be counted" %}</h2>
     <p class="muted">{% translate "Cash must be counted by someone other than the person who handed it over." %}</p>
@@ -42,4 +46,5 @@
       </table></div>
     {% else %}<p class="muted">{% translate "None yet." %}</p>{% endif %}
   </section>
+  {% endif %}
 {% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n page %}
+
+{% block title %}{% translate "Add a person" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  {% url 'core:access_list' as back_url %}
+  {% page_title _("Add a person") back=back_url back_label=_("Who can use the portal") %}
+    {% lead %}{% translate "A new sign-in and the person's role, in one step. The portal makes a temporary password, shows it once, and the person chooses their own password the first time they sign in." %}
+  {% endpage_title %}
+  <section class="card form-card">
+    {% if form.non_field_errors %}
+      <div class="alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "core/_form_fields.html" %}
+      <button type="submit" class="button">{% translate "Add the person" %}</button>
+    </form>
+  </section>
+  <p class="muted">{% translate "Someone who can already sign in? Use “Give someone access” instead." %} <a class="button-link" href="{% url 'core:access_grant' %}">{% translate "Give someone access" %}</a></p>
+{% endblock %}

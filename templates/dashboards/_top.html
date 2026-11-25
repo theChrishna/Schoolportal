@@ -9,7 +9,7 @@
 {% if pages|length > 1 %}
   <nav class="tabs no-print">{% for name, label in pages %}<a href="{% url name %}" {% if name == current %}class="active" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
 {% endif %}
-{% if period %}
+{% if period and not nothing_yet %}
   <form method="get" action="{{ request.path }}" class="filters no-print" {% include "_live_form.html" %}>
     {% if not year_only %}
       <label>{% translate "Show" %}

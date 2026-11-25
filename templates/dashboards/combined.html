@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n display %}
+{% load i18n display page %}
 
 {% block title %}{% translate "All institutes" %} · {% translate "Dashboard" %}{% endblock %}
 
@@ -10,8 +10,15 @@
   <p>{% translate "Read only. To see the lists behind a figure, or to do anything, open one institute." %}
      {% if c.groups|length == 1 %}{% blocktranslate with g=c.groups.0 %}Group: {{ g }}.{% endblocktranslate %}{% endif %}</p>
   {% if not c.rows %}
-    <p class="muted">{% translate "No institutes to show." %}</p>
+    {% empty_state %}
+      {% translate "No institutes to show yet. The system administrator adds the institutes of your group." %}
+    {% endempty_state %}
   {% else %}
+    {% if not c.total.studying %}
+      {% empty_state %}
+        {% translate "No institute has students yet, so most figures are zero. They fill in as each institute is set up: open an institute to work on its setup checklist." %}
+      {% endempty_state %}
+    {% endif %}
     <section class="card">
       <h2>{% translate "Money" %}</h2>
       <p class="muted">{% translate "Collected is the net amount: received, less bounced cheques and refunds. “This academic year” uses each institute's own current year." %}</p>

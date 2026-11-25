@@ -340,4 +340,7 @@ class MissingDocumentsView(InstitutePermissionRequiredMixin, View):
             "classes": SchoolClass.objects.filter(is_active=True),
             "sections": Section.objects.select_related("school_class"),
             "can_upload": request.tenant.can(Perm.DOCUMENTS_UPLOAD),
-        }, found=found)
+            "no_students": not Student.objects.exists(),
+            "no_required_types": not DocumentType.objects.filter(is_required=True, is_active=True).exists(),
+        }, found=found, nothing_yet=not Student.objects.exists()
+            or not DocumentType.objects.filter(is_required=True, is_active=True).exists())

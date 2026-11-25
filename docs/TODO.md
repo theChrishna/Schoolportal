@@ -39,6 +39,11 @@ Do one step at a time. Ask Claude Code for a plan first, approve it, then build.
   - [ ] Payments list (by date, how it was paid, status)
 - [ ] 14. DPDP: notices, consent, retention, breach process
 
+- [x] First run of a new organisation (`docs/first-run.md`): blank mode (a separate empty database), `create_platform_admin`, "Let's set up your organisation", the setup checklist, "Add a person", empty lists on every module, and a test that opens every page with no data.
+- [ ] Next: "Add an institute": a second and later institute in the same group (Setup, platform admin), reusing `onboarding.create_institute()`; each new institute then gets its own setup checklist.
+- [ ] Later: the chairman adds heads and office staff logins themselves (today only the platform admin adds people, on the Access page).
+- [ ] Later: email invitations replace temporary passwords, once email sending is set up (today "Add a person" shows a temporary password once, and the person changes it at the first sign-in).
+
 ## Fees agreed at admission: questions for the chairman (draft settings in use)
 Built with these draft answers. Each can be changed later without new code (roles in `apps/core/roles.py`, the limit on Setup → Rules for agreed fees).
 - [ ] **Who may agree a lower fee:** draft = head, chairman and accountant (`fees.agree`). The registrar sees the standard fee only.
@@ -64,7 +69,7 @@ Approved on 24-11-2026. Owner's decisions:
 - [ ] Monthly attendance sheet at 1366px: it scrolls sideways inside its box for the last days of the month. Decide whether that page needs more room.
 
 Recommended answers, used as drafts until the owner reviews them:
-- [ ] **Dark mode:** not now. The portal is used on office desktops and printed; the colour tokens are named so a dark set can be added later.
+- [x] **Dark mode:** built 25-11-2026 as each person's choice (Appearance: Light by default, Dark, Match my computer); paper is always light. See `docs/design-reference.md` "Dark mode".
 - [ ] **"Module" cards on setup pages** (name, one sentence, the control on the right, "How does this work?" help inside the card): yes, starting with Setup (today's Setup) and the fee and leave setup pages.
 - [ ] **Messages stay** at the top of the page until the next page; no toasts that disappear on their own.
 - [ ] **References:** the changelog link given first is not found; "Unified dashboard navigation" (12-10-2026), "Network Services navigation update" (15-01-2026) and the 2023 Zero Trust navigation post are used instead. Screenshots can be added to `docs/design-reference/` at any time; none are needed to start.

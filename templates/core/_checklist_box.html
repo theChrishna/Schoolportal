@@ -1,0 +1,7 @@
+{% load i18n %}
+{# The setup checklist in short (Home and Setup), while it is not finished. Needs checklist_progress = (done, total). #}
+<section class="card setup-box" id="setup-checklist-box">
+  <h2>{% translate "Set up this institute" %}</h2>
+  <p>{% blocktranslate with done=checklist_progress.0 total=checklist_progress.1 %}{{ done }} of {{ total }} steps done.{% endblocktranslate %}</p>
+  <p><a class="button button-inline" href="{% url 'core:checklist' %}">{% translate "Open the setup checklist" %}</a></p>
+</section>

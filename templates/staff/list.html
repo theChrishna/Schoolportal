@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page staff_pages %}
 
 {% block title %}{% translate "Staff" %} · {% translate "Institute Platform" %}{% endblock %}
 
@@ -12,6 +12,10 @@
         <a class="button-small" href="{% url 'staff:leave_list' %}">{% translate "Leave" %}</a>
     {% endpage_title %}
   </div>
+  {% no_staff_yet as nothing_yet_staff %}
+  {% if nothing_yet_staff %}
+    {% include "staff/_no_staff_yet.html" %}
+  {% else %}
   <form method="get" action="{% url 'staff:list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">
       <label for="staff-search">{% translate "Find a staff member" %}</label>
@@ -33,4 +37,5 @@
     </div>
   </form>
   {% include "_live_list.html" with has_search=True %}
+  {% endif %}
 {% endblock %}

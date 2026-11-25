@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n page %}
+
+{% block title %}{% translate "Setup checklist" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  {% url 'core:data_tools' as back_url %}
+  {% page_title _("Setup checklist") back=back_url back_label=_("Setup") %}
+    {% lead %}{% blocktranslate with institute=request.tenant.institute.name %}Set up <strong>{{ institute }}</strong> one step at a time, from the top. Each step opens its own page; come back here when it is done.{% endblocktranslate %}
+  {% endpage_title %}
+  {% if blank_mode_warning %}{% include "core/_blank_mode_warning.html" %}{% endif %}
+
+  <p class="checklist-line"><strong>{% blocktranslate %}{{ done }} of {{ total }} steps done{% endblocktranslate %}</strong>{% if done == total %} · {% translate "This institute is ready for daily work." %}{% endif %}</p>
+
+  <ol class="setup-steps">
+    {% for step in steps %}
+      <li class="setup-step{% if step.done %} is-done{% endif %}" id="step-{{ step.key }}">
+        <span class="status {% if step.done %}status-active{% endif %}">{% if step.done %}{% translate "Done" %}{% elif step.optional %}{% translate "If needed" %}{% else %}{% translate "Not yet" %}{% endif %}</span>
+        <div>
+          <h2 class="setup-step-title">{% if step.can_do %}<a href="{{ step.url }}">{{ step.title }}</a>{% else %}{{ step.title }}{% endif %}</h2>
+          <p>{{ step.text }}</p>
+          {% if step.first %}<p class="help">{{ step.first }}</p>{% endif %}
+          {% if not step.can_do and not step.done %}<p class="help">{% translate "Done by the chairman or the head of the institute." %}</p>{% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+{% endblock %}

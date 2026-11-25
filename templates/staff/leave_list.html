@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n page %}
+{% load i18n page staff_pages %}
 
 {% block title %}{% translate "Leave" %} · {% translate "Institute Platform" %}{% endblock %}
 
@@ -11,8 +11,20 @@
       {% if can_add and year %}<a class="button button-inline" href="{% url 'staff:leave_add' %}">{% translate "Add leave" %}</a>{% endif %}
       {% include "_print_button.html" %}
   {% endpage_title %}
+  {% no_staff_yet as nothing_yet_staff %}
+  {% if nothing_yet_staff %}
+    {% include "staff/_no_staff_yet.html" %}
+  {% else %}
   {% if not year %}
-    <p class="alert">{% translate "The leave year is not set up yet. The head sets it up on Setup → Leave year." %}</p>
+    {% url 'staff:leave_year' as year_url %}
+    {% empty_state url=year_url label=_("Set the leave year") perm="staff.setup" %}
+      {% translate "The leave year is not set up yet, so leave cannot be added. The head sets its first and last day, and the kinds of leave, on Setup." %}
+    {% endempty_state %}
+  {% elif not kinds %}
+    {% url 'staff:leave_kinds' as kinds_url %}
+    {% empty_state url=kinds_url label=_("Add the kinds of leave") perm="staff.setup" %}
+      {% translate "There are no kinds of leave yet (casual, earned, medical and others), so leave cannot be added. The head adds them on Setup." %}
+    {% endempty_state %}
   {% endif %}
   <form method="get" action="{% url 'staff:leave_list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">
@@ -38,4 +50,5 @@
     </div>
   </form>
   {% include "_live_list.html" with has_search=True %}
+  {% endif %}
 {% endblock %}

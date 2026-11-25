@@ -15,6 +15,11 @@
       </form>
   {% endpage_title %}
 
+  {% if not types %}
+    {% empty_state %}
+      {% translate "No kinds of documents yet. “Add the usual list” above adds the documents most institutes collect (photo, mark sheets, transfer certificate and others); you can change or switch off any of them later." %}
+    {% endempty_state %}
+  {% else %}
   <div class="table-wrap">
     <table class="table">
       <thead><tr><th>{% translate "Name" %}</th><th>{% translate "Short code" %}</th><th>{% translate "Used for" %}</th><th>{% translate "Must have" %}</th><th>{% translate "More than one allowed" %}</th><th>{% translate "In use" %}</th><th></th></tr></thead>
@@ -29,10 +34,9 @@
             <td>{% if t.is_active %}{% translate "Yes" %}{% else %}{% translate "No" %}{% endif %}</td>
             <td><a href="{% url 'documents:type_edit' t.pk %}">{% translate "Change" %}</a></td>
           </tr>
-        {% empty %}
-          <tr><td colspan="7" class="muted">{% translate "No kinds of documents yet. Use “Add the usual list” to start with the usual ones." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% endif %}
 {% endblock %}

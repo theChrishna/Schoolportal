@@ -226,3 +226,27 @@ class AuditEvent(models.Model):
 
     def delete(self, *args, **kwargs):
         raise PermissionError("Audit events cannot be deleted.")
+
+
+class DatabaseMark(models.Model):
+    """
+    One row that says what this database is for: the demo data or a blank first-run copy (docs/first-run.md).
+
+    Set by `manage.py mark_database` (run by scripts/blank-db.sh and seed_dev_data). The portal refuses to start
+    when the mark and PORTAL_MODE disagree (apps/core/blank_mode.py), so blank mode can never open the demo data
+    and the seed commands never fill the blank copy.
+    """
+
+    class Kind(models.TextChoices):
+        DEMO = "demo", _("Demo data")
+        BLANK = "blank", _("Blank copy for testing the first run")
+
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    marked_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        constraints = [models.CheckConstraint(name="core_databasemark_one_row", condition=Q(id=1))]
+
+    def __str__(self):
+        return self.get_kind_display()

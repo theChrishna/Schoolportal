@@ -1,5 +1,18 @@
-{% load i18n display %}
+{% load i18n display page %}
 {# The results part of "Students with missing documents". The full page includes it; a filter change gets only this. #}
+{% if nothing_yet %}
+  {% if no_required_types %}
+    {% url 'documents:types' as types_url %}
+    {% empty_state url=types_url label=_("Documents we collect") perm="documents.types" %}
+      {% translate "Nothing to check yet: no kind of document is marked “must have”. The chairman or the head sets which documents every student must give." %}
+    {% endempty_state %}
+  {% else %}
+    {% url 'students:create' as add_url %}
+    {% empty_state url=add_url label=_("Add a student") perm="students.edit" %}
+      {% translate "No students yet, so no documents are missing. This list fills as students are added." %}
+    {% endempty_state %}
+  {% endif %}
+{% else %}
 <h2 class="print-only">{% translate "Students with missing documents" %}{% for c in classes %}{% if c.pk|stringformat:"s" == class_name %} · {{ c.name }}{% endif %}{% endfor %}</h2>
 <p class="print-only">{{ found }}</p>
 
@@ -20,3 +33,4 @@
     </tbody>
   </table>
 </div>
+{% endif %}

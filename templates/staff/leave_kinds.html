@@ -10,7 +10,7 @@
     {% actions %}<a class="button button-inline" href="{% url 'staff:leave_kind_add' %}">{% translate "Add a kind of leave" %}</a>
   {% endpage_title %}
   {% if not kinds %}
-    <section class="card">
+    <section class="card empty-state" data-empty="nothing-yet">
       <p>{% translate "No kinds of leave yet. Start with the usual ones and change them if needed." %}</p>
       <form method="post">{% csrf_token %}<button type="submit" name="step" value="usual_check" class="button button-inline">{% translate "Add the usual kinds of leave" %}</button></form>
     </section>

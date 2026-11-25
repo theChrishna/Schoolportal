@@ -10,6 +10,13 @@
   {% endpage_title %}
 
   {% if request.tenant.institute %}
+    {% if checklist_progress %}{% include "core/_checklist_box.html" %}{% endif %}
+    {% if basics_missing %}
+      {% empty_state %}
+        <strong>{% translate "This institute is still being set up." %}</strong> {{ basics_missing.what }}
+        {% translate "The chairman or the head of the institute does this. Until then, lists such as students and fees stay empty." %}
+      {% endempty_state %}
+    {% endif %}
     {% if combined %}
       <section class="glance">
         <h2>{% translate "All institutes" %}</h2>

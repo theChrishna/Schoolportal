@@ -1,0 +1,5 @@
+{% load i18n %}{# Records exist, but the search or filters left none: {% no_match %} in apps/core/templatetags/page.py. #}
+<div class="empty-state empty-state-quiet" data-empty="no-match">
+  <p>{% if text %}{{ text }}{% else %}{% translate "Nothing matches this search. Try fewer words or other filters." %}{% endif %}</p>
+  {% if clear %}<p class="no-print"><a href="{{ clear }}">{% translate "Clear the search" %}</a></p>{% endif %}
+</div>

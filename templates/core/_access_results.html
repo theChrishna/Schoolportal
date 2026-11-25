@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n page %}
 {# The results part of "Who can use the portal". The full page includes it; a filter or tab change gets only this. #}
 <div class="table-wrap">
   <table class="table">
@@ -32,7 +32,7 @@
           {% endif %}
         </tr>
       {% empty %}
-        <tr><td colspan="7" class="muted">{% translate "Nobody matches." %}</td></tr>
+        <tr><td colspan="7">{% no_match _("Nobody matches.") %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

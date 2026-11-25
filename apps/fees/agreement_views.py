@@ -192,6 +192,7 @@ class AgreedListView(InstitutePermissionRequiredMixin, View):
             qs = qs.filter(year=year)
         at_structure = qs.filter(basis=FeeAgreement.Basis.STRUCTURE, status=FeeAgreement.Status.APPROVED).count()
         qs = qs.filter(basis=basis)
+        nothing_yet = not qs.exists()  # before the search and filters: "nothing yet", not "nothing matches"
         if reason in FeeAgreement.Reason.values:
             qs = qs.filter(reason_kind=reason)
         if status in FeeAgreement.Status.values:
@@ -218,7 +219,8 @@ class AgreedListView(InstitutePermissionRequiredMixin, View):
             "reasons": FeeAgreement.Reason.choices,
             "statuses": [(v, l) for v, l in FeeAgreement.Status.choices if v != FeeAgreement.Status.REPLACED],
             "can_approve": request.tenant.can(Perm.FEES_APPROVE)},
-            found=found, heading=_("Fees agreed at admission %(year)s") % {"year": year.name} if year else _("Fees agreed at admission"))
+            found=found, heading=_("Fees agreed at admission %(year)s") % {"year": year.name} if year else _("Fees agreed at admission"),
+            nothing_yet=nothing_yet)
 
 
 # --- The limit (Data tools) ------------------------------------------------------------------------------------------

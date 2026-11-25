@@ -18,7 +18,7 @@ def setting_problems():
     if not settings.DEBUG:
         found.append(_("Full access mode is on, but the portal is not in development mode (DEBUG is off). "
                        "Turn PLATFORM_ADMIN_FULL_ACCESS off before any real data is entered."))
-    if not settings.PLATFORM_ADMIN_FULL_ACCESS_GROUPS:
+    if not settings.PLATFORM_ADMIN_FULL_ACCESS_GROUPS and not getattr(settings, "BLANK_MODE", False):
         found.append(_("Full access mode is on, but no group is named in PLATFORM_ADMIN_FULL_ACCESS_GROUPS, "
                        "so it covers nothing."))
     return found
@@ -29,8 +29,8 @@ def problems():
     from .models import Group
 
     found = setting_problems()
-    if not settings.PLATFORM_ADMIN_FULL_ACCESS:
-        return found
+    if not settings.PLATFORM_ADMIN_FULL_ACCESS or getattr(settings, "BLANK_MODE", False):
+        return found  # blank mode covers every demo group of the blank database, without names
     groups = {g.slug: g for g in Group.objects.filter(slug__in=settings.PLATFORM_ADMIN_FULL_ACCESS_GROUPS)}
     for slug in settings.PLATFORM_ADMIN_FULL_ACCESS_GROUPS:
         group = groups.get(slug)

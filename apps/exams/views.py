@@ -7,6 +7,7 @@ from django.views import View
 
 from apps.core import audit
 from apps.core.mixins import InstitutePermissionRequiredMixin
+from apps.core.onboarding import basics_missing
 from apps.core.roles import Perm
 
 from . import services
@@ -27,6 +28,7 @@ class ExamListView(ViewExams, View):
         return render(request, "exams/list.html", {
             "exams": Exam.objects.all(),
             "can_edit": request.tenant.can(Perm.EXAMS_EDIT),
+            "basics_missing": basics_missing(),  # an exam belongs to a year and a set of classes
         })
 
 

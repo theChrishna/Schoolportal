@@ -45,7 +45,16 @@ class GrantAccessForm(forms.Form):
         role, scope = cleaned.get("role"), cleaned.get("scope")
         if not role or not scope or not hasattr(self, "person"):
             return cleaned
+        group, institute = self.place(role, scope)
+        if Membership.objects.filter(
+            user=self.person, role=role, group=group, institute=institute, ended_at__isnull=True
+        ).exists():
+            raise forms.ValidationError(_("This person already has this role there. Nothing needs to change."))
+        cleaned["group"], cleaned["institute"] = group, institute
+        return cleaned
 
+    def place(self, role, scope):
+        """(group, institute) chosen in "Works at", checked against the role. Raises ValidationError."""
         kind, _sep, pk = scope.partition(":")
         group = institute = None
         if kind == "g":
@@ -61,11 +70,79 @@ class GrantAccessForm(forms.Form):
             raise forms.ValidationError(_("A chairman works at all institutes in the group. Choose the group, not one institute."))
         if needed == Scope.INSTITUTE and institute is None:
             raise forms.ValidationError(_("This role is for one institute. Choose the institute, not the whole group."))
+        return group, institute
 
-        if Membership.objects.filter(
-            user=self.person, role=role, group=group, institute=institute, ended_at__isnull=True
-        ).exists():
-            raise forms.ValidationError(_("This person already has this role there. Nothing needs to change."))
 
-        cleaned["group"], cleaned["institute"] = group, institute
+class AddPersonForm(GrantAccessForm):
+    """
+    "Add a person" (platform admin only, for now): a new sign-in and its role in one step. The portal makes a
+    temporary password, shows it once, and the person must choose their own at the first sign-in.
+    Later: the chairman adds heads and staff, and an email invitation replaces the temporary password (docs/TODO.md).
+    """
+
+    name = forms.CharField(label=_("Full name"), max_length=150)
+    field_order = ["name", "email", "role", "scope"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].help_text = _("The person signs in with this email address.")
+
+    def clean_email(self):
+        email = normalize_email(self.cleaned_data["email"])
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(_("Someone can already sign in with this email address. To give them a role, "
+                                          "use “Give someone access”."))
+        return email
+
+    def clean(self):
+        cleaned = forms.Form.clean(self)
+        role, scope = cleaned.get("role"), cleaned.get("scope")
+        if role and scope:
+            cleaned["group"], cleaned["institute"] = self.place(role, scope)
         return cleaned
+
+
+class OrganisationForm(forms.Form):
+    """The group (the organisation) on the welcome page "Let's set up your organisation"."""
+
+    name = forms.CharField(label=_("Name of the organisation"), max_length=200,
+                           help_text=_("For example: Sunrise Education Trust."))
+    slug = forms.SlugField(label=_("Short name"), max_length=60, required=False,
+                           help_text=_("Small letters, numbers and hyphens, for example sunrise. Leave it empty to "
+                                       "make it from the name."))
+
+    def clean(self):
+        from django.utils.text import slugify
+
+        from .models import Group
+
+        cleaned = super().clean()
+        if self.errors:
+            return cleaned
+        slug = cleaned.get("slug") or slugify(cleaned.get("name", ""))[:60].strip("-")
+        if not slug:
+            self.add_error("slug", _("Write a short name with letters or numbers."))
+        elif Group.objects.filter(slug=slug).exists():
+            self.add_error("slug", _("This short name is already used. Choose another one."))
+        cleaned["slug"] = slug
+        return cleaned
+
+
+class InstituteForm(forms.Form):
+    """One institute of a group. Used for the first institute now, and for "Add an institute" later."""
+
+    name = forms.CharField(label=_("Name of the institute"), max_length=200,
+                           help_text=_("For example: Sunrise Degree College."))
+    code = forms.CharField(label=_("Short code of the institute"), max_length=20,
+                           help_text=_("A few letters, different for each institute in the organisation, for example "
+                                       "SDC. Printed on receipts."))
+
+    def __init__(self, *args, group=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.group = group
+
+    def clean_code(self):
+        code = self.cleaned_data["code"].strip().upper()
+        if self.group is not None and Institute.objects.filter(group=self.group, code__iexact=code).exists():
+            raise forms.ValidationError(_("Another institute of this organisation already uses this code."))
+        return code

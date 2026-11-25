@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from apps.core import blank_mode
 from apps.core import audit
 from apps.core.models import Group, Institute, Membership
 from apps.core.roles import Role
@@ -41,6 +42,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, **options):
+        blank_mode.refuse_seeding("seed_dev_data")
         if not settings.DEBUG:
             raise CommandError("Refusing to seed: DJANGO_DEBUG is off. Fake data is for development only.")
         password = os.environ.get("DEV_SEED_PASSWORD", "")
@@ -80,6 +82,7 @@ class Command(BaseCommand):
                              institute=institute, group=group,
                              changes={"user": email, "role": role, "scope": membership.scope_label})
 
+        blank_mode.set_mark("demo")  # this database holds the demo data (docs/first-run.md)
         self.stdout.write(self.style.SUCCESS(
             f"Seeded {len(groups)} groups, {len(institutes)} institutes and "
             f"{len({p[0] for p in PEOPLE})} users. Password: the DEV_SEED_PASSWORD value in .env."

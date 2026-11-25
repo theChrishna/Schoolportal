@@ -144,7 +144,7 @@ The full-access banner stays above everything, full width.
 | Focus | 2 px ring | **3 px ring, 2 px gap**, accent colour, on every control |
 | Motion | 100 ms colour changes; 250 ms sidebar | 100–150 ms colour changes only; nothing slides; respects "reduce motion" |
 | Icons | Phosphor, thin outline, often alone in buttons | **Lucide**, thin outline, **always with words** (section 5) |
-| Dark mode | Every colour has a light and a dark value (`light-dark()`); switched by a page attribute | **Not now** (office desktops, printing). Tokens are named so a dark set can be added later (open question 6). |
+| Dark mode | Every colour has a light and a dark value (`light-dark()`); switched by a page attribute | **Built 25-11-2026**, each person's choice, Light by default. Same token names, one dark list switched by `data-theme` (not `light-dark()`, which older office browsers lack). See "Dark mode" below. |
 | Page width | Full width beside the sidebar | **80%** rule kept (open question 1) |
 
 ## 4. Colours: our palette with the same structure
@@ -277,7 +277,7 @@ All names checked in Lucide 1.79.0.
 | Screen-only pages | **Print view on every list**; sidebar, top bar and banner hidden on paper |
 | Live filtering | Kept: **live search and live filters** as today (HTMX), with the Search button still there |
 | English only | **Hindi-ready**: every word translatable, sidebar wide enough for Hindi, Noto Sans Devanagari already self-hosted |
-| Dark mode | Not now |
+| Dark mode | Each person's choice (Appearance in the profile menu): Light (default), Dark, Match my computer |
 
 ## 7. How the tokens map to `static/css/site.css`
 
@@ -377,7 +377,7 @@ Equal-width digits in every table and figure; money columns right-aligned, heade
 3. **Sidebar order by daily use:** Home, Collect fees, New admission, Students, Fees due, Documents, then Scholarships, Staff and leave, Money and reports, Setup. Each role sees only what it can use. (Replaces the order in 2.1.)
 4. **Narrow screens:** a **Menu** button, as in 2.1.
 5. **Icons in the sidebar:** yes, Lucide, **always with the word**. Changed 24-11-2026 by the owner's choice: each person may switch on a **narrow menu** (icons only, opens over the page on hover, Tab or a click; off by default; words kept for screen readers). See `docs/ui-guidelines.md` "Page frame and width". The choice is made in the profile menu (top right).
-6. **Dark mode:** not now (recommended answer; listed in `docs/TODO.md` for review).
+6. **Dark mode:** first "not now"; built on 25-11-2026 at the owner's request as each person's choice, Light by default (see "Dark mode").
 7. **Module cards:** yes, starting with Setup and the fee and leave setup pages (recommended; in `docs/TODO.md`).
 8. **Messages stay** until the next page (recommended; in `docs/TODO.md`).
 9. **References:** the entries in section 1 are used; screenshots may be added later (recommended; in `docs/TODO.md`).
@@ -395,3 +395,13 @@ Equal-width digits in every table and figure; money columns right-aligned, heade
 8. **Messages that stay** until the next page instead of disappearing toasts: agreed?
 9. **The changelog link** you gave is not found today; is "Unified dashboard navigation" (12-10-2026) the one you meant, or is there another page or screenshots you want me to use? Screenshots can go in `docs/design-reference/`.
 10. **The field-border fix** is on branch `fix-field-border-contrast` and not in main yet. Merge it first, so this reference and the code agree?
+
+## Dark mode (built 25-11-2026)
+Each person chooses **Appearance** in the profile menu (also on My account): **Light** (the default for everyone, so nobody's screen changes by surprise), **Dark**, or **Match my computer**. Saved on the user (`User.theme`, `apps/accounts/appearance.py`), like the language.
+
+- **Style:** Cloudflare's dark style (Kumo's dark neutrals) with our peacock teal. A near-black page (`#030303`), cards only a little lighter (`#0f0f0f`), header bands `#262626`; because cards and page are so close, **thin grey lines (`#333333`) carry the structure**. Soft white text (`#f5f5f5`), quieter text `#b7b7b7`. Status words are pale text on deep tints (green, orange, red, blue). If the page feels too flat on a real monitor, lifting `--bg` to about `#0b0b0b` is one line.
+- **Accent:** links, the selected menu item and the focus ring use a pale teal (`#4cc4c7`); filled buttons keep a deeper teal (`#0f7f84`) with white text (`--button`, `--button-hover`, `--button-danger`, new settings so light and dark can differ).
+- **How:** the same colour names as light, with a second list under `:root[data-theme="dark"]` in `static/css/site.css`, **on screen only**. Not `light-dark()`: offices still have browsers without it (Chrome 109 on Windows 7), where it would break the colours; with the attribute those browsers simply show light. `color-scheme` follows, so dropdowns, tick boxes and scrollbars turn dark too.
+- **Match my computer:** `static/js/theme.js` (in the page head, before the page is drawn) sets light or dark like the computer and follows a change; without scripts it is light.
+- **Paper is always light:** printing ignores the dark list, and the receipt and the fee statement keep the light colours on screen too (`.paper`).
+- **Contrast** is tested for both lists (`apps/core/tests/test_design_tokens.py`): text 4.5:1, field edges and the focus ring 3:1, and every colour must have a dark value.

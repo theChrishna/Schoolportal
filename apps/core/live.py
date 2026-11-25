@@ -29,17 +29,20 @@ def querystring(request, drop=NOT_KEPT):
     return params.urlencode()
 
 
-def live_list(request, template, results_template, context, *, found=None, heading=None, allow_live=True):
+def live_list(request, template, results_template, context, *, found=None, heading=None, allow_live=True,
+              nothing_yet=False):
     """
     The full page (`template`, which includes `_live_list.html`), or for a live request only `results_template`.
 
     found:   the "12 students found" line, read out by screen readers when it changes.
     heading: the page heading, when it depends on the filters (e.g. "Fees due by 05-08-2026").
     allow_live=False: always the full page (for example the print view).
+    nothing_yet: the list has no records at all, whatever the filters (not "nothing matches"). The page then shows
+             {% empty_state %} (one sentence and the next action) instead of the search and the table.
     """
     live = allow_live and is_live_request(request)
     ctx = {"querystring": querystring(request), **context, "live": live, "results_template": results_template,
-           "found": found, "heading": heading}
+           "found": found, "heading": heading, "nothing_yet": nothing_yet}
     response = render(request, "_live_results.html" if live else template, ctx)
     patch_vary_headers(response, ["HX-Request"])  # the full page and the results part are cached apart
     return response

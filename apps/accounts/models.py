@@ -24,6 +24,9 @@ class User(AbstractUser):
     # The sidebar as a narrow strip of icons that opens on hover, Tab or a click (apps/accounts/menu.py).
     # Off by default: the full menu with words stays until the person chooses otherwise.
     narrow_menu = models.BooleanField(_("narrow menu"), default=False)
+    # Light, dark, or the same as the computer (apps/accounts/appearance.py). Light until the person chooses.
+    theme = models.CharField(_("appearance"), max_length=8, default="light",
+                             choices=[("light", _("Light")), ("dark", _("Dark")), ("system", _("Match my computer"))])
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"
