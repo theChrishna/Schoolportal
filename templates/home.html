@@ -10,6 +10,7 @@
   {% endpage_title %}
 
   {% if request.tenant.institute %}
+    {% if checklist_progress %}{% include "core/_checklist_box.html" %}{% endif %}
     {% if combined %}
       <section class="glance">
         <h2>{% translate "All institutes" %}</h2>

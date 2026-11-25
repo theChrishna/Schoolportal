@@ -6,7 +6,8 @@
 {% block content %}
   {% page_title _("Who can use the portal") %}
     {% actions %}
-      {% if can_manage %}<a class="button button-inline" href="{% url 'core:access_grant' %}">{% translate "Give someone access" %}</a>{% endif %}
+      {% if can_manage %}<a class="button button-inline" href="{% url 'core:access_add_person' %}">{% translate "Add a person" %}</a>
+        <a class="button-small" href="{% url 'core:access_grant' %}">{% translate "Give someone access" %}</a>{% endif %}
       {% include "_print_button.html" %}
   {% endpage_title %}
   {% if not can_manage %}

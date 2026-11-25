@@ -9,7 +9,7 @@ from django.utils.translation import ngettext
 from django.views import View
 from django.views.generic import TemplateView
 
-from . import access, audit
+from . import access, audit, onboarding
 from .forms import GrantAccessForm
 from .live import live_list
 from .middleware import SESSION_KEY
@@ -24,6 +24,8 @@ class HomeView(LoginRequiredMixin, TemplateView):
     template_name = "home.html"
 
     def get(self, request, *args, **kwargs):
+        if onboarding.needs_first_run() and access.is_platform_admin(request.user):
+            return redirect("core:welcome")  # a new portal: "Let's set up your organisation"
         if request.tenant.needs_selection:
             from apps.dashboards.views import can_see_combined
 
@@ -45,6 +47,7 @@ class HomeView(LoginRequiredMixin, TemplateView):
 
             ctx["glance"], ctx["as_of"] = glance(self.request), timezone.localtime()
             ctx["has_dashboard"] = bool(pages_for(self.request))
+            ctx["checklist_progress"] = _unfinished_checklist(self.request)
             from apps.dashboards.views import can_see_combined, combined_figures
 
             if can_see_combined(self.request.user):
@@ -61,6 +64,14 @@ class HomeView(LoginRequiredMixin, TemplateView):
             ctx["concessions_waiting"] = (Concession.objects.filter(status=Concession.Status.ASKED).count()
                                           + agreed_waiting())
         return ctx
+
+
+def _unfinished_checklist(request):
+    """(done, total) of the setup checklist while it is not finished, for those who set the institute up; else None."""
+    if not onboarding.can_see_checklist(request):
+        return None
+    done, total = onboarding.progress(onboarding.checklist(request))
+    return (done, total) if done < total else None
 
 
 class SelectInstituteView(LoginRequiredMixin, View):
@@ -111,10 +122,19 @@ def _require_manage(request):
         deny(request, "access management not allowed")
 
 
+def _first_run_redirect(request):
+    """The platform admin of a new portal (no group yet) starts with "Let's set up your organisation"."""
+    if onboarding.needs_first_run() and access.is_platform_admin(request.user):
+        return redirect("core:welcome")
+    return None
+
+
 class AccessListView(LoginRequiredMixin, View):
     template_name = "core/access_list.html"
 
     def get(self, request):
+        if first_run := _first_run_redirect(request):
+            return first_run
         groups, can_manage = _access_scope(request)
         sees_platform = access.has_platform_perm(request.user, Perm.ACCESS_VIEW)
 
@@ -166,6 +186,8 @@ class GrantAccessView(LoginRequiredMixin, View):
 
     def get(self, request):
         _require_manage(request)
+        if first_run := _first_run_redirect(request):
+            return first_run
         return render(request, self.template_name, {"form": self._form(request)})
 
     def post(self, request):
@@ -250,6 +272,9 @@ def data_tools_for(request):
     """The administrator tools this person may use, in the order shown."""
     tenant = request.tenant
     tools = []
+    if onboarding.can_see_checklist(request):
+        tools.append(("core:checklist", _("Setup checklist"),
+                      _("Every step to set up this institute, in order, with what is done and what is not.")))
     if tenant.institute is not None:
         if tenant.can(Perm.STUDENTS_IMPORT):
             tools.append(("students:import", _("Add many students from a file"),
@@ -311,6 +336,8 @@ def data_tools_for(request):
 
 class DataToolsView(LoginRequiredMixin, View):
     def get(self, request):
+        if first_run := _first_run_redirect(request):
+            return first_run
         tools = data_tools_for(request)
         if not tools:
             deny(request, "data tools not allowed")
@@ -319,6 +346,7 @@ class DataToolsView(LoginRequiredMixin, View):
 
         return render(request, "core/data_tools.html", {
             "blank_mode_warning": blank_mode_warning(),
+            "checklist_progress": _unfinished_checklist(request),
             "tools": [(reverse(name) if name else None, title, text) for name, title, text in tools],
             # Shown to those who can see the Access page (platform admin, chairman).
             "full_access_problems": problems() if request.tenant.can_view_access_page else [],

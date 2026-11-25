@@ -736,3 +736,17 @@ form > .big-button { margin-bottom: 1rem; }
 .suggestion.is-active, .suggestion:hover { background: var(--accent-tint); outline: 2px solid var(--accent); outline-offset: -2px; }
 .suggestion-number { font-weight: 700; min-width: 6rem; }
 .suggestion-none { margin: 0; padding: 0.75rem 1rem; }
+
+/* --- First run: welcome page, setup checklist, a new person's sign-in (docs/first-run.md) ------------------ */
+.form-part { border: 0; padding: 0; margin: 0 0 1.5rem; }
+.form-part legend { font-size: var(--text-h2); font-weight: var(--weight-semibold); padding: 0; margin-bottom: 0.75rem; }
+.setup-steps { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.75rem; max-width: var(--form-width); }
+.setup-step { display: flex; gap: 1rem; align-items: flex-start; padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.setup-step .status { flex: none; min-width: 5.5rem; text-align: center; }
+.setup-step p { margin: 0.25rem 0 0; }
+.setup-step-title { font-size: var(--text-h3); margin: 0; }
+.setup-step.is-done .setup-step-title, .setup-step.is-done p { color: var(--muted); }
+.sign-in-details { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.25rem; margin: 0 0 1rem; }
+.sign-in-details dd { margin: 0; }
+.temp-password { font-size: var(--text-h2); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; }
+@media (max-width: 40rem) { .setup-step { flex-direction: column; gap: 0.5rem; } .sign-in-details { grid-template-columns: 1fr; } }

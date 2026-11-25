@@ -8,6 +8,7 @@
     {% lead %}{% translate "Tools for the administrator or helper who sets up the portal. Daily work happens on the Students pages." %}
   {% endpage_title %}
   {% if blank_mode_warning %}{% include "core/_blank_mode_warning.html" %}{% endif %}
+  {% if checklist_progress %}{% include "core/_checklist_box.html" %}{% endif %}
   {% if full_access_problems %}
     <div class="alert" role="alert">
       <p><strong>{% translate "Check full access mode" %}</strong></p>

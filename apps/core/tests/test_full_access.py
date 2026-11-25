@@ -160,8 +160,10 @@ class OnTests(Base):
             answers[who] = {n: self.client.get(reverse(n)).status_code for n in names}
         differences = {n: (answers[self.w.chairman][n], answers[self.w.platform][n]) for n in names
                        if answers[self.w.chairman][n] != answers[self.w.platform][n]}
-        # Giving access stays the platform admin's own job (not the chairman's), as before.
-        self.assertEqual(differences, {"core:access_grant": (403, 200)})
+        # Giving access and adding people stay the platform admin's own job (not the chairman's), as before; the
+        # welcome page of a new portal is the platform admin's only (here it forwards, as the group exists).
+        self.assertEqual(differences, {"core:access_grant": (403, 200), "core:access_add_person": (403, 200),
+                                       "core:welcome": (403, 302)})
         self.assertNotIn(403, answers[self.w.platform].values())
         self.assertNotIn(500, answers[self.w.platform].values())
 

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n page %}
+
+{% block title %}{% translate "Person added" %} · {% translate "Institute Platform" %}{% endblock %}
+
+{% block content %}
+  {% url 'core:access_list' as back_url %}
+  {% page_title _("Person added") back=back_url back_label=_("Who can use the portal") %}
+    {% lead %}{% blocktranslate with name=person.get_full_name|default:person.email role=membership.get_role_display place=membership.scope_label %}{{ name }} is now {{ role }} at {{ place }}.{% endblocktranslate %}
+  {% endpage_title %}
+  <section class="card form-card">
+    <h2>{% translate "Give these to the person" %}</h2>
+    <dl class="sign-in-details">
+      <dt>{% translate "Sign in with" %}</dt><dd><strong>{{ person.email }}</strong></dd>
+      <dt>{% translate "Temporary password" %}</dt><dd><strong class="temp-password" id="temporary-password">{{ password }}</strong></dd>
+    </dl>
+    <p class="alert" role="alert">{% translate "Write it down or tell it to the person now: this password is shown only once. The portal does not keep a copy you can see again." %}</p>
+    <p>{% translate "The first time they sign in, the portal asks them to choose their own password." %}</p>
+    <div class="button-row no-print">
+      <a class="button button-inline" href="{% url 'core:access_add_person' %}">{% translate "Add another person" %}</a>
+      <a class="button-link" href="{% url 'core:access_list' %}">{% translate "Back to who can use the portal" %}</a>
+    </div>
+  </section>
+{% endblock %}
