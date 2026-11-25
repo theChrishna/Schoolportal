@@ -1,0 +1,187 @@
+"""
+Every page opens with no data, for every role (docs/first-run.md).
+
+The pages are read from Django's own URL list, so a page added later is tested too. Each page is opened at each
+stage of an empty portal: no group at all; a group with no institute; a group and an institute with nothing else;
+then a current academic year; then classes and sections (still no fee structure, students, staff or money).
+
+A page passes when it answers with a page, a redirect, "not allowed" or "not found". A server error fails.
+Pages that need a record (an address with a number in it) are opened with a number that does not exist and must
+answer "not found", never an error. List pages are also asked once as a live request (HTMX).
+"""
+
+import re
+import traceback
+
+from django.test import TestCase, override_settings
+from django.urls import URLPattern, URLResolver, get_resolver
+
+from apps.core.models import Group
+from apps.core.roles import Role
+from apps.core.tests.helpers import grant, make_group, make_institute, make_user
+
+OK_STATUSES = {200, 301, 302, 400, 403, 404, 405}
+SKIP_PREFIXES = ("admin/",)  # the Django admin is not part of the portal (docs/LOCK-LATER.md)
+MISSING_ID = "987654"
+LIVE = {"HTTP_HX_REQUEST": "true"}
+
+
+def _walk(patterns, prefix=""):
+    for p in patterns:
+        if isinstance(p, URLResolver):
+            yield from _walk(p.url_patterns, prefix + str(p.pattern))
+        elif isinstance(p, URLPattern):
+            yield prefix + str(p.pattern)
+
+
+def portal_paths(records=None):
+    """
+    Every portal address, with made-up values in place of the parts that name a record.
+    `records` maps an address beginning to a real record number, used instead of the made-up one for the first
+    number in addresses that start that way (e.g. {"students/": 7} opens student 7's pages).
+    """
+    paths = []
+    for pattern in _walk(get_resolver().url_patterns):
+        if pattern.startswith(SKIP_PREFIXES) or pattern.startswith("^"):
+            continue
+        for start, pk in (records or {}).items():
+            if pattern.startswith(start):
+                pattern = re.sub(r"<int:\w+>", str(pk), pattern, count=1)
+                break
+        path = re.sub(r"<int:\w+>", MISSING_ID, pattern)
+        path = re.sub(r"<(?:str|slug|path):\w+>", "nope", path)
+        paths.append("/" + path)
+    return sorted(set(paths))
+
+
+class EmptyPortalBase(TestCase):
+    records = None  # see portal_paths()
+
+    def sweep(self, users, label):
+        """Open every page as each person. Returns the problems found, in plain lines."""
+        problems = []
+        paths = portal_paths(self.records)
+        for who, user in users.items():
+            self.client.force_login(user)
+            for path in paths:
+                for live in (False, True):
+                    try:
+                        response = self.client.get(path, **(LIVE if live else {}))
+                    except Exception as error:  # noqa: BLE001  (every error is reported, not only the first)
+                        frames = [f for f in traceback.extract_tb(error.__traceback__) if "/apps/" in f.filename]
+                        where = f" at {frames[-1].filename.split('/app/')[-1]}:{frames[-1].lineno}" if frames else ""
+                        problems.append(f"{label} | {who} | {path}{' (live)' if live else ''} | "
+                                        f"{type(error).__name__}: {str(error)[:160]}{where}")
+                        break
+                    if response.status_code not in OK_STATUSES:
+                        problems.append(f"{label} | {who} | {path}{' (live)' if live else ''} | "
+                                        f"status {response.status_code}")
+                        break
+                    if live or response.status_code != 200:
+                        break  # the live request is only worth asking of a page that opened
+            self.client.logout()
+        return problems
+
+    def assertNoProblems(self, problems):
+        self.assertEqual(problems, [], f"{len(problems)} pages failed:\n" + "\n".join(problems))
+
+
+class NoGroupTests(EmptyPortalBase):
+    """A brand new portal: one platform admin, and someone with a sign-in but no role."""
+
+    def test_every_page_opens_with_no_group(self):
+        platform = make_user("platform@example.test")
+        grant(platform, Role.PLATFORM_ADMIN)
+        nobody = make_user("nobody@example.test")
+        self.assertNoProblems(self.sweep({"platform admin": platform, "no role": nobody}, "no group"))
+
+    @override_settings(PLATFORM_ADMIN_FULL_ACCESS=True, PLATFORM_ADMIN_FULL_ACCESS_GROUPS=["first"])
+    def test_every_page_opens_with_a_group_but_no_institute(self):
+        group = make_group("first")
+        Group.objects.filter(pk=group.pk).update(is_demo=True)
+        platform = make_user("platform@example.test")
+        grant(platform, Role.PLATFORM_ADMIN)
+        chairman = make_user("chairman@example.test")
+        grant(chairman, Role.CHAIRMAN, group=group)
+        self.assertNoProblems(self.sweep({"platform admin (full access)": platform, "chairman": chairman},
+                                         "group, no institute"))
+
+
+class EmptyInstituteTests(EmptyPortalBase):
+    """A group and one institute, then a year, then classes: each role opens every page at each stage."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.group = make_group("first")
+        Group.objects.filter(pk=cls.group.pk).update(is_demo=True)
+        cls.institute = make_institute(cls.group, "F")
+        cls.platform = make_user("platform@example.test")
+        grant(cls.platform, Role.PLATFORM_ADMIN)
+        cls.chairman = make_user("chairman@example.test")
+        grant(cls.chairman, Role.CHAIRMAN, group=cls.group)
+        cls.people = {"platform admin": cls.platform, "chairman": cls.chairman}
+        for role in (Role.INSTITUTE_HEAD, Role.ACCOUNTANT, Role.HR, Role.REGISTRAR, Role.CASHIER):
+            user = make_user(f"{role.value}@example.test")
+            grant(user, role, institute=cls.institute)
+            cls.people[str(role.label)] = user
+        cls.people["no role"] = make_user("nobody@example.test")
+
+    def sweep_all(self, label):
+        problems = self.sweep(self.people, label)
+        with override_settings(PLATFORM_ADMIN_FULL_ACCESS=True, PLATFORM_ADMIN_FULL_ACCESS_GROUPS=["first"]):
+            problems += self.sweep({"platform admin (full access)": self.platform}, label)
+        return problems
+
+    def add_year(self):
+        from apps.core.tenancy import tenant_scope
+        from apps.core.tests.helpers import school_year
+
+        with tenant_scope(self.institute):
+            school_year("2026-27")
+
+    def add_classes(self):
+        from apps.core.tenancy import tenant_scope
+        from apps.core.tests.helpers import school_class
+
+        with tenant_scope(self.institute):
+            school_class("BA Year 1", "A")
+            school_class("BA Year 2")
+
+    def test_every_page_opens_in_an_empty_institute(self):
+        self.assertNoProblems(self.sweep_all("institute only"))
+
+    def test_every_page_opens_with_only_a_year(self):
+        self.add_year()
+        self.assertNoProblems(self.sweep_all("year only"))
+
+    def test_every_page_opens_with_a_year_and_classes(self):
+        self.add_year()
+        self.add_classes()
+        self.assertNoProblems(self.sweep_all("year and classes"))
+
+    def test_every_page_opens_with_classes_but_no_year(self):
+        self.add_classes()
+        self.assertNoProblems(self.sweep_all("classes, no year"))
+
+    def test_record_pages_open_before_the_rest_of_setup(self):
+        """
+        A student and a staff member exist (moved in early), but there is no fee structure, money account,
+        document type, working week, kind of leave or leave year: their own pages still open.
+        """
+        import datetime
+
+        from apps.core.tenancy import tenant_scope
+        from apps.core.tests.helpers import make_student
+        from apps.staff.models import StaffMember
+
+        self.add_year()
+        with tenant_scope(self.institute):
+            student = make_student(admission_number="F-1", full_name="Fake Student", class_name="BA Year 1",
+                                   section="A")
+            staff = StaffMember.objects.create(staff_number="S-1", full_name="Fake Staff",
+                                               joining_date=datetime.date(2026, 6, 1))
+        self.records = {
+            "students/": student.pk, "fees/student/": student.pk, "money/collect/": student.pk,
+            "money/student/": student.pk, "staff/<int:pk>": staff.pk,
+        }
+        self.assertNoProblems(self.sweep_all("a student and a staff member, no other setup"))
