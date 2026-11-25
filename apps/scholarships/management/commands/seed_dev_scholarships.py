@@ -7,6 +7,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.test import RequestFactory
 
+from apps.core import blank_mode
 from apps.core.models import Institute
 from apps.core.tenancy import tenant_scope
 from apps.academics.models import AcademicYear, SchoolClass
@@ -22,6 +23,7 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, **options):
+        blank_mode.refuse_seeding("seed_dev_scholarships")
         if not settings.DEBUG:
             raise CommandError("Fake data is for development only (DJANGO_DEBUG is off).")
         User = get_user_model()

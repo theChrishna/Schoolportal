@@ -314,9 +314,11 @@ class DataToolsView(LoginRequiredMixin, View):
         tools = data_tools_for(request)
         if not tools:
             deny(request, "data tools not allowed")
+        from .blank_mode import blank_mode_warning
         from .full_access import problems
 
         return render(request, "core/data_tools.html", {
+            "blank_mode_warning": blank_mode_warning(),
             "tools": [(reverse(name) if name else None, title, text) for name, title, text in tools],
             # Shown to those who can see the Access page (platform admin, chairman).
             "full_access_problems": problems() if request.tenant.can_view_access_page else [],

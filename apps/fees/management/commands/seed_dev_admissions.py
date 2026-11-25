@@ -20,6 +20,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.test import RequestFactory
 from django.utils import timezone
 
+from apps.core import blank_mode
 from apps.academics.models import Enrolment
 from apps.academics.services import current_year
 from apps.core.models import Institute
@@ -46,6 +47,7 @@ class Command(BaseCommand):
     help = "Add six FAKE demo admissions with agreed totals (development only)."
 
     def handle(self, **options):
+        blank_mode.refuse_seeding("seed_dev_admissions")
         if not settings.DEBUG:
             raise CommandError("Fake data is for development only (DJANGO_DEBUG is off).")
         users = get_user_model().objects

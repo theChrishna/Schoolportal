@@ -100,6 +100,16 @@ DATABASES = {
 }
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("DJANGO_CONN_MAX_AGE", default=60)
 
+# --- Portal mode: demo data or a blank database (docs/first-run.md) ---------
+# PORTAL_MODE=demo (default) uses the database in DATABASE_URL. PORTAL_MODE=blank uses a separate database
+# (that name + "_blank", made by scripts/blank-db.sh create) and a separate document bucket, to test the first
+# run of a new organisation. Blank mode refuses to start unless DEBUG is on: never in production.
+from config import portal_mode  # noqa: E402
+
+BLANK_MODE, DATABASES["default"]["NAME"], _storage_bucket = portal_mode.resolve(
+    env("PORTAL_MODE", default="demo"), debug=DEBUG, database_name=DATABASES["default"]["NAME"],
+    bucket=env("STORAGE_BUCKET", default="institute-documents"))
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Authentication ---------------------------------------------------------
@@ -157,7 +167,7 @@ STORAGES = {
 # --- Student documents (private S3-compatible storage) ------------------------
 
 _s3_options = {
-    "bucket_name": env("STORAGE_BUCKET", default="institute-documents"),
+    "bucket_name": _storage_bucket,  # "-blank" added in blank mode (portal mode above)
     "access_key": env("STORAGE_ACCESS_KEY", default=""),
     "secret_key": env("STORAGE_SECRET_KEY", default=""),
     "region_name": env("STORAGE_REGION", default="us-east-1"),
@@ -210,3 +220,6 @@ PLATFORM_ADMIN_FULL_ACCESS_GROUPS = env.list("PLATFORM_ADMIN_FULL_ACCESS_GROUPS"
 if TESTING:
     # Tests start with it off whatever .env says; tests that need it use override_settings.
     PLATFORM_ADMIN_FULL_ACCESS, PLATFORM_ADMIN_FULL_ACCESS_GROUPS = False, []
+    # Tests start in demo mode whatever .env says (the test database is still a separate one); tests of blank
+    # mode use override_settings(BLANK_MODE=True).
+    BLANK_MODE = False

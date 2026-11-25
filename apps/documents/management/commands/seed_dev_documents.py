@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.test import RequestFactory
 
+from apps.core import blank_mode
 from apps.core.models import Institute
 from apps.core.tenancy import tenant_scope
 from apps.documents import services, storage
@@ -22,6 +23,7 @@ class Command(BaseCommand):
         parser.add_argument("--students", type=int, default=8)
 
     def handle(self, students, **options):
+        blank_mode.refuse_seeding("seed_dev_documents")
         if not settings.DEBUG:
             raise CommandError("Fake data is for development only (DJANGO_DEBUG is off).")
         self.stdout.write(storage.ensure_bucket())
