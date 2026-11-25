@@ -276,6 +276,7 @@ class EmptyStateTests(TestCase):
                 response = self.open(name, who)
                 self.assertContains(response, NOTHING_YET)
                 self.assertNotContains(response, NO_MATCH)
+                self.assertNotRegex(response.content.decode(), r'id="result-count"[^>]*>\s*0 ')  # no "0 found" line
                 box = response.content.decode().split(NOTHING_YET, 1)[1].split("</div>", 1)[0]
                 if action:
                     self.assertIn(f'href="{reverse(action)}"', box)

@@ -674,7 +674,8 @@ class PayBackListView(ViewScholarships, View):
         heading = _("Scholarships paid back") if show_paid else _("Scholarship students who must pay back")
         return live_list(request, "scholarships/pay_back.html", "scholarships/_pay_back_results.html", dict(
             rows=rows, show_paid=show_paid, total_due=total_due, can_record=request.tenant.can(Perm.SCHOLARSHIPS_MARK_REPAID)),
-            found=ngettext("%(n)s student", "%(n)s students", len(rows)) % {"n": len(rows)}, heading=heading)
+            found=ngettext("%(n)s student", "%(n)s students", len(rows)) % {"n": len(rows)}, heading=heading,
+            nothing_yet=not rows)  # no search here: an empty tab is "nobody yet", not "nothing matches"
 
 
 class RepaymentView(InstitutePermissionRequiredMixin, View):
