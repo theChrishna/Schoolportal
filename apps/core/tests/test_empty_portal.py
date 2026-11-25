@@ -185,3 +185,108 @@ class EmptyInstituteTests(EmptyPortalBase):
             "money/student/": student.pk, "staff/<int:pk>": staff.pk,
         }
         self.assertNoProblems(self.sweep_all("a student and a staff member, no other setup"))
+
+
+# --- Empty lists say so, and offer the one next action ---------------------------------------------------------------
+
+NOTHING_YET = 'data-empty="nothing-yet"'
+NO_MATCH = 'data-empty="no-match"'
+
+# (page, who opens it, the address of the next action they should be offered, or None when it is not theirs).
+# Opened in an institute with a current year and classes, and nothing else.
+EMPTY_LISTS = [
+    ("students:list", "head", "students:create"),
+    ("students:list", "registrar", "students:create"),
+    ("students:list", "accountant", None),
+    ("finance:collect_search", "cashier", None),
+    ("finance:collect_search", "head", "students:create"),
+]
+
+
+class EmptyStateTests(TestCase):
+    """Each list with nothing in it says why in one sentence and offers the next step to those who may take it."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.group = make_group("first")
+        cls.institute = make_institute(cls.group, "F")
+        cls.people = {}
+        for key, role in (("head", Role.INSTITUTE_HEAD), ("accountant", Role.ACCOUNTANT), ("hr", Role.HR),
+                          ("registrar", Role.REGISTRAR), ("cashier", Role.CASHIER)):
+            cls.people[key] = make_user(f"{key}@example.test")
+            grant(cls.people[key], role, institute=cls.institute)
+        cls.people["chairman"] = make_user("chairman@example.test")
+        grant(cls.people["chairman"], Role.CHAIRMAN, group=cls.group)
+
+    def scope(self):
+        from apps.core.tenancy import tenant_scope
+
+        return tenant_scope(self.institute)
+
+    def add_year_and_classes(self):
+        from apps.core.tests.helpers import school_class, school_year
+
+        with self.scope():
+            school_year("2026-27")
+            school_class("BA Year 1", "A")
+
+    def open(self, name, who, query=""):
+        from django.urls import reverse
+
+        self.client.force_login(self.people[who])
+        response = self.client.get(reverse(name) + query)
+        self.assertEqual(response.status_code, 200, f"{name} as {who}")
+        return response
+
+    def test_each_empty_list_says_so_and_offers_the_next_step(self):
+        from django.urls import reverse
+
+        self.add_year_and_classes()
+        for name, who, action in EMPTY_LISTS:
+            with self.subTest(page=name, who=who):
+                response = self.open(name, who)
+                self.assertContains(response, NOTHING_YET)
+                self.assertNotContains(response, NO_MATCH)
+                box = response.content.decode().split(NOTHING_YET, 1)[1].split("</div>", 1)[0]
+                if action:
+                    self.assertIn(f'href="{reverse(action)}"', box)
+                else:
+                    self.assertNotIn("<a ", box)  # nothing to offer someone who may not do it
+
+    def test_the_student_list_asks_for_the_year_then_the_classes_first(self):
+        from django.urls import reverse
+
+        page = self.open("students:list", "head")
+        self.assertContains(page, "There is no current academic year yet.")
+        self.assertContains(page, f'href="{reverse("academics:years")}"')
+        self.assertNotContains(page, 'name="q"')  # no search box while there is nothing to search
+        self.assertNotContains(self.open("students:list", "registrar"), f'href="{reverse("academics:years")}"')
+        from apps.core.tests.helpers import school_year
+
+        with self.scope():
+            school_year("2026-27")
+        self.assertContains(self.open("students:list", "head"), f'href="{reverse("academics:classes")}"')
+
+    def test_a_search_that_finds_nobody_is_not_an_empty_list(self):
+        from apps.core.tests.helpers import make_student
+
+        self.add_year_and_classes()
+        with self.scope():
+            make_student(admission_number="F-1", full_name="Fake Student", class_name="BA Year 1", section="A")
+        for live in (False, True):
+            with self.subTest(live=live):
+                self.client.force_login(self.people["head"])
+                from django.urls import reverse
+
+                response = self.client.get(reverse("students:list") + "?q=nobody-like-this", **(LIVE if live else {}))
+                self.assertContains(response, NO_MATCH)
+                self.assertContains(response, "Clear the search")
+                self.assertNotContains(response, NOTHING_YET)
+
+    def test_office_staff_are_told_the_institute_is_still_being_set_up(self):
+        for who in ("accountant", "cashier", "registrar", "hr"):
+            with self.subTest(who):
+                self.assertContains(self.open("home", who), "This institute is still being set up.")
+        self.assertNotContains(self.open("home", "head"), "This institute is still being set up.")  # has the checklist
+        self.add_year_and_classes()
+        self.assertNotContains(self.open("home", "accountant"), "This institute is still being set up.")

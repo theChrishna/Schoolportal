@@ -155,3 +155,23 @@ def progress(steps):
 def can_see_checklist(request):
     """The chairman, the head and the platform admin in full access mode: those who set an institute up."""
     return request.tenant.institute is not None and request.tenant.can(Perm.ACADEMICS_SETUP)
+
+
+# --- What is missing before a list can fill (for the empty lists of each module) ----------------------------------
+
+
+def basics_missing():
+    """
+    The first of the academic year and the classes that is not set up yet in the active institute, as
+    {"what": ..., "url": ..., "label": ...} for an empty list ("First add the academic year"), or None when both exist.
+    Many lists stay empty until these two exist: students, fees, exams, scholarships.
+    """
+    from apps.academics.models import AcademicYear, SchoolClass
+
+    if not AcademicYear.objects.filter(is_current=True).exists():
+        return {"what": _("There is no current academic year yet."), "url": reverse("academics:years"),
+                "label": _("Add the academic year")}
+    if not SchoolClass.objects.exists():
+        return {"what": _("There are no classes yet."), "url": reverse("academics:classes"),
+                "label": _("Add the classes")}
+    return None

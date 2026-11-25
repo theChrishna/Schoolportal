@@ -8,6 +8,7 @@
     {% actions %}{% if can_edit %}<a class="button button-inline" href="{% url 'students:create' %}">{% translate "Add a student" %}</a>{% endif %}
   {% endpage_title %}
 
+  {% if not nothing_yet %}
   <form method="get" action="{% url 'students:list' %}" class="no-print" {% include "_live_form.html" %}>
     <div class="search-box">
       <label for="student-search">{% translate "Find a student" %}</label>
@@ -42,6 +43,7 @@
       <a class="button-link" href="{% url 'students:list' %}">{% translate "Clear the search" %}</a>
     </div>
   </form>
+  {% endif %}
 
   {% include "_live_list.html" with has_search=True %}
 {% endblock %}

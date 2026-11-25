@@ -5,6 +5,12 @@
 
 {% block content %}
   {% page_title _("Collect fees") %}{% endpage_title %}
+  {% if nothing_yet %}
+    {% url 'students:create' as add_url %}
+    {% empty_state url=add_url label=_("Add a student") perm="students.edit" %}
+      {% translate "There are no students yet, so there is nobody to collect fees from. Fees are collected once students are added." %}
+    {% endempty_state %}
+  {% else %}
   <form method="get" action="{% url 'finance:collect_search' %}" class="search-row">
     <label for="q" class="visually-hidden">{% translate "Find a student" %}</label>
     <input type="search" id="q" name="q" value="{{ q }}" autofocus autocomplete="off" class="big-input"
@@ -32,5 +38,6 @@
     {% else %}
       <p class="alert">{% blocktranslate %}No student found for “{{ q }}”. Check the spelling or try the admission number.{% endblocktranslate %}</p>
     {% endif %}
+  {% endif %}
   {% endif %}
 {% endblock %}

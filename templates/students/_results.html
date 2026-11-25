@@ -1,5 +1,17 @@
-{% load i18n display %}
+{% load i18n display page %}
 {# The results part of the student list. The full page includes it; live search gets only this. #}
+{% if nothing_yet %}
+  {% if basics_missing %}
+    {% empty_state url=basics_missing.url label=basics_missing.label perm="academics.setup" %}
+      {% translate "No students yet." %} {{ basics_missing.what }} {% translate "Each student is added to a class of the current year, so the chairman or the head adds these first." %}
+    {% endempty_state %}
+  {% else %}
+    {% url 'students:create' as add_url %}
+    {% empty_state url=add_url label=_("Add a student") perm="students.edit" %}
+      {% translate "No students yet. Add each new student here. An institute that already has students can move them all in at once from Setup." %}
+    {% endempty_state %}
+  {% endif %}
+{% else %}
 <div class="page-header">
   <p class="muted">{% if print_mode %}{{ found }}{% if total > print_limit %} {% blocktranslate with n=print_limit %}(the first {{ n }} are shown){% endblocktranslate %}{% endif %}{% endif %}</p>
   {% if print_mode %}
@@ -25,10 +37,11 @@
           <td>{% for link in s.primary_links %}{{ link.guardian.full_name }} · {{ link.guardian.phone }}{% empty %}<span class="muted">—</span>{% endfor %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="5" class="muted">{% translate "No students match your search." %}</td></tr>
+        <tr><td colspan="5">{% no_match _("No students match your search.") %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 
 {% include "_live_pages.html" %}
+{% endif %}

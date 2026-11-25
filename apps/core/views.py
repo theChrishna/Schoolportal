@@ -48,6 +48,9 @@ class HomeView(LoginRequiredMixin, TemplateView):
             ctx["glance"], ctx["as_of"] = glance(self.request), timezone.localtime()
             ctx["has_dashboard"] = bool(pages_for(self.request))
             ctx["checklist_progress"] = _unfinished_checklist(self.request)
+            if not onboarding.can_see_checklist(self.request):
+                # Office staff of an institute still being set up: say why their lists are empty, and who acts.
+                ctx["basics_missing"] = onboarding.basics_missing()
             from apps.dashboards.views import can_see_combined, combined_figures
 
             if can_see_combined(self.request.user):

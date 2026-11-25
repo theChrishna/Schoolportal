@@ -1,0 +1,5 @@
+{% load i18n %}{# A list with nothing in it yet: {% empty_state %} in apps/core/templatetags/page.py. #}
+<div class="empty-state" data-empty="nothing-yet">
+  <p>{{ text }}</p>
+  {% if url %}<p class="no-print"><a class="button button-inline" href="{{ url }}">{{ label }}</a></p>{% endif %}
+</div>

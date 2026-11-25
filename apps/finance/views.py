@@ -52,7 +52,8 @@ class CollectSearchView(Collect, View):
             if exact.count() == 1:
                 return redirect("finance:collect", pk=exact.get().pk)
             students = find_students(q, limit=30)
-        return render(request, "finance/collect_search.html", {"q": q, "students": students})
+        nothing_yet = not Student.objects.exists()
+        return render(request, "finance/collect_search.html", {"q": q, "students": students, "nothing_yet": nothing_yet})
 
 
 class CollectView(Collect, View):

@@ -750,3 +750,9 @@ form > .big-button { margin-bottom: 1rem; }
 .sign-in-details dd { margin: 0; }
 .temp-password { font-size: var(--text-h2); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; }
 @media (max-width: 40rem) { .setup-step { flex-direction: column; gap: 0.5rem; } .sign-in-details { grid-template-columns: 1fr; } }
+
+/* Empty lists: {% empty_state %} (nothing yet: a sentence and the one next action) and {% no_match %}. */
+.empty-state { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem 1.25rem 0.25rem; margin: 0.5rem 0 1.25rem; max-width: var(--text-width); }
+.empty-state p { margin: 0 0 1rem; }
+.empty-state-quiet { background: transparent; border-style: dashed; }
+td > .empty-state { margin: 0; border: 0; padding: 0.25rem 0 0; background: transparent; max-width: none; }
