@@ -7,7 +7,7 @@
         <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="what" value="{{ what }}"><input type="hidden" name="toggle" value="{{ d.pk }}">
           <button type="submit" class="button-link">{% if d.is_active %}{% translate "Stop using" %}{% else %}{% translate "Use again" %}{% endif %}</button></form></li>
     {% empty %}
-      <li class="muted">{% translate "None yet." %}</li>
+      <li class="muted" data-empty="nothing-yet">{% translate "None yet. Add the first one with the box below." %}</li>
     {% endfor %}
   </ul>
   <form method="post" class="filters">

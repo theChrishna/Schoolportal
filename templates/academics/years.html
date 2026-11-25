@@ -9,6 +9,12 @@
     {% lead %}{% translate "Each institute sets the first and last day of its own years. Class and section on every screen come from the current year." %}
     {% actions %}<a class="button button-inline" href="{% url 'academics:year_create' %}">{% translate "Add an academic year" %}</a>
   {% endpage_title %}
+  {% if not years %}
+    {% url 'academics:year_create' as add_url %}
+    {% empty_state url=add_url label=_("Add an academic year") %}
+      {% translate "No academic years yet. Add the current year first: its name (for example 2026-27) and its first and last day. Classes, fees and exams all belong to a year." %}
+    {% endempty_state %}
+  {% else %}
   <div class="table-wrap">
     <table class="table">
       <thead><tr><th>{% translate "Year" %}</th><th>{% translate "First day" %}</th><th>{% translate "Last day" %}</th><th>{% translate "Status" %}</th><th></th></tr></thead>
@@ -26,10 +32,9 @@
                 <a class="danger-link" href="{% url 'academics:year_close' y.pk %}">{% translate "Close the year" %}</a>{% endif %}
             </td>
           </tr>
-        {% empty %}
-          <tr><td colspan="5" class="muted">{% translate "No academic years yet." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% endif %}
 {% endblock %}

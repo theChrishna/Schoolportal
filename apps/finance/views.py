@@ -272,7 +272,8 @@ class MoneyAccountsView(SetupFinance, View):
         accounts = list(MoneyAccount.objects.all())
         for a in accounts:
             a.balance = services.balance(a)
-        return render(request, "finance/accounts.html", {"accounts": accounts})
+        return render(request, "finance/accounts.html", {
+            "accounts": accounts, "has_bank": any(a.kind == MoneyAccount.Kind.BANK for a in accounts)})
 
 
 class BankAccountEditView(SetupFinance, View):

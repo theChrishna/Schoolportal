@@ -290,3 +290,34 @@ class EmptyStateTests(TestCase):
         self.assertNotContains(self.open("home", "head"), "This institute is still being set up.")  # has the checklist
         self.add_year_and_classes()
         self.assertNotContains(self.open("home", "accountant"), "This institute is still being set up.")
+
+
+class SetupListTests(EmptyStateTests):
+    """The setup lists, opened by the head of a brand new institute (no year, no classes, nothing else)."""
+
+    def test_each_setup_list_says_what_to_add_first(self):
+        from django.urls import reverse
+
+        for name, action in (("academics:years", "academics:year_create"),
+                             ("academics:classes", "academics:class_create"),
+                             ("finance:accounts", "finance:bank_create"),
+                             ("fees:setup", "academics:years"),
+                             ("documents:types", None),
+                             ("staff:leave_kinds", None),
+                             ("staff:holidays", None),
+                             ("staff:departments", None)):
+            with self.subTest(name):
+                response = self.open(name, "head")
+                self.assertContains(response, NOTHING_YET)
+                if action:
+                    box = response.content.decode().split(NOTHING_YET, 1)[1].split("</div>", 1)[0]
+                    self.assertIn(f'href="{reverse(action)}"', box)
+
+    def test_someone_with_no_institute_is_told_whom_to_ask(self):
+        nobody = make_user("nobody@example.test")
+        self.client.force_login(nobody)
+        from django.urls import reverse
+
+        response = self.client.get(reverse("core:select_institute"))
+        self.assertContains(response, NOTHING_YET)
+        self.assertContains(response, "Ask the system administrator")

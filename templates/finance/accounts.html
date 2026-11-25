@@ -9,6 +9,12 @@
     {% lead %}{% translate "The balance is worked out from the money book (ledger). It is never typed in." %}
     {% actions %}<a class="button button-inline" href="{% url 'finance:bank_create' %}">{% translate "Add a bank account" %}</a>
   {% endpage_title %}
+  {% if not has_bank %}
+    {% url 'finance:bank_create' as add_url %}
+    {% empty_state url=add_url label=_("Add a bank account") %}
+      {% translate "No bank accounts yet. Add the institute's bank accounts, so cash and cheques can be paid into them. Cash in hand and cheques waiting to clear below are kept by the portal by itself." %}
+    {% endempty_state %}
+  {% endif %}
   <div class="table-wrap">
     <table class="table">
       <thead><tr><th>{% translate "Account" %}</th><th>{% translate "Kind" %}</th><th class="money">{% translate "Balance" %}</th><th>{% translate "In use" %}</th><th></th></tr></thead>
