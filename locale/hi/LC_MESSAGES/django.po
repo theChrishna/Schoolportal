@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 10:27+0530\n"
+"POT-Creation-Date: 2026-11-25 10:56+0530\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -416,7 +416,23 @@ msgstr ""
 msgid "narrow menu"
 msgstr ""
 
-#: apps/accounts/models.py:43
+#: apps/accounts/models.py:28
+msgid "appearance"
+msgstr ""
+
+#: apps/accounts/models.py:29
+msgid "Light"
+msgstr ""
+
+#: apps/accounts/models.py:29
+msgid "Dark"
+msgstr ""
+
+#: apps/accounts/models.py:29
+msgid "Match my computer"
+msgstr ""
+
+#: apps/accounts/models.py:46
 msgid "Someone already uses this email address."
 msgstr ""
 
@@ -454,50 +470,58 @@ msgid ""
 "before you continue."
 msgstr ""
 
-#: apps/accounts/profile.py:69
+#: apps/accounts/profile.py:70
 msgid "Language"
 msgstr ""
 
-#: apps/accounts/profile.py:70
+#: apps/accounts/profile.py:71
 msgid "The words on every screen."
 msgstr ""
 
-#: apps/accounts/profile.py:71 templates/accounts/change_password.html:4
+#: apps/accounts/profile.py:72
+msgid "Appearance"
+msgstr ""
+
+#: apps/accounts/profile.py:74
+msgid "Light, dark, or the same as this computer. Printing is always light."
+msgstr ""
+
+#: apps/accounts/profile.py:75 templates/accounts/change_password.html:4
 #: templates/accounts/change_password.html:7
 msgid "Change my password"
 msgstr ""
 
-#: apps/accounts/profile.py:72
+#: apps/accounts/profile.py:76
 msgid "Choose a password that only you know."
 msgstr ""
 
-#: apps/accounts/profile.py:73
+#: apps/accounts/profile.py:77
 msgid "Make the menu narrow"
 msgstr ""
 
-#: apps/accounts/profile.py:75
+#: apps/accounts/profile.py:79
 msgid ""
 "Shows only small pictures at the side. The full menu opens when you point at "
 "it."
 msgstr ""
 
-#: apps/accounts/profile.py:76
+#: apps/accounts/profile.py:80
 msgid "Make the menu wide"
 msgstr ""
 
-#: apps/accounts/profile.py:78
+#: apps/accounts/profile.py:82
 msgid "Shows the full menu with words, as before."
 msgstr ""
 
-#: apps/accounts/profile.py:79
+#: apps/accounts/profile.py:83
 msgid "Sign out"
 msgstr ""
 
-#: apps/accounts/profile.py:80
+#: apps/accounts/profile.py:84
 msgid "Leave the portal on this computer."
 msgstr ""
 
-#: apps/accounts/profile.py:115 apps/core/views.py:39
+#: apps/accounts/profile.py:119 apps/core/views.py:39
 msgid "System administrator in full access mode"
 msgstr ""
 
@@ -1471,7 +1495,7 @@ msgstr ""
 #: apps/staff/models.py:166 apps/staff/models.py:304
 #: apps/students/models.py:199 templates/fees/_tab.html:34
 #: templates/fees/_tab.html:61 templates/fees/_tab.html:93
-#: templates/fees/statement.html:23 templates/fees/statement.html:43
+#: templates/fees/statement.html:25 templates/fees/statement.html:45
 #: templates/finance/_collections_results.html:19
 msgid "Cancelled"
 msgstr ""
@@ -2198,7 +2222,7 @@ msgstr ""
 #: apps/fees/forms.py:51 templates/fees/_agreement_check.html:16
 #: templates/fees/_tab.html:57 templates/fees/add_missed.html:20
 #: templates/fees/cancel.html:24 templates/fees/plan_edit.html:23
-#: templates/fees/statement.html:20 templates/finance/collect.html:71
+#: templates/fees/statement.html:22 templates/finance/collect.html:71
 msgid "Last day to pay"
 msgstr ""
 
@@ -2522,7 +2546,7 @@ msgstr ""
 #: apps/fees/models.py:196 templates/fees/_tab.html:57
 #: templates/fees/cancel.html:24 templates/fees/charge_check.html:19
 #: templates/fees/rates.html:21 templates/fees/setup.html:45
-#: templates/fees/statement.html:20
+#: templates/fees/statement.html:22
 msgid "Fee"
 msgstr ""
 
@@ -2531,7 +2555,7 @@ msgid "Late fine"
 msgstr ""
 
 #: apps/fees/models.py:198 templates/fees/_concession_table.html:5
-#: templates/fees/_tab.html:57 templates/fees/statement.html:20
+#: templates/fees/_tab.html:57 templates/fees/statement.html:22
 msgid "Concession"
 msgstr ""
 
@@ -2918,7 +2942,7 @@ msgstr ""
 #: templates/exams/blank_sheet.html:17 templates/exams/detail.html:46
 #: templates/exams/more_absent_check.html:17
 #: templates/fees/_due_results.html:15 templates/fees/optional.html:18
-#: templates/fees/statement.html:18 templates/finance/_student_head.html:3
+#: templates/fees/statement.html:20 templates/finance/_student_head.html:3
 #: templates/finance/collect_search.html:21 templates/finance/receipt.html:55
 #: templates/scholarships/detail.html:10 templates/students/_results.html:16
 #: templates/students/detail.html:9 templates/students/import_preview.html:54
@@ -3233,7 +3257,7 @@ msgid "Amount received (₹)"
 msgstr ""
 
 #: apps/finance/forms.py:22 templates/fees/_tab.html:88
-#: templates/fees/statement.html:41
+#: templates/fees/statement.html:43
 #: templates/finance/_collections_results.html:12
 msgid "How it was paid"
 msgstr ""
@@ -4623,7 +4647,7 @@ msgstr ""
 #: templates/documents/_tab.html:27 templates/documents/history.html:17
 #: templates/fees/_agreed_results.html:6
 #: templates/fees/_concession_table.html:5 templates/fees/_tab.html:88
-#: templates/fees/agreed_list.html:25 templates/fees/statement.html:41
+#: templates/fees/agreed_list.html:25 templates/fees/statement.html:43
 #: templates/finance/_collections_results.html:12
 #: templates/finance/_refund_table.html:5 templates/finance/cash_close.html:22
 #: templates/finance/cheques.html:33 templates/scholarships/_results.html:17
@@ -5261,7 +5285,7 @@ msgstr ""
 
 #: apps/staff/forms.py:105 apps/staff/forms.py:114
 #: templates/exams/blank_sheet.html:14 templates/fees/_tab.html:88
-#: templates/fees/statement.html:41
+#: templates/fees/statement.html:43
 #: templates/finance/_collections_results.html:12
 #: templates/finance/_payment_rows.html:5 templates/finance/cash_closes.html:40
 #: templates/finance/cheques.html:33 templates/finance/receipt.html:53
@@ -6739,9 +6763,9 @@ msgstr ""
 #: templates/academics/convert.html:4 templates/academics/convert_check.html:4
 #: templates/academics/promote.html:4 templates/academics/promote_check.html:4
 #: templates/academics/years.html:4 templates/accounts/change_password.html:4
-#: templates/accounts/my_account.html:4 templates/base.html:7
-#: templates/base.html:32 templates/base.html:82 templates/base.html:109
-#: templates/base.html:119 templates/confirm.html:4
+#: templates/accounts/my_account.html:4 templates/base.html:9
+#: templates/base.html:34 templates/base.html:84 templates/base.html:111
+#: templates/base.html:121 templates/confirm.html:4
 #: templates/core/access_grant.html:4 templates/core/access_list.html:4
 #: templates/core/access_remove.html:4 templates/core/data_tools.html:4
 #: templates/core/select_institute.html:4
@@ -7194,7 +7218,7 @@ msgid "Save my new password"
 msgstr ""
 
 #: templates/accounts/my_account.html:4 templates/accounts/my_account.html:7
-#: templates/base.html:48 templates/base.html:49
+#: templates/base.html:50 templates/base.html:51
 msgid "My account"
 msgstr ""
 
@@ -7206,46 +7230,46 @@ msgstr ""
 msgid "Your role"
 msgstr ""
 
-#: templates/base.html:21
+#: templates/base.html:23
 msgid "Skip to the page"
 msgstr ""
 
-#: templates/base.html:23
+#: templates/base.html:25
 msgid "Full access mode"
 msgstr ""
 
-#: templates/base.html:23
+#: templates/base.html:25
 #, python-format
 msgid ""
 "You can see and change everything in %(groups)s. Everything you do is "
 "written to the activity log."
 msgstr ""
 
-#: templates/base.html:30
+#: templates/base.html:32
 msgid "Menu"
 msgstr ""
 
-#: templates/base.html:36
+#: templates/base.html:38
 msgid "You are working in:"
 msgstr ""
 
-#: templates/base.html:38 templates/home.html:86
+#: templates/base.html:40 templates/home.html:86
 msgid "Change institute"
 msgstr ""
 
-#: templates/base.html:48 templates/base.html:49
+#: templates/base.html:50 templates/base.html:51
 msgid "My account:"
 msgstr ""
 
-#: templates/base.html:80
+#: templates/base.html:82
 msgid "Show the menu"
 msgstr ""
 
-#: templates/base.html:84
+#: templates/base.html:86
 msgid "Main menu"
 msgstr ""
 
-#: templates/base.html:110
+#: templates/base.html:112
 #, python-format
 msgid "Printed on %(when)s by %(who)s"
 msgstr ""
@@ -7409,7 +7433,7 @@ msgstr ""
 
 #: templates/dashboards/_combined_money.html:4
 #: templates/dashboards/_money_body.html:33 templates/fees/_tab.html:57
-#: templates/fees/statement.html:20 templates/finance/collect.html:71
+#: templates/fees/statement.html:22 templates/finance/collect.html:71
 msgid "Still to pay"
 msgstr ""
 
@@ -8528,12 +8552,12 @@ msgid "Late fines"
 msgstr ""
 
 #: templates/fees/_tab.html:36 templates/fees/_tab.html:57
-#: templates/fees/cancel.html:24 templates/fees/statement.html:20
-#: templates/fees/statement.html:32
+#: templates/fees/cancel.html:24 templates/fees/statement.html:22
+#: templates/fees/statement.html:34
 msgid "Paid"
 msgstr ""
 
-#: templates/fees/_tab.html:37 templates/fees/statement.html:33
+#: templates/fees/_tab.html:37 templates/fees/statement.html:35
 msgid "Still to pay for the year"
 msgstr ""
 
@@ -8541,7 +8565,7 @@ msgstr ""
 msgid "Of this, due by today"
 msgstr ""
 
-#: templates/fees/_tab.html:39 templates/fees/statement.html:35
+#: templates/fees/_tab.html:39 templates/fees/statement.html:37
 #: templates/finance/collect.html:16
 msgid "Not due yet"
 msgstr ""
@@ -8573,12 +8597,12 @@ msgstr ""
 
 #: templates/fees/_tab.html:57 templates/fees/_tab.html:137
 #: templates/fees/add_missed.html:20 templates/fees/cancel.html:24
-#: templates/fees/statement.html:20 templates/finance/collect.html:71
+#: templates/fees/statement.html:22 templates/finance/collect.html:71
 #: templates/finance/receipt.html:59
 msgid "What for"
 msgstr ""
 
-#: templates/fees/_tab.html:73 templates/fees/statement.html:27
+#: templates/fees/_tab.html:73 templates/fees/statement.html:29
 msgid "No fees charged for this year yet."
 msgstr ""
 
@@ -8590,11 +8614,11 @@ msgstr ""
 msgid "Add an instalment that was not charged"
 msgstr ""
 
-#: templates/fees/_tab.html:84 templates/fees/statement.html:39
+#: templates/fees/_tab.html:84 templates/fees/statement.html:41
 msgid "Payments"
 msgstr ""
 
-#: templates/fees/_tab.html:88 templates/fees/statement.html:41
+#: templates/fees/_tab.html:88 templates/fees/statement.html:43
 #: templates/finance/_collections_results.html:12
 #: templates/finance/_payment_rows.html:5 templates/finance/cheques.html:14
 #: templates/finance/receipt.html:52
@@ -8602,7 +8626,7 @@ msgid "Receipt number"
 msgstr ""
 
 #: templates/fees/_tab.html:88 templates/fees/_tab.html:137
-#: templates/fees/add_missed.html:20 templates/fees/statement.html:41
+#: templates/fees/add_missed.html:20 templates/fees/statement.html:43
 #: templates/finance/_collections_results.html:12
 #: templates/finance/_payment_rows.html:5
 #: templates/finance/_refund_table.html:5 templates/finance/cash_closes.html:40
@@ -9269,17 +9293,17 @@ msgstr ""
 msgid "Fee statement"
 msgstr ""
 
-#: templates/fees/statement.html:15
+#: templates/fees/statement.html:17
 #, python-format
 msgid "Fee statement %(y)s, printed on %(d)s"
 msgstr ""
 
-#: templates/fees/statement.html:34
+#: templates/fees/statement.html:36
 #, python-format
 msgid "Of this, due by %(d)s"
 msgstr ""
 
-#: templates/fees/statement.html:37
+#: templates/fees/statement.html:39
 #, python-format
 msgid "Paid more than owed: %(t)s"
 msgstr ""

@@ -126,7 +126,7 @@
   }
 }
 .paper { background: var(--surface); color: var(--text); }
-@media screen { :root[data-theme="dark"] .statement-paper { padding: 1rem 1.25rem; border-radius: 8px; } }
+@media screen { :root[data-theme="dark"] .statement-paper { padding: 1rem 1.25rem; border-radius: 8px; margin-top: 0.75rem; } }
 /* Below 1100px wide (small screens, or 200% zoom): no sidebar, a Menu button opens it; smaller side margins. */
 @media (max-width: 1100px) {
   :root { --gutter: 1rem; }

@@ -64,7 +64,7 @@ Approved on 24-11-2026. Owner's decisions:
 - [ ] Monthly attendance sheet at 1366px: it scrolls sideways inside its box for the last days of the month. Decide whether that page needs more room.
 
 Recommended answers, used as drafts until the owner reviews them:
-- [ ] **Dark mode:** not now. The portal is used on office desktops and printed; the colour tokens are named so a dark set can be added later.
+- [x] **Dark mode:** built 25-11-2026 as each person's choice (Appearance: Light by default, Dark, Match my computer); paper is always light. See `docs/design-reference.md` "Dark mode".
 - [ ] **"Module" cards on setup pages** (name, one sentence, the control on the right, "How does this work?" help inside the card): yes, starting with Setup (today's Setup) and the fee and leave setup pages.
 - [ ] **Messages stay** at the top of the page until the next page; no toasts that disappear on their own.
 - [ ] **References:** the changelog link given first is not found; "Unified dashboard navigation" (12-10-2026), "Network Services navigation update" (15-01-2026) and the 2023 Zero Trust navigation post are used instead. Screenshots can be added to `docs/design-reference/` at any time; none are needed to start.

@@ -157,9 +157,20 @@ class IdNumberTests(SimpleTestCase):
             text = path.read_text()
             for m in out.finditer(text):
                 inside_a_tag = text.rfind("<", 0, m.start()) > text.rfind(">", 0, m.start())
-                if not inside_a_tag:  # addresses and form values stay plain
+                # The browser's title bar shows plain text only: no HTML there.
+                in_title = text.rfind("{% block title %}", 0, m.start()) > text.rfind("{% endblock %}", 0, m.start())
+                if not inside_a_tag and not in_title:  # addresses, form values and titles stay plain
                     with self.subTest(template=str(path.relative_to(templates)), use=m.group(0)):
                         self.assertIn("id_number", m.group(0))
+
+
+class TitleTests(SimpleTestCase):
+    def test_no_html_in_the_browser_title(self):
+        templates = Path(settings.BASE_DIR) / "templates"
+        for path in templates.rglob("*.html"):
+            for block in re.findall(r"\{% block title %\}(.*?)\{% endblock %\}", path.read_text(), re.S):
+                with self.subTest(template=str(path.relative_to(templates))):
+                    self.assertNotIn("id_number", block)
 
 
 class IdNumberPageTests(__import__("apps.fees.tests.test_student_fees", fromlist=["StudentFeesBase"]).StudentFeesBase):
