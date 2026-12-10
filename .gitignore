@@ -68,3 +68,4 @@ sample_*.zip
 
 # Compiled translations (built from locale/*/LC_MESSAGES/django.po)
 *.mo
+.vercel
