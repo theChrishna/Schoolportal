@@ -1,10 +1,15 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
-{% block title %}{% translate "Sign in" %} · {% translate "Institute Platform" %}{% endblock %}
+{% block title %}{% translate "Sign in" %} · Captain Rakesh Public School{% endblock %}
 
 {% block content %}
   <section class="card login-card">
+    <div class="login-brand">
+      <img src="{% static 'img/school-logo.png' %}" alt="Captain Rakesh Public School, Mathura" class="login-logo" width="96" height="79">
+      <p class="login-school">Captain Rakesh Public School</p>
+      <p class="login-place">Mathura</p>
+    </div>
     <h1>{% translate "Sign in" %}</h1>
 
     {% if form.non_field_errors %}

@@ -157,7 +157,11 @@ code, kbd, pre { font-family: var(--font-mono); letter-spacing: 0; }
 .account-menu > a:hover { text-decoration: underline; }
 .account-menu form { margin: 0; }
 .account-menu .button-link { display: inline-flex; align-items: center; gap: 0.4rem; }
-.brand { display: inline-flex; align-items: center; min-height: var(--target); font-weight: var(--weight-bold); font-size: var(--text-h3); color: var(--text); text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; min-height: var(--target); font-weight: var(--weight-bold); font-size: var(--text-h3); color: var(--text); text-decoration: none; }
+.brand-logo { width: 2.5rem; height: auto; flex-shrink: 0; display: block; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-name { font-size: 0.95rem; font-weight: var(--weight-bold); letter-spacing: -0.01em; }
+.brand-sub { font-size: 0.72rem; font-weight: var(--weight-semibold); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 0.1rem; }
 .working-in { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 .working-in strong { font-weight: var(--weight-semibold); }
 .working-in .button-small { gap: 0.4rem; }
@@ -309,6 +313,10 @@ button.nav-link { width: 100%; background: none; border: 0; font: inherit; text-
 .card h2 { margin-top: 0; }
 .card + .card, .card + .table-wrap, .table-wrap + .card { margin-top: 1.25rem; }
 .login-card { max-width: 30rem; margin: 2.5rem auto; }
+.login-brand { display: flex; flex-direction: column; align-items: center; text-align: center; padding-bottom: 1.15rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+.login-logo { width: 6rem; height: auto; display: block; margin-bottom: 0.6rem; }
+.login-school { margin: 0; font-size: 1.15rem; font-weight: var(--weight-bold); color: var(--text); letter-spacing: -0.01em; }
+.login-place { margin: 0.15rem 0 0; font-size: 0.8rem; font-weight: var(--weight-semibold); color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
 .form-card { max-width: var(--form-width); }
 /* The page title area ({% page_title %}, templates/_page_title.html): back link, title, one line, actions. */
 .page-title { margin-bottom: 1.5rem; }

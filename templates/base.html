@@ -4,7 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}{% translate "Institute Platform" %}{% endblock %}</title>
+  <title>{% block title %}Captain Rakesh Public School · Mathura{% endblock %}</title>
+  <link rel="icon" href="{% static 'img/school-logo.png' %}" type="image/png">
   {# The English font is needed on every page: fetch it with the stylesheet. Hindi loads only when Hindi text is shown. #}
   <link rel="preload" href="{% static 'fonts/inter-4.1/Inter-latin.var.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% fresh_static 'css/site.css' %}">
@@ -29,7 +30,13 @@
         {% if nav_groups %}
           <button type="button" class="menu-button button-small" aria-expanded="false" aria-controls="sidebar" hidden>{% icon "menu" %} {% translate "Menu" %}</button>
         {% else %}
-          <a class="brand" href="{% url 'home' %}">{% translate "Institute Platform" %}</a>
+          <a class="brand" href="{% url 'home' %}">
+            <img src="{% static 'img/school-logo.png' %}" alt="" class="brand-logo" width="40" height="33">
+            <span class="brand-text">
+              <span class="brand-name">Captain Rakesh Public School</span>
+              <span class="brand-sub">Mathura</span>
+            </span>
+          </a>
         {% endif %}
         {% if user.is_authenticated and request.tenant.institute %}
           <div class="working-in">
@@ -79,7 +86,13 @@
           {# The narrow menu (wide screens only): this button opens it over the page; hover and Tab open it too. #}
           <button type="button" class="nav-link rail-toggle" aria-expanded="false" aria-controls="sidebar" hidden>{% icon "panel-left-open" %}<span>{% translate "Show the menu" %}</span></button>
         {% endif %}
-        <a class="brand" href="{% url 'home' %}">{% translate "Institute Platform" %}</a>
+        <a class="brand" href="{% url 'home' %}">
+          <img src="{% static 'img/school-logo.png' %}" alt="" class="brand-logo" width="40" height="33">
+          <span class="brand-text">
+            <span class="brand-name">Captain Rakesh Public School</span>
+            <span class="brand-sub">Mathura</span>
+          </span>
+        </a>
         {# The main menu: apps/core/navigation.py decides who sees what, in the order of daily use. #}
         <nav aria-label="{% translate 'Main menu' %}">
           {% for group in nav_groups %}
@@ -116,7 +129,7 @@
       {% endif %}
       {% block content %}{% endblock %}
     </main>
-    <footer class="site-footer no-print">{% translate "Institute Platform" %}{% if request.tenant.institute %} · {{ request.tenant.institute.name }}{% endif %}</footer>
+    <footer class="site-footer no-print">Captain Rakesh Public School, Mathura{% if request.tenant.institute %} · {{ request.tenant.institute.name }}{% endif %}</footer>
   </div>
 </body>
 </html>
