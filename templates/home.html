@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n page %}
 
-{% block title %}{% translate "Home" %} · Captain Rakesh Public School{% endblock %}
+{% block title %}{% translate "Home" %} · Institute Management Platform{% endblock %}
 
 {% block content %}
   {% if user.first_name %}{% blocktranslate with name=user.first_name asvar welcome %}Welcome, {{ name }}{% endblocktranslate %}{% else %}{% translate "Welcome" as welcome %}{% endif %}
