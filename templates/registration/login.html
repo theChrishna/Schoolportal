@@ -4,12 +4,41 @@
 {% block title %}{% translate "Sign in" %} · Institute Management Platform{% endblock %}
 
 {% block content %}
-  <section class="card login-card">
-    <div class="login-brand">
-      <img src="{% static 'img/school-logo.png' %}" alt="Institute Management Platform" class="login-logo" width="96" height="79">
-      <p class="login-school">Institute Management Platform</p>
-    </div>
-    <h1>{% translate "Sign in" %}</h1>
+  <div class="portal-entry">
+    <section class="portal-hero" aria-label="About the institution">
+      <div class="portal-hero-head">
+        <img src="{% static 'img/school-logo.png' %}" alt="Institute Management Platform" class="portal-hero-logo" width="72" height="59">
+        <div>
+          <p class="portal-kicker">Mathura · Uttar Pradesh</p>
+          <h1>Institute Management Platform</h1>
+        </div>
+      </div>
+      <p class="portal-lead">
+        Unified administration portal for admissions, student records, fees, scholarships, examinations, and staff payroll.
+      </p>
+      <div class="portal-institutes">
+        <span class="portal-pill">Captain Rakesh Public School</span>
+        <span class="portal-pill">Captain Rakesh Mohan Shyam Degree College</span>
+      </div>
+      <div class="portal-vm">
+        <div class="portal-vm-box">
+          <h2>Our <span>Vision</span></h2>
+          <p>To build disciplined, transparent, and student-first educational institutions rooted in excellence.</p>
+        </div>
+        <div class="portal-vm-box">
+          <h2>Our <span>Mission</span></h2>
+          <p>To empower faculty, leadership, and office teams with accurate, real-time academic and financial operations.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card login-card">
+      <div class="login-brand">
+        <img src="{% static 'img/school-logo.png' %}" alt="Institute Management Platform" class="login-logo" width="84" height="69">
+        <p class="login-school">Staff &amp; Administration Sign In</p>
+        <p class="login-place">Institute Management Platform</p>
+      </div>
+      <h2 class="visually-hidden">{% translate "Sign in" %}</h2>
 
     {% if form.non_field_errors %}
       <div class="alert" role="alert">
@@ -36,5 +65,6 @@
       <button type="submit" class="button">{% translate "Sign in" %}</button>
     </form>
     <p class="muted">{% translate "Forgot your password? Ask your office administrator." %}</p>
-  </section>
+    </section>
+  </div>
 {% endblock %}
