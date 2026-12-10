@@ -419,6 +419,9 @@ button.nav-link { width: 100%; background: none; border: 0; font: inherit; text-
 .login-logo { width: 5.25rem; height: auto; display: block; margin-bottom: 0.5rem; }
 .login-school { margin: 0; font-size: 1.1rem; font-weight: var(--weight-bold); color: var(--text); letter-spacing: -0.01em; }
 .login-place { margin: 0.15rem 0 0; font-size: 0.8rem; font-weight: var(--weight-semibold); color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.demo-roles { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.demo-roles-title { margin: 0 0 0.6rem; font-size: 0.85rem; font-weight: var(--weight-semibold); color: var(--muted); }
+.demo-role-grid { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .form-card { max-width: var(--form-width); }
 /* The page title area ({% page_title %}, templates/_page_title.html): back link, title, one line, actions. */
 .page-title { margin-bottom: 1.5rem; }
