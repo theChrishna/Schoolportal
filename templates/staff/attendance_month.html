@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n page %}
 
-{% block title %}{% if heading %}{{ heading }}{% else %}{% translate "Monthly attendance sheet" %} {{ first|date:"F Y" }}{% endif %} · {% translate "Institute Platform" %}{% endblock %}
+{% block title %}{% if heading %}{{ heading }}{% else %}{% translate "Monthly attendance sheet" %} {{ first|date:"F Y" }}{% endif %} · Captain Rakesh Public School{% endblock %}
 {% block extra_head %}<style>@page { size: A4 landscape; margin: 8mm; }</style>{% endblock %}
 
 {% block content %}

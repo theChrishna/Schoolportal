@@ -119,7 +119,7 @@
       {# The general line on paper: the institute and "Printed on … by …". Pages with their own letterhead (receipt, #}
       {# refund note, cash handover slip, fee statement, blank attendance sheet) leave this block empty. #}
       {% block print_header %}<div class="print-only print-header">
-        <strong>{% if request.tenant.institute %}{{ request.tenant.institute.name }}{% else %}{% translate "Institute Platform" %}{% endif %}</strong><br>
+        <strong>{% if request.tenant.institute %}{{ request.tenant.institute.name }}{% else %}Captain Rakesh Public School{% endif %}</strong><br>
         {% now "d-m-Y H:i" as printed_at %}{% blocktranslate with when=printed_at who=user.email %}Printed on {{ when }} by {{ who }}{% endblocktranslate %}
       </div>{% endblock %}
       {% if messages %}
